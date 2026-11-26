@@ -14,12 +14,13 @@
 
 import { Effect } from "effect";
 import { JSException, type JSValueHandle, QuickJS } from "quickjs-wasi";
-import type {
-  ScriptHostAnswer,
-  ScriptHostFunction,
-  ScriptOutcome,
-  ScriptRunInput,
-  ScriptSandboxService,
+import {
+  MAX_SCRIPT_JSON_DEPTH,
+  type ScriptHostAnswer,
+  type ScriptHostFunction,
+  type ScriptOutcome,
+  type ScriptRunInput,
+  type ScriptSandboxService,
 } from "@wfgraph/agent/script/sandbox";
 import { readJsonValue } from "@wfgraph/shared/types/json";
 
@@ -50,6 +51,36 @@ function bootstrapSource(names: readonly string[]): string {
 })(${JSON.stringify(names)});`;
 }
 
+/**
+ * Whether JSON text nests arrays and objects more than `limit` levels deep.
+ * It reads the text rather than a parsed value, so a value deep enough to
+ * overflow a recursive walk is refused before anything parses or walks it.
+ */
+function nestsDeeperThan(text: string, limit: number): boolean {
+  let depth = 0;
+  let inString = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index];
+    if (inString) {
+      if (char === "\\") {
+        index += 1;
+      } else if (char === '"') {
+        inString = false;
+      }
+    } else if (char === '"') {
+      inString = true;
+    } else if (char === "[" || char === "{") {
+      depth += 1;
+      if (depth > limit) {
+        return true;
+      }
+    } else if (char === "]" || char === "}") {
+      depth -= 1;
+    }
+  }
+  return false;
+}
+
 /** The script line a stack names, from its first frame in the script file. */
 function scriptLine(stack: string | undefined): number | undefined {
   const match = /script\.js:(\d+)/u.exec(stack ?? "");
@@ -75,6 +106,25 @@ function failureOutcome(
   return { status: "threw", name, message, line: scriptLine(stack) };
 }
 
+/**
+ * Whether an error is V8 running out of native stack. Recursion inside the
+ * interpreter, such as `JSON.stringify` of an array nested a few thousand
+ * levels deep or a JavaScript function calling itself 100,000 times, runs
+ * out of V8's stack before QuickJS's own stack guard trips, and V8 raises
+ * this `RangeError` out of the WebAssembly call.
+ */
+function isNativeStackOverflow(error: unknown): boolean {
+  return error instanceof RangeError && error.message.includes("call stack");
+}
+
+/** What a script that exhausted the native stack answers. */
+const STACK_OVERFLOW: ScriptOutcome = {
+  status: "threw",
+  name: "RangeError",
+  message:
+    "The script nested its calls or values too deeply for the interpreter's stack. Replace deep recursion with a loop, and keep values flatter.",
+};
+
 /** What a host callback answers the bootstrap, as the JSON text it parses. */
 function answerText(answer: ScriptHostAnswer): string {
   return JSON.stringify(answer);
@@ -87,6 +137,8 @@ function answerText(answer: ScriptHostAnswer): string {
  * The interpreter failing inside a host call, such as running out of memory
  * while it builds the answer, is no defect: that `JSException` propagates
  * into the script, which ends the run with the interpreter's own outcome.
+ * Neither is running out of native stack, which ends the run as
+ * `STACK_OVERFLOW` wherever it happens.
  */
 function evaluate(
   vm: QuickJS,
@@ -117,11 +169,25 @@ function evaluate(
         message: "That function is not defined.",
       });
     }
+    // The arguments arrive as one array, which is a level of its own.
+    if (nestsDeeperThan(argsText, MAX_SCRIPT_JSON_DEPTH + 1)) {
+      return answerText({
+        ok: false,
+        message: `The arguments of this call nest more than ${MAX_SCRIPT_JSON_DEPTH} levels deep. Pass flatter values.`,
+      });
+    }
     try {
       const parsed = readJsonValue(JSON.parse(argsText));
       const args = Array.isArray(parsed) ? parsed : [];
       return answerText(hostFunction(args));
     } catch (error) {
+      if (isNativeStackOverflow(error)) {
+        return answerText({
+          ok: false,
+          message:
+            "This call came from code nested too deeply for the host to answer it. Replace deep recursion with a loop.",
+        });
+      }
       defect ??= error;
       return answerText({
         ok: false,
@@ -142,25 +208,43 @@ function evaluate(
     callback.dispose();
   }
 
+  // The handles the run holds until it ends. After V8 runs out of native
+  // stack inside the interpreter, the interpreter's own state is unknown, so
+  // nothing calls into it again and disposing the VM releases them all.
+  const held: JSValueHandle[] = [];
+  const hold = (handle: JSValueHandle): JSValueHandle => {
+    held.push(handle);
+    return handle;
+  };
+  let stackExhausted = false;
   try {
     vm.evalCode(bootstrapSource(names), "host.js").dispose();
     // Captured before the prelude or the script runs, so neither can replace
     // the serializer the result is read with.
-    using stringify = vm.evalCode("JSON.stringify", "host.js");
+    const stringify = hold(vm.evalCode("JSON.stringify", "host.js"));
     vm.evalCode(input.prelude, "prelude.js").dispose();
     // The opening of the wrapper stays on the script's first line, so the
     // line numbers in a failure are the lines the model wrote.
-    using returned = vm.evalCode(
-      `(function () {${input.source}\n})()`,
-      SCRIPT_FILE
+    const returned = hold(
+      vm.evalCode(`(function () {${input.source}\n})()`, SCRIPT_FILE)
     );
     if (returned.isUndefined) {
       return { outcome: { status: "returned" }, defect };
     }
-    using text = vm.callFunction(stringify, vm.undefined, returned);
-    const value = text.isUndefined
-      ? undefined
-      : readJsonValue(JSON.parse(text.toString()));
+    const text = hold(vm.callFunction(stringify, vm.undefined, returned));
+    const json = text.isUndefined ? undefined : text.toString();
+    if (json !== undefined && nestsDeeperThan(json, MAX_SCRIPT_JSON_DEPTH)) {
+      return {
+        outcome: {
+          status: "threw",
+          name: "Error",
+          message: `The script returned a value nested more than ${MAX_SCRIPT_JSON_DEPTH} levels deep. Return a flatter value.`,
+        },
+        defect,
+      };
+    }
+    const value =
+      json === undefined ? undefined : readJsonValue(JSON.parse(json));
     return {
       outcome: { status: "returned", value: value ?? undefined },
       defect,
@@ -169,9 +253,18 @@ function evaluate(
     if (error instanceof JSException) {
       return { outcome: failureOutcome(error, interruptedBy()), defect };
     }
+    if (isNativeStackOverflow(error)) {
+      stackExhausted = true;
+      return { outcome: STACK_OVERFLOW, defect };
+    }
     throw error;
   } finally {
-    previousAnswer?.dispose();
+    if (!stackExhausted) {
+      for (const handle of held) {
+        handle.dispose();
+      }
+      previousAnswer?.dispose();
+    }
   }
 }
 

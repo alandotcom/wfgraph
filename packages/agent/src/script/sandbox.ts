@@ -14,6 +14,15 @@
 import { Context, type Effect } from "effect";
 import type { JsonValue } from "@wfgraph/shared/types/json";
 
+/**
+ * The deepest a value crossing the sandbox boundary from the script may nest,
+ * counting each array and object as one level. A sandbox refuses a host call
+ * whose arguments nest deeper, without calling the host function, and ends a
+ * script whose returned value nests deeper as `threw`, so no host code walks
+ * a value deep enough to overflow its stack.
+ */
+export const MAX_SCRIPT_JSON_DEPTH = 64;
+
 /** What a host function answers: a JSON value, or a sentence the script throws. */
 export type ScriptHostAnswer =
   | { readonly ok: true; readonly value: JsonValue }

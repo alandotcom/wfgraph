@@ -13,7 +13,13 @@
  * removed, then replaced by the builder's functions as non-writable globals.
  */
 
-/** The prelude source for a builder whose host functions carry `names`. */
+import { MAX_SCRIPT_JSON_DEPTH } from "#src/script/sandbox";
+
+/**
+ * The prelude source for a builder whose host functions carry `names`. Its
+ * `encode` walks an argument recursively, so it stops at the depth the
+ * sandbox accepts, before the walk runs out of the interpreter's stack.
+ */
 export function builderPrelude(names: readonly string[]): string {
   return `(function () {
   "use strict";
@@ -24,17 +30,20 @@ export function builderPrelude(names: readonly string[]): string {
   }
   const STEP = Symbol("step");
   const REFERENCE = Symbol("reference");
-  function encode(value) {
+  function encode(value, depth) {
     if (value === null || typeof value !== "object") return value;
     if (typeof value[REFERENCE] === "string") return value[REFERENCE];
     if (typeof value[STEP] === "string") return { step: value[STEP] };
-    if (Array.isArray(value)) return value.map(encode);
+    if (depth > ${MAX_SCRIPT_JSON_DEPTH}) {
+      throw new Error("The arguments of this call nest more than ${MAX_SCRIPT_JSON_DEPTH} levels deep. Pass flatter values.");
+    }
+    if (Array.isArray(value)) return value.map((item) => encode(item, depth + 1));
     const plain = {};
-    for (const key of Object.keys(value)) plain[key] = encode(value[key]);
+    for (const key of Object.keys(value)) plain[key] = encode(value[key], depth + 1);
     return plain;
   }
   function call(name, args) {
-    return host[name](...args.map((arg) => (arg === undefined ? null : encode(arg))));
+    return host[name](...args.map((arg) => (arg === undefined ? null : encode(arg, 1))));
   }
   function reference(answer) {
     const value = { reference: answer.describes };
