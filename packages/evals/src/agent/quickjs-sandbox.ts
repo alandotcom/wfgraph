@@ -70,15 +70,21 @@ function scriptLine(stack: string | undefined): number | undefined {
   return match?.[1] === undefined ? undefined : Number(match[1]);
 }
 
-/** A failure the interpreter raised, as the outcome a caller reads. */
-function failureOutcome(error: JSException): ScriptOutcome {
+/**
+ * A failure the interpreter raised, as the outcome a caller reads.
+ * `interruptedBy` names the limit the interrupt handler stopped the run on.
+ */
+function failureOutcome(
+  error: JSException,
+  interruptedBy: "time" | "steps"
+): ScriptOutcome {
   const { name, message, stack } = error;
   error.dispose();
   if (name === "InternalError" && message === "out of memory") {
     return { status: "limit", limit: "memory" };
   }
   if (name === "InternalError" && message === "interrupted") {
-    return { status: "limit", limit: "time" };
+    return { status: "limit", limit: interruptedBy };
   }
   return { status: "threw", name, message, line: scriptLine(stack) };
 }
@@ -95,7 +101,8 @@ function answerText(answer: ScriptHostAnswer): string {
  */
 function evaluate(
   vm: QuickJS,
-  input: ScriptRunInput
+  input: ScriptRunInput,
+  interruptedBy: () => "time" | "steps"
 ): { readonly outcome: ScriptOutcome; readonly defect?: unknown } {
   let defect: unknown;
   const names = Object.keys(input.hostFunctions);
@@ -150,7 +157,7 @@ function evaluate(
     };
   } catch (error) {
     if (error instanceof JSException) {
-      return { outcome: failureOutcome(error), defect };
+      return { outcome: failureOutcome(error, interruptedBy()), defect };
     }
     throw error;
   }
@@ -159,19 +166,28 @@ function evaluate(
 function run(input: ScriptRunInput): Effect.Effect<ScriptOutcome> {
   return Effect.gen(function* () {
     const wasm = yield* Effect.promise(quickJsModule);
+    // The run stops on the clock or on the check budget, whichever comes
+    // first; ScriptRunInput.maxInterruptChecks says why both are needed.
     let deadline = Number.POSITIVE_INFINITY;
+    let checks = 0;
     const result = yield* Effect.acquireUseRelease(
       Effect.promise(() =>
         QuickJS.create({
           wasm,
           memoryLimit: input.memoryLimitBytes,
-          interruptHandler: () => Date.now() > deadline,
+          interruptHandler: () => {
+            checks += 1;
+            return checks > input.maxInterruptChecks || Date.now() > deadline;
+          },
         })
       ),
       (vm) =>
         Effect.sync(() => {
           deadline = Date.now() + input.timeoutMs;
-          return evaluate(vm, input);
+          checks = 0;
+          return evaluate(vm, input, () =>
+            checks > input.maxInterruptChecks ? "steps" : "time"
+          );
         }),
       (vm) => Effect.sync(() => vm.dispose())
     );

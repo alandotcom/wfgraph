@@ -44,6 +44,17 @@ export type ScriptRunInput = {
   readonly memoryLimitBytes: number;
   /** How long the prelude and the script together may run, in milliseconds. */
   readonly timeoutMs: number;
+  /**
+   * How many times the interpreter may check for an interrupt before the run
+   * stops. It checks periodically while JavaScript runs (quickjs-wasi 3.7.0
+   * checks about every ten thousand bytecode instructions, some five thousand
+   * times a second in a tight loop on Node). The run stops on whichever of this
+   * budget and `timeoutMs` it reaches first. The budget is what stops a
+   * runaway script where the clock does not move while code runs, as on a
+   * deployed Cloudflare Worker, whose `Date.now()` stands still during
+   * execution; the deadline is what stops it on Node.
+   */
+  readonly maxInterruptChecks: number;
 };
 
 export type ScriptOutcome =
@@ -59,8 +70,11 @@ export type ScriptOutcome =
       readonly message: string;
       readonly line?: number | undefined;
     }
-  /** The script ran out of memory or past its deadline. */
-  | { readonly status: "limit"; readonly limit: "memory" | "time" };
+  /** The script ran out of memory, past its deadline, or past its check budget. */
+  | {
+      readonly status: "limit";
+      readonly limit: "memory" | "time" | "steps";
+    };
 
 export type ScriptSandboxService = {
   /**

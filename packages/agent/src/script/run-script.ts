@@ -59,6 +59,13 @@ export const MAX_RESULT_CHARS = 12_000;
 /** How long one script may run. */
 const SCRIPT_TIMEOUT_MS = 5_000;
 
+/**
+ * How many interrupt checks one script may use: about ten seconds of a tight
+ * loop on Node, so the clock stops a script there first and this budget stops
+ * it where the clock stands still.
+ */
+const SCRIPT_INTERRUPT_CHECKS = 50_000;
+
 /** How much memory one script may allocate. */
 const SCRIPT_MEMORY_BYTES = 32 * 1024 * 1024;
 
@@ -109,9 +116,14 @@ export function scriptFailureReason(
   const kept =
     "Nothing the script did was kept: the workflow is as it was before this script ran.";
   if (outcome.status === "limit") {
-    return outcome.limit === "time"
-      ? `The script ran longer than its ${SCRIPT_TIMEOUT_MS / 1000}-second limit and was stopped. Look for a loop that never ends. ${kept}`
-      : `The script used more than its ${SCRIPT_MEMORY_BYTES / (1024 * 1024)} MB memory limit and was stopped. ${kept}`;
+    switch (outcome.limit) {
+      case "time":
+        return `The script ran longer than its ${SCRIPT_TIMEOUT_MS / 1000}-second limit and was stopped. Look for a loop that never ends. ${kept}`;
+      case "steps":
+        return `The script ran more steps than it is allowed and was stopped. Look for a loop that never ends. ${kept}`;
+      default:
+        return `The script used more than its ${SCRIPT_MEMORY_BYTES / (1024 * 1024)} MB memory limit and was stopped. ${kept}`;
+    }
   }
   const where = outcome.line === undefined ? "" : `Line ${outcome.line}: `;
   const what =
@@ -322,6 +334,7 @@ export const runScriptHandlers = Effect.gen(function* () {
                 hostFunctions: host,
                 memoryLimitBytes: SCRIPT_MEMORY_BYTES,
                 timeoutMs: SCRIPT_TIMEOUT_MS,
+                maxInterruptChecks: SCRIPT_INTERRUPT_CHECKS,
               });
               if (outcome.status !== "returned") {
                 return yield* Effect.fail({

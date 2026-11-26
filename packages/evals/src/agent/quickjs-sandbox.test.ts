@@ -14,6 +14,7 @@ function sandboxRun(input: Partial<ScriptRunInput> & { source: string }) {
       hostFunctions: {},
       memoryLimitBytes: 16 * 1024 * 1024,
       timeoutMs: 1000,
+      maxInterruptChecks: 1_000_000,
       ...input,
     });
   }).pipe(Effect.provide(QuickJsScriptSandbox));
@@ -122,6 +123,16 @@ describe("QuickJsScriptSandbox", () => {
     await expect(
       runScript({ source: "while (true) {}", timeoutMs: 50 })
     ).resolves.toEqual({ status: "limit", limit: "time" });
+  });
+
+  it("stops a script that runs past its check budget, even with time to spare", async () => {
+    await expect(
+      runScript({
+        source: "while (true) {}",
+        timeoutMs: 60_000,
+        maxInterruptChecks: 5,
+      })
+    ).resolves.toEqual({ status: "limit", limit: "steps" });
   });
 
   it("stops a script that allocates past its memory limit", async () => {
