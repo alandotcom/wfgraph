@@ -479,9 +479,9 @@ function toolAnnotations(tool: (typeof agentToolkit.tools)[AgentToolName]) {
 }
 
 /**
- * The authoring rules, fixed at module load. The built-in agent reads the same
- * text as its system prompt, so an MCP client and the chat panel build to one
- * set of rules.
+ * The authoring rules, fixed at module load. A host's own runner receives the
+ * same rules as its system prompt, so an MCP client and that runner build to
+ * one set of rules.
  */
 const AUTHORING_INSTRUCTIONS = buildAuthoringInstructions();
 

@@ -5,7 +5,7 @@ import {
   readAgentSettings,
   type WfGraphAgentConfig,
 } from "#src/backend/agent/config";
-import { wfOpenAi } from "#src/backend/agent/providers/openai";
+import { wfOpenAi } from "#src/openai";
 import { INVALID_TURN_LIMITS } from "#src/backend/agent/providers/wire-test-support";
 
 describe("readAgentSettings", () => {

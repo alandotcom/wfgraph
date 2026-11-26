@@ -102,8 +102,8 @@ function runTool(session: AgentToolSession, input: ExecuteDraftToolInput) {
         }
         return { result: resultObject, isFailure: result.isFailure };
       }),
-      // A parameter failure names the field and what it expected, as the
-      // built-in agent reads it; Effect leaves the rejected value out.
+      // A parameter failure names the field and what it expected, as a model
+      // calling the toolkit reads it; Effect leaves the rejected value out.
       Effect.catchTag(
         "AiError",
         (error) =>

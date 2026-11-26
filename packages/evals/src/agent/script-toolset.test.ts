@@ -1,7 +1,10 @@
 import { Effect, Layer, Stream } from "effect";
 import { LanguageModel, Response } from "effect/ai";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { makeToolsetAgentRunner } from "@wfgraph/core/backend/agent/chat";
+import {
+  makeToolsetAgentRunner,
+  scriptToolset,
+} from "@wfgraph/core/backend/agent/chat";
 import type { EnabledAgentSettings } from "@wfgraph/core/backend/agent/config";
 import {
   createWorkflowAgentHarness,
@@ -13,7 +16,7 @@ import {
   ValidationJudge,
 } from "#src/agent/judges/index";
 import { scenario } from "#src/agent/scenario-fixtures";
-import { scriptToolset } from "#src/agent/script-toolset";
+import { nodeScriptSandbox } from "@wfgraph/core/backend/agent/quickjs-sandbox-node";
 import { selectSuccessfulGraphRevisions } from "#src/agent/trajectory";
 import type { AgentEvalInput } from "#src/agent/types";
 
@@ -47,6 +50,7 @@ function scriptedSettings(...sources: string[]): EnabledAgentSettings {
     provider: "test",
     model: "scripted",
     maxConcurrentTurns: 1,
+    sandbox: nodeScriptSandbox,
     modelLayer: () =>
       Layer.effect(
         LanguageModel.LanguageModel,
@@ -98,7 +102,7 @@ describe("the script toolset in the eval harness", () => {
       BUILD_SCRIPT
     );
     const harness = createWorkflowAgentHarness(
-      () => makeToolsetAgentRunner(settings, scriptToolset()),
+      () => makeToolsetAgentRunner(settings, scriptToolset(nodeScriptSandbox)),
       "script"
     );
 
@@ -135,7 +139,7 @@ describe("the script toolset in the eval harness", () => {
     const refused = 'add("no/such-action", { label: "Nothing" });';
     const settings = scriptedSettings(refused, refused);
     const harness = createWorkflowAgentHarness(
-      () => makeToolsetAgentRunner(settings, scriptToolset()),
+      () => makeToolsetAgentRunner(settings, scriptToolset(nodeScriptSandbox)),
       "script"
     );
 
@@ -154,7 +158,7 @@ describe("the script toolset in the eval harness", () => {
   it("fails the validation judge when the last change answered a stale validation", async () => {
     const settings = scriptedSettings(BUILD_SCRIPT);
     const harness = createWorkflowAgentHarness(
-      () => makeToolsetAgentRunner(settings, scriptToolset()),
+      () => makeToolsetAgentRunner(settings, scriptToolset(nodeScriptSandbox)),
       "script"
     );
     const result = await harness.run(input, {

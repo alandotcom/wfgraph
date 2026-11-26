@@ -1,6 +1,7 @@
 import {
-  makeBuiltInAgentRunner,
+  authoringToolset,
   makeToolsetAgentRunner,
+  scriptToolset,
 } from "@wfgraph/core/backend/agent/chat";
 import {
   createWorkflowAgentHarness,
@@ -8,7 +9,6 @@ import {
   readEvalModelSettings,
   readEvalToolset,
 } from "#src/agent/harness";
-import { scriptToolset } from "#src/agent/script-toolset";
 import {
   CompletionOutcomeJudge,
   EditSafetyJudge,
@@ -29,14 +29,15 @@ import {
 } from "#src/agent/scenarios";
 import { describeEval } from "#src/eval/describe-eval";
 
-// `WFGRAPH_EVAL_TOOLSET=script` runs the same scenarios on the experimental
-// run_script toolset and its own system prompt; unset, today's tools run.
+// `WFGRAPH_EVAL_TOOLSET=script` runs the same scenarios on the run_script
+// toolset and its own system prompt; unset, today's authoring tools run.
 const toolset = readEvalToolset();
 const workflowAgentHarness = createWorkflowAgentHarness((input) => {
   const settings = readEvalModelSettings(input.model);
-  return toolset === "script"
-    ? makeToolsetAgentRunner(settings, scriptToolset())
-    : makeBuiltInAgentRunner(settings);
+  return makeToolsetAgentRunner(
+    settings,
+    toolset === "script" ? scriptToolset(settings.sandbox) : authoringToolset
+  );
 }, toolset);
 
 // In script mode EvidenceUseJudge and RecoveryJudge record themselves as not

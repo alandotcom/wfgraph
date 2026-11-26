@@ -1,6 +1,6 @@
 /**
- * `run_script`: the build agent's experimental single tool, which runs a short
- * JavaScript program against the workflow builder, and the toolkit that
+ * `run_script`: the built-in build agent's single build tool, which runs a
+ * short JavaScript program against the workflow builder, and the toolkit that
  * offers it beside the run tools.
  *
  * A script runs in the turn's draft through one transaction. When it throws
@@ -10,8 +10,10 @@
  * on what changed, the validation result and each step's current number and
  * label, so a model can reply without another call.
  *
- * Nothing an adopter configures reaches this toolkit. The eval harness is its
- * only caller, and it supplies the `ScriptSandbox` implementation.
+ * A host that passes a provider function's value as `agent` runs this
+ * toolkit, and the provider entry supplies the `ScriptSandbox`
+ * implementation. A host's own runner and the MCP endpoint offer the
+ * authoring tools in `#src/toolkit`.
  */
 
 import { Data, Effect, Schema } from "effect";
