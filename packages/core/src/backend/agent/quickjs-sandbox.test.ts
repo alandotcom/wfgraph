@@ -139,6 +139,27 @@ describe("nodeScriptSandbox", () => {
     ).resolves.toEqual({ status: "limit", limit: "memory" });
   });
 
+  it("keeps no memory for a host call once it has answered", async () => {
+    // Each call that kept its answer would hold about 56 bytes, so 200,000
+    // calls would need more than the 4 MB this run is given.
+    let calls = 0;
+    const outcome = await runScript({
+      source: "for (let i = 0; i < 200000; i++) ping(i);\nreturn 'done';",
+      hostFunctions: {
+        ping: () => {
+          calls += 1;
+          return { ok: true, value: null };
+        },
+      },
+      memoryLimitBytes: 4 * 1024 * 1024,
+      timeoutMs: 60_000,
+      maxInterruptChecks: Number.MAX_SAFE_INTEGER,
+    });
+
+    expect(outcome).toEqual({ status: "returned", value: "done" });
+    expect(calls).toBe(200_000);
+  });
+
   it("dies when a host function throws instead of answering", async () => {
     const exit = await Effect.runPromiseExit(
       sandboxRun({

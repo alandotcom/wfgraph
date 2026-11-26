@@ -13,7 +13,7 @@
  */
 
 import { Effect } from "effect";
-import { JSException, QuickJS } from "quickjs-wasi";
+import { JSException, type JSValueHandle, QuickJS } from "quickjs-wasi";
 import type {
   ScriptHostAnswer,
   ScriptOutcome,
@@ -90,22 +90,32 @@ function evaluate(
   interruptedBy: () => "time" | "steps"
 ): { readonly outcome: ScriptOutcome; readonly defect?: unknown } {
   let defect: unknown;
+  // The trampoline that calls a host callback takes its own reference to the
+  // handle the callback returns, and the callback keeps ownership of that
+  // handle. Each answer is disposed on the next call, or when the run ends,
+  // so a script's host calls do not each keep an answer against its memory.
+  let previousAnswer: JSValueHandle | undefined;
+  const answer = (text: string): JSValueHandle => {
+    previousAnswer?.dispose();
+    previousAnswer = vm.newString(text);
+    return previousAnswer;
+  };
   const names = Object.keys(input.hostFunctions);
   for (const name of names) {
     const hostFunction = input.hostFunctions[name];
     const callback = vm.newFunction(`${RAW_PREFIX}${name}`, (argsText) => {
       if (hostFunction === undefined) {
-        return vm.newString(
+        return answer(
           answerText({ ok: false, message: "That function is not defined." })
         );
       }
       try {
         const parsed = readJsonValue(JSON.parse(argsText?.toString() ?? "[]"));
         const args = Array.isArray(parsed) ? parsed : [];
-        return vm.newString(answerText(hostFunction(args)));
+        return answer(answerText(hostFunction(args)));
       } catch (error) {
         defect ??= error;
-        return vm.newString(
+        return answer(
           answerText({
             ok: false,
             message: "The host failed while answering this call.",
@@ -145,6 +155,8 @@ function evaluate(
       return { outcome: failureOutcome(error, interruptedBy()), defect };
     }
     throw error;
+  } finally {
+    previousAnswer?.dispose();
   }
 }
 
