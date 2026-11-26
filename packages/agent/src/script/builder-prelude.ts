@@ -26,6 +26,14 @@
  * has yielded to it, so a call still in flight when the script returns has
  * not settled when `finish` runs. `finish` hands the returned value back as
  * JSON text, so every executor answers the host the same string.
+ *
+ * The prelude captures each builder method of the namespace and removes it
+ * where the namespace allows, so calling the namespace directly skips none
+ * of this by mistake. These guards protect a model from its own mistakes and
+ * are no security boundary: a Dynamic Worker's namespace is a Proxy in the
+ * script's scope that cannot be closed. The boundary is `run_script`'s
+ * wrappers on the host, which apply the caller's grants, read every
+ * argument, hold the call limit and answer nothing once the run settles.
  */
 
 import { MAX_SCRIPT_JSON_DEPTH } from "#src/script/executor";
@@ -44,6 +52,10 @@ export function builderPrelude(input: {
   return `(function () {
   "use strict";
   const host = ${input.provider};
+  // Each builder function's namespace method, captured below and removed
+  // from the namespace where it allows that, so a script that calls the
+  // namespace directly reaches nothing the prelude does not track.
+  const raw = {};
   const NONCE = ${JSON.stringify(input.nonce)};
   const STEP = Symbol("step");
   const REFERENCE = Symbol("reference");
@@ -108,7 +120,7 @@ export function builderPrelude(input: {
     const encoded = args.map((arg) => (arg === undefined ? null : encode(arg, 1)));
     const record = { name, observed: false, settled: false, site: new Error() };
     calls.push(record);
-    const answer = then.call(host[name](...encoded), shape);
+    const answer = then.call(raw[name](...encoded), shape);
     // Registered before any handler the script adds, so the call is marked
     // settled before the script sees its answer. Handling the rejection here
     // also keeps one the script never awaits from being reported as
@@ -186,6 +198,12 @@ export function builderPrelude(input: {
     revertTurn: () => call("revertTurn", [], nothing),
   };
   for (const name of Object.keys(api)) {
+    if (name !== "start" && name !== "entity") {
+      raw[name] = host[name];
+      // A plain object deletes the method. Cloudflare's namespace is a Proxy
+      // that answers any name, where this does nothing.
+      delete host[name];
+    }
     Object.defineProperty(globalThis, name, { value: api[name], writable: false, configurable: false });
   }
   // Called with what the script's function returned, once it returns.

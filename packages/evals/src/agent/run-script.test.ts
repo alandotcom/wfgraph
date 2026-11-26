@@ -596,4 +596,25 @@ describe("run_script", () => {
     expect(text).toMatch(/^"\[reference start\.wfref:/u);
     expect(text).not.toMatch(/[⟦⟧]/u);
   });
+
+  it("leaves no builder function on the provider namespace for a script to call", async () => {
+    const session = await scriptSession(emptyDocument);
+
+    const outcome = await session.run(
+      "return [typeof wfgraph.setStart, typeof setStart];"
+    );
+    const called = await session.run(
+      'wfgraph.setStart({ events: ["applicant.created"] });\nreturn "ok";'
+    );
+
+    expect(outcome).toMatchObject({
+      _tag: "Success",
+      success: { result: ["undefined", "function"] },
+    });
+    expect(called).toMatchObject({
+      _tag: "Failure",
+      failure: { reason: expect.stringMatching(/^Line 1: TypeError: /u) },
+    });
+    expect((await session.latest()).revision).toBe(0);
+  });
 });
