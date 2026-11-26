@@ -133,45 +133,64 @@ delete globalThis.${RAW_CALL};`;
 /**
  * Describes a failure the code raised as JSON text holding its name, message
  * and stack, each read inside the interpreter so a getter the script defined
- * runs under the run's limits.
+ * runs under the run's limits. It is evaluated before any prelude or the
+ * code, with `JSON.stringify` and `String` captured then, so code that
+ * replaces either cannot change what the host parses.
  */
-const DESCRIBE_FAILURE = `(function (error) {
-  const text = (value) => {
-    try {
-      return value === undefined ? undefined : String(value);
-    } catch (problem) {
-      return undefined;
-    }
+const DESCRIBE_FAILURE = `(function (stringify, toText) {
+  return function (error) {
+    const text = (value) => {
+      try {
+        return value === undefined ? undefined : toText(value);
+      } catch (problem) {
+        return undefined;
+      }
+    };
+    const isObject = error !== null && typeof error === "object";
+    const read = (key) => {
+      try {
+        return text(error[key]);
+      } catch (problem) {
+        return undefined;
+      }
+    };
+    return stringify({
+      name: isObject ? (read("name") ?? "Error") : "Error",
+      message: isObject ? (read("message") ?? "") : (text(error) ?? ""),
+      stack: isObject ? read("stack") : undefined,
+    });
   };
-  const isObject = error !== null && typeof error === "object";
-  const read = (key) => {
-    try {
-      return text(error[key]);
-    } catch (problem) {
-      return undefined;
-    }
-  };
-  return JSON.stringify({
-    name: isObject ? (read("name") ?? "Error") : "Error",
-    message: isObject ? (read("message") ?? "") : (text(error) ?? ""),
-    stack: isObject ? read("stack") : undefined,
-  });
-})`;
+})(JSON.stringify, String)`;
 
-/** A failure's name, message and stack, from the JSON text `DESCRIBE_FAILURE` answers. */
+/** JSON text parsed, or undefined for text that is not JSON. */
+function parsedOrUndefined(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * A failure's name, message and stack, from the JSON text `DESCRIBE_FAILURE`
+ * answers. Text that does not parse is described as an error with a generic
+ * message.
+ */
 function readFailure(text: string): {
   readonly name: string;
   readonly message: string;
   readonly stack: string | undefined;
 } {
-  const parsed = readJsonObject(JSON.parse(text));
+  const parsed = readJsonObject(parsedOrUndefined(text));
   const field = (key: string): string | undefined => {
     const value = parsed?.[key];
     return typeof value === "string" ? value : undefined;
   };
   return {
     name: field("name") ?? "Error",
-    message: field("message") ?? "",
+    message:
+      field("message") ??
+      "The script failed with an error that could not be read.",
     stack: field("stack"),
   };
 }
