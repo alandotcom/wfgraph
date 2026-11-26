@@ -22,7 +22,8 @@ beside `@wfgraph/example-app` (`examples/`), the host app `pnpm run dev` runs.
   `run_script` over the script builder, which the built-in agent offers. Private and
   unbuilt like `@wfgraph/shared`, and inlined into core. It depends on `@wfgraph/shared`
   and `effect` alone, so a tool is testable with no model, no HTTP and no database; it
-  holds the `ScriptSandbox` port, and core holds the QuickJS implementation
+  holds the `ScriptExecutor` port, the shape of Cloudflare Code Mode's `Executor`, and core
+  holds the QuickJS implementation
 - `@wfgraph/evals` (`packages/evals`) the private eval harness, judges and scenarios for
   the build agent, on an eval layer of its own in `src/eval/` built on Vitest's fixtures and
   reporter API. `pnpm run evals` runs it manually against a live model; it is neither built
@@ -462,12 +463,13 @@ the interpreter the built-in agent runs its scripts on, is reached only by those
 provider entries. Each of those subpaths has a `workerd` target in core's "exports" map,
 the build wrangler resolves for a Worker. That build comes from
 `packages/core/src/openai.workerd.ts` and its three siblings and imports
-`quickjs-wasi/quickjs.wasm` statically through `backend/agent/quickjs-sandbox-workerd.ts`,
+`quickjs-wasi/quickjs.wasm` statically through `backend/agent/quickjs-executor-workerd.ts`,
 and the same test holds each one to its row of `PROVIDER_ADDED_KIB_CEILING`. The `agent`
 and `mcp` options carry what those entries' functions return, so the option contracts in
 `backend/agent/config.ts` and `backend/agent/mcp-option.ts` import neither. The same test's
 `ENTRY_ONLY_PACKAGES` names each such package with the entries that may bundle it, and fails
-when a module of one reaches the bundle of any other entry in core's "exports" map.
+when a module of one reaches the bundle of any other entry in core's "exports" map. It names
+`@cloudflare/codemode`, which core's tests alone import, with no entry at all.
 
 ## Code cleanliness
 

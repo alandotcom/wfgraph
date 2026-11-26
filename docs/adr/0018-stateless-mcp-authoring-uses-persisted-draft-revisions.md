@@ -181,8 +181,9 @@ The built-in agent, the one a host turns on by passing what `wfOpenAi`,
 stopped offering the model the authoring toolkit. Its turns offered one build
 tool, `run_script`, beside the four run tools `list_runs`, `read_run`,
 `start_test_run` and `list_field_options`. In `run_script` the model wrote a
-short JavaScript program against a workflow builder whose functions ran the
-handlers the authoring tools run. The program ran in QuickJS compiled to
+short JavaScript program, the body of an async function, against a workflow
+builder whose functions ran the handlers the authoring tools run and answered
+promises the program awaited. By default the program ran in QuickJS compiled to
 WebAssembly (`quickjs-wasi`, pinned to one version) inside the server process,
 under a memory limit, a time limit and a step budget, with no access to the
 network, files, timers or the host process. A program's edits reached the
@@ -213,14 +214,21 @@ against 73 of 78. gpt-6.1-terra passed 78 of 78, claude-opus-5-5 77 of 78 and
 gpt-6.2-sol 77 of 78. A pass used 1.2M to 2.5M tokens against 10M to 15M, and
 about 300 model calls against 570 to 820.
 
-An interpreter inside the server process was chosen over a separate sandbox
-service, because a program only calls builder functions and the interpreter
-runs the same way on Node and on a Worker. `quickjs-emscripten` was rejected
+An interpreter inside the server process was chosen as the default over a
+separate sandbox service, because a program only calls builder functions and
+the interpreter runs the same way on Node and on a Worker. `quickjs-emscripten` was rejected
 because its development had gone inactive. psychoscript, an interpreter written
 in JavaScript, was rejected because it enforces no memory limit. Cloudflare
-Dynamic Workers were rejected because only a Cloudflare host on the Paid plan
-can use them. The `ScriptSandbox` port in `packages/agent/src/script/sandbox.ts`
-kept the interpreter replaceable.
+Dynamic Workers were rejected as the default because only a Cloudflare host on
+the Paid plan can use them. The port the program ran through,
+`ScriptExecutor` in `packages/agent/src/script/executor.ts`, took the shape of
+Cloudflare Code Mode's `Executor` interface, so each provider function took an
+optional `executor` and a Cloudflare host could pass `DynamicWorkerExecutor`
+from `@cloudflare/codemode` with no adapter. That interface passes no limits,
+so the executor owned a program's time and memory limits, and `run_script`
+itself held every executor to its limits on builder calls and their arguments.
+The builder's functions became asynchronous to fit the interface, and a
+program that used a call's promise without awaiting it failed at that call.
 
 The interpreter shipped with the four provider entries alone. A Worker may not
 compile WebAssembly from bytes at runtime, so each provider subpath in core's

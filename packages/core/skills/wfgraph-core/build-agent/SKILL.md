@@ -121,8 +121,11 @@ A turn of the built-in agent offers the model `run_script` and the run tools
 `list_runs`, `read_run`, `start_test_run` and `list_field_options`, so those
 are the tool names its tool calls carry. In `run_script` the model writes a
 short JavaScript program against a workflow builder, and the server runs it in
-an interpreter under a memory limit and a time limit. A program that throws or
-reaches a limit changes nothing. On `wfWorker` the provider entry needs no
+a QuickJS interpreter under a memory limit and a time limit. A program that
+throws or reaches a limit changes nothing. A provider function's `executor`
+option takes any object with Cloudflare Code Mode's `Executor` shape, such as
+`DynamicWorkerExecutor`, and programs then run there, under that executor's
+time and memory limits. On `wfWorker` the provider entry needs no
 extra configuration, and it adds a 623 KiB WebAssembly module and about
 110 KiB of JavaScript to the Worker's upload.
 
