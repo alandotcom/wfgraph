@@ -73,9 +73,7 @@ export function builderPrelude(names: readonly string[]): string {
     event: (name) => call("event", [name]),
     integrations: () => call("integrations", []),
     validate: () => call("validate", []),
-    setStart(rules) {
-      call("setStart", [rules]);
-    },
+    setStart: (rules) => call("setStart", [rules]),
     add: (action, options) => stepHandle(call("add", [action, options])),
     insert: (action, options) => stepHandle(call("insert", [action, options])),
     update(which, changes) {

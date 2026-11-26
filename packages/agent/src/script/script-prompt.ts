@@ -17,7 +17,7 @@ const { condition, wait, eventSplit } = BUILT_IN_ACTION_IDS;
 /** The builder's functions, as the declaration the model reads. */
 export const SCRIPT_BUILDER_DECLARATION = `// Reading. Each call answers JSON-shaped data; one script can make many.
 function workflow(): {
-  start: { id: string; rules: StartRules | null; next: Next[] } | null;
+  start: { id: string; rules: StartRules | null; next: Next[] } | null; // rules read back as setStart writes them
   steps: Step[]; // every step in run order, with number, config and next
   groups: { id: string; label: string; members: string[] }[];
 };
@@ -42,7 +42,8 @@ interface Step { id: string; number?: number; label: string; action?: string; re
 // Never type {{...}} yourself; it is refused.
 
 // Editing. Each call is checked as it runs, and a refusal throws an Error.
-function setStart(rules: StartRules): void; // omitted keys keep what is stored
+function setStart(rules: StartRules): StartRules; // omitted keys keep what is stored; answers the stored rules
+// Each setStart call is checked whole: give a new Cancel Event its correlation in the same call.
 function add(action: string, options: StepOptions & { after?: Step | typeof start; outlet?: Outlet }): Step;
 function insert(action: string, options: StepOptions & {
   between: [Step | typeof start, Step]; outlet?: Outlet; nextOutlet?: Outlet }): Step;

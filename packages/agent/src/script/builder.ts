@@ -23,6 +23,7 @@ import { isGroupNode } from "@wfgraph/shared/graph/group-boundary";
 import { actionTypeOf } from "@wfgraph/shared/graph/node-config";
 import type { WorkflowNode } from "@wfgraph/shared/graph/types";
 import { workflowStepNumbers } from "@wfgraph/shared/graph/workflow-outline";
+import { readLifecycleRules } from "@wfgraph/shared/lifecycle/lifecycle-rules";
 import { flattenConfigFields } from "@wfgraph/shared/plugins/action-fields";
 import {
   isJsonObject,
@@ -64,6 +65,7 @@ import {
   MAX_CATALOG_MATCHES,
   quotedLabel,
   readableView,
+  startRulesView,
   stepData,
   workflowView,
 } from "#src/script/script-views";
@@ -737,10 +739,18 @@ export function makeBuilderHost(input: {
             rules,
             context: contextOver(yield* draft.current),
           });
-          yield* handlers.lifecycle.set_lifecycle_rules(
-            yield* fromResolution(spec)
+          yield* handlers.lifecycle
+            .set_lifecycle_rules(yield* fromResolution(spec))
+            .pipe(
+              Effect.mapError((refusal) => ({
+                reason: `${refusal.reason} Each setStart call is checked whole when it runs, so give every key the rules need, such as a Cancel Event's correlation, in that one call.`,
+              }))
+            );
+          const lifecycle = (yield* draft.current).nodes.find(
+            (node) => node.data.type === "lifecycle"
           );
-          return null;
+          const stored = readLifecycleRules(lifecycle?.data.config);
+          return stored ? startRulesView(stored) : null;
         })
       ),
 

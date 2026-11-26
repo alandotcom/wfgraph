@@ -118,6 +118,71 @@ describe("run_script", () => {
     });
   });
 
+  it("keeps the stored start rules on a partial setStart and reads them back in its shape", async () => {
+    // The script gpt-6-sol wrote for "adds cancellation to an existing workflow".
+    const session = await scriptSession(configuredApplicantDocument);
+
+    const outcome = await session.run(`
+      const written = setStart({
+        cancelEvents: ["applicant.withdrawn"],
+        correlation: { "applicant.created": "applicantId", "applicant.withdrawn": "applicantId" },
+      });
+      return { written, read: workflow().start.rules };
+    `);
+
+    const rules = {
+      events: ["applicant.created"],
+      cancelEvents: ["applicant.withdrawn"],
+      manualStart: true,
+      concurrency: "newest-wins",
+      filters: {
+        "applicant.created": { all: [{ field: "email", op: "is_set" }] },
+      },
+      correlation: {
+        "applicant.created": "applicantId",
+        "applicant.withdrawn": "applicantId",
+      },
+    };
+    expect(outcome).toMatchObject({
+      _tag: "Success",
+      success: { result: { written: rules, read: rules } },
+    });
+
+    // What a script reads back, it can write back as it is. A filter written
+    // again is stored with fresh rule ids, so the rules are compared, not the
+    // graph.
+    const rewritten = await session.run(
+      "setStart(workflow().start.rules); return workflow().start.rules;"
+    );
+    expect(rewritten).toMatchObject({
+      _tag: "Success",
+      success: { result: rules },
+    });
+  });
+
+  it("checks each setStart call whole, and says to give its keys in one call", async () => {
+    const session = await scriptSession(configuredApplicantDocument);
+
+    const outcome = await session.run(
+      [
+        'setStart({ cancelEvents: ["applicant.withdrawn"] });',
+        'setStart({ correlation: { "applicant.withdrawn": "applicantId" } });',
+      ].join("\n")
+    );
+
+    expect(outcome).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        reason: expect.stringContaining(
+          "Each setStart call is checked whole when it runs"
+        ),
+      },
+    });
+    expect(outcome._tag === "Failure" && outcome.failure.reason).toMatch(
+      /^Line 1: /u
+    );
+  });
+
   it("edits an existing workflow and leaves the rest of it alone", async () => {
     const session = await scriptSession(configuredApplicantDocument);
 

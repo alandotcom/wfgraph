@@ -16,7 +16,12 @@ import { getNodeDisplayName } from "@wfgraph/shared/graph/node-display";
 import { ENTITY_STATE_SOURCE_ID } from "@wfgraph/shared/graph/node-references";
 import type { WorkflowNode } from "@wfgraph/shared/graph/types";
 import { workflowStepNumbers } from "@wfgraph/shared/graph/workflow-outline";
-import { readLifecycleRules } from "@wfgraph/shared/lifecycle/lifecycle-rules";
+import type { ConditionModel } from "@wfgraph/shared/conditions/condition-model";
+import { parseConditionModel } from "@wfgraph/shared/conditions/condition-schema";
+import {
+  type LifecycleRules,
+  readLifecycleRules,
+} from "@wfgraph/shared/lifecycle/lifecycle-rules";
 import {
   type JsonObject,
   type JsonValue,
@@ -140,13 +145,99 @@ export function workflowView(input: {
       ? {
           id: lifecycle.id,
           label: lifecycle.data.label,
-          rules: rules ? readJsonObject(rules) : null,
+          rules: rules ? startRulesView(rules) : null,
           next: nextOf(lifecycle, document),
         }
       : null,
     steps,
     groups,
   };
+}
+
+/**
+ * A stored condition as the spec a script writes: `{ all: [...] }` or
+ * `{ any: [...] }`, with nested groups when there are several, and each rule
+ * as `{ field, op, value | values | amount + unit | dateTime, key }`.
+ */
+function logicKey(logic: "and" | "or"): "all" | "any" {
+  return logic === "and" ? "all" : "any";
+}
+
+function conditionSpecView(model: ConditionModel): JsonValue {
+  const groups = model.groups.map((group) => ({
+    [logicKey(group.logic)]: group.conditions.map((rule) =>
+      omitUndefined({
+        field: rule.field,
+        op: rule.operator,
+        value: "value" in rule ? rule.value : undefined,
+        values: "values" in rule ? [...rule.values] : undefined,
+        amount: "amount" in rule ? rule.amount : undefined,
+        unit: "unit" in rule ? rule.unit : undefined,
+        dateTime: "dateTime" in rule ? rule.dateTime : undefined,
+        key: rule.recordKey,
+      })
+    ),
+  }));
+  const [only] = groups;
+  return groups.length === 1 && only
+    ? only
+    : { [logicKey(model.groupLogic)]: groups };
+}
+
+/** A serialized condition as its spec, or the stored text when it does not parse. */
+function storedConditionView(serialized: string): JsonValue {
+  const parsed = parseConditionModel(serialized);
+  return parsed.valid ? conditionSpecView(parsed.model) : serialized;
+}
+
+/** Per-Event stored conditions, keyed by Event name, each as its spec. */
+function eventConditionsView(
+  stored: Readonly<Record<string, string>> | undefined
+): JsonObject | undefined {
+  if (stored === undefined) {
+    return undefined;
+  }
+  // Keyed by Event names, which the host declared.
+  const view: JsonObject = {};
+  for (const [event, serialized] of Object.entries(stored)) {
+    view[event] = storedConditionView(serialized);
+  }
+  return view;
+}
+
+/**
+ * The stored Lifecycle Rules in the shape `setStart` takes, under the same key
+ * names, so a script reads back exactly what it can write.
+ */
+export function startRulesView(rules: LifecycleRules): JsonObject {
+  return omitUndefined({
+    events: [...rules.startEvents],
+    cancelEvents: [...rules.cancelEvents],
+    manualStart: rules.allowManualStart,
+    schedules: rules.schedules?.map((schedule) => ({
+      cron: schedule.cron,
+      timeZone: schedule.timeZone,
+    })),
+    concurrency: rules.concurrency,
+    filters: eventConditionsView(rules.startFilters),
+    cancelFilters: eventConditionsView(rules.cancelFilters),
+    track: rules.trackedEntity
+      ? {
+          entity: rules.trackedEntity.type,
+          bindings: { ...rules.trackedEntity.bindings },
+        }
+      : undefined,
+    eligibility: rules.entityEligibility
+      ? {
+          checkpoints: [...rules.entityEligibility.checkpoints],
+          when: storedConditionView(rules.entityEligibility.condition),
+        }
+      : undefined,
+    connections: rules.connectionIds ? { ...rules.connectionIds } : undefined,
+    correlation: rules.correlationPaths
+      ? { ...rules.correlationPaths }
+      : undefined,
+  });
 }
 
 /** Every value one step can read, each with the script code that reads it. */
