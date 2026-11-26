@@ -1,0 +1,18 @@
+/**
+ * The `@wfgraph/core/anthropic` entry a Cloudflare Worker resolves, through the
+ * `workerd` export condition wrangler bundles with. It answers what
+ * `src/anthropic.ts` answers, with each script the agent writes run on the
+ * QuickJS module wrangler bundles beside the Worker.
+ */
+
+import type { WfGraphAgentModel } from "#src/backend/agent/config";
+import {
+  anthropicAgentModel,
+  type AnthropicAgentOptions,
+} from "#src/backend/agent/providers/anthropic";
+import { workerdScriptSandbox } from "#src/backend/agent/quickjs-sandbox-workerd";
+
+/** Runs the build agent on Anthropic's Messages API; `src/anthropic.ts` documents its options. */
+export function wfAnthropic(options: AnthropicAgentOptions): WfGraphAgentModel {
+  return anthropicAgentModel(options, workerdScriptSandbox);
+}

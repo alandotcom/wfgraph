@@ -6,14 +6,24 @@ import manifest from "./package.json" with { type: "json" };
 // package's entries: "." builds from src/index.ts, and every other subpath
 // "./<name>" builds from src/<name>.ts. tsdown writes each entry to
 // dist/<name>.js and dist/<name>.d.ts, which are the paths the map points at.
-// `docs/embedding.md` ("Package exports") says what each entry is for.
+// A subpath with a "workerd" target, such as "./dist/openai.workerd.js", also
+// builds that file from src/openai.workerd.ts: the file a Cloudflare Worker
+// resolves in place of the Node one. `docs/embedding.md` ("Package exports")
+// says what each entry is for.
 //
 // tsdown loads this file with Node's own TypeScript support, which is what
 // accepts the JSON import attribute on the manifest import.
 const entry = Object.fromEntries(
-  Object.keys(manifest.exports).map((subpath) => {
+  Object.entries(manifest.exports).flatMap(([subpath, targets]) => {
     const name = subpath === "." ? "index" : subpath.replace(/^\.\//, "");
-    return [name, `src/${name}.ts`];
+    const workerd =
+      "workerd" in targets
+        ? targets.workerd.replace(/^\.\/dist\//, "").replace(/\.js$/, "")
+        : undefined;
+    return [
+      [name, `src/${name}.ts`],
+      ...(workerd === undefined ? [] : [[workerd, `src/${workerd}.ts`]]),
+    ];
   })
 );
 
