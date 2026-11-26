@@ -959,9 +959,11 @@ skills:
       - maxConcurrentTurns on a provider function and beside agent.runner
       - agent.runner, WfGraphAgentRunner and WfGraphAgentTurn
       - WfGraphAgentTurn.selectedNodes, the steps attached to the newest message, each with its stepNumber
-      - the testRun sentence read_workflow gives each action step
-      - streamAgentTurn
-      - agent.use and the per-tool grants a turn checks
+      - the testRun sentence each action step carries, read through the builder's workflow() in a built-in turn and read_workflow in a runner's turn
+      - run_script and the four run tools a built-in turn offers, and the interpreter's limits
+      - streamAgentTurn, and the authoring toolkit and prompt a runner's turn carries
+      - agent.use, the per-tool grants a turn checks, and the grants each run_script builder function checks
+      - the Worker upload a provider entry adds, with no extra configuration
       - the usage part and the "Agent turn finished" record
       - prompt caching and store false
     tasks:
@@ -1023,6 +1025,7 @@ skills:
       - alandotcom/wfgraph:packages/core/src/backend/agent/providers/openrouter.ts
       - alandotcom/wfgraph:packages/core/src/backend/agent/providers/openai-compatible.ts
       - alandotcom/wfgraph:packages/core/src/backend/agent/runner.ts
+      - alandotcom/wfgraph:packages/core/src/backend/agent/tool-permissions.ts
       - alandotcom/wfgraph:packages/agent/src/tools/test-run-behavior.ts
 
 tensions:
@@ -1076,7 +1079,7 @@ cross_references:
     reason: start_test_run calls every handler with runMode test, and host-actions owns the rule that a handler checks it.
   - from: build-agent
     to: mcp
-    reason: A build agent turn checks the same per-tool grants the MCP endpoint checks, and both use the same authoring tools.
+    reason: A host runner's turn offers the authoring tools the MCP endpoint serves and checks the same per-tool grants, and a built-in turn's run_script builder functions check the grants of their counterpart tools.
 
 gaps:
   - skill: cloudflare-worker
@@ -1101,7 +1104,7 @@ gaps:
     status: resolved
   - skill: build-agent
     question: Which build agent claims can be checked without a live model?
-    context: The task check covers the refusals and agent.enabled for the provider functions and a host runner. Whether a gateway passes streaming, tools and the cache fields through, adaptive thinking on older Claude models, and a turn's tool grants in a live turn are unverified.
+    context: The task check covers the refusals and agent.enabled for the provider functions and a host runner. Whether a gateway passes streaming, tools and the cache fields through, adaptive thinking on older Claude models, and a turn's tool grants in a live turn are unverified. A run_script program on a Worker is checked in the local Workers runtime alone, never on a deployed Worker.
     status: open
   - skill: integrations
     question: Is the "In test runs" select (config key testBehavior, option log_only) a contract a vendor integration may declare?

@@ -8,8 +8,9 @@ description: >
   limiting maxConcurrentTurns, running turns on the host's own gateway
   or model with agent.runner and streamAgentTurn, granting agent.use and the
   operations the agent's tools check, or explaining why the agent's prompt
-  line is missing from the editor, why the agent option is refused, or why a
-  tool call is refused. Also use for requests such as "add AI to the workflow
+  line is missing from the editor, why the agent option is refused, why a
+  tool call or a run_script builder function is refused, or what the
+  run_script calls in a built-in turn's logs are. Also use for requests such as "add AI to the workflow
   editor with our Anthropic key", "send the workflow agent through our LLM
   gateway" or "the agent chat does not appear in the editor". For an external
   MCP client use wfgraph-core/mcp; for roles and custom grants in general use
@@ -33,6 +34,7 @@ sources:
   - alandotcom/wfgraph:packages/core/src/backend/agent/providers/openrouter.ts
   - alandotcom/wfgraph:packages/core/src/backend/agent/providers/openai-compatible.ts
   - alandotcom/wfgraph:packages/core/src/backend/agent/runner.ts
+  - alandotcom/wfgraph:packages/core/src/backend/agent/tool-permissions.ts
   - alandotcom/wfgraph:packages/agent/src/tools/test-run-behavior.ts
 ---
 
@@ -84,18 +86,25 @@ keeps the thread in its own storage.
    and its tool calls draw on the canvas.
 4. **Or run turns yourself.** `agent: { runner }` takes a
    `WfGraphAgentRunner` whose `run` receives a `WfGraphAgentTurn` and answers
-   an Effect `Stream` of the parts the conversation renders.
-   `streamAgentTurn(turn, model)` runs the built-in loop on a `LanguageModel` layer the host builds,
-   which covers any gateway the provider table does not. `maxConcurrentTurns`
+   an Effect `Stream` of the parts the conversation renders. The turn carries
+   the authoring tools the MCP endpoint serves, as `toolkit`, and a `prompt`
+   under the system prompt written for them. `streamAgentTurn(turn, model)`
+   runs the built-in agent's turn loop over that `toolkit` on a
+   `LanguageModel` layer the host builds, which covers any gateway the
+   provider table does not. `maxConcurrentTurns`
    is the one field beside `runner`. Result: the turn's log record names the
    runner's `provider` and `model`.
 5. **Grant the turn's tools.** `agent.chat` needs `agent.use`. Each tool the
    model calls also checks what the MCP endpoint checks: `workflow.getById`
-   for every tool, `workflow.update` for a write, `integration.getAll` for
-   `list_integrations`, and the run tools' own operations. A missing grant
-   answers the model a refusal rather than failing the turn. Result:
-   `WfGraphRoles.editor` reaches every tool, and under a policy granting
-   `agent.use` alone every tool call in a turn is refused.
+   for every tool that reads the workflow, `workflow.update` for a write,
+   `integration.getAll` for `list_integrations`, and the run tools' own
+   operations. In a built-in turn each builder function a `run_script`
+   program calls checks what its counterpart tool checks, and
+   `integrations()` checks `integration.getAll`. A missing grant answers the
+   model a refusal, or throws inside the program, and the turn goes on.
+   Result: `WfGraphRoles.editor` reaches every tool and function, and under a
+   policy granting `agent.use` alone every call that reads or changes the
+   workflow is refused.
 6. **Size the turn limit.** `maxConcurrentTurns`, an option of every provider
    function and of the runner form, caps how many turns one process streams
    at once, across every person using the editor. It defaults to 4. A value
@@ -105,6 +114,17 @@ keeps the thread in its own storage.
    A turn past the limit is refused with a message asking the person to wait.
 
 ## Core Patterns
+
+### What a built-in turn calls
+
+A turn of the built-in agent offers the model `run_script` and the run tools
+`list_runs`, `read_run`, `start_test_run` and `list_field_options`, so those
+are the tool names its tool calls carry. In `run_script` the model writes a
+short JavaScript program against a workflow builder, and the server runs it in
+an interpreter under a memory limit and a time limit. A program that throws or
+reaches a limit changes nothing. On `wfWorker` the provider entry needs no
+extra configuration, and it adds a 623 KiB WebAssembly module and about
+110 KiB of JavaScript to the Worker's upload.
 
 ### What a turn costs and logs
 
@@ -121,10 +141,8 @@ sets `store: false`, so the provider keeps no copy of the turn.
 `reasoningEffort` defaults to `medium` for `wfOpenAi` and `high` for
 `wfAnthropic`, and is sent by `wfOpenRouter` and `wfOpenAiCompatible` only when set. OpenAI takes
 `none`, `low`, `medium`, `high`, `xhigh` and `max`; `minimal` is refused by the
-type and by every GPT-6 model. Anthropic takes `low` to `max`. Lowering the
-Anthropic effort below `high` makes the agent skip the validation and
-reference reads its rules ask for; the eval suite measured `claude-sonnet-5-5`
-at `high`.
+type and by every GPT-6 model. Anthropic takes `low` to `max`. The eval suite
+measured `claude-sonnet-5-5` at `high`.
 
 ### A runner's stream
 
@@ -150,8 +168,9 @@ builds its own prompt from `messages` names them itself.
 action handler it reaches with `runMode: "test"`. In the editor it refuses
 once the turn has edited the draft, because the editor saves those edits only
 when the turn ends. The agent answers what a test run does at a step from the
-`testRun` sentence `read_workflow` gives each action step. For a host action
-that sentence says the handler decides, so the agent cannot promise that a
+`testRun` sentence each action step carries, which a built-in turn reads from
+the builder's `workflow()` and a runner's turn from `read_workflow`. For a host
+action that sentence says the handler decides, so the agent cannot promise that a
 Draft run sends nothing; the `runMode` check is wfgraph-core/host-actions.
 
 ## Common Mistakes
