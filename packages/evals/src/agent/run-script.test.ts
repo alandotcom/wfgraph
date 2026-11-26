@@ -503,4 +503,69 @@ describe("run_script", () => {
       },
     });
   });
+
+  it.each([
+    [
+      "awaits one call",
+      [
+        "const { steps } = await workflow();",
+        "steps.forEach(async (each) => {",
+        '  await update(each, { description: "Checked" });',
+        "});",
+        'return "done";',
+      ],
+      "Line 3: update()",
+    ],
+    [
+      "reads, then edits",
+      [
+        "const { steps } = await workflow();",
+        "steps.forEach(async (each) => {",
+        "  const found = await step(each.id);",
+        '  await update(found, { description: "Checked" });',
+        "});",
+        'return "done";',
+      ],
+      "Line 3: step()",
+    ],
+  ])(
+    "fails a script that returns while a forEach callback that %s is still running, and keeps nothing",
+    async (_name, lines, call) => {
+      const session = await scriptSession(configuredApplicantDocument);
+      const before = await session.latest();
+
+      const outcome = await session.run(lines.join("\n"));
+
+      expect(outcome).toMatchObject({
+        _tag: "Failure",
+        failure: {
+          reason: `${call} was still running when the script returned. Await every builder call before the script ends, and use for...of in place of forEach with an async function. Nothing the script did was kept: the workflow is as it was before this script ran.`,
+        },
+      });
+      expect(await session.latest()).toEqual(before);
+    }
+  );
+
+  it("keeps the edits of async callbacks the script awaits with Promise.all", async () => {
+    const session = await scriptSession(configuredApplicantDocument);
+
+    const outcome = await session.run(`
+      const { steps } = await workflow();
+      await Promise.all(steps.map(async (each) => {
+        await update(each, { description: "Checked" });
+      }));
+      return "done";
+    `);
+
+    expect(outcome).toMatchObject({
+      _tag: "Success",
+      success: { changedGraph: true, result: "done" },
+    });
+    const { document } = await session.latest();
+    expect(
+      document.nodes
+        .filter((node) => node.data.type !== "lifecycle")
+        .map((node) => node.data.description)
+    ).toEqual(["Checked", "Checked"]);
+  });
 });

@@ -15,12 +15,17 @@
  * Every other builder function answers a promise the prelude tracks, so a
  * missing `await` fails inside the script rather than passing a promise on as
  * if it were the answer. The tracked value records whether `then`, `catch` or
- * `finally` was called on it, which `await` and `Promise.all` do. Reading any
- * other property from it, converting it to text or a number, or passing it to
- * a builder function throws an `Error` saying to write `await`, and so does
- * `finish` when the script returns while a call was never awaited. `finish`
- * hands the returned value back as JSON text, so every executor answers the
- * host the same string.
+ * `finally` was called on it, which `await` and `Promise.all` do, and the
+ * prelude records when the call's promise settles. Reading any other property
+ * from the tracked value, converting it to text or a number, or passing it to
+ * a builder function throws an `Error` saying to write `await`. When the
+ * script returns, `finish` throws the same `Error` for a call that was never
+ * awaited, and then one saying the script returned too early for a call that
+ * has not settled, such as an `await` inside an async callback that `forEach`
+ * started and nothing awaited. A host answers a call only after the script
+ * has yielded to it, so a call still in flight when the script returns has
+ * not settled when `finish` runs. `finish` hands the returned value back as
+ * JSON text, so every executor answers the host the same string.
  */
 
 import { MAX_SCRIPT_JSON_DEPTH } from "#src/script/executor";
@@ -53,6 +58,11 @@ export function builderPrelude(input: {
   function unawaited(call) {
     const error = call.site;
     error.message = call.name + "() returns a promise, and the script used it without await. Write await before the call: await " + call.name + "(...).";
+    return error;
+  }
+  function unfinished(call) {
+    const error = call.site;
+    error.message = call.name + "() was still running when the script returned. Await every builder call before the script ends, and use for...of in place of forEach with an async function.";
     return error;
   }
   function encode(value, depth) {
@@ -96,11 +106,17 @@ export function builderPrelude(input: {
   }
   function call(name, args, shape) {
     const encoded = args.map((arg) => (arg === undefined ? null : encode(arg, 1)));
-    const record = { name, observed: false, site: new Error() };
+    const record = { name, observed: false, settled: false, site: new Error() };
     calls.push(record);
     const answer = then.call(host[name](...encoded), shape);
-    // A rejection the script never awaits is reported by finish instead.
-    then.call(answer, undefined, () => {});
+    // Registered before any handler the script adds, so the call is marked
+    // settled before the script sees its answer. Handling the rejection here
+    // also keeps one the script never awaits from being reported as
+    // unhandled; finish reports it instead.
+    const settle = () => {
+      record.settled = true;
+    };
+    then.call(answer, settle, settle);
     return track(record, answer);
   }
   function reference(marker, describes) {
@@ -177,6 +193,8 @@ export function builderPrelude(input: {
     value: (value) => {
       const missed = calls.find((each) => !each.observed);
       if (missed !== undefined) throw unawaited(missed);
+      const running = calls.find((each) => !each.settled);
+      if (running !== undefined) throw unfinished(running);
       return value === undefined ? undefined : stringify(value);
     },
   });
