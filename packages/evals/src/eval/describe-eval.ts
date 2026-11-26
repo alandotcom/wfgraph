@@ -47,18 +47,21 @@ export function describeFailingScores(
   scores: readonly JudgeScore[],
   events: readonly TranscriptEvent[]
 ): string | undefined {
-  const failing = scores.filter((score) => score.gating && score.score < 1);
+  const failing = scores.flatMap((score) =>
+    score.gating && "score" in score && score.score < 1 ? [score] : []
+  );
   if (failing.length === 0) {
     return undefined;
   }
   const judges = failing.map(
     (score) => `${score.judge} [${score.score.toFixed(2)}]: ${score.rationale}`
   );
+  const applicable = scores.filter((score) => score.gating && "score" in score);
   const reply = events.findLast(
     (event) => event.type === "message" && event.role === "assistant"
   );
   return [
-    `${failing.length} of ${scores.filter((score) => score.gating).length} gating judges scored below 1.`,
+    `${failing.length} of ${applicable.length} gating judges scored below 1.`,
     ...judges,
     `Final reply: ${reply?.type === "message" ? reply.content : "(none)"}`,
   ].join("\n\n");

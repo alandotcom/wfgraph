@@ -1,9 +1,14 @@
-import { makeBuiltInAgentRunner } from "@wfgraph/core/backend/agent/chat";
+import {
+  makeBuiltInAgentRunner,
+  makeToolsetAgentRunner,
+} from "@wfgraph/core/backend/agent/chat";
 import {
   createWorkflowAgentHarness,
   evalProviderKeyIsSet,
   readEvalModelSettings,
+  readEvalToolset,
 } from "#src/agent/harness";
+import { scriptToolset } from "#src/agent/script-toolset";
 import {
   CompletionOutcomeJudge,
   EditSafetyJudge,
@@ -24,10 +29,18 @@ import {
 } from "#src/agent/scenarios";
 import { describeEval } from "#src/eval/describe-eval";
 
-const workflowAgentHarness = createWorkflowAgentHarness((input) =>
-  makeBuiltInAgentRunner(readEvalModelSettings(input.model))
-);
+// `WFGRAPH_EVAL_TOOLSET=script` runs the same scenarios on the experimental
+// run_script toolset and its own system prompt; unset, today's tools run.
+const toolset = readEvalToolset();
+const workflowAgentHarness = createWorkflowAgentHarness((input) => {
+  const settings = readEvalModelSettings(input.model);
+  return toolset === "script"
+    ? makeToolsetAgentRunner(settings, scriptToolset(input))
+    : makeBuiltInAgentRunner(settings);
+}, toolset);
 
+// In script mode EvidenceUseJudge and RecoveryJudge record themselves as not
+// applicable, and ValidationJudge reads the validation run_script answered.
 const deterministicJudges = [
   CompletionOutcomeJudge,
   GroundedGraphJudge,

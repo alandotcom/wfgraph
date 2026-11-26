@@ -271,7 +271,14 @@ export type AgentEvalCompletionFacts = JsonNormalized<CompletionFacts>;
 export type AgentEvalTrajectory = JsonNormalized<AgentTrajectory>;
 export type AgentEvalTraceSummary = JsonNormalized<AgentTraceSummary, null>;
 
+/**
+ * The tools a run offers the model: today's authoring tools, or the
+ * experimental `run_script` toolset, chosen by `WFGRAPH_EVAL_TOOLSET`.
+ */
+export type EvalToolset = "tools" | "script";
+
 export type AgentEvalOutput = {
+  toolset: EvalToolset;
   finalDocument: AgentEvalEvidenceDocument;
   finalText: string;
   errors: string[];

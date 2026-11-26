@@ -10,8 +10,7 @@
  * caller holds the draft the write tool just changed.
  */
 
-import type { Response, Toolkit } from "effect/ai";
-import type { agentToolkit } from "@wfgraph/agent/toolkit";
+import type { Response, Tool } from "effect/ai";
 import type { AgentStreamPart } from "@wfgraph/shared/rpc/agent-stream";
 import { readJsonObject } from "@wfgraph/shared/types/json";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
@@ -43,10 +42,12 @@ export function summarizeToolResult(input: {
 
 /**
  * One response part as one wire part, or nothing when the panel has no use
- * for it.
+ * for it. The part's tools are left open, because the mapping reads only a
+ * part's kind, its tool name and its encoded result, whichever toolkit the
+ * turn ran on.
  */
 type AgentStreamPartIn = Response.StreamPart<
-  Toolkit.Tools<typeof agentToolkit>,
+  Record<string, Tool.Any>,
   "opaque"
 >;
 

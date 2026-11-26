@@ -53,12 +53,21 @@ export function formatEvalCase(reported: ReportedCase): string[] {
 
   if (record.usage) {
     const { usage } = record;
+    const toolset = usage.metadata.toolset;
+    const measured =
+      typeof toolset === "string" && toolset !== "tools"
+        ? ` (${toolset} toolset)`
+        : "";
     lines.push(
-      `  ${usage.provider}/${usage.model}: ${usage.totalTokens} tokens (${usage.inputTokens} in, ${usage.outputTokens} out, ${usage.reasoningTokens} reasoning), ${usage.toolCalls} tool calls`
+      `  ${usage.provider}/${usage.model}${measured}: ${usage.totalTokens} tokens (${usage.inputTokens} in, ${usage.outputTokens} out, ${usage.reasoningTokens} reasoning), ${usage.toolCalls} tool calls`
     );
   }
   for (const score of record.scores) {
     const label = score.gating ? score.judge : `${score.judge} (advisory)`;
+    if (!("score" in score)) {
+      lines.push(`  ${styleText("dim", " n/a")} ${label}`);
+      continue;
+    }
     const value = score.score.toFixed(2);
     lines.push(
       `  ${score.score < 1 ? styleText("yellow", value) : value} ${label}`

@@ -30,10 +30,15 @@ import {
 } from "#src/agent/evidence";
 import { collectAgentEvalResult } from "#src/agent/result";
 import { buildAgentTrajectory } from "#src/agent/trajectory";
-import type { AgentEvalInput, AgentEvalOutput } from "#src/agent/types";
+import type {
+  AgentEvalInput,
+  AgentEvalOutput,
+  EvalToolset,
+} from "#src/agent/types";
 import type { Harness } from "#src/eval/types";
 
 const AGENT_PROVIDER_ENV = "WFGRAPH_EVAL_AGENT_PROVIDER";
+const TOOLSET_ENV = "WFGRAPH_EVAL_TOOLSET";
 const AGENT_MODEL_ENV = "WFGRAPH_EVAL_AGENT_MODEL";
 const REASONING_EFFORT_ENV = "WFGRAPH_EVAL_REASONING_EFFORT";
 
@@ -64,6 +69,26 @@ export function readEvalProvider(): EvalProvider {
     );
   }
   return provider;
+}
+
+const EVAL_TOOLSETS: readonly EvalToolset[] = ["tools", "script"];
+
+/**
+ * The toolset this run measures, `tools` when the variable is unset, refusing
+ * an unknown one for the reason `readReasoningEffort` gives.
+ */
+export function readEvalToolset(): EvalToolset {
+  const requested = process.env[TOOLSET_ENV]?.trim();
+  if (!requested) {
+    return "tools";
+  }
+  const toolset = EVAL_TOOLSETS.find((known) => known === requested);
+  if (!toolset) {
+    throw new Error(
+      `${TOOLSET_ENV} is "${requested}". Use one of ${EVAL_TOOLSETS.join(", ")}.`
+    );
+  }
+  return toolset;
 }
 
 /** Whether the measured provider's API key is set, which a suite skips without. */
@@ -180,12 +205,20 @@ export function collectAgentTurn(
 
 export type AgentEvalRunner = (input: AgentEvalInput) => AgentRunner;
 
-/** Builds the eval harness around the runner under assessment. */
+/**
+ * Builds the eval harness around the runner under assessment. `toolset` names
+ * the tools that runner offers, which the output, the usage and the harness
+ * name all carry so a report says which toolset a run measured.
+ */
 export function createWorkflowAgentHarness(
-  resolveRunner: AgentEvalRunner
+  resolveRunner: AgentEvalRunner,
+  toolset: EvalToolset = "tools"
 ): Harness<AgentEvalInput, AgentEvalOutput> {
   return {
-    name: "workflow-build-agent",
+    name:
+      toolset === "tools"
+        ? "workflow-build-agent"
+        : `workflow-build-agent (${toolset} toolset)`,
     run: async (input, { setArtifact, signal }) => {
       const runner = resolveRunner(input);
       const trace: AgentTraceEvent[] = [];
@@ -247,6 +280,7 @@ export function createWorkflowAgentHarness(
         "Agent eval trace summary"
       );
       const output: AgentEvalOutput = {
+        toolset,
         finalDocument,
         finalText: result.finalText,
         errors: result.errors,
@@ -283,6 +317,7 @@ export function createWorkflowAgentHarness(
           totalTokens: traceSummary.totalTokens,
           toolCalls: traceSummary.toolCalls,
           metadata: {
+            toolset,
             modelCalls: traceSummary.modelCalls,
             refusals: traceSummary.refusals,
             graphRevisions: traceSummary.graphRevisions,
