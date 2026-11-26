@@ -884,6 +884,60 @@ sources, apart from the source checks each later batch records.
   `packages/core/src/backend/agent/quickjs-sandbox-workerd.test.ts`. Discovery
   and a fresh consumer session are unverified, as for every earlier batch.
 
+### The executor option (packages at 4.2.0, branch feat/agent-script-executor, base 2ec22c23, head 194917b0)
+
+- The port a `run_script` program runs through is `ScriptExecutor` in
+  `packages/agent/src/script/executor.ts`, declared with the shape of
+  Cloudflare Code Mode's `Executor` interface: `execute(code, providers)`
+  answering `{ result, error?, logs? }`. It replaces the `ScriptSandbox` port,
+  and the QuickJS implementation is now
+  `packages/core/src/backend/agent/quickjs-executor.ts`, with
+  `quickjs-executor-node.ts` and `quickjs-executor-workerd.ts` for the two
+  runtimes. The test files the earlier entry names as
+  `quickjs-sandbox-workerd.test.ts` are now `quickjs-executor-workerd.test.ts`
+  and `quickjs-executor.test.ts`.
+- `wfOpenAi`, `wfAnthropic`, `wfOpenRouter` and `wfOpenAiCompatible` each take
+  an optional `executor` (`AgentScriptOptions` in
+  `packages/core/src/backend/agent/config.ts`). A host can pass
+  `new DynamicWorkerExecutor({ loader: env.LOADER })` from
+  `@cloudflare/codemode`, and the programs then run there under that
+  executor's time and memory limits. Without the option the provider entry's
+  QuickJS executor runs them as before. `run_script` itself still limits the
+  builder calls a program makes and the size and depth of their arguments.
+- The script language became asynchronous to fit the interface: every builder
+  function answers a promise the program awaits, and `ref` stays synchronous
+  because the prelude makes references itself. The later fixes fail a program
+  that uses a call without awaiting it, returns while a call is still running,
+  or calls the builder after it returned, and bound the value a program
+  returns. The script language is written for the model and taught by the
+  script system prompt, so no skill describes it.
+- build-agent: "What a built-in turn calls" now says programs run in a QuickJS
+  interpreter by default, and that a provider function's `executor` option
+  takes any object with Code Mode's `Executor` shape, such as
+  `DynamicWorkerExecutor`, whose time and memory limits then apply. The
+  frontmatter, the provider table and the procedure are unchanged.
+- Decision: the import path of `DynamicWorkerExecutor`, its Worker Loader
+  binding and the full example stay in `docs/embedding.md` ("The build
+  agent"), which the skill already tells a reader to copy from.
+  `@cloudflare/codemode` is a devDependency of `@wfgraph/core` that only
+  core's tests import, and `scripts/plugins/worker-bundle.test.ts` refuses it
+  in every entry's bundle.
+- No change: mcp, because the MCP endpoint and a host runner run no scripts;
+  cloudflare-worker, because `executor` is a provider-function option and no
+  `wfWorker` option changes; wfgraph-core, auth, host-actions, observability
+  and wfgraph-plugins, which were reopened only by the `docs/embedding.md`
+  change.
+- Checks: `packages/core/src/backend/agent/providers/provider-functions.test.ts`
+  asserts that each provider function runs scripts on the host's executor and
+  on QuickJS when it passes none.
+  `packages/core/src/backend/agent/dynamic-worker-executor-workerd.test.ts`
+  runs the real `run_script` handler on `DynamicWorkerExecutor` in the local
+  Workers runtime (16 tests), and
+  `packages/core/src/backend/agent/quickjs-executor-workerd.test.ts` runs the
+  QuickJS executor there. `packages/evals/src/skills/build-agent/agent-config.test.ts`
+  still passes. Discovery and a fresh consumer session are unverified, and no
+  program has run on a deployed Worker.
+
 ### Remaining work
 
 1. Add discovery prompts for every skill, and executable task checks for

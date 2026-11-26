@@ -961,6 +961,7 @@ skills:
       - WfGraphAgentTurn.selectedNodes, the steps attached to the newest message, each with its stepNumber
       - the testRun sentence each action step carries, read through the builder's workflow() in a built-in turn and read_workflow in a runner's turn
       - run_script and the four run tools a built-in turn offers, and the interpreter's limits
+      - the executor option on each provider function, any object with Cloudflare Code Mode's Executor shape, such as DynamicWorkerExecutor, which then owns each program's time and memory limits, with an in-process QuickJS interpreter as the default
       - streamAgentTurn, and the authoring toolkit and prompt a runner's turn carries
       - agent.use, the per-tool grants a turn checks, and the grants each run_script builder function checks
       - the Worker upload a provider entry adds, with no extra configuration
@@ -969,6 +970,7 @@ skills:
     tasks:
       - Turn on the editor's build agent against a chosen provider or gateway, or run its turns on the host's own model, and size its turn limit and grants.
       - Choose wfOpenAiCompatible for a gateway that serves Chat Completions alone.
+      - Run the built-in agent's run_script programs on the host's own executor, such as DynamicWorkerExecutor on Cloudflare.
       - Explain a missing prompt line, a refusal of the agent option, or a refused tool call.
     failure_modes:
       - mistake: Anthropic or OpenRouter with no model
@@ -1104,7 +1106,7 @@ gaps:
     status: resolved
   - skill: build-agent
     question: Which build agent claims can be checked without a live model?
-    context: The task check covers the refusals and agent.enabled for the provider functions and a host runner. Whether a gateway passes streaming, tools and the cache fields through, adaptive thinking on older Claude models, and a turn's tool grants in a live turn are unverified. A run_script program on a Worker is checked in the local Workers runtime alone, never on a deployed Worker.
+    context: The task check covers the refusals and agent.enabled for the provider functions and a host runner. Whether a gateway passes streaming, tools and the cache fields through, adaptive thinking on older Claude models, and a turn's tool grants in a live turn are unverified. A run_script program on a Worker is checked in the local Workers runtime alone, never on a deployed Worker. The same holds for a program on DynamicWorkerExecutor, which runs only in the local Workers runtime through wrangler's unstable_startWorker with a Worker Loader binding.
     status: open
   - skill: integrations
     question: Is the "In test runs" select (config key testBehavior, option log_only) a contract a vendor integration may declare?
