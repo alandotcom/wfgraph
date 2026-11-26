@@ -177,7 +177,10 @@ function resolveStep(input: {
       ? { ok: true, value: node }
       : {
           ok: false,
-          reason: `${where}: no step has that number. The steps are numbered 1 to ${numbers.size}.`,
+          reason:
+            numbers.size === 0
+              ? `${where}: the workflow has no numbered steps yet.`
+              : `${where}: no step has that number. The steps are numbered 1 to ${numbers.size}.`,
         };
   }
   if (typeof value === "string") {
