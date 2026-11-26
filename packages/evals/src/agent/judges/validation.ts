@@ -1,4 +1,5 @@
 import { isEqual } from "es-toolkit/predicate";
+import { scriptCallChangedGraph } from "@wfgraph/agent/script/run-script";
 import { isJsonObject, type JsonValue } from "@wfgraph/shared/types/json";
 import type { DeterministicAssessment } from "#src/agent/assessment";
 import type { CompletionFacts } from "#src/agent/completion-facts";
@@ -99,15 +100,11 @@ export function assessScriptValidation(input: {
   readonly facts: CompletionFacts;
   readonly trajectory: AgentTrajectory;
 }): DeterministicAssessment {
-  const lastChange = input.trajectory.calls.findLast((call) => {
-    const result = call.result;
-    return (
-      call.name === "run_script" &&
-      result?.failed === false &&
-      isJsonObject(result.result) &&
-      result.result.changedGraph === true
-    );
-  });
+  const lastChange = input.trajectory.calls.findLast(
+    (call) =>
+      call.result?.failed === false &&
+      scriptCallChangedGraph({ name: call.name, result: call.result.result })
+  );
   if (lastChange === undefined) {
     return {
       score: 1,
