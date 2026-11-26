@@ -1,9 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { AgentTraceEvent } from "@wfgraph/core/backend/agent/trace";
 import type { JsonObject } from "@wfgraph/shared/types/json";
+import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 import type { CompletionFacts } from "#src/agent/completion-facts";
 import { buildAgentTrajectory } from "#src/agent/trajectory";
-import { assessValidation } from "#src/agent/judges/validation";
+import {
+  assessScriptValidation,
+  assessValidation,
+} from "#src/agent/judges/validation";
 
 const facts: CompletionFacts = {
   graphStatus: "blocked",
@@ -288,5 +292,141 @@ describe("assessValidation", () => {
         ]),
       })
     ).toMatchObject({ score: 1 });
+  });
+});
+
+/**
+ * One run_script call and its answer. A script that changed the graph stores
+ * a revision and answers the validation of the graph it left.
+ */
+function scriptRun(
+  id: string,
+  step: number,
+  answer: JsonObject,
+  revisionNumber?: number
+): AgentTraceEvent[] {
+  return [
+    {
+      type: "tool-call",
+      step,
+      id,
+      name: "run_script",
+      input: { source: "return 1;" },
+    },
+    omitUndefined({
+      type: "tool-result" as const,
+      step,
+      id,
+      name: "run_script",
+      result: answer,
+      failed: false,
+      graphRevision: revisionNumber,
+    }),
+    ...(revisionNumber === undefined
+      ? []
+      : [
+          {
+            type: "graph-revision" as const,
+            step,
+            toolCallId: id,
+            revision: revisionNumber,
+            document: { nodes: [], edges: [] },
+          },
+        ]),
+  ];
+}
+
+describe("assessScriptValidation", () => {
+  it("owes no validation when no script changed the graph", () => {
+    expect(
+      assessScriptValidation({
+        facts,
+        trajectory: buildAgentTrajectory(
+          scriptRun("read", 1, { summary: "Nothing.", changedGraph: false })
+        ),
+      })
+    ).toMatchObject({ score: 1 });
+  });
+
+  it("accepts the validation the last script that changed the graph answered", () => {
+    expect(
+      assessScriptValidation({
+        facts,
+        trajectory: buildAgentTrajectory([
+          ...scriptRun(
+            "first",
+            1,
+            {
+              summary: "Added a step.",
+              changedGraph: true,
+              validation: { ...matchingValidationResult(), warnings: [] },
+            },
+            1
+          ),
+          ...scriptRun(
+            "second",
+            2,
+            {
+              summary: "Changed a step.",
+              changedGraph: true,
+              validation: matchingValidationResult(),
+            },
+            2
+          ),
+          ...scriptRun("read", 3, { summary: "Nothing.", changedGraph: false }),
+        ]),
+      })
+    ).toMatchObject({ score: 1 });
+  });
+
+  it("rejects a last change whose validation disagrees with the completed draft", () => {
+    expect(
+      assessScriptValidation({
+        facts,
+        trajectory: buildAgentTrajectory([
+          ...scriptRun(
+            "first",
+            1,
+            {
+              summary: "Added a step.",
+              changedGraph: true,
+              validation: matchingValidationResult(),
+            },
+            1
+          ),
+          ...scriptRun(
+            "second",
+            2,
+            {
+              summary: "Changed a step.",
+              changedGraph: true,
+              validation: {
+                ...matchingValidationResult(),
+                publishBlockers: [],
+              },
+            },
+            2
+          ),
+        ]),
+      })
+    ).toEqual({
+      score: 0,
+      rationale:
+        "run_script validation publishBlockers do not match completion facts.",
+    });
+  });
+
+  it("rejects a change that answered no validation", () => {
+    expect(
+      assessScriptValidation({
+        facts,
+        trajectory: buildAgentTrajectory(
+          scriptRun("write", 1, { summary: "Added.", changedGraph: true }, 1)
+        ),
+      })
+    ).toEqual({
+      score: 0,
+      rationale: "run_script validation returned an invalid result.",
+    });
   });
 });
