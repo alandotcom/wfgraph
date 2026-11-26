@@ -617,4 +617,23 @@ describe("run_script", () => {
     });
     expect((await session.latest()).revision).toBe(0);
   });
+
+  it("fails a script whose returned value is megabytes of JSON, without the host reading it", async () => {
+    const session = await scriptSession(emptyDocument);
+    const started = Date.now();
+
+    const outcome = await session.run(
+      "return Array(2000).fill(Array(1000).fill({}));"
+    );
+
+    expect(outcome).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        reason: expect.stringMatching(
+          /^The script returned \d+ characters, more than the 1000000 this interpreter hands back\./u
+        ),
+      },
+    });
+    expect(Date.now() - started).toBeLessThan(3_000);
+  });
 });

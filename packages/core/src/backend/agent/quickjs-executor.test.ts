@@ -474,4 +474,20 @@ return messages;`,
     });
     expect(calls).toBe(0);
   });
+
+  it.each([
+    ["text", 'return "x".repeat(1_000_001);'],
+    ["a value", "return Array(200_000).fill([1, 2]);"],
+  ])(
+    "refuses to hand back %s longer than a million characters",
+    async (_name, source) => {
+      const outcome = await runScript({ source });
+      expect(outcome).toEqual({
+        result: undefined,
+        error: expect.stringMatching(
+          /^The script returned \d+ characters, more than the 1000000 this interpreter hands back\. Return fewer fields, or filter the list in the script\.$/u
+        ),
+      });
+    }
+  );
 });

@@ -232,6 +232,18 @@ function isNativeStackOverflow(error: unknown): boolean {
 const STACK_OVERFLOW =
   "RangeError: The script nested its calls or values too deeply for the interpreter's stack. Replace deep recursion with a loop, and keep values flatter.";
 
+/**
+ * The most characters of returned text, or of a returned value as JSON, a
+ * run hands back to the host, so one run cannot copy tens of megabytes out
+ * of the interpreter.
+ */
+const MAX_RESULT_TEXT_CHARS = 1_000_000;
+
+/** The sentence a run whose returned text is past `MAX_RESULT_TEXT_CHARS` answers. */
+function resultTooLong(length: number): string {
+  return `The script returned ${length} characters, more than the ${MAX_RESULT_TEXT_CHARS} this interpreter hands back. Return fewer fields, or filter the list in the script.`;
+}
+
 /** The sentence a run whose code waits on a promise nothing can settle answers. */
 const NEVER_SETTLES =
   "The script waited on a promise that nothing settles, so it was stopped. Await only builder calls, and promises the script resolves itself.";
@@ -546,10 +558,17 @@ async function run(input: {
     if (value.isUndefined) {
       return { result: undefined };
     }
+    // Each length is read from the handle, so text past the limit is never
+    // copied out of the interpreter.
     if (vm.typeof(value) === "string") {
-      return { result: value.toString() };
+      return value.length > MAX_RESULT_TEXT_CHARS
+        ? failed(resultTooLong(value.length))
+        : { result: value.toString() };
     }
     const text = hold(vm.callFunction(stringify, vm.undefined, value));
+    if (!text.isUndefined && text.length > MAX_RESULT_TEXT_CHARS) {
+      return failed(resultTooLong(text.length));
+    }
     const json = text.isUndefined ? undefined : text.toString();
     if (json !== undefined && nestsDeeperThan(json, MAX_SCRIPT_JSON_DEPTH)) {
       return failed(
