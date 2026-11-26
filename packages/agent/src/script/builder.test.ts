@@ -146,6 +146,9 @@ describe("the script builder's references", () => {
     expect(!answer.ok && answer.message).toContain(
       'cannot read that start Event field. "Wait for withdrawal" is an Event Wait between that step and this one'
     );
+    expect(!answer.ok && answer.message).toContain(
+      "search actions() for a lookup whose output carries that value, add it above the Wait"
+    );
     expect(!answer.ok && answer.message).not.toContain("email");
   });
 

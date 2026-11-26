@@ -30,6 +30,7 @@ import {
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 import type { AgentDocument } from "#src/document";
 import { referencesForNode } from "#src/tools/reference-tools";
+import { testRunBehavior } from "#src/tools/test-run-behavior";
 import {
   codeForEntry,
   configTextAsScript,
@@ -125,6 +126,7 @@ export function workflowView(input: {
         id: node.id,
         label: node.data.label,
         action: actionTypeOf(node),
+        testRun: testRunBehavior(node, catalog),
         description: node.data.description,
         enabled: node.data.enabled === false ? false : undefined,
         group: node.parentId,
