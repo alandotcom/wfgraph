@@ -176,6 +176,84 @@ describe("nodeScriptSandbox", () => {
     ).resolves.toEqual({ status: "limit", limit: "memory" });
   });
 
+  it("refuses a host call whose arguments nest more than 64 levels, without calling the host", async () => {
+    let calls = 0;
+    const outcome = await runScript({
+      source: `const nested = (depth) => { let v = "leaf"; for (let i = 0; i < depth; i++) v = [v]; return v; };
+f(nested(64));
+try { f(nested(1000)); } catch (error) { return error.message; }
+return "not refused";`,
+      hostFunctions: {
+        f: () => {
+          calls += 1;
+          return { ok: true, value: null };
+        },
+      },
+    });
+
+    expect(outcome).toEqual({
+      status: "returned",
+      value:
+        "The arguments of this call nest more than 64 levels deep. Pass flatter values.",
+    });
+    expect(calls).toBe(1);
+  });
+
+  it("ends a script whose returned value nests more than 64 levels as thrown", async () => {
+    const nested = (depth: number) =>
+      `let v = "leaf"; for (let i = 0; i < ${depth}; i++) v = [v]; return v;`;
+
+    await expect(runScript({ source: nested(64) })).resolves.toMatchObject({
+      status: "returned",
+    });
+    await expect(runScript({ source: nested(1000) })).resolves.toEqual({
+      status: "threw",
+      name: "Error",
+      message:
+        "The script returned a value nested more than 64 levels deep. Return a flatter value.",
+    });
+  });
+
+  // QuickJS recursion inside the interpreter runs out of V8's native stack
+  // before QuickJS's own guard trips, and V8 raises a RangeError out of the
+  // WebAssembly call rather than a JSException. Where the stack runs out
+  // depends on how deep the test runner's own stack already is: the host
+  // case ends either in the interpreter or in the host callback, whose
+  // refusal the script throws, and both say the code nests too deeply.
+  it.each([
+    [
+      "serializes a value nested 50,000 levels",
+      "let v = []; for (let i = 0; i < 50000; i++) v = [v]; return JSON.stringify(v).length;",
+    ],
+    [
+      "returns a value nested 50,000 levels",
+      "let v = []; for (let i = 0; i < 50000; i++) v = [v]; return v;",
+    ],
+    [
+      "recurses 100,000 calls deep",
+      "function down(n) { return n === 0 ? 0 : 1 + down(n - 1); }\nreturn down(100000);",
+    ],
+    [
+      "calls the host from 100,000 calls deep",
+      "function down(n) { ping(); return n === 0 ? 0 : 1 + down(n - 1); }\nreturn down(100000);",
+    ],
+  ])(
+    "ends a script that %s as thrown, without dying",
+    async (_name, source) => {
+      await expect(
+        runScript({
+          source,
+          hostFunctions: { ping: () => ({ ok: true, value: null }) },
+          maxInterruptChecks: Number.MAX_SAFE_INTEGER,
+          timeoutMs: 60_000,
+        })
+      ).resolves.toMatchObject({
+        status: "threw",
+        message: expect.stringContaining("too deeply"),
+      });
+    }
+  );
+
   it("dies when a host function throws instead of answering", async () => {
     const exit = await Effect.runPromiseExit(
       sandboxRun({

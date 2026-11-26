@@ -324,6 +324,34 @@ describe("run_script", () => {
     });
   });
 
+  it("answers a reason for a value nested a thousand levels deep, and keeps nothing", async () => {
+    const session = await scriptSession(emptyDocument);
+    const deep = "let v = []; for (let i = 0; i < 1000; i++) v = [v];";
+
+    const returned = await session.run(
+      `setStart({ events: ["applicant.created"] }); ${deep} return v;`
+    );
+    const passed = await session.run(`${deep} actions(v);`);
+
+    expect(returned).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        reason: expect.stringContaining(
+          "The script returned a value nested more than 64 levels deep."
+        ),
+      },
+    });
+    expect(passed).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        reason: expect.stringContaining(
+          "The arguments of this call nest more than 64 levels deep."
+        ),
+      },
+    });
+    expect((await session.latest()).revision).toBe(0);
+  });
+
   it("cuts the message and name of a thrown error that is too long", async () => {
     const session = await scriptSession(emptyDocument);
 
