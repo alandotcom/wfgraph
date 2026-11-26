@@ -1,13 +1,10 @@
 import { Effect, Layer, Stream } from "effect";
 import { LanguageModel, Response } from "effect/ai";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  makeToolsetAgentRunner,
-  scriptToolset,
-} from "@wfgraph/core/backend/agent/chat";
 import type { EnabledAgentSettings } from "@wfgraph/core/backend/agent/config";
 import {
   createWorkflowAgentHarness,
+  evalAgentRunner,
   readEvalToolset,
 } from "#src/agent/harness";
 import {
@@ -35,11 +32,13 @@ add("slack/send-message", {
 });`;
 
 /**
- * Settings whose model calls run_script once with each source in turn, then
+ * Settings whose model makes each tool call in turn, one per model step, then
  * replies. No provider and no network: the parts are the ones a provider
  * would stream.
  */
-function scriptedSettings(...sources: string[]): EnabledAgentSettings {
+function modelCalling(
+  calls: ReadonlyArray<{ name: string; params: Record<string, unknown> }>
+): EnabledAgentSettings {
   let modelCalls = 0;
   const usage = new Response.Usage({
     inputTokens: { total: 10 },
@@ -57,14 +56,14 @@ function scriptedSettings(...sources: string[]): EnabledAgentSettings {
         LanguageModel.make({
           generateText: () => Effect.succeed([]),
           streamText: () => {
-            const source = sources[modelCalls];
+            const call = calls[modelCalls];
             modelCalls += 1;
-            return source !== undefined
+            return call !== undefined
               ? Stream.fromIterable([
                   part("tool-call", {
                     id: `call-${modelCalls}`,
-                    name: "run_script",
-                    params: { source },
+                    name: call.name,
+                    params: call.params,
                     providerExecuted: false,
                   }),
                   part("finish", { reason: "tool-calls", usage }),
@@ -81,6 +80,13 @@ function scriptedSettings(...sources: string[]): EnabledAgentSettings {
         })
       ),
   };
+}
+
+/** Settings whose model calls run_script once with each source in turn. */
+function scriptedSettings(...sources: string[]): EnabledAgentSettings {
+  return modelCalling(
+    sources.map((source) => ({ name: "run_script", params: { source } }))
+  );
 }
 
 const input: AgentEvalInput = scenario({
@@ -102,7 +108,7 @@ describe("the script toolset in the eval harness", () => {
       BUILD_SCRIPT
     );
     const harness = createWorkflowAgentHarness(
-      () => makeToolsetAgentRunner(settings, scriptToolset(nodeScriptSandbox)),
+      () => evalAgentRunner(settings, "script"),
       "script"
     );
 
@@ -139,7 +145,7 @@ describe("the script toolset in the eval harness", () => {
     const refused = 'add("no/such-action", { label: "Nothing" });';
     const settings = scriptedSettings(refused, refused);
     const harness = createWorkflowAgentHarness(
-      () => makeToolsetAgentRunner(settings, scriptToolset(nodeScriptSandbox)),
+      () => evalAgentRunner(settings, "script"),
       "script"
     );
 
@@ -158,7 +164,7 @@ describe("the script toolset in the eval harness", () => {
   it("fails the validation judge when the last change answered a stale validation", async () => {
     const settings = scriptedSettings(BUILD_SCRIPT);
     const harness = createWorkflowAgentHarness(
-      () => makeToolsetAgentRunner(settings, scriptToolset(nodeScriptSandbox)),
+      () => evalAgentRunner(settings, "script"),
       "script"
     );
     const result = await harness.run(input, {
@@ -181,21 +187,47 @@ describe("the script toolset in the eval harness", () => {
   });
 });
 
+describe("the toolsets evalAgentRunner builds", () => {
+  it("offers the authoring tools when the run names them", async () => {
+    const harness = createWorkflowAgentHarness(
+      () =>
+        evalAgentRunner(
+          modelCalling([{ name: "read_workflow", params: {} }]),
+          "tools"
+        ),
+      "tools"
+    );
+    const result = await harness.run(input, {
+      signal: undefined,
+      setArtifact: () => undefined,
+    });
+
+    expect(harness.name).toBe("workflow-build-agent (tools toolset)");
+    expect(result.output.toolset).toBe("tools");
+    expect(
+      result.output.trajectory.calls.map((call) => ({
+        name: call.name,
+        failed: call.result?.failed,
+      }))
+    ).toEqual([{ name: "read_workflow", failed: false }]);
+  });
+});
+
 describe("readEvalToolset", () => {
   afterEach(() => {
     vi.unstubAllEnvs();
   });
 
-  it("measures today's tools when no toolset is named", () => {
+  it("measures the script toolset the built-in agent runs when no toolset is named", () => {
     vi.stubEnv("WFGRAPH_EVAL_TOOLSET", "");
 
-    expect(readEvalToolset()).toBe("tools");
+    expect(readEvalToolset()).toBe("script");
   });
 
-  it("measures the script toolset when it is named", () => {
-    vi.stubEnv("WFGRAPH_EVAL_TOOLSET", "script");
+  it("measures the authoring tools when they are named", () => {
+    vi.stubEnv("WFGRAPH_EVAL_TOOLSET", "tools");
 
-    expect(readEvalToolset()).toBe("script");
+    expect(readEvalToolset()).toBe("tools");
   });
 
   it("refuses a toolset it does not know", () => {

@@ -1,10 +1,6 @@
 import {
-  authoringToolset,
-  makeToolsetAgentRunner,
-  scriptToolset,
-} from "@wfgraph/core/backend/agent/chat";
-import {
   createWorkflowAgentHarness,
+  evalAgentRunner,
   evalProviderKeyIsSet,
   readEvalModelSettings,
   readEvalToolset,
@@ -29,19 +25,18 @@ import {
 } from "#src/agent/scenarios";
 import { describeEval } from "#src/eval/describe-eval";
 
-// `WFGRAPH_EVAL_TOOLSET=script` runs the same scenarios on the run_script
-// toolset and its own system prompt; unset, today's authoring tools run.
+// Unset, `WFGRAPH_EVAL_TOOLSET` measures the run_script toolset the built-in
+// agent runs; `WFGRAPH_EVAL_TOOLSET=tools` runs the same scenarios on the
+// authoring tools a host's own runner and an MCP client use.
 const toolset = readEvalToolset();
-const workflowAgentHarness = createWorkflowAgentHarness((input) => {
-  const settings = readEvalModelSettings(input.model);
-  return makeToolsetAgentRunner(
-    settings,
-    toolset === "script" ? scriptToolset(settings.sandbox) : authoringToolset
-  );
-}, toolset);
+const workflowAgentHarness = createWorkflowAgentHarness(
+  (input) => evalAgentRunner(readEvalModelSettings(input.model), toolset),
+  toolset
+);
 
-// In script mode EvidenceUseJudge and RecoveryJudge record themselves as not
-// applicable, and ValidationJudge reads the validation run_script answered.
+// Every judge runs in both toolsets. In script mode EvidenceUseJudge records
+// itself as not applicable, RecoveryJudge leaves out its fresh read_workflow
+// check, and ValidationJudge reads the validation run_script answered.
 const deterministicJudges = [
   CompletionOutcomeJudge,
   GroundedGraphJudge,
