@@ -9,7 +9,8 @@
  * editor's bootstrap gives every signed-in caller and needs no grant. Every
  * other one reads the workflow, a write changes it, and `list_integrations`
  * and `integrations()` reveal the operator's Connection ids, which is
- * `integration.getAll`'s to grant.
+ * `integration.getAll`'s to grant. `action()` and `event()` need no grant and
+ * answer Connection ids only to a caller that may call `integrations()`.
  */
 
 import { uniq } from "es-toolkit/array";

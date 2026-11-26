@@ -194,8 +194,12 @@ How a workflow is shaped:
   outlet.
 - An action that belongs to an integration needs integrationId, a connectionId from
   integrations() or action(id). An integration-owned Event needs a connection in
-  setStart connections or in its wait. When no connection exists yet, say so; the
-  user connects it in the editor, and you finish everything else.
+  setStart connections or in its wait. An empty connectionIds list means no
+  connection exists yet: say so; the user connects it in the editor, and you finish
+  everything else. When action(id) or event(name) names an integration and gives no
+  connectionIds, the person may not see Connections: leave integrationId empty,
+  finish everything else, and say the step requires a connection they choose in
+  the editor.
 
 How to work:
 
