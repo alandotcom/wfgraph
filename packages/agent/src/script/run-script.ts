@@ -396,8 +396,10 @@ function brokenReferenceNote(input: {
 }
 
 /**
- * A returned value with each reference marker written as a plain description
- * of what it reads, so a marker never reaches the model as text to copy. A
+ * A returned value with each reference marker, in a string or an object key,
+ * written as a plain description of what it reads, so a marker never reaches
+ * the model as text to copy. A description quotes no marker bracket of its
+ * own, so a forged marker whose path holds marker text cannot pass one on. A
  * marker this run did not write is described as `[reference]`. A marker of
  * this run is checked as a reference first, and the first one that fails is
  * answered as the reason the script fails, as it would be wherever the script
@@ -412,31 +414,40 @@ function withMarkersDescribed(input: {
   readonly canReadWorkflow: boolean;
 }): Resolution<JsonValue> {
   let refusal: string | undefined;
+  /** Text with each marker written as its description. */
+  const describedText = (text: string): string =>
+    text.replaceAll(MARKER_PATTERN, (marker) => {
+      const read = input.markers.read(marker);
+      if (read === undefined || !input.canReadWorkflow) {
+        return "[reference]";
+      }
+      const checked = checkReference({
+        reference: read,
+        document: input.document,
+        catalog: input.catalog,
+      });
+      if (!checked.ok) {
+        refusal ??= checked.reason;
+        return "[reference]";
+      }
+      const { source, path } = checked.value;
+      const node =
+        source.kind === "step"
+          ? input.document.nodes.find(
+              (candidate) => candidate.id === source.nodeId
+            )
+          : undefined;
+      const name =
+        source.kind !== "step"
+          ? source.kind
+          : node
+            ? quotedLabel(node, input.catalog)
+            : "step";
+      return `[reference ${withoutMarkerBrackets(`${name}.${path}`)}]`;
+    });
   const described = (value: JsonValue): JsonValue => {
     if (typeof value === "string") {
-      return value.replaceAll(MARKER_PATTERN, (marker) => {
-        const read = input.markers.read(marker);
-        if (read === undefined || !input.canReadWorkflow) {
-          return "[reference]";
-        }
-        const checked = checkReference({
-          reference: read,
-          document: input.document,
-          catalog: input.catalog,
-        });
-        if (!checked.ok) {
-          refusal ??= checked.reason;
-          return "[reference]";
-        }
-        const { source, path } = checked.value;
-        if (source.kind !== "step") {
-          return `[reference ${source.kind}.${path}]`;
-        }
-        const node = input.document.nodes.find(
-          (candidate) => candidate.id === source.nodeId
-        );
-        return `[reference ${node ? quotedLabel(node, input.catalog) : "step"}.${path}]`;
-      });
+      return describedText(value);
     }
     if (Array.isArray(value)) {
       return value.map(described);
@@ -444,7 +455,10 @@ function withMarkersDescribed(input: {
     if (isJsonObject(value)) {
       // oxlint-disable-next-line wfgraph/no-entries-round-trip -- the value is JSON a script returned, so it can carry an own __proto__ key. Object.fromEntries defines that key as an own property; mapValues would reach the prototype setter and lose it.
       return Object.fromEntries(
-        Object.entries(value).map(([key, item]) => [key, described(item)])
+        Object.entries(value).map(([key, item]) => [
+          describedText(key),
+          described(item),
+        ])
       );
     }
     return value;
@@ -453,6 +467,11 @@ function withMarkersDescribed(input: {
   return refusal === undefined
     ? { ok: true, value }
     : { ok: false, reason: refusal };
+}
+
+/** Text with the two characters that open and close a marker taken out. */
+function withoutMarkerBrackets(text: string): string {
+  return text.replaceAll(/[⟦⟧]/gu, "");
 }
 
 /** The returned value as the answer carries it, cut with a note when it is too long. */
