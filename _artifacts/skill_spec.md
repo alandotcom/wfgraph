@@ -839,6 +839,11 @@ sources, apart from the source checks each later batch records.
   after each write tool result are unchanged.
 - No change: every skill. build-agent's runner contract still holds, and no
   published skill mentions the experiment.
+- Follow-up after the five-model run: start rules read back in setStart's
+  shape, a read-only script stores no revision, the sandbox stops on an
+  interrupt-check budget beside its deadline, RecoveryJudge runs in script
+  mode without its fresh-read check, and the script prompt regains the
+  judgement sentences it had dropped. Still no skill changes.
 - Checks: `packages/agent/src/script/builder.test.ts`,
   `packages/evals/src/agent/run-script.test.ts`,
   `packages/evals/src/agent/quickjs-sandbox.test.ts` and
