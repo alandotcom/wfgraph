@@ -63,9 +63,14 @@ export const MAX_RESULT_CHARS = 12_000;
 const SCRIPT_TIMEOUT_MS = 5_000;
 
 /**
- * How many interrupt checks one script may use: about ten seconds of a tight
- * loop on Node, so the clock stops a script there first and this budget stops
- * it where the clock stands still.
+ * How many interrupt checks one script may use. On Node a loop that does
+ * almost nothing on each pass reaches this budget before the 5-second clock:
+ * `while (true) {}` stops after about 0.8 seconds, and a loop that increments
+ * a counter after about 4 seconds. A loop that does more on each pass, such as
+ * calling a function, allocating, or calling the builder, makes fewer checks a
+ * second and is stopped by the clock at 5 seconds. On a deployed Cloudflare
+ * Worker the clock does not advance while a script runs, so there this budget
+ * is what stops a runaway loop.
  */
 const SCRIPT_INTERRUPT_CHECKS = 50_000;
 
