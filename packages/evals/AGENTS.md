@@ -35,7 +35,7 @@ and their prompt that a host's own runner and an MCP client use
 script mode `EvidenceUseJudge` records itself as not applicable and counts as
 neither pass nor failure, `RecoveryJudge` leaves out only its check for a fresh
 read_workflow after a refusal, `ValidationJudge` reads the validation the last
-`run_script` that changed the graph answered, and the two scenarios whose
-`editSafety.forbiddenMutations` names today's tools cannot trip that list,
-since `run_script` is not on it. The report names the toolset in each case's
-usage line and in `usage.metadata.toolset`.
+`run_script` that changed the graph answered, and `EditSafetyJudge` holds a
+script to the builder counterpart of each tool `editSafety.forbiddenMutations`
+names, such as `add` for `add_node`. The report names the toolset in each
+case's usage line and in `usage.metadata.toolset`.

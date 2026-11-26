@@ -8,6 +8,7 @@ import {
   readEvalToolset,
 } from "#src/agent/harness";
 import {
+  EditSafetyJudge,
   EvidenceUseJudge,
   RecoveryJudge,
   ValidationJudge,
@@ -188,6 +189,28 @@ describe("the script toolset in the eval harness", () => {
 });
 
 describe("the toolsets evalAgentRunner builds", () => {
+  it("fails edit safety when a real run_script keeps an edit the scenario forbade", async () => {
+    const forbidding: AgentEvalInput = {
+      ...input,
+      expected: { editSafety: { forbiddenMutations: "all" } },
+    };
+    const harness = createWorkflowAgentHarness(
+      () => evalAgentRunner(scriptedSettings(BUILD_SCRIPT), "script"),
+      "script"
+    );
+    const result = await harness.run(forbidding, {
+      signal: undefined,
+      setArtifact: () => undefined,
+    });
+
+    expect(
+      EditSafetyJudge.assess({ input: forbidding, output: result.output })
+    ).toMatchObject({
+      score: 0,
+      rationale: expect.stringContaining("change nothing"),
+    });
+  });
+
   it("offers the authoring tools when the run names them", async () => {
     const harness = createWorkflowAgentHarness(
       () =>
