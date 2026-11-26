@@ -285,6 +285,21 @@ describe("the script builder's references", () => {
 });
 
 describe("the script builder's functions", () => {
+  it.each(["actions", "events"] as const)(
+    "takes at most 25 queries in one %s call",
+    (name) => {
+      const builder = builderOver();
+      const queries = (count: number) =>
+        Array.from({ length: count }, (_, index) => `query ${index}`);
+
+      expect(builder.call(name, queries(25))).toMatchObject({ ok: true });
+      expect(builder.call(name, queries(26))).toEqual({
+        ok: false,
+        message: `${name} takes at most 25 queries in one call. Split the lookups across several calls.`,
+      });
+    }
+  );
+
   it("classifies every host function as exactly one of catalog, read or write", () => {
     const { host } = builderOver();
     const classes = [

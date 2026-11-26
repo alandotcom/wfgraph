@@ -15,6 +15,8 @@
 import { Effect } from "effect";
 import { JSException, type JSValueHandle, QuickJS } from "quickjs-wasi";
 import {
+  HOST_CALL_CHECKS,
+  MAX_HOST_ARGUMENT_CHARS,
   MAX_SCRIPT_JSON_DEPTH,
   type ScriptHostAnswer,
   type ScriptHostFunction,
@@ -31,6 +33,13 @@ const SCRIPT_FILE = "script.js";
 const RAW_PREFIX = "__wfHost_";
 
 /**
+ * What a host callback answers once the run has reached a limit. The
+ * bootstrap then loops until the interrupt handler, which reports the same
+ * limit, stops the run with an error the script cannot catch.
+ */
+const STOP_ANSWER = JSON.stringify({ ok: false, stop: true, message: "" });
+
+/**
  * Installs each host function as a global that throws on a refusal. The raw
  * callbacks are deleted from the global object once captured, so the script
  * sees only the wrapped names.
@@ -44,11 +53,56 @@ function bootstrapSource(names: readonly string[]): string {
     delete globalThis[${JSON.stringify(RAW_PREFIX)} + name];
     globalThis[name] = function (...args) {
       const answer = parse(raw(stringify(args)));
+      if (answer.stop) for (;;) {}
       if (!answer.ok) throw new Error(answer.message);
       return answer.value;
     };
   }
 })(${JSON.stringify(names)});`;
+}
+
+/**
+ * One run's deadline and check budget, which the interrupt handler and every
+ * host call spend from. Once either is passed the run stays stopped on that
+ * limit, so every later check answers true.
+ */
+type RunLimits = {
+  /** Starts the clock and the count, just before the run evaluates anything. */
+  readonly start: () => void;
+  /** Spends `checks` and answers whether the run must stop. */
+  readonly spend: (checks: number) => boolean;
+  /** The limit the run stopped on. */
+  readonly stoppedBy: () => "time" | "steps";
+};
+
+function runLimits(input: ScriptRunInput): RunLimits {
+  let deadline = Number.POSITIVE_INFINITY;
+  let spent = 0;
+  let stopped: "time" | "steps" | undefined;
+  return {
+    start: () => {
+      deadline = Date.now() + input.timeoutMs;
+      spent = 0;
+    },
+    spend: (checks) => {
+      if (stopped === undefined) {
+        spent += checks;
+        if (spent > input.maxInterruptChecks) {
+          stopped = "steps";
+        } else if (Date.now() > deadline) {
+          stopped = "time";
+        }
+      }
+      return stopped !== undefined;
+    },
+    stoppedBy: () => stopped ?? "time",
+  };
+}
+
+/** The length of a host call's argument text, read without copying the text out. */
+function argumentLength(argsText: JSValueHandle): number {
+  using length = argsText.getProp("length");
+  return length.toNumber();
 }
 
 /**
@@ -89,7 +143,7 @@ function scriptLine(stack: string | undefined): number | undefined {
 
 /**
  * A failure the interpreter raised, as the outcome a caller reads.
- * `interruptedBy` names the limit the interrupt handler stopped the run on.
+ * `interruptedBy` names the limit the run stopped on.
  */
 function failureOutcome(
   error: JSException,
@@ -143,7 +197,7 @@ function answerText(answer: ScriptHostAnswer): string {
 function evaluate(
   vm: QuickJS,
   input: ScriptRunInput,
-  interruptedBy: () => "time" | "steps"
+  limits: RunLimits
 ): { readonly outcome: ScriptOutcome; readonly defect?: unknown } {
   let defect: unknown;
   // The trampoline that calls a host callback takes its own reference to the
@@ -198,12 +252,26 @@ function evaluate(
   const names = Object.keys(input.hostFunctions);
   for (const name of names) {
     const hostFunction = input.hostFunctions[name];
-    const callback = vm.newFunction(`${RAW_PREFIX}${name}`, (argsText) =>
-      // Reading the arguments and building the answer are the interpreter's
-      // work, outside answerFor's catch, so a JSException either raises
-      // reaches the script as the interpreter's failure.
-      answer(answerFor(hostFunction, argsText?.toString() ?? "[]"))
-    );
+    // Reading the arguments and building the answer are the interpreter's
+    // work, outside answerFor's catch, so a JSException either raises
+    // reaches the script as the interpreter's failure.
+    const callback = vm.newFunction(`${RAW_PREFIX}${name}`, (argsText) => {
+      if (limits.spend(HOST_CALL_CHECKS)) {
+        return answer(STOP_ANSWER);
+      }
+      if (
+        argsText !== undefined &&
+        argumentLength(argsText) > MAX_HOST_ARGUMENT_CHARS
+      ) {
+        return answer(
+          answerText({
+            ok: false,
+            message: `The arguments of this call are longer than ${MAX_HOST_ARGUMENT_CHARS} characters as JSON. Pass less in one call.`,
+          })
+        );
+      }
+      return answer(answerFor(hostFunction, argsText?.toString() ?? "[]"));
+    });
     vm.setProp(vm.global, `${RAW_PREFIX}${name}`, callback);
     callback.dispose();
   }
@@ -251,7 +319,7 @@ function evaluate(
     };
   } catch (error) {
     if (error instanceof JSException) {
-      return { outcome: failureOutcome(error, interruptedBy()), defect };
+      return { outcome: failureOutcome(error, limits.stoppedBy()), defect };
     }
     if (isNativeStackOverflow(error)) {
       stackExhausted = true;
@@ -276,26 +344,19 @@ function run(
     const wasm = yield* Effect.promise(compiledInterpreter);
     // The run stops on the clock or on the check budget, whichever comes
     // first; ScriptRunInput.maxInterruptChecks says why both are needed.
-    let deadline = Number.POSITIVE_INFINITY;
-    let checks = 0;
+    const limits = runLimits(input);
     const result = yield* Effect.acquireUseRelease(
       Effect.promise(() =>
         QuickJS.create({
           wasm,
           memoryLimit: input.memoryLimitBytes,
-          interruptHandler: () => {
-            checks += 1;
-            return checks > input.maxInterruptChecks || Date.now() > deadline;
-          },
+          interruptHandler: () => limits.spend(1),
         })
       ),
       (vm) =>
         Effect.sync(() => {
-          deadline = Date.now() + input.timeoutMs;
-          checks = 0;
-          return evaluate(vm, input, () =>
-            checks > input.maxInterruptChecks ? "steps" : "time"
-          );
+          limits.start();
+          return evaluate(vm, input, limits);
         }),
       (vm) => Effect.sync(() => vm.dispose())
     );
