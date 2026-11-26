@@ -849,6 +849,41 @@ sources, apart from the source checks each later batch records.
   `packages/evals/src/agent/quickjs-sandbox.test.ts` and
   `packages/evals/src/agent/script-toolset.test.ts`.
 
+### The built-in agent on run_script (packages at 4.1.2, branch feat/agent-script-tool-docs)
+
+- Supersedes the experiment entry: a host that passes a provider function's
+  value as `agent` now gets `run_script` and the four run tools under the
+  script prompt (`scriptToolset` in `packages/core/src/backend/agent/chat.ts`).
+  A host runner (`agent: { runner }`, `streamAgentTurn`, `turn.toolkit`) and
+  the MCP endpoint keep the authoring tools and their prompt.
+- Grants: `builderFunctionOperations` in
+  `packages/core/src/backend/agent/tool-permissions.ts` gives each builder
+  function its counterpart tool's operations, and a denied function throws
+  inside the program.
+- Packaging: `quickjs-wasi` ships with the four provider entries alone, and
+  each has a `workerd` build. A Worker host configures nothing more; its
+  upload gains the 623 KiB `.wasm` module and about 110 KiB of JavaScript.
+- build-agent: names what a built-in turn calls, the builder-function grants,
+  the Worker upload, the runner turn's authoring toolkit and prompt, and where
+  each turn reads a step's `testRun` sentence. The reasoning-effort sentence
+  that Anthropic below `high` skipped validation and reference reads was
+  dropped, because it was measured on the authoring tools and the built-in
+  agent no longer calls them. `tool-permissions.ts` joins its sources.
+- mcp: names the endpoint's tools as the authoring tools a host runner
+  receives.
+- Decision: the Worker upload is stated in build-agent and in
+  `docs/embedding.md` ("The build agent"), and cloudflare-worker is unchanged,
+  because the size follows from importing a provider entry and no Worker
+  setting changes.
+- No change: wfgraph-core, cloudflare-worker, auth and the other skills.
+- Checks: `intent validate`. `packages/evals/src/skills/build-agent/agent-config.test.ts`
+  still covers the refusals and `agent.enabled`; the builder-function grants
+  are covered by `packages/core/src/backend/agent/tool-permissions.test.ts`
+  and `packages/core/src/backend/services/agent/chat.test.ts`, and the Worker build by
+  `scripts/plugins/worker-bundle.test.ts` and
+  `packages/core/src/backend/agent/quickjs-sandbox-workerd.test.ts`. Discovery
+  and a fresh consumer session are unverified, as for every earlier batch.
+
 ### Remaining work
 
 1. Add discovery prompts for every skill, and executable task checks for
