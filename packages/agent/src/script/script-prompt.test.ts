@@ -11,7 +11,7 @@ import {
   buildScriptSystemPrompt,
   SCRIPT_BUILDER_DECLARATION,
 } from "#src/script/script-prompt";
-import { makeReferenceRegistry } from "#src/script/script-references";
+import { referenceMarkers } from "#src/script/script-references";
 import { scriptToolkit } from "#src/script/run-script";
 
 /** The names the builder's host functions answer to, which the prelude defines for the script. */
@@ -34,7 +34,7 @@ function builderFunctionNames(): string[] {
     makeBuilderHost({
       scratch: draft,
       opening: { nodes: [], edges: [] },
-      registry: makeReferenceRegistry("prompt"),
+      markers: referenceMarkers("prompt"),
       refused: ALL_BUILDER_FUNCTIONS_ALLOWED,
     })
   );
@@ -42,9 +42,7 @@ function builderFunctionNames(): string[] {
 
 describe("the script-mode system prompt", () => {
   it("declares every builder function a script can call", () => {
-    // `ref` is reached through start.ref, entity.ref and a step's ref.
-    const names = builderFunctionNames().filter((name) => name !== "ref");
-    for (const name of names) {
+    for (const name of builderFunctionNames()) {
       expect(SCRIPT_BUILDER_DECLARATION, name).toMatch(
         new RegExp(`function ${name}\\(`, "u")
       );

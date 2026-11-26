@@ -3,6 +3,7 @@ import { Effect } from "effect";
 import { BUILT_IN_ACTION_IDS } from "@wfgraph/shared/actions/built-in-actions";
 import { actionTypeOf } from "@wfgraph/shared/graph/node-config";
 import type { WorkflowNode } from "@wfgraph/shared/graph/types";
+import { emptyLifecycleRules } from "@wfgraph/shared/lifecycle/lifecycle-rules";
 import { isJsonObject, type JsonValue } from "@wfgraph/shared/types/json";
 import {
   type AgentDocument,
@@ -21,15 +22,82 @@ import {
   WRITE_BUILDER_FUNCTIONS,
 } from "#src/script/builder-functions";
 import type { ScriptHostAnswer } from "#src/script/sandbox";
-import { makeReferenceRegistry } from "#src/script/script-references";
+import {
+  type ReferenceSource,
+  referenceMarker,
+  referenceMarkers,
+} from "#src/script/script-references";
+
+const NONCE = "testnonce";
 
 const emptyDocument: AgentDocument = { nodes: [], edges: [] };
 
 /**
+ * A start Event, a score step and a Slack step below it, with the two steps
+ * framed by a Group.
+ */
+const groupedDocument: AgentDocument = {
+  nodes: [
+    {
+      id: "entry",
+      type: "lifecycle",
+      position: { x: 0, y: 0 },
+      data: {
+        type: "lifecycle",
+        label: "Lifecycle",
+        config: {
+          lifecycleRules: {
+            ...emptyLifecycleRules,
+            startEvents: ["applicant.created"],
+          },
+        },
+      },
+    },
+    {
+      id: "group",
+      type: "group",
+      position: { x: 0, y: 100 },
+      data: { type: "group", label: "Review" },
+    },
+    {
+      id: "score",
+      type: "action",
+      parentId: "group",
+      position: { x: 0, y: 100 },
+      data: {
+        type: "action",
+        label: "Score applicant",
+        config: { actionType: "score-applicant" },
+      },
+    },
+    {
+      id: "notify",
+      type: "action",
+      parentId: "group",
+      position: { x: 0, y: 200 },
+      data: {
+        type: "action",
+        label: "Notify recruiting",
+        config: { actionType: "slack/send-message" },
+      },
+    },
+  ],
+  edges: [
+    {
+      id: "entry-score",
+      source: "entry",
+      target: "score",
+      sourceHandle: "started",
+    },
+    { id: "score-notify", source: "score", target: "notify" },
+  ],
+};
+
+/**
  * The builder's host functions over a fresh draft, called the way the
  * sandbox calls them: by name, with JSON arguments. A reference is the
- * marker string `ref` answers, which is what a script's reference object
- * turns into on the way to the host.
+ * marker string the prelude's `ref` writes, which is what a script's
+ * reference object turns into on the way to the host.
  */
 function builderOver(
   document: AgentDocument = emptyDocument,
@@ -52,7 +120,7 @@ function builderOver(
   const host = makeBuilderHost({
     scratch: draft,
     opening: document,
-    registry: makeReferenceRegistry("testnonce"),
+    markers: referenceMarkers(NONCE),
     refused,
   });
   const call = (
@@ -69,13 +137,8 @@ function builderOver(
     }
     return answer.value;
   };
-  const marker = (source: JsonValue, path: string): string => {
-    const answer = value("ref", source, path);
-    if (!isJsonObject(answer) || typeof answer.marker !== "string") {
-      throw new Error("ref answered no marker");
-    }
-    return answer.marker;
-  };
+  const marker = (source: ReferenceSource, path: string): string =>
+    referenceMarker({ nonce: NONCE, reference: { source, path } });
   const nodes = () => Effect.runSync(draft.current).nodes;
   return { call, value, marker, nodes, draft, host };
 }
@@ -98,7 +161,7 @@ describe("the script builder's references", () => {
   it("stores a readable reference as the token list_references offers", () => {
     const builder = builderOver();
     builder.value("setStart", { events: ["applicant.created"] });
-    const email = builder.marker({ step: "$start" }, "email");
+    const email = builder.marker({ kind: "start" }, "email");
 
     builder.value("add", "slack/send-message", {
       label: "Notify recruiting",
@@ -123,7 +186,7 @@ describe("the script builder's references", () => {
   it("refuses a reference from a step that is not connected, saying why", () => {
     const builder = builderOver();
     builder.value("setStart", { events: ["applicant.created"] });
-    const email = builder.marker({ step: "$start" }, "email");
+    const email = builder.marker({ kind: "start" }, "email");
 
     const answer = builder.call("add", "slack/send-message", {
       label: "Notify recruiting",
@@ -147,7 +210,7 @@ describe("the script builder's references", () => {
       after: { step: "$start" },
       wait: { event: "applicant.withdrawn", timeout: "7d" },
     });
-    const email = builder.marker({ step: "$start" }, "email");
+    const email = builder.marker({ kind: "start" }, "email");
 
     const answer = builder.call("add", "slack/send-message", {
       label: "Notify recruiting",
@@ -184,14 +247,18 @@ describe("the script builder's references", () => {
     });
   });
 
-  it("refuses a marker this run did not hand out", () => {
+  it.each([
+    ["another run's marker", "⟦wfref:othernonce:start::email⟧"],
+    ["a marker that does not decode", "⟦wfref:testnonce:start::%E0%A4%A⟧"],
+    ["a marker with an unknown source", "⟦wfref:testnonce:secret::email⟧"],
+  ])("refuses %s", (_name, text) => {
     const builder = builderOver();
     builder.value("setStart", { events: ["applicant.created"] });
 
     const answer = builder.call("add", "slack/send-message", {
       label: "Notify recruiting",
       after: { step: "$start" },
-      config: { text: "⟦wfref:othernonce:0⟧" },
+      config: { text },
     });
 
     expect(answer).toEqual({
@@ -200,7 +267,7 @@ describe("the script builder's references", () => {
     });
   });
 
-  it("refuses an output path a step does not declare, listing the ones it does", () => {
+  it("refuses an output path a step does not declare where the reference is used, listing the ones it does", () => {
     const builder = builderOver();
     builder.value("setStart", { events: ["applicant.created"] });
     const score = builder.value("add", "score-applicant", {
@@ -208,11 +275,63 @@ describe("the script builder's references", () => {
       after: { step: "$start" },
     });
 
-    expect(builder.call("ref", { step: idOf(score) }, "rating")).toEqual({
+    expect(
+      builder.call("add", "slack/send-message", {
+        label: "Notify recruiting",
+        after: { step: idOf(score) },
+        config: {
+          text: `Rating ${builder.marker({ kind: "step", nodeId: idOf(score) }, "rating")}`,
+        },
+      })
+    ).toEqual({
       ok: false,
       message:
-        'step 1 "Score applicant" has no output field at that path. Its output fields are score.',
+        'config key text: step 1 "Score applicant" has no output field at that path. Its output fields are score.',
     });
+  });
+
+  it("refuses a reference to a Group, a removed step or a blank path where it is used", () => {
+    const builder = builderOver(groupedDocument);
+    const reads = (source: ReferenceSource, path: string) =>
+      builder.call(
+        "update",
+        { step: "notify" },
+        {
+          config: { text: builder.marker(source, path) },
+        }
+      );
+
+    expect(reads({ kind: "step", nodeId: "group" }, "score")).toEqual({
+      ok: false,
+      message: "config key text: A Group has no output to read.",
+    });
+    expect(reads({ kind: "step", nodeId: "gone" }, "score")).toEqual({
+      ok: false,
+      message:
+        "config key text: ref: that step is no longer in the workflow. Call workflow() to see what it holds.",
+    });
+    expect(reads({ kind: "start" }, " ")).toEqual({
+      ok: false,
+      message: 'config key text: ref needs a field path, such as ref("email").',
+    });
+  });
+
+  it("reads a reference to the Lifecycle Node's step as a start reference", () => {
+    const builder = builderOver(groupedDocument);
+
+    builder.value(
+      "update",
+      { step: "notify" },
+      {
+        config: {
+          text: builder.marker({ kind: "step", nodeId: "entry" }, "email"),
+        },
+      }
+    );
+
+    expect(
+      builder.nodes().find((node) => node.id === "notify")?.data.config?.text
+    ).toBe("{{@entry:Lifecycle.email}}");
   });
 
   it("tests a step's output in a Condition, typed from the reference", () => {
@@ -227,7 +346,7 @@ describe("the script builder's references", () => {
       label: "High score?",
       after: { step: idOf(score) },
       condition: {
-        field: builder.marker({ step: idOf(score) }, "score"),
+        field: builder.marker({ kind: "step", nodeId: idOf(score) }, "score"),
         op: "greater_or_equal",
         value: 80,
       },
@@ -341,7 +460,6 @@ describe("the script builder's functions", () => {
     // Arguments each function would accept, so a refusal is the grant's and
     // not the arguments'.
     const calls: Record<string, JsonValue[]> = {
-      ref: [{ step: score }, "score"],
       step: [1],
       readable: [{ step: score }],
       setStart: [{ events: ["applicant.updated"] }],

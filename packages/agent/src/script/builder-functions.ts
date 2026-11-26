@@ -8,7 +8,6 @@
 
 /** Every function `makeBuilderHost` answers, by the name the prelude calls it. */
 export const BUILDER_FUNCTION_NAMES = [
-  "ref",
   "workflow",
   "step",
   "readable",
@@ -42,7 +41,7 @@ export const CATALOG_BUILDER_FUNCTIONS: ReadonlySet<BuilderFunctionName> =
 
 /** The functions that read the workflow and change nothing. */
 export const READ_BUILDER_FUNCTIONS: ReadonlySet<BuilderFunctionName> = new Set(
-  ["ref", "workflow", "step", "readable", "validate"]
+  ["workflow", "step", "readable", "validate"]
 );
 
 /** The functions that change the workflow, the counterpart of `WRITE_TOOL_NAMES`. */

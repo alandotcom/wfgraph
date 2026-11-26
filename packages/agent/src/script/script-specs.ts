@@ -35,7 +35,7 @@ import type { lifecycleToolHandlers } from "#src/tools/lifecycle-tools";
 import type { waitToolHandlers } from "#src/tools/wait-tools";
 import {
   holdsReference,
-  type ReferenceRegistry,
+  type ReferenceMarkers,
   resolveReference,
   soleReference,
   typedTokenReason,
@@ -83,7 +83,7 @@ type ConditionGroups<Rule> = {
 export type SpecContext = {
   readonly document: AgentDocument;
   readonly catalog: ExtensionCatalog;
-  readonly registry: ReferenceRegistry;
+  readonly markers: ReferenceMarkers;
 };
 
 const RULE_KEYS = [
@@ -396,7 +396,7 @@ export function readConditionStepSpec(input: {
     readRule: (rule, where) => {
       const sole = soleReference({
         text: rule.field,
-        registry: context.registry,
+        markers: context.markers,
         where: `${where} field`,
       });
       if (!sole.ok) {
@@ -536,7 +536,7 @@ function resolveSoleReferenceToken(input: {
 }): Resolution<string> {
   const sole = soleReference({
     text: input.text,
-    registry: input.context.registry,
+    markers: input.context.markers,
     where: input.where,
   });
   if (!sole.ok) {
