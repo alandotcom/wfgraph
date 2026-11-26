@@ -1,30 +1,24 @@
 import { Effect, Exit } from "effect";
 import { describe, expect, it } from "vitest";
-import {
-  ScriptSandbox,
-  type ScriptRunInput,
-} from "@wfgraph/agent/script/sandbox";
-import { QuickJsScriptSandbox } from "#src/agent/quickjs-sandbox";
+import type { ScriptRunInput } from "@wfgraph/agent/script/sandbox";
+import { nodeScriptSandbox } from "#src/backend/agent/quickjs-sandbox-node";
 
 function sandboxRun(input: Partial<ScriptRunInput> & { source: string }) {
-  return Effect.gen(function* () {
-    const sandbox = yield* ScriptSandbox;
-    return yield* sandbox.run({
-      prelude: "",
-      hostFunctions: {},
-      memoryLimitBytes: 16 * 1024 * 1024,
-      timeoutMs: 1000,
-      maxInterruptChecks: 1_000_000,
-      ...input,
-    });
-  }).pipe(Effect.provide(QuickJsScriptSandbox));
+  return nodeScriptSandbox.run({
+    prelude: "",
+    hostFunctions: {},
+    memoryLimitBytes: 16 * 1024 * 1024,
+    timeoutMs: 1000,
+    maxInterruptChecks: 1_000_000,
+    ...input,
+  });
 }
 
 function runScript(input: Partial<ScriptRunInput> & { source: string }) {
   return Effect.runPromise(sandboxRun(input));
 }
 
-describe("QuickJsScriptSandbox", () => {
+describe("nodeScriptSandbox", () => {
   it("answers the value the script returns, as JSON", async () => {
     await expect(
       runScript({ source: "return { total: 1 + 2, items: ['a'] };" })
