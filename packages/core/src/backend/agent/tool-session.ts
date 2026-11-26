@@ -69,11 +69,11 @@ export const makeAgentToolSession = Effect.fn("makeAgentToolSession")(
       /** Runs, test runs and field choices; absent, those tools refuse. */
       readonly operations?: WorkflowOperationsService | undefined;
       /**
-       * What the caller may not use. Absent, nothing is refused, which is
-       * right for a caller that checks each call's grants itself, as the MCP
-       * endpoint does.
+       * What the caller may not use: `deniedAgentTools` for the caller's
+       * grants, or `ALL_AGENT_TOOLS_ALLOWED` for a caller whose every call is
+       * checked elsewhere.
        */
-      readonly denied?: AgentToolDenials | undefined;
+      readonly denied: AgentToolDenials;
     }
   ) {
     const { operations, denied, ...draftInput } = input;
@@ -92,7 +92,7 @@ export const makeAgentToolSession = Effect.fn("makeAgentToolSession")(
         ? Layer.empty
         : Layer.succeed(WorkflowOperations, operations)
     );
-    const refusedTools: ReadonlySet<string> = denied?.tools ?? new Set();
+    const refusedTools: ReadonlySet<string> = denied.tools;
     const toolkit = withRefusedTools(
       yield* Effect.provide(
         agentToolkit,
@@ -101,7 +101,7 @@ export const makeAgentToolSession = Effect.fn("makeAgentToolSession")(
       refusedTools
     );
     const builderRefusals = {
-      functions: denied?.builderFunctions ?? new Set(),
+      functions: denied.builderFunctions,
       reason: BUILDER_FUNCTION_FORBIDDEN_REASON,
     };
     const scriptToolkitOn = (sandbox: ScriptSandboxService) =>

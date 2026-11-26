@@ -20,6 +20,7 @@ import {
   runAgentRunner,
   type AgentRunner,
 } from "@wfgraph/core/backend/agent/runner";
+import { ALL_AGENT_TOOLS_ALLOWED } from "@wfgraph/core/backend/agent/tool-permissions";
 import { makeAgentToolSession } from "@wfgraph/core/backend/agent/tool-session";
 import {
   summarizeAgentTrace,
@@ -244,6 +245,8 @@ export function createWorkflowAgentHarness(
       const trace: AgentTraceEvent[] = [];
       const session = await Effect.runPromise(
         makeAgentToolSession({
+          // An eval measures the agent for a caller holding every grant.
+          denied: ALL_AGENT_TOOLS_ALLOWED,
           catalog: input.catalog,
           integrations: input.integrations,
           document: input.document,

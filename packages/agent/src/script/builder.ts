@@ -398,8 +398,8 @@ export function makeBuilderHost(input: {
   /** The graph the turn began with, which `revertTurn` puts back. */
   readonly opening: AgentDocument;
   readonly registry: ReferenceRegistry;
-  /** Absent, every function runs. */
-  readonly refused?: BuilderRefusals | undefined;
+  /** The functions this caller may not call, or `ALL_BUILDER_FUNCTIONS_ALLOWED`. */
+  readonly refused: BuilderRefusals;
 }): Readonly<Record<BuilderFunctionName, ScriptHostFunction>> {
   const { scratch, opening, registry, refused } = input;
   const { catalog } = scratch;
@@ -1052,7 +1052,7 @@ export function makeBuilderHost(input: {
     return { marker: registry.issue({ source, path }), describes };
   }
 
-  if (refused === undefined || refused.functions.size === 0) {
+  if (refused.functions.size === 0) {
     return hostFunctions;
   }
   const refusal: ScriptHostAnswer = { ok: false, message: refused.reason };

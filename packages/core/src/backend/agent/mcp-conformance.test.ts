@@ -8,6 +8,7 @@ import type { WorkflowEdge, WorkflowNode } from "@wfgraph/shared/graph/types";
 import { layoutWorkflowNodes } from "@wfgraph/shared/graph/workflow-layout";
 import type { JsonObject } from "@wfgraph/shared/types/json";
 import { readJsonObject } from "@wfgraph/shared/types/json";
+import { ALL_AGENT_TOOLS_ALLOWED } from "#src/backend/agent/tool-permissions";
 import { makeAgentToolSession } from "#src/backend/agent/tool-session";
 import type { DraftToolExecutor } from "#src/backend/agent/mcp-option";
 import { createAgentMcpServer } from "#src/backend/agent/mcp-server";
@@ -235,6 +236,7 @@ async function runCanonicalTool(testCase: ConformanceCase) {
   const initial = documentFor(testCase);
   const session = await Effect.runPromise(
     makeAgentToolSession({
+      denied: ALL_AGENT_TOOLS_ALLOWED,
       document: initial,
       catalog: fixtureCatalog,
       integrations,

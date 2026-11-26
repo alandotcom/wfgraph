@@ -4,8 +4,10 @@ import { BUILT_IN_ACTION_IDS } from "@wfgraph/shared/actions/built-in-actions";
 import { actionTypeOf } from "@wfgraph/shared/graph/node-config";
 import { parseConditionModel } from "@wfgraph/shared/conditions/condition-schema";
 import { type AgentDocument, layerFromDraft } from "@wfgraph/agent/document";
+import { ALL_BUILDER_FUNCTIONS_ALLOWED } from "@wfgraph/agent/script/builder-functions";
 import { runScriptHandlers } from "@wfgraph/agent/script/run-script";
 import { validateAgentDraft } from "@wfgraph/core/backend/agent/publication-validation";
+import { ALL_AGENT_TOOLS_ALLOWED } from "@wfgraph/core/backend/agent/tool-permissions";
 import { makeAgentToolSession } from "@wfgraph/core/backend/agent/tool-session";
 import { ScriptSandbox } from "@wfgraph/agent/script/sandbox";
 import { nodeScriptSandbox } from "@wfgraph/core/backend/agent/quickjs-sandbox-node";
@@ -20,6 +22,7 @@ import {
 async function scriptSession(document: AgentDocument) {
   const session = await Effect.runPromise(
     makeAgentToolSession({
+      denied: ALL_AGENT_TOOLS_ALLOWED,
       document,
       catalog: evalCatalog,
       integrations: connectedIntegrations,
@@ -33,7 +36,7 @@ async function scriptSession(document: AgentDocument) {
   );
   const handlers = await Effect.runPromise(
     Effect.provide(
-      runScriptHandlers(),
+      runScriptHandlers(ALL_BUILDER_FUNCTIONS_ALLOWED),
       Layer.mergeAll(
         layerFromDraft(session.draft),
         Layer.succeed(ScriptSandbox, nodeScriptSandbox)

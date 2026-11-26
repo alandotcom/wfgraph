@@ -28,6 +28,7 @@ import {
   runAgentRunner,
   type WfGraphAgentTurn,
 } from "#src/backend/agent/runner";
+import { ALL_AGENT_TOOLS_ALLOWED } from "#src/backend/agent/tool-permissions";
 import { makeAgentToolSession } from "#src/backend/agent/tool-session";
 import {
   finishReasonFailure,
@@ -547,6 +548,7 @@ describe("withGraphParts", () => {
       Effect.gen(function* () {
         const trace: AgentTraceEvent[] = [];
         const toolSession = yield* makeAgentToolSession({
+          denied: ALL_AGENT_TOOLS_ALLOWED,
           document,
           catalog: { actions: [], entities: [], events: [], integrations: [] },
           integrations: [],
@@ -655,6 +657,7 @@ describe("makeBuiltInAgentRunner", () => {
     () =>
       Effect.gen(function* () {
         const session = yield* makeAgentToolSession({
+          denied: ALL_AGENT_TOOLS_ALLOWED,
           document: heroGraph(),
           catalog: outlineTestCatalog,
           integrations: [],
@@ -748,6 +751,7 @@ describe("hostAgentRunner", () => {
     () =>
       Effect.gen(function* () {
         const session = yield* makeAgentToolSession({
+          denied: ALL_AGENT_TOOLS_ALLOWED,
           document,
           catalog: { actions: [], entities: [], events: [], integrations: [] },
           integrations: [],
@@ -823,6 +827,7 @@ describe("streamAgentTurn", () => {
   it.effect("runs the built-in loop on a model the host supplies", () =>
     Effect.gen(function* () {
       const session = yield* makeAgentToolSession({
+        denied: ALL_AGENT_TOOLS_ALLOWED,
         document,
         catalog: { actions: [], entities: [], events: [], integrations: [] },
         integrations: [],
