@@ -22,7 +22,7 @@ import {
   makeAgentConfigLayer,
   readAgentSettings,
 } from "#src/backend/agent/config";
-import { wfOpenAi } from "#src/backend/agent/providers/openai";
+import { wfOpenAi } from "#src/openai";
 import { nodeScriptSandbox } from "#src/backend/agent/quickjs-sandbox-node";
 import {
   makeAgentRunnerLayer,

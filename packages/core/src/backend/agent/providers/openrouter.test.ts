@@ -5,7 +5,7 @@ import {
   agentPromptCacheKey,
   MAX_AGENT_OUTPUT_TOKENS,
 } from "#src/backend/agent/model";
-import { wfOpenRouter } from "#src/backend/agent/providers/openrouter";
+import { wfOpenRouter } from "#src/openrouter";
 import {
   chatCompletionsAnswer,
   enabled,

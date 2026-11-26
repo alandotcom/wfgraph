@@ -7,7 +7,7 @@ import {
 import { agentToolkit, agentToolkitLayer } from "@wfgraph/agent/toolkit";
 import { DEFAULT_MAX_CONCURRENT_AGENT_TURNS } from "#src/backend/agent/config";
 import { MAX_AGENT_OUTPUT_TOKENS } from "#src/backend/agent/model";
-import { wfAnthropic } from "#src/backend/agent/providers/anthropic";
+import { wfAnthropic } from "#src/anthropic";
 import {
   enabled,
   messagesAnswer,

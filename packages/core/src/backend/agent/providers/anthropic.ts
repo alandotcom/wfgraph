@@ -3,6 +3,7 @@
 import { AnthropicClient, AnthropicLanguageModel } from "@effect/ai-anthropic";
 import { Layer } from "effect";
 import { FetchHttpClient } from "effect/http";
+import type { ScriptSandboxService } from "@wfgraph/agent/script/sandbox";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 import {
   AGENT_OFF,
@@ -60,12 +61,13 @@ export type AnthropicAgentOptions = AgentTurnLimitOptions & {
 };
 
 /**
- * Runs the build agent on Anthropic's Messages API, with adaptive thinking,
- * which a Claude model from the 4.6 generation on accepts. Pass what it
- * returns as `agent`. A blank `apiKey` leaves the agent off; a blank `model`
- * or a `maxConcurrentTurns` that is not a positive integer throws.
+ * What `wfAnthropic` returns, with every script the agent runs on `sandbox`. The
+ * provider entry passes the sandbox for the runtime it was resolved for.
  */
-export function wfAnthropic(options: AnthropicAgentOptions): WfGraphAgentModel {
+export function anthropicAgentModel(
+  options: AnthropicAgentOptions,
+  sandbox: ScriptSandboxService
+): WfGraphAgentModel {
   const maxConcurrentTurns = readMaxConcurrentTurns(
     options.maxConcurrentTurns,
     "wfAnthropic's maxConcurrentTurns"
@@ -83,6 +85,7 @@ export function wfAnthropic(options: AnthropicAgentOptions): WfGraphAgentModel {
     provider: "anthropic",
     model,
     maxConcurrentTurns,
+    sandbox,
     // The effort is pinned so a default that moves under us cannot change how
     // the agent behaves, and the summarized thinking is what the panel renders
     // as the agent's working-out.

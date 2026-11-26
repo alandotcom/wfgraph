@@ -38,7 +38,8 @@ const WORKER_HOST_ENTRY = "packages/core/src/worker.ts";
 /**
  * Packages that only some entries of `@wfgraph/core` may bundle, each with the
  * subpaths of those entries in core's "exports" map: the four Effect model
- * provider packages, the MCP server SDK, and `zod`, which arrives through the
+ * provider packages, the QuickJS sandbox the provider entries run the build
+ * agent's scripts on, the MCP server SDK, and `zod`, which arrives through the
  * packages `via` names. A name matches the package of that name, and a scope
  * such as `@modelcontextprotocol` matches every package in the scope.
  */
@@ -51,6 +52,10 @@ const ENTRY_ONLY_PACKAGES: readonly {
   { name: "@effect/ai-anthropic", owners: ["./anthropic"] },
   { name: "@effect/ai-openrouter", owners: ["./openrouter"] },
   { name: "@effect/ai-openai-compat", owners: ["./openai-compatible"] },
+  {
+    name: "quickjs-wasi",
+    owners: ["./openai", "./anthropic", "./openrouter", "./openai-compatible"],
+  },
   { name: "@modelcontextprotocol", owners: ["./mcp"] },
   // The optional `inngest` peer depends on zod too, and `./inngest` is the one
   // entry that imports it.

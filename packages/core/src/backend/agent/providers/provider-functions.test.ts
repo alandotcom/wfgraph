@@ -3,10 +3,10 @@ import {
   DEFAULT_MAX_CONCURRENT_AGENT_TURNS,
   type WfGraphAgentModel,
 } from "#src/backend/agent/config";
-import { wfAnthropic } from "#src/backend/agent/providers/anthropic";
-import { wfOpenAi } from "#src/backend/agent/providers/openai";
-import { wfOpenAiCompatible } from "#src/backend/agent/providers/openai-compatible";
-import { wfOpenRouter } from "#src/backend/agent/providers/openrouter";
+import { wfAnthropic } from "#src/anthropic";
+import { wfOpenAi } from "#src/openai";
+import { wfOpenAiCompatible } from "#src/openai-compatible";
+import { wfOpenRouter } from "#src/openrouter";
 import {
   enabled,
   INVALID_TURN_LIMITS,

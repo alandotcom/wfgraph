@@ -58,7 +58,7 @@ import * as dbModule from "#src/backend/lib/db/index";
 import { createIntegrationCipher } from "#src/backend/services/integrations/cipher";
 import { wfPostgres } from "#src/backend/persistence/postgres";
 import { wfSqlite } from "#src/backend/persistence/sqlite";
-import { wfOpenAi } from "#src/backend/agent/providers/openai";
+import { wfOpenAi } from "#src/openai";
 import { wfMcp } from "#src/backend/agent/mcp-http";
 import { BASE_OPTIONS } from "#src/app-test-support";
 

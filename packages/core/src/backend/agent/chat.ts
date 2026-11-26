@@ -24,6 +24,9 @@ import {
 import { WRITE_TOOL_NAMES } from "@wfgraph/agent/toolkit";
 import type { AgentDocument } from "@wfgraph/agent/document";
 import { buildSystemPrompt } from "@wfgraph/agent/prompt";
+import { scriptCallChangedGraph } from "@wfgraph/agent/script/run-script";
+import type { ScriptSandboxService } from "@wfgraph/agent/script/sandbox";
+import { buildScriptSystemPrompt } from "@wfgraph/agent/script/script-prompt";
 import { createSerializedWorkflowGraph } from "@wfgraph/shared/graph/graph";
 import type {
   AgentMessage,
@@ -56,8 +59,8 @@ type AgentStreamPartIn = Parameters<typeof toAgentStreamPart>[0];
 
 /**
  * The conversation, in the shape the language model takes it, under the
- * built-in system prompt, or under `systemPrompt` when a toolset supplies its
- * own.
+ * authoring tools' system prompt, or under `systemPrompt` when a toolset
+ * supplies its own.
  *
  * The system prompt rides on the prompt rather than beside it, because
  * `LanguageModel.streamText` takes no separate system option.
@@ -174,9 +177,10 @@ function graphPartOf(document: AgentDocument): AgentStreamPart {
  * results changed the graph, after each of which the stream carries a
  * `graph` part.
  *
- * `makeBuiltInAgentRunner` runs today's authoring tools. The eval harness
- * passes the experimental script toolset to `makeToolsetAgentRunner`; no
- * option an adopter sets reaches a toolset.
+ * `makeBuiltInAgentRunner` runs `scriptToolset`. `authoringToolset` is the
+ * set of tools a host's own runner and the MCP endpoint offer, run under the
+ * built-in loop; the eval harness measures it through
+ * `makeToolsetAgentRunner`. No option an adopter sets chooses a toolset.
  */
 export type AgentToolset = {
   readonly systemPrompt: string;
@@ -257,18 +261,39 @@ export function makeToolsetAgentRunner(
   };
 }
 
-/** The default runner backed by the configured Effect AI model, on today's tools. */
+/** Today's authoring tools, under the system prompt written for them. */
+export const authoringToolset: AgentToolset = {
+  systemPrompt: buildSystemPrompt(),
+  steps: ({ chat, session, observeTrace }) =>
+    Effect.succeed(
+      agenticSteps({ session: chat, toolkit: session.toolkit, observeTrace })
+    ),
+  writesGraph: builtInWritesGraph,
+};
+
+/**
+ * `run_script` and the run tools, with each script run on `sandbox`, under
+ * the system prompt that teaches the script builder.
+ */
+export function scriptToolset(sandbox: ScriptSandboxService): AgentToolset {
+  return {
+    systemPrompt: buildScriptSystemPrompt(),
+    steps: ({ chat, session, observeTrace }) =>
+      Effect.map(session.scriptToolkit(sandbox), (toolkit) =>
+        agenticSteps({ session: chat, toolkit, observeTrace })
+      ),
+    writesGraph: scriptCallChangedGraph,
+  };
+}
+
+/**
+ * The runner a host gets by passing a provider function's value as `agent`:
+ * the configured model on `scriptToolset`, over the provider's sandbox.
+ */
 export function makeBuiltInAgentRunner(
   settings: EnabledAgentSettings
 ): AgentRunner {
-  return makeToolsetAgentRunner(settings, {
-    systemPrompt: buildSystemPrompt(),
-    steps: ({ chat, session, observeTrace }) =>
-      Effect.succeed(
-        agenticSteps({ session: chat, toolkit: session.toolkit, observeTrace })
-      ),
-    writesGraph: builtInWritesGraph,
-  });
+  return makeToolsetAgentRunner(settings, scriptToolset(settings.sandbox));
 }
 
 /**
@@ -420,12 +445,13 @@ export function withGraphParts(
 }
 
 /**
- * The built-in turn loop on a model the host supplies, as the parts the panel
- * renders.
+ * The agent's turn loop over the authoring tools, on a model the host
+ * supplies, as the parts the panel renders.
  *
  * This is what a host's `agent.runner` calls to run the agent's own loop on a
- * gateway or model of its choosing: the steps, the tool calls and the stream
- * mapping are the built-in agent's, and only the `LanguageModel` is the host's.
+ * gateway or model of its choosing: the steps and the stream mapping are the
+ * ones the built-in agent runs, the tools are `turn.toolkit`, and only the
+ * `LanguageModel` is the host's.
  */
 export function streamAgentTurn(
   turn: WfGraphAgentTurn,

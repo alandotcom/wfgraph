@@ -8,8 +8,8 @@ import {
 import {
   DEFAULT_AGENT_MODEL,
   DEFAULT_AGENT_REASONING_EFFORT,
-  wfOpenAi,
 } from "#src/backend/agent/providers/openai";
+import { wfOpenAi } from "#src/openai";
 import {
   enabled,
   settingsOf,

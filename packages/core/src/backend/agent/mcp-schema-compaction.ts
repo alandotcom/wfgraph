@@ -1,8 +1,8 @@
 /**
  * Shrinks the JSON Schemas the MCP endpoint lists, which a client sends to its
  * model on every turn, without changing what any schema accepts. The toolkit's
- * own schemas are left as they are, since the built-in agent reads them through
- * its model provider rather than through this listing.
+ * own schemas are left as they are, since a chat turn reads them through its
+ * model provider rather than through this listing.
  */
 
 import {
