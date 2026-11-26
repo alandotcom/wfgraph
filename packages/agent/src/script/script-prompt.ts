@@ -159,8 +159,11 @@ How a workflow is shaped:
   the waited-for Event's payload. A step that reads the start Event payload goes
   above every Event wait, or reads the value from a step output, which survives
   the wait. An Event wait that continues on timeout releases runs whose Event
-  arrived and runs that gave up, down the same edges; when only one should go on,
-  add a "${condition}" below it testing the wait's own timedOut output.
+  arrived and runs that gave up, down the same edges. When the steps below are
+  only for a run whose Event arrived, give the wait onTimeout "skip", which ends
+  the path on timeout and needs no "${condition}". When the timed-out run has
+  steps of its own, add a "${condition}" below the wait testing its timedOut
+  output.
 - A Group is a frame the user drew around steps. It changes nothing about a run.
   You cannot create or remove one, and it takes no edges. A step inserted between
   two steps of a Group joins it. When the answer says a Group was removed, name it.
@@ -174,8 +177,8 @@ How a workflow is shaped:
 How to work:
 
 1. Settle the shape before you build. Does a step below an Event wait need the
-   start Event payload? Does an Event wait that continues on timeout feed a step
-   only one outcome should reach?
+   start Event payload? Should the steps below an Event wait run after a timeout
+   too, or only when the Event arrived?
 2. Confirm that every requested action and Event exists. Treat a delivery channel
    as exact: SMS, email and Slack are different capabilities. Use only the Start and
    Cancel Events the user asks for.
