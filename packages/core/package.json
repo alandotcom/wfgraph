@@ -67,18 +67,22 @@
     },
     "./openai": {
       "types": "./dist/openai.d.ts",
+      "workerd": "./dist/openai.workerd.js",
       "default": "./dist/openai.js"
     },
     "./anthropic": {
       "types": "./dist/anthropic.d.ts",
+      "workerd": "./dist/anthropic.workerd.js",
       "default": "./dist/anthropic.js"
     },
     "./openrouter": {
       "types": "./dist/openrouter.d.ts",
+      "workerd": "./dist/openrouter.workerd.js",
       "default": "./dist/openrouter.js"
     },
     "./openai-compatible": {
       "types": "./dist/openai-compatible.d.ts",
+      "workerd": "./dist/openai-compatible.workerd.js",
       "default": "./dist/openai-compatible.js"
     },
     "./mcp": {
@@ -134,6 +138,7 @@
     "fastify": "^5.12.8",
     "hono": "catalog:",
     "inngest": "catalog:",
+    "wrangler": "4.166.0",
     "zod": "catalog:"
   },
   "peerDependencies": {

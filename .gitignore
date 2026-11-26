@@ -17,6 +17,8 @@
 /blob-report/
 /playwright/.cache/
 /eval-results/
+# wrangler's bundles for the local Workers runtime test
+/.wrangler/
 
 # next.js
 /.next/
