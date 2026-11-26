@@ -77,6 +77,16 @@ const SCRIPT_INTERRUPT_CHECKS = 50_000;
 /** How much memory one script may allocate. */
 const SCRIPT_MEMORY_BYTES = 32 * 1024 * 1024;
 
+/**
+ * The longest error message a stopped script's reason quotes, in characters.
+ * A script chooses its own error's message and name, so both are cut before
+ * the reason enters the chat history.
+ */
+const MAX_ERROR_MESSAGE_CHARS = 2_000;
+
+/** The longest error name a stopped script's reason quotes, in characters. */
+const MAX_ERROR_NAME_CHARS = 100;
+
 /** The most labels a change summary names before it counts the rest. */
 const NAMED_LABELS = 8;
 
@@ -134,11 +144,28 @@ export function scriptFailureReason(
     }
   }
   const where = outcome.line === undefined ? "" : `Line ${outcome.line}: `;
+  const message = cutErrorText({
+    text: outcome.message,
+    limit: MAX_ERROR_MESSAGE_CHARS,
+    what: "error message",
+  });
   const what =
     outcome.name === "Error"
-      ? outcome.message
-      : `${outcome.name}: ${outcome.message}`;
+      ? message
+      : `${cutErrorText({ text: outcome.name, limit: MAX_ERROR_NAME_CHARS, what: "error name" })}: ${message}`;
   return `${where}${what} ${kept}`;
+}
+
+/** An error's text as a reason quotes it: its start, and a note, when it is longer than `limit`. */
+function cutErrorText(input: {
+  readonly text: string;
+  readonly limit: number;
+  readonly what: string;
+}): string {
+  const { text, limit, what } = input;
+  return text.length <= limit
+    ? text
+    : `${text.slice(0, limit)} (The ${what} was ${text.length} characters, more than the ${limit} this tool answers, so it was cut here.)`;
 }
 
 function named(labels: readonly string[]): string {

@@ -324,6 +324,34 @@ describe("run_script", () => {
     });
   });
 
+  it("cuts the message and name of a thrown error that is too long", async () => {
+    const session = await scriptSession(emptyDocument);
+
+    const message = await session.run('throw new Error("x".repeat(8e6));');
+    const named = await session.run(
+      'const error = new Error("short"); error.name = "N".repeat(1e5); throw error;'
+    );
+
+    for (const outcome of [message, named]) {
+      expect(outcome._tag).toBe("Failure");
+      expect(
+        outcome._tag === "Failure" ? outcome.failure.reason.length : 0
+      ).toBeLessThan(2_300);
+    }
+    expect(message).toMatchObject({
+      failure: {
+        reason: expect.stringContaining(
+          "The error message was 8000000 characters"
+        ),
+      },
+    });
+    expect(named).toMatchObject({
+      failure: {
+        reason: expect.stringContaining("The error name was 100000 characters"),
+      },
+    });
+  });
+
   it("cuts a returned value that is too long, and says so", async () => {
     const session = await scriptSession(emptyDocument);
 
