@@ -680,6 +680,17 @@ Each provider function takes these options:
 | `baseUrl`            | For `wfOpenAiCompatible` | The endpoint to call in place of the provider's own. For `wfOpenAiCompatible` it is what turns the agent on                                                                                          |
 | `maxConcurrentTurns` | No                       | How many agent turns this process streams at once, across everyone using the editor, as a positive integer. Defaults to 4. A turn past the limit is refused with a message asking the person to wait |
 
+- **A turn builds through one tool.** The built-in agent offers the model `run_script` and
+  the four run tools `list_runs`, `read_run`, `start_test_run` and `list_field_options`, so
+  those are the tool names a turn's tool calls carry. In `run_script` the model writes a
+  short JavaScript program against a workflow builder, and Workflow Graph runs it in an
+  interpreter inside the server process, under a memory limit and a time limit, where the
+  program reaches the builder's functions and nothing else. A program's edits reach the
+  draft as one change, and a program that throws or reaches a limit changes nothing.
+- **A Worker host needs no extra configuration.** On `wfWorker`, the provider entry runs
+  the same interpreter, which wrangler uploads as a WebAssembly module beside the Worker.
+  A provider entry adds that 623 KiB module and about 110 KiB of JavaScript to the
+  upload, and a host that imports no provider entry uploads none of it.
 - **Each endpoint streams.** Every request is a streaming request with function tools, so a
   gateway in front of a provider must pass server-sent events through and accept a
   `tools` array. A `baseUrl` for `wfOpenAi` must serve the Responses API: a gateway that
@@ -702,11 +713,16 @@ Each provider function takes these options:
 - **`wfAnthropic` needs a Claude model from the 4.6 generation or later**, because the turn
   asks for adaptive thinking, which earlier models refuse. The repository's eval suite has
   measured `claude-sonnet-5-5`, at the default `high` effort. The tools are sent without
-  `strict`, since Anthropic accepts at most 20 strict tools in one request.
-- **A turn's tools follow the caller's grants.** `agent.chat` needs `agent.use`, and each tool
-  the model calls also needs what the MCP endpoint asks of it: `workflow.getById` for every
-  tool, `workflow.update` for a write tool, and `integration.getAll` for
-  `list_integrations`. A tool the caller lacks a grant for answers the model a refusal.
+  `strict`, and each tool checks its own arguments.
+- **A turn's tools follow the caller's grants.** `agent.chat` needs `agent.use`. Each run
+  tool also needs what the MCP endpoint asks of it, and a run tool the caller lacks a grant
+  for answers the model a refusal. Each builder function a `run_script` program calls needs
+  what its counterpart authoring tool needs: nothing for a function that reads only the
+  catalog, `workflow.getById` for one that reads the workflow, `workflow.update` as well for
+  one that changes it, and `integration.getAll` for `integrations()`, which answers
+  Connection IDs as `list_integrations` does. A function the caller lacks a grant for
+  throws inside the program, and the program then changes nothing unless it catches the
+  error.
 - **A blank key is no agent.** `apiKey: process.env.ANTHROPIC_API_KEY` on a machine without
   the variable leaves the agent off, where a blank `model` for a provider with no default
   throws when the host calls the function. `wfOpenAiCompatible` is the exception: its
@@ -725,13 +741,14 @@ Each provider function takes these options:
 panel renders. The turn carries the `workflowId`, the `messages` as the browser sent them,
 the `selectedNodes` the person attached to the newest message (each with its id, its label,
 and its `stepNumber`, the number the editor's outline shows for it), the same conversation
-as an Effect AI `prompt` under the built-in system prompt with those steps named under the
-newest message, the
+as an Effect AI `prompt` under the system prompt written for the authoring tools, with those
+steps named under the newest message, the
 authoring `toolkit` bound to this turn's draft, and the `signal` that aborts when the editor
-stops the turn.
+stops the turn. The authoring tools are the ones the MCP endpoint serves.
 
-`streamAgentTurn(turn, model)` runs the built-in loop on a `LanguageModel` layer you build,
-which is the short path to a gateway the provider table does not cover:
+`streamAgentTurn(turn, model)` runs the built-in agent's turn loop over the turn's `toolkit`,
+on a `LanguageModel` layer you build, which is the short path to a gateway the provider
+table does not cover:
 
 ```ts
 import { OpenAiClient, OpenAiLanguageModel } from "@effect/ai-openai";
@@ -842,9 +859,9 @@ session, issues no `Mcp-Session-Id`, and answers `GET` and `DELETE` with 405.
 The server sends no list-changed notifications and advertises
 `listChanged: false`.
 
-The server's `instructions` carry the authoring rules the editor's build agent
-follows, such as creating the Lifecycle Node first and taking every reference
-token from `list_references`. The `build_workflow` prompt returns the same rules
+The server's `instructions` carry the authoring rules a host's own agent runner
+receives as its system prompt, such as creating the Lifecycle Node first and
+taking every reference token from `list_references`. The `build_workflow` prompt returns the same rules
 followed by an optional `request`, for a client that surfaces prompts rather
 than instructions.
 
@@ -959,8 +976,9 @@ MCP tools read Group membership and keep existing Groups valid. `read_workflow`
 reports each step's `groupId` and each Group's `memberIds`. The tools cannot
 create a Group or ungroup one, and `delete_node` refuses
 a Group frame. When a write leaves a Group with fewer than two steps, the server
-ungroups it and the tool result names the Group. The build agent in the editor
-uses the same tools and follows the same rules.
+ungroups it and the tool result names the Group. A host's own agent runner uses
+the same tools under the same rules, and a `run_script` program of the built-in
+agent meets the same Group rules.
 
 An open editor subscribes to persisted draft revisions through an authenticated
 server-sent events (SSE) stream. The server checks the persisted revision twice
