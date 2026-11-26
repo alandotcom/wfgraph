@@ -88,7 +88,8 @@ export type WorkflowDraftService = {
    * `groupStructureRefusalReason` refuses a member naming a missing parent, a
    * parent that is not a Group, a Group inside a Group, a member that is not
    * an action step, or an edge touching a frame. An edit answering the
-   * opening graph itself (`revision(0)`) is stored without those checks.
+   * opening graph itself (`revision(0)` of the turn's draft) is stored without
+   * those checks, in a transaction's scratch draft as well.
    */
   readonly update: (
     edit: (document: AgentDocument) => AgentDocument
@@ -133,6 +134,19 @@ export class WorkflowDraft extends Context.Service<
 export function makeWorkflowDraft(
   input: WorkflowDraftInput
 ): Effect.Effect<WorkflowDraftService> {
+  return makeDraftFrom(input, input.document);
+}
+
+/**
+ * A draft over `input.document` that also accepts `opening`, the graph the
+ * turn began with, as it stands. A transaction's scratch draft starts from the
+ * current graph rather than the opening one, so the opening graph is carried
+ * in separately for an edit that puts the turn's graph back.
+ */
+function makeDraftFrom(
+  input: WorkflowDraftInput,
+  opening: AgentDocument
+): Effect.Effect<WorkflowDraftService> {
   return Effect.gen(function* () {
     const state = yield* Ref.make({
       document: input.document,
@@ -149,7 +163,7 @@ export function makeWorkflowDraft(
             // The opening graph is the state the turn was handed, so going
             // back to it is accepted as it stands, even when that graph is an
             // empty workflow with no Lifecycle Node yet.
-            if (edited === current.revisions[0]) {
+            if (edited === opening) {
               return [
                 { ok: true as const, document: edited, dissolvedGroups: [] },
                 {
@@ -212,10 +226,10 @@ export function makeWorkflowDraft(
       ),
       transaction: (run) =>
         Effect.gen(function* () {
-          const scratch = yield* makeWorkflowDraft({
-            ...input,
-            document: (yield* Ref.get(state)).document,
-          });
+          const scratch = yield* makeDraftFrom(
+            { ...input, document: (yield* Ref.get(state)).document },
+            opening
+          );
           const answer = yield* run(scratch);
           const edited = yield* scratch.current;
           yield* Ref.update(state, (current) => ({
