@@ -7,7 +7,8 @@ import { type AgentDocument, layerFromDraft } from "@wfgraph/agent/document";
 import { runScriptHandlers } from "@wfgraph/agent/script/run-script";
 import { validateAgentDraft } from "@wfgraph/core/backend/agent/publication-validation";
 import { makeAgentToolSession } from "@wfgraph/core/backend/agent/tool-session";
-import { QuickJsScriptSandbox } from "#src/agent/quickjs-sandbox";
+import { ScriptSandbox } from "@wfgraph/agent/script/sandbox";
+import { nodeScriptSandbox } from "@wfgraph/core/backend/agent/quickjs-sandbox-node";
 import {
   configuredApplicantDocument,
   connectedIntegrations,
@@ -33,7 +34,10 @@ async function scriptSession(document: AgentDocument) {
   const handlers = await Effect.runPromise(
     Effect.provide(
       runScriptHandlers,
-      Layer.mergeAll(layerFromDraft(session.draft), QuickJsScriptSandbox)
+      Layer.mergeAll(
+        layerFromDraft(session.draft),
+        Layer.succeed(ScriptSandbox, nodeScriptSandbox)
+      )
     )
   );
   const run = (source: string) =>

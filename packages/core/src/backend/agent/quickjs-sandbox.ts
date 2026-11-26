@@ -1,24 +1,24 @@
 /**
  * `ScriptSandbox` on QuickJS-NG compiled to WebAssembly (`quickjs-wasi`).
  *
- * The only module that knows QuickJS. Each run gets a fresh interpreter with
+ * The only module that calls QuickJS's API. Each run gets a fresh interpreter with
  * its own linear memory, so nothing a script leaves behind reaches the next
  * one. The interpreter has no `fetch`, `process`, `require`, timers or
  * `console`; what a script can reach is the host functions it is handed. Only
  * strings cross the boundary: a small bootstrap inside the interpreter turns a
  * call into JSON and a refusal back into a thrown `Error`, which is what puts
- * the script's own line in the failure's stack.
+ * the script's own line in the failure's stack. Where the compiled interpreter
+ * comes from differs by runtime, so the caller hands it in: Node reads and
+ * compiles the binary, and a Worker imports it as a module wrangler bundled.
  */
 
-import { readFile } from "node:fs/promises";
-import { createRequire } from "node:module";
-import { Effect, Layer } from "effect";
+import { Effect } from "effect";
 import { JSException, QuickJS } from "quickjs-wasi";
-import {
-  type ScriptHostAnswer,
-  type ScriptOutcome,
-  type ScriptRunInput,
-  ScriptSandbox,
+import type {
+  ScriptHostAnswer,
+  ScriptOutcome,
+  ScriptRunInput,
+  ScriptSandboxService,
 } from "@wfgraph/agent/script/sandbox";
 import { readJsonValue } from "@wfgraph/shared/types/json";
 
@@ -47,21 +47,6 @@ function bootstrapSource(names: readonly string[]): string {
     };
   }
 })(${JSON.stringify(names)});`;
-}
-
-const requireFromHere = createRequire(import.meta.url);
-
-/**
- * The compiled interpreter, read and compiled once per process. Compiling is
- * the expensive part; instantiating a VM from the compiled module is cheap.
- */
-let compiledModule: Promise<WebAssembly.Module> | undefined;
-
-function quickJsModule(): Promise<WebAssembly.Module> {
-  compiledModule ??= readFile(
-    requireFromHere.resolve("quickjs-wasi/quickjs.wasm")
-  ).then((bytes) => WebAssembly.compile(bytes));
-  return compiledModule;
 }
 
 /** The script line a stack names, from its first frame in the script file. */
@@ -163,9 +148,12 @@ function evaluate(
   }
 }
 
-function run(input: ScriptRunInput): Effect.Effect<ScriptOutcome> {
+function run(
+  input: ScriptRunInput,
+  compiledInterpreter: () => Promise<WebAssembly.Module>
+): Effect.Effect<ScriptOutcome> {
   return Effect.gen(function* () {
-    const wasm = yield* Effect.promise(quickJsModule);
+    const wasm = yield* Effect.promise(compiledInterpreter);
     // The run stops on the clock or on the check budget, whichever comes
     // first; ScriptRunInput.maxInterruptChecks says why both are needed.
     let deadline = Number.POSITIVE_INFINITY;
@@ -198,8 +186,13 @@ function run(input: ScriptRunInput): Effect.Effect<ScriptOutcome> {
   });
 }
 
-/** The QuickJS sandbox as a Layer, for providing to the script toolkit. */
-export const QuickJsScriptSandbox = Layer.succeed(
-  ScriptSandbox,
-  ScriptSandbox.of({ run })
-);
+/**
+ * The sandbox on the interpreter `compiledInterpreter` answers. It is called
+ * once per run, so it should answer the same compiled module each time:
+ * instantiating a VM from a compiled module is cheap, and compiling is not.
+ */
+export function makeQuickJsSandbox(
+  compiledInterpreter: () => Promise<WebAssembly.Module>
+): ScriptSandboxService {
+  return { run: (input) => run(input, compiledInterpreter) };
+}

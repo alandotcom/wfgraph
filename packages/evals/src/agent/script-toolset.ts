@@ -17,7 +17,8 @@ import {
   agenticSteps,
   type AgentToolset,
 } from "@wfgraph/core/backend/agent/chat";
-import { QuickJsScriptSandbox } from "#src/agent/quickjs-sandbox";
+import { ScriptSandbox } from "@wfgraph/agent/script/sandbox";
+import { nodeScriptSandbox } from "@wfgraph/core/backend/agent/quickjs-sandbox-node";
 import type { AgentEvalInput } from "#src/agent/types";
 
 /** The script toolset for one scenario, answering its runs from the scenario's operations. */
@@ -32,7 +33,7 @@ export function scriptToolset(input: AgentEvalInput): AgentToolset {
             Layer.provide(
               Layer.mergeAll(
                 layerFromDraft(session.draft),
-                QuickJsScriptSandbox,
+                Layer.succeed(ScriptSandbox, nodeScriptSandbox),
                 input.operations === undefined
                   ? Layer.empty
                   : Layer.succeed(WorkflowOperations, input.operations)

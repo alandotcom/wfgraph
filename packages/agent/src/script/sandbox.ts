@@ -6,8 +6,8 @@
  * host functions the caller passes. Each host function takes and answers JSON,
  * and answers a refusal as a value, which the sandbox raises inside the script
  * as an `Error` so the script's own line is the one a failure names. This
- * package holds the contract alone; the implementation lives where only the
- * eval harness reaches it, so `@wfgraph/agent` keeps depending on `effect` and
+ * package holds the contract alone, and the QuickJS implementation lives in
+ * `@wfgraph/core`, so `@wfgraph/agent` keeps depending on `effect` and
  * `@wfgraph/shared` and nothing else.
  */
 

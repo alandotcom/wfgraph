@@ -117,6 +117,7 @@
     "es-toolkit": "catalog:",
     "graphology": "catalog:",
     "postgres": "catalog:",
+    "quickjs-wasi": "3.7.0",
     "uuid": "catalog:"
   },
   "devDependencies": {
