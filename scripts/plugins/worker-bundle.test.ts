@@ -62,7 +62,8 @@ const WORKER_HOST_ENTRY = "packages/core/src/worker.ts";
  * subpaths of those entries in core's "exports" map: the four Effect model
  * provider packages, the QuickJS executor the provider entries run the build
  * agent's scripts on, the MCP server SDK, and `zod`, which arrives through the
- * packages `via` names. A name matches the package of that name, and a scope
+ * packages `via` names. `@cloudflare/codemode` names no entry, so no bundle
+ * may hold it. A name matches the package of that name, and a scope
  * such as `@modelcontextprotocol` matches every package in the scope.
  */
 const ENTRY_ONLY_PACKAGES: readonly {
@@ -86,6 +87,9 @@ const ENTRY_ONLY_PACKAGES: readonly {
     owners: ["./mcp", "./inngest"],
     via: "@modelcontextprotocol/server and inngest",
   },
+  // A host passes its own executor in; core's tests alone import this
+  // package, to run scripts on its DynamicWorkerExecutor.
+  { name: "@cloudflare/codemode", owners: [] },
 ];
 
 const CORE_SUBPATHS = Object.keys(coreManifest.exports);
@@ -125,6 +129,9 @@ function coreSource(subpath: string): string {
 
 /** Why a package may not reach another entry's bundle, for a failure message. */
 function ownership(row: (typeof ENTRY_ONLY_PACKAGES)[number]): string {
+  if (row.owners.length === 0) {
+    return "it is a test dependency, which no entry may import";
+  }
   const owners = row.owners.map(coreSpecifier).join(" and ");
   return row.via === undefined
     ? `only ${owners} may import it`
