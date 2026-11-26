@@ -11,11 +11,17 @@
  */
 
 import { BUILT_IN_ACTION_IDS } from "@wfgraph/shared/actions/built-in-actions";
+import { MAX_BUILDER_CALLS } from "#src/script/run-script";
+import { MAX_HOST_ARGUMENT_CHARS } from "#src/script/sandbox";
+import { MAX_CATALOG_QUERIES } from "#src/script/script-views";
 
 const { condition, wait, eventSplit } = BUILT_IN_ACTION_IDS;
 
 /** The builder's functions, as the declaration the model reads. */
-export const SCRIPT_BUILDER_DECLARATION = `// Reading. Each call answers JSON-shaped data; one script can make many.
+export const SCRIPT_BUILDER_DECLARATION = `// One script makes at most ${MAX_BUILDER_CALLS} calls to the functions below, ref included,
+// and one call's arguments are at most ${MAX_HOST_ARGUMENT_CHARS} characters as JSON.
+
+// Reading. Each call answers JSON-shaped data; one script can make many.
 function workflow(): {
   start: { id: string; rules: StartRules | null; next: Next[] } | null; // rules read back as setStart writes them
   steps: Step[]; // every step in run order, with number, config, next and testRun
@@ -28,6 +34,7 @@ function action(id: string): { id: string; integration?: string; connectionIds?:
   config: { key: string; type: string; required?: boolean; literal?: boolean; options?: string[] }[];
   outputs: { path: string; type?: string }[] };
 function events(query?: string | string[]): { name: string; label: string; integration?: string }[];
+// actions and events take at most ${MAX_CATALOG_QUERIES} queries in one call.
 function event(name: string): { name: string; integration?: string; connectionIds?: string[];
   payloadFields: { path: string; type?: string }[];
   entityBindings: { name: string; entityType: string; stateFields: { path: string; type?: string }[] }[] };

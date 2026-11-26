@@ -1,5 +1,5 @@
 import { Effect, Exit } from "effect";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ScriptRunInput } from "@wfgraph/agent/script/sandbox";
 import { nodeScriptSandbox } from "#src/backend/agent/quickjs-sandbox-node";
 
@@ -19,6 +19,10 @@ function runScript(input: Partial<ScriptRunInput> & { source: string }) {
 }
 
 describe("nodeScriptSandbox", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("answers the value the script returns, as JSON", async () => {
     await expect(
       runScript({ source: "return { total: 1 + 2, items: ['a'] };" })
@@ -253,6 +257,85 @@ return "not refused";`,
       });
     }
   );
+
+  // A deployed Cloudflare Worker does not advance Date.now() while a request
+  // runs, so the check budget is all that stops a loop of host calls there.
+  it.each([
+    ["a loop of host calls", "for (;;) f();"],
+    [
+      "a loop that catches each refused host call",
+      "for (;;) { try { f(); } catch (error) {} }",
+    ],
+  ])(
+    "stops %s on its check budget when the clock is frozen",
+    async (_name, source) => {
+      vi.spyOn(Date, "now").mockReturnValue(1_700_000_000_000);
+      let calls = 0;
+      const outcome = await runScript({
+        source,
+        hostFunctions: {
+          f: () => {
+            calls += 1;
+            return { ok: true, value: null };
+          },
+        },
+        timeoutMs: 5_000,
+        maxInterruptChecks: 50_000,
+      });
+
+      expect(outcome).toEqual({ status: "limit", limit: "steps" });
+      // Each host call spends 100 of the 50,000 checks.
+      expect(calls).toBeGreaterThan(400);
+      expect(calls).toBeLessThanOrEqual(500);
+    }
+  );
+
+  it("refuses a host call made after the deadline, and ends the run on time", async () => {
+    // Each host call takes one second on this clock, which no guest
+    // instruction sees advance.
+    let now = 1_700_000_000_000;
+    vi.spyOn(Date, "now").mockImplementation(() => now);
+    const deadline = now + 5_000;
+    const callTimes: number[] = [];
+    const outcome = await runScript({
+      source: "for (;;) { try { f(); } catch (error) {} }",
+      hostFunctions: {
+        f: () => {
+          callTimes.push(now);
+          now += 1_000;
+          return { ok: true, value: null };
+        },
+      },
+      timeoutMs: 5_000,
+      maxInterruptChecks: Number.MAX_SAFE_INTEGER,
+    });
+
+    expect(outcome).toEqual({ status: "limit", limit: "time" });
+    expect(callTimes).toHaveLength(6);
+    expect(callTimes.every((time) => time <= deadline)).toBe(true);
+  });
+
+  it("refuses a host call whose arguments are longer than 50,000 characters, without calling the host", async () => {
+    const lengths: number[] = [];
+    const outcome = await runScript({
+      source: `f("x".repeat(49000));
+try { f("x".repeat(50001)); } catch (error) { return error.message; }
+return "not refused";`,
+      hostFunctions: {
+        f: (values) => {
+          lengths.push(String(values[0]).length);
+          return { ok: true, value: null };
+        },
+      },
+    });
+
+    expect(outcome).toEqual({
+      status: "returned",
+      value:
+        "The arguments of this call are longer than 50000 characters as JSON. Pass less in one call.",
+    });
+    expect(lengths).toEqual([49_000]);
+  });
 
   it("dies when a host function throws instead of answering", async () => {
     const exit = await Effect.runPromiseExit(

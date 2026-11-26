@@ -684,8 +684,9 @@ Each provider function takes these options:
   the four run tools `list_runs`, `read_run`, `start_test_run` and `list_field_options`, so
   those are the tool names a turn's tool calls carry. In `run_script` the model writes a
   short JavaScript program against a workflow builder, and Workflow Graph runs it in an
-  interpreter inside the server process, under a memory limit and a time limit, where the
-  program reaches the builder's functions and nothing else. A program's edits reach the
+  interpreter inside the server process, where the program reaches the builder's
+  functions and nothing else. A program runs under a memory limit, a time limit and a
+  limit on the steps it runs and the builder calls it makes. A program's edits reach the
   draft as one change, and a program that throws or reaches a limit changes nothing.
 - **A Worker host needs no extra configuration.** On `wfWorker`, the provider entry runs
   the same interpreter, which wrangler uploads as a WebAssembly module beside the Worker.

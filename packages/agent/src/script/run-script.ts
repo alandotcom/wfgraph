@@ -47,7 +47,11 @@ import { writeHints } from "#src/tools/tool-hints";
 import { makeBuilderHost } from "#src/script/builder";
 import type { BuilderRefusals } from "#src/script/builder-functions";
 import { builderPrelude } from "#src/script/builder-prelude";
-import { type ScriptOutcome, ScriptSandbox } from "#src/script/sandbox";
+import {
+  HOST_CALL_CHECKS,
+  type ScriptOutcome,
+  ScriptSandbox,
+} from "#src/script/sandbox";
 import {
   makeReferenceRegistry,
   type ReferenceRegistry,
@@ -63,16 +67,25 @@ export const MAX_RESULT_CHARS = 12_000;
 const SCRIPT_TIMEOUT_MS = 5_000;
 
 /**
- * How many interrupt checks one script may use. On Node a loop that does
- * almost nothing on each pass reaches this budget before the 5-second clock:
- * `while (true) {}` stops after about 0.8 seconds, and a loop that increments
- * a counter after about 4 seconds. A loop that does more on each pass, such as
- * calling a function, allocating, or calling the builder, makes fewer checks a
- * second and is stopped by the clock at 5 seconds. On a deployed Cloudflare
- * Worker the clock does not advance while a script runs, so there this budget
- * is what stops a runaway loop.
+ * How many interrupt checks one script may use, each builder call counting as
+ * `HOST_CALL_CHECKS`. On Node a loop that does almost nothing on each pass
+ * reaches this budget before the 5-second clock: `while (true) {}` stops
+ * after about 0.8 seconds, and a loop that increments a counter after about
+ * 4 seconds. A loop that does more on each pass, such as calling a function
+ * or allocating, makes fewer checks a second and is stopped by the clock at
+ * 5 seconds. A loop of builder calls stops after `MAX_BUILDER_CALLS` of them,
+ * or at 5 seconds when the calls are slow. On a deployed Cloudflare Worker
+ * the clock does not advance while a script runs, so there this budget is
+ * what stops a runaway loop.
  */
 const SCRIPT_INTERRUPT_CHECKS = 50_000;
+
+/**
+ * The most builder calls one script can make, `ref` included: the check
+ * budget spent on builder calls alone. The most any of 4,209 recorded eval
+ * scripts made is 70, a `readable` call for each step of a large workflow.
+ */
+export const MAX_BUILDER_CALLS = SCRIPT_INTERRUPT_CHECKS / HOST_CALL_CHECKS;
 
 /** How much memory one script may allocate. */
 const SCRIPT_MEMORY_BYTES = 32 * 1024 * 1024;
@@ -138,7 +151,7 @@ export function scriptFailureReason(
       case "time":
         return `The script ran longer than its ${SCRIPT_TIMEOUT_MS / 1000}-second limit and was stopped. Look for a loop that never ends. ${kept}`;
       case "steps":
-        return `The script ran more steps than it is allowed and was stopped. Look for a loop that never ends. ${kept}`;
+        return `The script ran more steps, or made more builder calls, than one script is allowed (at most ${MAX_BUILDER_CALLS} builder calls) and was stopped. Look for a loop that never ends, or split the work across scripts. ${kept}`;
       default:
         return `The script used more than its ${SCRIPT_MEMORY_BYTES / (1024 * 1024)} MB memory limit and was stopped. ${kept}`;
     }

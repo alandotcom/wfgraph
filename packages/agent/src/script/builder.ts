@@ -67,6 +67,7 @@ import {
 import {
   BUILT_IN_SCRIPT_NOTES,
   MAX_CATALOG_MATCHES,
+  MAX_CATALOG_QUERIES,
   quotedLabel,
   readableView,
   startRulesView,
@@ -360,14 +361,21 @@ function keysReason(
 
 /**
  * Every match for one query or several, first match kept per id, at most
- * `MAX_CATALOG_MATCHES`, so one call answers several lookups.
+ * `MAX_CATALOG_MATCHES`, so one call answers several lookups. More than
+ * `MAX_CATALOG_QUERIES` queries are refused.
  */
 function searchAll<Item>(
+  name: "actions" | "events",
   query: JsonValue | undefined,
   search: (text: string | undefined) => Effect.Effect<readonly Item[]>,
   idOf: (item: Item) => string
-): Effect.Effect<Item[]> {
+): Effect.Effect<Item[], Refusal> {
   return Effect.gen(function* () {
+    if (Array.isArray(query) && query.length > MAX_CATALOG_QUERIES) {
+      return yield* refuse(
+        `${name} takes at most ${MAX_CATALOG_QUERIES} queries in one call. Split the lookups across several calls.`
+      );
+    }
     const queries =
       query === undefined || query === null
         ? [undefined]
@@ -650,6 +658,7 @@ export function makeBuilderHost(input: {
       read((_document, handlers) =>
         Effect.map(
           searchAll(
+            "actions",
             query,
             (text) =>
               Effect.map(
@@ -700,6 +709,7 @@ export function makeBuilderHost(input: {
     events: ([query]) =>
       read((_document, handlers) =>
         searchAll(
+          "events",
           query,
           (text) =>
             Effect.map(

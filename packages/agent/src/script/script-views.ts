@@ -39,6 +39,13 @@ import {
 /** The most catalog matches one `actions` or `events` call answers. */
 export const MAX_CATALOG_MATCHES = 40;
 
+/**
+ * The most queries one `actions` or `events` call takes. Each query searches
+ * the whole catalog, so the count bounds what one call costs; the most any
+ * of 4,209 recorded eval scripts passed is 8.
+ */
+export const MAX_CATALOG_QUERIES = 25;
+
 /** What a script needs to know about how to configure each built-in step. */
 export const BUILT_IN_SCRIPT_NOTES: Readonly<Record<string, string>> = {
   [BUILT_IN_ACTION_IDS.condition]:

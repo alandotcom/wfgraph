@@ -23,6 +23,23 @@ import type { JsonValue } from "@wfgraph/shared/types/json";
  */
 export const MAX_SCRIPT_JSON_DEPTH = 64;
 
+/**
+ * How many interrupt checks one host call counts as, against
+ * `ScriptRunInput.maxInterruptChecks`. A host call can cost far more than a
+ * guest instruction: an edit on a workflow of a few hundred steps takes
+ * milliseconds on Node. The weight caps the host calls one run can make at
+ * the budget divided by this number, which is what bounds a loop of host
+ * calls where the clock does not advance.
+ */
+export const HOST_CALL_CHECKS = 100;
+
+/**
+ * The longest a host call's arguments may be, as the JSON text the script
+ * sends. A sandbox refuses a longer call without reading the text into the
+ * host or calling the host function.
+ */
+export const MAX_HOST_ARGUMENT_CHARS = 50_000;
+
 /** What a host function answers: a JSON value, or a sentence the script throws. */
 export type ScriptHostAnswer =
   | { readonly ok: true; readonly value: JsonValue }
@@ -54,15 +71,19 @@ export type ScriptRunInput = {
   /** How long the prelude and the script together may run, in milliseconds. */
   readonly timeoutMs: number;
   /**
-   * How many times the interpreter may call its interrupt handler before the
-   * run stops. quickjs-wasi 3.7.0 calls the handler while JavaScript runs, at
+   * How many interrupt checks the run may spend before it stops.
+   * quickjs-wasi 3.7.0 calls its interrupt handler while JavaScript runs, at
    * a rate that depends on what the code does. Measured on Node, the rate is
    * about 62,000 calls a second for `while (true) {}`, 13,000 for a loop that
    * increments a counter, and 2,500 for a loop that allocates an object on
-   * each pass. The run stops on whichever of this budget and `timeoutMs` it
-   * reaches first. Both exist because a deployed Cloudflare Worker does not
-   * advance `Date.now()` while code runs, so there the deadline never passes
-   * during a script and this budget is what stops a runaway loop.
+   * each pass. Each call does not run while a host function does, so every
+   * host call also spends `HOST_CALL_CHECKS`. The run stops on whichever of
+   * this budget and `timeoutMs` it reaches first, checked at each interrupt
+   * and before each host call; a host call made once either is spent is
+   * refused without running and ends the run on that limit. Both exist
+   * because a deployed Cloudflare Worker does not advance `Date.now()` while
+   * code runs, so there the deadline never passes during a script and this
+   * budget is what stops a runaway loop, host calls included.
    */
   readonly maxInterruptChecks: number;
 };
