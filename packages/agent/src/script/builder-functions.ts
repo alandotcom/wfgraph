@@ -33,7 +33,9 @@ export type BuilderFunctionName = (typeof BUILDER_FUNCTION_NAMES)[number];
 /**
  * The functions that read the host's catalog and never the workflow, the
  * counterpart of `CATALOG_TOOL_NAMES`. `integrations` is among them because
- * it reads the operator's Connections, which belong to no workflow.
+ * it reads the operator's Connections, which belong to no workflow. `action`
+ * and `event` answer an integration's Connection ids only when `integrations`
+ * is not refused, so they reveal nothing `integrations` would not.
  */
 export const CATALOG_BUILDER_FUNCTIONS: ReadonlySet<BuilderFunctionName> =
   new Set(["actions", "action", "events", "event", "integrations"]);

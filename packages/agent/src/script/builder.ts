@@ -404,6 +404,21 @@ export function makeBuilderHost(input: {
   const { scratch, opening, registry, refused } = input;
   const { catalog } = scratch;
 
+  /**
+   * The Connection ids of one integration, for the answers of action and
+   * event. A Connection id is integration.getAll's to grant, and that grant
+   * is what lets a caller call integrations(), so a caller refused
+   * integrations() is answered no ids here either.
+   */
+  const connectionIdsOf = (
+    integration: string | undefined
+  ): string[] | undefined =>
+    integration === undefined || refused.functions.has("integrations")
+      ? undefined
+      : scratch.integrations
+          .filter((connection) => connection.type === integration)
+          .map((connection) => connection.id);
+
   const contextOver = (document: AgentDocument): SpecContext => ({
     document,
     catalog,
@@ -671,14 +686,9 @@ export function makeBuilderHost(input: {
         return Effect.map(
           handlers.catalog.describe_action({ actionId }),
           (described) => {
-            const integration = described.action.integration;
             return omitUndefined({
               ...described.action,
-              connectionIds: integration
-                ? scratch.integrations
-                    .filter((connection) => connection.type === integration)
-                    .map((connection) => connection.id)
-                : undefined,
+              connectionIds: connectionIdsOf(described.action.integration),
               config: described.configFields.map((field) => ({ ...field })),
               outputs: described.outputFields.map((field) => ({ ...field })),
               notes: BUILT_IN_SCRIPT_NOTES[actionId],
@@ -716,14 +726,7 @@ export function makeBuilderHost(input: {
             readJsonValue(
               omitUndefined({
                 ...described,
-                connectionIds: described.integration
-                  ? scratch.integrations
-                      .filter(
-                        (connection) =>
-                          connection.type === described.integration
-                      )
-                      .map((connection) => connection.id)
-                  : undefined,
+                connectionIds: connectionIdsOf(described.integration),
               })
             )
         );
