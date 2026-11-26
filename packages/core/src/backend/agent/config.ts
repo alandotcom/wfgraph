@@ -28,6 +28,17 @@ export type AgentTurnLimitOptions = {
   readonly maxConcurrentTurns?: number | undefined;
 };
 
+/** The option every provider function takes for where the agent's scripts run. */
+export type AgentScriptOptions = {
+  /**
+   * Runs each script the built-in agent writes: any object with Cloudflare
+   * Code Mode's `Executor` shape, such as `DynamicWorkerExecutor` from
+   * `@cloudflare/codemode`. It owns each script's time and memory limits.
+   * Defaults to an in-process QuickJS interpreter.
+   */
+  readonly executor?: ScriptExecutor | undefined;
+};
+
 /** What a model layer needs to know about the turn it serves. */
 export type AgentModelTurn = {
   readonly workflowId: string;
@@ -50,8 +61,9 @@ export type EnabledAgentSettings = {
     turn: AgentModelTurn
   ) => Layer.Layer<LanguageModel.LanguageModel>;
   /**
-   * Runs each script the built-in agent writes. The provider entry supplies
-   * the one for its runtime, which is why only those entries bundle QuickJS.
+   * Runs each script the built-in agent writes: the host's `executor`, or
+   * the QuickJS one the provider entry supplies for its runtime, which is
+   * why only those entries bundle QuickJS.
    */
   readonly executor: ScriptExecutor;
 };
