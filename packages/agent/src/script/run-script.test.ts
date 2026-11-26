@@ -261,6 +261,46 @@ describe("run_script on an executor", () => {
   );
 
   it.effect(
+    "refuses a call made just after execute resolves, and keeps nothing",
+    () =>
+      Effect.gen(function* () {
+        let late: Promise<string> | undefined;
+        const { handlers, draft } = yield* runOn({
+          execute: (_code, providers) =>
+            new Promise((resolve) => {
+              const [provider] = providers;
+              resolve({ result: undefined });
+              // Two microtasks on, this runs after run_script's handler on
+              // execute's promise and before the Effect awaiting it resumes.
+              queueMicrotask(() => {
+                queueMicrotask(() => {
+                  if (provider !== undefined) {
+                    late = rejection(
+                      fn(
+                        provider,
+                        "setStart"
+                      )({ events: ["applicant.created"] })
+                    );
+                  }
+                });
+              });
+            }),
+        });
+
+        const answer = yield* handlers.run_script({ source: "return;" });
+        const message = yield* Effect.promise(
+          () => late ?? Promise.resolve("no call made")
+        );
+
+        expect(message).toBe(
+          "The script had already finished when this call arrived. Await every builder call before the script returns."
+        );
+        expect(answer.changedGraph).toBe(false);
+        expect((yield* draft.current).nodes).toEqual([]);
+      })
+  );
+
+  it.effect(
     "answers a host function that throws as a host failure, then dies with the throw",
     () =>
       Effect.gen(function* () {

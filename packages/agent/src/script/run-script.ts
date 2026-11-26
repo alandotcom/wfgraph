@@ -176,7 +176,13 @@ function scriptCode(source: string): string {
   return `async () => { return ${BUILDER_PROVIDER}.finish(await (async () => {${source}\n})()); }`;
 }
 
-/** What the builder call wrappers of one run have seen. */
+/**
+ * What the builder call wrappers of one run have seen. These wrappers are the
+ * security boundary between a script and the draft: they apply the caller's
+ * grants, read every argument, hold the call limit, and answer nothing once
+ * the run has settled, whatever the script or its executor does. The
+ * prelude's await guards only catch a model's own mistakes.
+ */
 type HostCalls = {
   /** Set once `execute` has settled; a call after it is refused. */
   settled: boolean;
@@ -535,10 +541,20 @@ export const runScriptHandlers = (refused: BuilderRefusals) =>
                 const execution = yield* Effect.promise(
                   (): Promise<Execution> =>
                     executor.execute(scriptCode(input.source), [provider]).then(
-                      (result) => ({ rejected: false, result }),
-                      (error: unknown) => ({ rejected: true, error })
+                      // Each handler closes the gate before anything else
+                      // runs, so a call queued just after execute settles is
+                      // refused rather than answered and kept.
+                      (result) => {
+                        calls.settled = true;
+                        return { rejected: false, result };
+                      },
+                      (error: unknown) => {
+                        calls.settled = true;
+                        return { rejected: true, error };
+                      }
                     )
                 ).pipe(
+                  // An interrupted run closes the gate too.
                   Effect.ensuring(
                     Effect.sync(() => {
                       calls.settled = true;
