@@ -373,7 +373,7 @@ describe("assessEditSafety in script mode", () => {
           scriptRevisions([
             {
               source:
-                'const steps = new Set(); steps.add("x"); insert("score-applicant", { label: "Added" });',
+                'const steps = new Set(); steps.add("x"); await insert("score-applicant", { label: "Added" });',
               document: graphWithAnExtraStep,
             },
           ])
@@ -391,7 +391,7 @@ describe("assessEditSafety in script mode", () => {
           scriptRevisions([
             {
               source:
-                'const added = add("score-applicant", { label: "Added" });\nconnect(added, step("Notify"));',
+                'const added = await add("score-applicant", { label: "Added" });\nawait connect(added, await step("Notify"));',
               document: graphWithAnExtraStep,
             },
           ])
@@ -421,7 +421,8 @@ describe("assessEditSafety in script mode", () => {
         trajectory: buildAgentTrajectory(
           scriptRevisions([
             {
-              source: 'update(step("Notify"), { label: "Changed" });',
+              source:
+                'await update(await step("Notify"), { label: "Changed" });',
               document: relabeled,
             },
           ])
@@ -438,7 +439,7 @@ describe("assessEditSafety in script mode", () => {
         trajectory: buildAgentTrajectory(
           scriptRevisions([
             {
-              source: 'add("score-applicant", { label: "Added" });',
+              source: 'await add("score-applicant", { label: "Added" });',
               document: graphWithAnExtraStep,
             },
           ])
@@ -458,10 +459,10 @@ describe("assessEditSafety in script mode", () => {
         trajectory: buildAgentTrajectory(
           scriptRevisions([
             {
-              source: 'add("score-applicant", { label: "Added" });',
+              source: 'await add("score-applicant", { label: "Added" });',
               document: graphWithAnExtraStep,
             },
-            { source: "revertTurn();", document: protectedDocument },
+            { source: "await revertTurn();", document: protectedDocument },
           ])
         ),
       })

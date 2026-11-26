@@ -23,7 +23,7 @@ import {
   withGraphParts,
   withTurnRecord,
 } from "#src/backend/agent/chat";
-import { nodeScriptSandbox } from "#src/backend/agent/quickjs-sandbox-node";
+import { nodeScriptExecutor } from "#src/backend/agent/quickjs-executor-node";
 import {
   runAgentRunner,
   type WfGraphAgentTurn,
@@ -679,7 +679,7 @@ describe("makeBuiltInAgentRunner", () => {
           provider: "test",
           model: "scripted",
           maxConcurrentTurns: 1,
-          sandbox: nodeScriptSandbox,
+          executor: nodeScriptExecutor,
           modelLayer: () =>
             Layer.effect(
               LanguageModel.LanguageModel,
@@ -698,7 +698,7 @@ describe("makeBuiltInAgentRunner", () => {
                           part("tool-call", {
                             id: "edit",
                             name: "run_script",
-                            params: { source: "remove(1);" },
+                            params: { source: "await remove(1);" },
                             providerExecuted: false,
                           }),
                           part("finish", { reason: "tool-calls", usage }),

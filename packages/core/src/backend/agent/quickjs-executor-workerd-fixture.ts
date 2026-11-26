@@ -1,28 +1,33 @@
 /**
- * The Worker `quickjs-sandbox-workerd.test.ts` starts in the local Workers
- * runtime. Each path runs a script on the sandbox the `workerd` build of
- * `@wfgraph/core/openai` hands the built-in agent, and answers the outcome as
- * JSON.
+ * The Worker `quickjs-executor-workerd.test.ts` starts in the local Workers
+ * runtime. Each path runs a script on the QuickJS executor the `workerd`
+ * build of `@wfgraph/core/openai` hands the built-in agent, and answers the
+ * outcome as JSON.
  */
 
 import { Effect, Stream } from "effect";
-import type { ScriptOutcome } from "@wfgraph/agent/script/sandbox";
+import type { ScriptExecuteResult } from "@wfgraph/agent/script/executor";
 import {
   heroGraph,
   outlineTestCatalog,
 } from "@wfgraph/shared/graph/workflow-outline-test-support";
 import { agentModelSettings } from "#src/backend/agent/config";
+import {
+  DEFAULT_QUICKJS_LIMITS,
+  makeQuickJsExecutor,
+} from "#src/backend/agent/quickjs-executor";
+import { workerdQuickJsInterpreter } from "#src/backend/agent/quickjs-executor-workerd";
 import { ALL_AGENT_TOOLS_ALLOWED } from "#src/backend/agent/tool-permissions";
 import { makeAgentToolSession } from "#src/backend/agent/tool-session";
 import { wfOpenAi } from "#src/openai.workerd";
 
-/** The sandbox `wfOpenAi` carries, as `makeBuiltInAgentRunner` reads it. */
-function providerSandbox() {
+/** The executor `wfOpenAi` carries, as `makeBuiltInAgentRunner` reads it. */
+function providerExecutor() {
   const settings = agentModelSettings(wfOpenAi({ apiKey: "unused" }));
   if (settings === undefined || !settings.enabled) {
     throw new Error("wfOpenAi left the agent off");
   }
-  return settings.sandbox;
+  return settings.executor;
 }
 
 /**
@@ -42,10 +47,10 @@ const editThroughRunScript = Effect.gen(function* () {
       warnings: [],
     }),
   });
-  const toolkit = yield* session.scriptToolkit(providerSandbox());
+  const toolkit = yield* session.scriptToolkit(providerExecutor());
   const results = yield* toolkit
     .handle("run_script", {
-      source: "remove(1);\nreturn workflow().steps.length;",
+      source: "await remove(1);\nreturn (await workflow()).steps.length;",
     })
     .pipe(Effect.flatMap(Stream.runCollect));
   const last = Array.from(results).at(-1);
@@ -59,20 +64,23 @@ const editThroughRunScript = Effect.gen(function* () {
 }).pipe(Effect.orDie);
 
 /**
- * The sandbox alone, on a memory limit and a clock or check budget small
- * enough that a runaway script stops in about a second.
+ * The same interpreter alone, on a memory limit and a clock or check budget
+ * small enough that a runaway script stops in about a second.
  */
 function stopped(input: {
   readonly source: string;
   readonly timeoutMs: number;
   readonly maxInterruptChecks: number;
-}): Effect.Effect<ScriptOutcome> {
-  return providerSandbox().run({
-    ...input,
-    prelude: "",
-    hostFunctions: {},
+}): Effect.Effect<ScriptExecuteResult> {
+  const executor = makeQuickJsExecutor(workerdQuickJsInterpreter, {
+    ...DEFAULT_QUICKJS_LIMITS,
+    timeoutMs: input.timeoutMs,
+    maxInterruptChecks: input.maxInterruptChecks,
     memoryLimitBytes: 4 * 1024 * 1024,
   });
+  return Effect.promise(() =>
+    executor.execute(`async () => {${input.source}\n}`, [])
+  );
 }
 
 const RUNAWAY = "while (true) {}";

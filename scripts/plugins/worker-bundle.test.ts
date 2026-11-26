@@ -60,7 +60,7 @@ const WORKER_HOST_ENTRY = "packages/core/src/worker.ts";
 /**
  * Packages that only some entries of `@wfgraph/core` may bundle, each with the
  * subpaths of those entries in core's "exports" map: the four Effect model
- * provider packages, the QuickJS sandbox the provider entries run the build
+ * provider packages, the QuickJS executor the provider entries run the build
  * agent's scripts on, the MCP server SDK, and `zod`, which arrives through the
  * packages `via` names. A name matches the package of that name, and a scope
  * such as `@modelcontextprotocol` matches every package in the scope.
@@ -353,9 +353,9 @@ describe("Worker bundles", () => {
       ).toEqual([]);
       expect(
         Object.keys(metafile.inputs).filter((path) =>
-          path.includes("quickjs-sandbox-node")
+          path.includes("quickjs-executor-node")
         ),
-        `${source} bundles the Node sandbox, which compiles WebAssembly from bytes and so cannot run on a Worker`
+        `${source} bundles the Node executor, which compiles WebAssembly from bytes and so cannot run on a Worker`
       ).toEqual([]);
 
       const ceilingKib = PROVIDER_ADDED_KIB_CEILING[subpath] ?? 0;

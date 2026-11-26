@@ -6,6 +6,21 @@
  * the builder test holds every function to.
  */
 
+import type { JsonValue } from "@wfgraph/shared/types/json";
+
+/** What a host function answers: a JSON value, or a sentence the script throws. */
+export type ScriptHostAnswer =
+  | { readonly ok: true; readonly value: JsonValue }
+  | { readonly ok: false; readonly message: string };
+
+/**
+ * One builder operation on the host. It runs synchronously, on arguments
+ * `run_script` has already read as JSON, and answers a refusal as a value.
+ */
+export type ScriptHostFunction = (
+  values: readonly JsonValue[]
+) => ScriptHostAnswer;
+
 /** Every function `makeBuilderHost` answers, by the name the prelude calls it. */
 export const BUILDER_FUNCTION_NAMES = [
   "workflow",

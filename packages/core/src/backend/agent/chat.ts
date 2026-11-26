@@ -25,7 +25,7 @@ import { WRITE_TOOL_NAMES } from "@wfgraph/agent/toolkit";
 import type { AgentDocument } from "@wfgraph/agent/document";
 import { buildSystemPrompt } from "@wfgraph/agent/prompt";
 import { scriptCallChangedGraph } from "@wfgraph/agent/script/run-script";
-import type { ScriptSandboxService } from "@wfgraph/agent/script/sandbox";
+import type { ScriptExecutor } from "@wfgraph/agent/script/executor";
 import { buildScriptSystemPrompt } from "@wfgraph/agent/script/script-prompt";
 import { createSerializedWorkflowGraph } from "@wfgraph/shared/graph/graph";
 import type {
@@ -272,14 +272,14 @@ export const authoringToolset: AgentToolset = {
 };
 
 /**
- * `run_script` and the run tools, with each script run on `sandbox`, under
+ * `run_script` and the run tools, with each script run on `executor`, under
  * the system prompt that teaches the script builder.
  */
-export function scriptToolset(sandbox: ScriptSandboxService): AgentToolset {
+export function scriptToolset(executor: ScriptExecutor): AgentToolset {
   return {
     systemPrompt: buildScriptSystemPrompt(),
     steps: ({ chat, session, observeTrace }) =>
-      Effect.map(session.scriptToolkit(sandbox), (toolkit) =>
+      Effect.map(session.scriptToolkit(executor), (toolkit) =>
         agenticSteps({ session: chat, toolkit, observeTrace })
       ),
     writesGraph: scriptCallChangedGraph,
@@ -288,12 +288,12 @@ export function scriptToolset(sandbox: ScriptSandboxService): AgentToolset {
 
 /**
  * The runner a host gets by passing a provider function's value as `agent`:
- * the configured model on `scriptToolset`, over the provider's sandbox.
+ * the configured model on `scriptToolset`, over the provider's executor.
  */
 export function makeBuiltInAgentRunner(
   settings: EnabledAgentSettings
 ): AgentRunner {
-  return makeToolsetAgentRunner(settings, scriptToolset(settings.sandbox));
+  return makeToolsetAgentRunner(settings, scriptToolset(settings.executor));
 }
 
 /**

@@ -1,44 +1,64 @@
 /**
- * The guest half of the script builder: JavaScript the sandbox evaluates
- * before the model's script, which builds the API the script calls out of the
- * raw host functions.
+ * The guest half of the script builder: JavaScript the executor runs before
+ * the model's script, which builds the API the script calls out of the
+ * provider namespace whose async methods reach the builder's host functions.
  *
- * It owns four things the host cannot. A step handle carries its id under a
+ * It owns what the host cannot see. A step handle carries its id under a
  * symbol, and a reference object carries its marker under another, so the
  * prelude can turn either back into what the host reads when a call passes
  * one. A reference object converts to its marker string wherever the script
  * uses it as text, which is how a template literal mixing words and
  * references reaches the host as one string. `ref` writes the marker itself,
  * in the form `ReferenceMarkers` reads, so making a reference is a plain
- * synchronous call that reaches no host function. And the raw host functions,
- * which the sandbox installs under the builder's own names, are captured and
- * removed, then replaced by the builder's functions as non-writable globals.
+ * synchronous call that reaches no host function.
+ *
+ * Every other builder function answers a promise the prelude tracks, so a
+ * missing `await` fails inside the script rather than passing a promise on as
+ * if it were the answer. The tracked value records whether `then`, `catch` or
+ * `finally` was called on it, which `await` and `Promise.all` do. Reading any
+ * other property from it, converting it to text or a number, or passing it to
+ * a builder function throws an `Error` saying to write `await`, and so does
+ * `finish` when the script returns while a call was never awaited. `finish`
+ * hands the returned value back as JSON text, so every executor answers the
+ * host the same string.
  */
 
-import { MAX_SCRIPT_JSON_DEPTH } from "#src/script/sandbox";
+import { MAX_SCRIPT_JSON_DEPTH } from "#src/script/executor";
 
 /**
- * The prelude source for a builder whose host functions carry `names`, in the
- * run whose markers carry `nonce`. Its `encode` walks an argument
- * recursively, so it stops at the depth the sandbox accepts, before the walk
- * runs out of the interpreter's stack.
+ * The prelude source for the builder on the provider namespace `provider`, in
+ * the run whose markers carry `nonce`. It defines the builder's functions as
+ * non-writable globals, and `finish` on the namespace. Its `encode` walks an
+ * argument recursively, so it stops at the depth the host accepts, before the
+ * walk runs out of the interpreter's stack.
  */
 export function builderPrelude(input: {
-  readonly names: readonly string[];
+  readonly provider: string;
   readonly nonce: string;
 }): string {
   return `(function () {
   "use strict";
-  const host = {};
-  for (const name of ${JSON.stringify(input.names)}) {
-    host[name] = globalThis[name];
-    delete globalThis[name];
-  }
+  const host = ${input.provider};
   const NONCE = ${JSON.stringify(input.nonce)};
   const STEP = Symbol("step");
   const REFERENCE = Symbol("reference");
+  const stringify = JSON.stringify;
+  const then = Promise.prototype.then;
+  // Every builder call in the order the script made it, and which call each
+  // tracked value answers.
+  const calls = [];
+  const tracked = new WeakMap();
+  // The call's own Error, made when the script made the call, so a missing
+  // await is reported at the line that made the call.
+  function unawaited(call) {
+    const error = call.site;
+    error.message = call.name + "() returns a promise, and the script used it without await. Write await before the call: await " + call.name + "(...).";
+    return error;
+  }
   function encode(value, depth) {
     if (value === null || typeof value !== "object") return value;
+    const call = tracked.get(value);
+    if (call !== undefined) throw unawaited(call);
     if (typeof value[REFERENCE] === "string") return value[REFERENCE];
     if (typeof value[STEP] === "string") return { step: value[STEP] };
     if (depth > ${MAX_SCRIPT_JSON_DEPTH}) {
@@ -49,8 +69,39 @@ export function builderPrelude(input: {
     for (const key of Object.keys(value)) plain[key] = encode(value[key], depth + 1);
     return plain;
   }
-  function call(name, args) {
-    return host[name](...args.map((arg) => (arg === undefined ? null : encode(arg, 1))));
+  function track(call, answer) {
+    const observe = (method) => function (...handlers) {
+      call.observed = true;
+      return method.apply(answer, handlers);
+    };
+    const methods = {
+      then: observe(answer.then),
+      catch: observe(answer.catch),
+      finally: observe(answer.finally),
+    };
+    const value = new Proxy(Object.freeze(Object.create(null)), {
+      get(_target, key) {
+        if (key === "then" || key === "catch" || key === "finally") return methods[key];
+        if (key === Symbol.toPrimitive) {
+          return () => {
+            throw unawaited(call);
+          };
+        }
+        if (typeof key === "string") throw unawaited(call);
+        return undefined;
+      },
+    });
+    tracked.set(value, call);
+    return value;
+  }
+  function call(name, args, shape) {
+    const encoded = args.map((arg) => (arg === undefined ? null : encode(arg, 1)));
+    const record = { name, observed: false, site: new Error() };
+    calls.push(record);
+    const answer = then.call(host[name](...encoded), shape);
+    // A rejection the script never awaits is reported by finish instead.
+    then.call(answer, undefined, () => {});
+    return track(record, answer);
   }
   function reference(marker, describes) {
     const value = { reference: describes };
@@ -79,7 +130,7 @@ export function builderPrelude(input: {
       };
     }
     const label = typeof data.label === "string" && data.label !== "" ? data.label : (data.action ?? "Action");
-    return referenceReader("step", data.id, JSON.stringify(label));
+    return referenceReader("step", data.id, stringify(label));
   }
   function stepHandle(data) {
     const handle = Object.assign({}, data);
@@ -87,6 +138,7 @@ export function builderPrelude(input: {
     Object.defineProperty(handle, "ref", { value: stepReader(data) });
     return Object.freeze(handle);
   }
+  const nothing = () => undefined;
   const start = { kind: "start" };
   Object.defineProperty(start, STEP, { value: "$start" });
   Object.defineProperty(start, "ref", { value: referenceReader("start", "", "start") });
@@ -95,12 +147,12 @@ export function builderPrelude(input: {
   const api = {
     start: Object.freeze(start),
     entity: Object.freeze(entity),
-    workflow() {
-      const view = call("workflow", []);
-      view.steps = view.steps.map(stepHandle);
-      return view;
-    },
-    step: (which) => stepHandle(call("step", [which])),
+    workflow: () =>
+      call("workflow", [], (view) => {
+        view.steps = view.steps.map(stepHandle);
+        return view;
+      }),
+    step: (which) => call("step", [which], stepHandle),
     readable: (which) => call("readable", [which]),
     actions: (query) => call("actions", [query]),
     action: (id) => call("action", [id]),
@@ -109,26 +161,24 @@ export function builderPrelude(input: {
     integrations: () => call("integrations", []),
     validate: () => call("validate", []),
     setStart: (rules) => call("setStart", [rules]),
-    add: (action, options) => stepHandle(call("add", [action, options])),
-    insert: (action, options) => stepHandle(call("insert", [action, options])),
-    update(which, changes) {
-      call("update", [which, changes]);
-    },
-    remove(which) {
-      call("remove", [which]);
-    },
-    connect(from, to, outlet) {
-      call("connect", [from, to, outlet]);
-    },
-    disconnect(from, to, outlet) {
-      call("disconnect", [from, to, outlet]);
-    },
-    revertTurn() {
-      call("revertTurn", []);
-    },
+    add: (action, options) => call("add", [action, options], stepHandle),
+    insert: (action, options) => call("insert", [action, options], stepHandle),
+    update: (which, changes) => call("update", [which, changes], nothing),
+    remove: (which) => call("remove", [which], nothing),
+    connect: (from, to, outlet) => call("connect", [from, to, outlet], nothing),
+    disconnect: (from, to, outlet) => call("disconnect", [from, to, outlet], nothing),
+    revertTurn: () => call("revertTurn", [], nothing),
   };
   for (const name of Object.keys(api)) {
     Object.defineProperty(globalThis, name, { value: api[name], writable: false, configurable: false });
   }
+  // Called with what the script's function returned, once it returns.
+  Object.defineProperty(host, "finish", {
+    value: (value) => {
+      const missed = calls.find((each) => !each.observed);
+      if (missed !== undefined) throw unawaited(missed);
+      return value === undefined ? undefined : stringify(value);
+    },
+  });
 })();`;
 }

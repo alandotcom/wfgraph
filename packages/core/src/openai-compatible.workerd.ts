@@ -10,11 +10,11 @@ import {
   openAiCompatibleAgentModel,
   type OpenAiCompatibleAgentOptions,
 } from "#src/backend/agent/providers/openai-compatible";
-import { workerdScriptSandbox } from "#src/backend/agent/quickjs-sandbox-workerd";
+import { workerdScriptExecutor } from "#src/backend/agent/quickjs-executor-workerd";
 
 /** Runs the build agent on a server implementing OpenAI's Chat Completions API; `src/openai-compatible.ts` documents its options. */
 export function wfOpenAiCompatible(
   options: OpenAiCompatibleAgentOptions
 ): WfGraphAgentModel {
-  return openAiCompatibleAgentModel(options, workerdScriptSandbox);
+  return openAiCompatibleAgentModel(options, workerdScriptExecutor);
 }

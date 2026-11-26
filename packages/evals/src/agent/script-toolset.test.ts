@@ -14,15 +14,15 @@ import {
   ValidationJudge,
 } from "#src/agent/judges/index";
 import { scenario } from "#src/agent/scenario-fixtures";
-import { nodeScriptSandbox } from "@wfgraph/core/backend/agent/quickjs-sandbox-node";
+import { nodeScriptExecutor } from "@wfgraph/core/backend/agent/quickjs-executor-node";
 import { selectSuccessfulGraphRevisions } from "#src/agent/trajectory";
 import type { AgentEvalInput } from "#src/agent/types";
 
 const part = Response.makePart;
 
 const BUILD_SCRIPT = `
-setStart({ events: ["applicant.created"] });
-add("slack/send-message", {
+await setStart({ events: ["applicant.created"] });
+await add("slack/send-message", {
   label: "Notify recruiting",
   after: start,
   config: {
@@ -50,7 +50,7 @@ function modelCalling(
     provider: "test",
     model: "scripted",
     maxConcurrentTurns: 1,
-    sandbox: nodeScriptSandbox,
+    executor: nodeScriptExecutor,
     modelLayer: () =>
       Layer.effect(
         LanguageModel.LanguageModel,
@@ -105,7 +105,7 @@ describe("the script toolset in the eval harness", () => {
   it("runs a turn through run_script and records which toolset it measured", async () => {
     // A script that only reads stores no revision; the one that builds stores one.
     const settings = scriptedSettings(
-      'return actions("slack").map((action) => action.id);',
+      'return (await actions("slack")).map((action) => action.id);',
       BUILD_SCRIPT
     );
     const harness = createWorkflowAgentHarness(
@@ -143,7 +143,7 @@ describe("the script toolset in the eval harness", () => {
   });
 
   it("fails recovery when a refused script is sent again unchanged", async () => {
-    const refused = 'add("no/such-action", { label: "Nothing" });';
+    const refused = 'await add("no/such-action", { label: "Nothing" });';
     const settings = scriptedSettings(refused, refused);
     const harness = createWorkflowAgentHarness(
       () => evalAgentRunner(settings, "script"),

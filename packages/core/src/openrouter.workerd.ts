@@ -10,11 +10,11 @@ import {
   openRouterAgentModel,
   type OpenRouterAgentOptions,
 } from "#src/backend/agent/providers/openrouter";
-import { workerdScriptSandbox } from "#src/backend/agent/quickjs-sandbox-workerd";
+import { workerdScriptExecutor } from "#src/backend/agent/quickjs-executor-workerd";
 
 /** Runs the build agent on OpenRouter; `src/openrouter.ts` documents its options. */
 export function wfOpenRouter(
   options: OpenRouterAgentOptions
 ): WfGraphAgentModel {
-  return openRouterAgentModel(options, workerdScriptSandbox);
+  return openRouterAgentModel(options, workerdScriptExecutor);
 }

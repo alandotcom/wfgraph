@@ -9,8 +9,8 @@ import { runScriptHandlers } from "@wfgraph/agent/script/run-script";
 import { validateAgentDraft } from "@wfgraph/core/backend/agent/publication-validation";
 import { ALL_AGENT_TOOLS_ALLOWED } from "@wfgraph/core/backend/agent/tool-permissions";
 import { makeAgentToolSession } from "@wfgraph/core/backend/agent/tool-session";
-import { ScriptSandbox } from "@wfgraph/agent/script/sandbox";
-import { nodeScriptSandbox } from "@wfgraph/core/backend/agent/quickjs-sandbox-node";
+import { ScriptExecutor } from "@wfgraph/agent/script/executor";
+import { nodeScriptExecutor } from "@wfgraph/core/backend/agent/quickjs-executor-node";
 import {
   configuredApplicantDocument,
   connectedIntegrations,
@@ -18,7 +18,7 @@ import {
   evalCatalog,
 } from "#src/agent/scenario-fixtures";
 
-/** A turn's draft with the run_script handler over it, on the QuickJS sandbox. */
+/** A turn's draft with the run_script handler over it, on the QuickJS executor. */
 async function scriptSession(document: AgentDocument) {
   const session = await Effect.runPromise(
     makeAgentToolSession({
@@ -39,7 +39,7 @@ async function scriptSession(document: AgentDocument) {
       runScriptHandlers(ALL_BUILDER_FUNCTIONS_ALLOWED),
       Layer.mergeAll(
         layerFromDraft(session.draft),
-        Layer.succeed(ScriptSandbox, nodeScriptSandbox)
+        Layer.succeed(ScriptExecutor, nodeScriptExecutor)
       )
     )
   );
@@ -54,18 +54,18 @@ describe("run_script", () => {
     const session = await scriptSession(emptyDocument);
 
     const outcome = await session.run(`
-      setStart({ events: ["applicant.created"] });
-      const score = add("score-applicant", {
+      await setStart({ events: ["applicant.created"] });
+      const score = await add("score-applicant", {
         label: "Score applicant",
         after: start,
         config: { applicantId: start.ref("applicantId") },
       });
-      const high = add("${BUILT_IN_ACTION_IDS.condition}", {
+      const high = await add("${BUILT_IN_ACTION_IDS.condition}", {
         label: "High score?",
         after: score,
         condition: { field: score.ref("score"), op: "greater_or_equal", value: 80 },
       });
-      add("slack/send-message", {
+      await add("slack/send-message", {
         label: "Notify recruiting",
         after: high,
         outlet: "true",
@@ -130,11 +130,11 @@ describe("run_script", () => {
     const session = await scriptSession(configuredApplicantDocument);
 
     const outcome = await session.run(`
-      const written = setStart({
+      const written = await setStart({
         cancelEvents: ["applicant.withdrawn"],
         correlation: { "applicant.created": "applicantId", "applicant.withdrawn": "applicantId" },
       });
-      return { written, read: workflow().start.rules };
+      return { written, read: (await workflow()).start.rules };
     `);
 
     const rules = {
@@ -159,7 +159,7 @@ describe("run_script", () => {
     // again is stored with fresh rule ids, so the rules are compared, not the
     // graph.
     const rewritten = await session.run(
-      "setStart(workflow().start.rules); return workflow().start.rules;"
+      "await setStart((await workflow()).start.rules); return (await workflow()).start.rules;"
     );
     expect(rewritten).toMatchObject({
       _tag: "Success",
@@ -172,8 +172,8 @@ describe("run_script", () => {
 
     const outcome = await session.run(
       [
-        'setStart({ cancelEvents: ["applicant.withdrawn"] });',
-        'setStart({ correlation: { "applicant.withdrawn": "applicantId" } });',
+        'await setStart({ cancelEvents: ["applicant.withdrawn"] });',
+        'await setStart({ correlation: { "applicant.withdrawn": "applicantId" } });',
       ].join("\n")
     );
 
@@ -194,14 +194,14 @@ describe("run_script", () => {
     const session = await scriptSession(configuredApplicantDocument);
 
     const outcome = await session.run(`
-      const score = step("Score applicant");
-      const notify = step(2);
-      insert("${BUILT_IN_ACTION_IDS.wait}", {
+      const score = await step("Score applicant");
+      const notify = await step(2);
+      await insert("${BUILT_IN_ACTION_IDS.wait}", {
         label: "Wait two days",
         between: [score, notify],
         wait: { duration: "2d" },
       });
-      update(notify, { config: { channel: "#hiring" } });
+      await update(notify, { config: { channel: "#hiring" } });
     `);
 
     expect(outcome).toMatchObject({
@@ -239,8 +239,8 @@ describe("run_script", () => {
     const before = await session.latest();
 
     const outcome = await session.run(`
-      update(step("Notify recruiting"), { label: "Renamed" });
-      add("slack/send-message", { label: "Second notice", after: step(2) });
+      await update(await step("Notify recruiting"), { label: "Renamed" });
+      await add("slack/send-message", { label: "Second notice", after: await step(2) });
       throw new Error("Changed my mind.");
     `);
 
@@ -260,9 +260,9 @@ describe("run_script", () => {
 
     const outcome = await session.run(
       [
-        'const notify = step("Notify recruiting");',
-        "update(notify, { label: 'Renamed' });",
-        "update(notify, { config: { text: 'Hi {{@entry:Lifecycle.email}}' } });",
+        'const notify = await step("Notify recruiting");',
+        "await update(notify, { label: 'Renamed' });",
+        "await update(notify, { config: { text: 'Hi {{@entry:Lifecycle.email}}' } });",
       ].join("\n")
     );
 
@@ -282,9 +282,9 @@ describe("run_script", () => {
 
     const outcome = await session.run(`
       return {
-        sms: actions(["sms", "slack"]).map((action) => action.id),
-        readable: readable(step("Notify recruiting")).map((entry) => entry.code),
-        event: event("applicant.created").payloadFields.map((field) => field.path),
+        sms: (await actions(["sms", "slack"])).map((action) => action.id),
+        readable: (await readable(await step("Notify recruiting"))).map((entry) => entry.code),
+        event: (await event("applicant.created")).payloadFields.map((field) => field.path),
       };
     `);
 
@@ -313,7 +313,7 @@ describe("run_script", () => {
     const session = await scriptSession(configuredApplicantDocument);
 
     const outcome = await session.run(
-      'return workflow().steps.find((each) => each.id === "notify").config.text;'
+      'return (await workflow()).steps.find((each) => each.id === "notify").config.text;'
     );
 
     expect(outcome).toMatchObject({
@@ -328,7 +328,7 @@ describe("run_script", () => {
     const session = await scriptSession(configuredApplicantDocument);
 
     const outcome = await session.run(`
-      const score = step("Score applicant");
+      const score = await step("Score applicant");
       return {
         object: score.ref("score"),
         text: \`Hi \${start.ref("email")}, you scored \${score.ref("score")}\`,
@@ -350,7 +350,7 @@ describe("run_script", () => {
     const session = await scriptSession(configuredApplicantDocument);
 
     const outcome = await session.run(
-      'return `${step("Score applicant").ref("rating")}`;'
+      'return `${(await step("Score applicant")).ref("rating")}`;'
     );
 
     expect(outcome).toMatchObject({
@@ -367,9 +367,9 @@ describe("run_script", () => {
     const deep = "let v = []; for (let i = 0; i < 1000; i++) v = [v];";
 
     const returned = await session.run(
-      `setStart({ events: ["applicant.created"] }); ${deep} return v;`
+      `await setStart({ events: ["applicant.created"] }); ${deep} return v;`
     );
-    const passed = await session.run(`${deep} actions(v);`);
+    const passed = await session.run(`${deep} await actions(v);`);
 
     expect(returned).toMatchObject({
       _tag: "Failure",
@@ -390,7 +390,7 @@ describe("run_script", () => {
     expect((await session.latest()).revision).toBe(0);
   });
 
-  it("cuts the message and name of a thrown error that is too long", async () => {
+  it("cuts a thrown error whose message or name is too long", async () => {
     const session = await scriptSession(emptyDocument);
 
     const message = await session.run('throw new Error("x".repeat(8e6));');
@@ -407,13 +407,15 @@ describe("run_script", () => {
     expect(message).toMatchObject({
       failure: {
         reason: expect.stringContaining(
-          "The error message was 8000000 characters"
+          "The error message was 8000008 characters"
         ),
       },
     });
     expect(named).toMatchObject({
       failure: {
-        reason: expect.stringContaining("The error name was 100000 characters"),
+        reason: expect.stringContaining(
+          "The error message was 100015 characters"
+        ),
       },
     });
   });
@@ -434,5 +436,71 @@ describe("run_script", () => {
     expect(outcome._tag === "Success" && "result" in outcome.success).toBe(
       false
     );
+  });
+
+  it.each([
+    [
+      "reads a property of an un-awaited call",
+      'const added = add("score-applicant", { label: "Added", after: start });\nreturn added.id;',
+      "add",
+    ],
+    [
+      "puts an un-awaited call in a template literal",
+      "const found = step(1);\nreturn `${found}`;",
+      "step",
+    ],
+    [
+      "passes an un-awaited call to a builder function",
+      'const found = step("Score applicant");\nawait update(found, { label: "Renamed" });',
+      "step",
+    ],
+    [
+      "returns while a call was never awaited",
+      'add("score-applicant", { label: "Added", after: start });\nreturn "done";',
+      "add",
+    ],
+  ])(
+    "fails a script that %s, at the line of the call, and keeps nothing",
+    async (_name, source, name) => {
+      const session = await scriptSession(configuredApplicantDocument);
+      const before = await session.latest();
+
+      const outcome = await session.run(source);
+
+      expect(outcome).toMatchObject({
+        _tag: "Failure",
+        failure: {
+          reason: `Line 1: ${name}() returns a promise, and the script used it without await. Write await before the call: await ${name}(...). Nothing the script did was kept: the workflow is as it was before this script ran.`,
+        },
+      });
+      expect(await session.latest()).toEqual(before);
+    }
+  );
+
+  it("lets a script catch a refused builder call and carry on, and awaits calls in Promise.all", async () => {
+    const session = await scriptSession(configuredApplicantDocument);
+
+    const outcome = await session.run(`
+      let refused;
+      try {
+        await step(99);
+      } catch (error) {
+        refused = error.message;
+      }
+      const [found, offered] = await Promise.all([actions("slack"), events("applicant")]);
+      return { refused, found: found.length > 0, offered: offered.length > 0 };
+    `);
+
+    expect(outcome).toMatchObject({
+      _tag: "Success",
+      success: {
+        result: {
+          refused:
+            "step: no step has that number. The steps are numbered 1 to 2.",
+          found: true,
+          offered: true,
+        },
+      },
+    });
   });
 });

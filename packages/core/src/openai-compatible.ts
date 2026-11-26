@@ -11,7 +11,7 @@ import {
   openAiCompatibleAgentModel,
   type OpenAiCompatibleAgentOptions,
 } from "#src/backend/agent/providers/openai-compatible";
-import { nodeScriptSandbox } from "#src/backend/agent/quickjs-sandbox-node";
+import { nodeScriptExecutor } from "#src/backend/agent/quickjs-executor-node";
 
 export type { OpenAiCompatibleAgentOptions };
 
@@ -24,5 +24,5 @@ export type { OpenAiCompatibleAgentOptions };
 export function wfOpenAiCompatible(
   options: OpenAiCompatibleAgentOptions
 ): WfGraphAgentModel {
-  return openAiCompatibleAgentModel(options, nodeScriptSandbox);
+  return openAiCompatibleAgentModel(options, nodeScriptExecutor);
 }

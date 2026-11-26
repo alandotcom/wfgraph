@@ -3,12 +3,12 @@
  * function builds its value with `agentModel`, and `readAgentSettings` reads
  * that value or the `{ runner }` form once per runtime. A provider's key
  * travels inside its `modelLayer` function, never as module state, and its
- * script sandbox travels beside it.
+ * script executor travels beside it.
  */
 
 import { Context, Layer, Semaphore } from "effect";
 import type { LanguageModel } from "effect/ai";
-import type { ScriptSandboxService } from "@wfgraph/agent/script/sandbox";
+import type { ScriptExecutor } from "@wfgraph/agent/script/executor";
 import type { WfGraphAgentRunner } from "#src/backend/agent/runner";
 
 /**
@@ -53,7 +53,7 @@ export type EnabledAgentSettings = {
    * Runs each script the built-in agent writes. The provider entry supplies
    * the one for its runtime, which is why only those entries bundle QuickJS.
    */
-  readonly sandbox: ScriptSandboxService;
+  readonly executor: ScriptExecutor;
 };
 
 /**
