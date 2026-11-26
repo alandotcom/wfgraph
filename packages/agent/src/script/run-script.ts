@@ -310,9 +310,10 @@ class ReadOnlyScript extends Data.TaggedError("ReadOnlyScript")<{
 
 /**
  * The `run_script` handler over the turn's draft. Each builder function
- * `refused` names throws its reason inside the script instead of running.
+ * `refused` names throws its reason inside the script instead of running;
+ * `ALL_BUILDER_FUNCTIONS_ALLOWED` refuses none.
  */
-export const runScriptHandlers = (refused?: BuilderRefusals) =>
+export const runScriptHandlers = (refused: BuilderRefusals) =>
   Effect.gen(function* () {
     const draft = yield* WorkflowDraft;
     const sandbox = yield* ScriptSandbox;
@@ -424,7 +425,7 @@ export const scriptToolkit = Toolkit.make(
 );
 
 /** The script toolkit's handlers, with `refused` applied to `run_script`'s builder. */
-export const scriptToolkitLayer = (refused?: BuilderRefusals) =>
+export const scriptToolkitLayer = (refused: BuilderRefusals) =>
   scriptToolkit.toLayer(
     Effect.gen(function* () {
       const script = yield* runScriptHandlers(refused);

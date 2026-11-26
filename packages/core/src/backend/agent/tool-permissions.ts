@@ -70,6 +70,17 @@ export type AgentToolDenials = {
   readonly builderFunctions: ReadonlySet<BuilderFunctionName>;
 };
 
+/**
+ * The denials of a caller that may use every tool and builder function. A
+ * call site names this value to say that nothing is denied, which is right
+ * where something else checks each call's grants, as the MCP endpoint does.
+ * `makeAgentToolSession` has no default, so a call site cannot forget it.
+ */
+export const ALL_AGENT_TOOLS_ALLOWED: AgentToolDenials = {
+  tools: new Set(),
+  builderFunctions: new Set(),
+};
+
 /** The tools and builder functions a caller may not use, given the operations it is granted. */
 export async function deniedAgentTools(
   allows: (operation: WfGraphOperation) => Promise<boolean>

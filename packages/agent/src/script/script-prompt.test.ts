@@ -6,6 +6,7 @@ import { buildSystemPrompt } from "#src/prompt";
 import { agentToolkit } from "#src/toolkit";
 import { fixtureCatalog } from "#src/tools/catalog-fixture";
 import { makeBuilderHost } from "#src/script/builder";
+import { ALL_BUILDER_FUNCTIONS_ALLOWED } from "#src/script/builder-functions";
 import {
   buildScriptSystemPrompt,
   SCRIPT_BUILDER_DECLARATION,
@@ -34,6 +35,7 @@ function builderFunctionNames(): string[] {
       scratch: draft,
       opening: { nodes: [], edges: [] },
       registry: makeReferenceRegistry("prompt"),
+      refused: ALL_BUILDER_FUNCTIONS_ALLOWED,
     })
   );
 }

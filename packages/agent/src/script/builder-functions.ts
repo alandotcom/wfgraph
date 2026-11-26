@@ -65,3 +65,13 @@ export type BuilderRefusals = {
   readonly functions: ReadonlySet<BuilderFunctionName>;
   readonly reason: string;
 };
+
+/**
+ * The refusals of a caller that may call every builder function. A call site
+ * names this value to say that nothing is refused, because no layer that
+ * takes refusals has a default.
+ */
+export const ALL_BUILDER_FUNCTIONS_ALLOWED: BuilderRefusals = {
+  functions: new Set(),
+  reason: "",
+};

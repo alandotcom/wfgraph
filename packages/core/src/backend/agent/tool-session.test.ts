@@ -1,11 +1,13 @@
 import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
+import { ALL_AGENT_TOOLS_ALLOWED } from "#src/backend/agent/tool-permissions";
 import { makeAgentToolSession } from "#src/backend/agent/tool-session";
 
 describe("makeAgentToolSession", () => {
   it.effect("numbers its draft's revisions from the opening graph", () =>
     Effect.gen(function* () {
       const session = yield* makeAgentToolSession({
+        denied: ALL_AGENT_TOOLS_ALLOWED,
         document: { nodes: [], edges: [] },
         catalog: { actions: [], entities: [], events: [], integrations: [] },
         integrations: [],

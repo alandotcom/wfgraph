@@ -12,6 +12,7 @@ import {
 import { fixtureCatalog } from "#src/tools/catalog-fixture";
 import { makeBuilderHost } from "#src/script/builder";
 import {
+  ALL_BUILDER_FUNCTIONS_ALLOWED,
   BUILDER_FUNCTION_NAMES,
   type BuilderFunctionName,
   type BuilderRefusals,
@@ -32,7 +33,7 @@ const emptyDocument: AgentDocument = { nodes: [], edges: [] };
  */
 function builderOver(
   document: AgentDocument = emptyDocument,
-  refused?: BuilderRefusals
+  refused: BuilderRefusals = ALL_BUILDER_FUNCTIONS_ALLOWED
 ) {
   const draft: WorkflowDraftService = Effect.runSync(
     makeWorkflowDraft({

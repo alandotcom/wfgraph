@@ -12,6 +12,7 @@ import {
   outlineTestCatalog,
 } from "@wfgraph/shared/graph/workflow-outline-test-support";
 import { agentModelSettings } from "#src/backend/agent/config";
+import { ALL_AGENT_TOOLS_ALLOWED } from "#src/backend/agent/tool-permissions";
 import { makeAgentToolSession } from "#src/backend/agent/tool-session";
 import { wfOpenAi } from "#src/openai.workerd";
 
@@ -30,6 +31,7 @@ function providerSandbox() {
  */
 const editThroughRunScript = Effect.gen(function* () {
   const session = yield* makeAgentToolSession({
+    denied: ALL_AGENT_TOOLS_ALLOWED,
     document: heroGraph(),
     catalog: outlineTestCatalog,
     integrations: [],
