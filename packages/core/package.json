@@ -125,6 +125,7 @@
     "uuid": "catalog:"
   },
   "devDependencies": {
+    "@cloudflare/codemode": "0.5.6",
     "@fastify/middie": "^9.4.0",
     "@inngest/test": "^1.0.0",
     "@modelcontextprotocol/client": "2.4.0",
