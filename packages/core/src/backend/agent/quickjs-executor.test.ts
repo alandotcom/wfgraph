@@ -405,4 +405,24 @@ return "not refused";`,
     });
     expect(lengths).toEqual([49_000]);
   });
+
+  it("refuses a call whose function answers a value JSON cannot carry", async () => {
+    const cycle: Record<string, unknown> = {};
+    cycle.self = cycle;
+    const outcome = await runScript({
+      source: `const messages = [];
+for (const name of ["big", "cycle"]) {
+  try { await host[name](); } catch (error) { messages.push(error.message); }
+}
+return messages;`,
+      fns: { big: answering(BigInt(1)), cycle: answering(cycle) },
+    });
+
+    expect(outcome).toEqual({
+      result: [
+        "The host answered this call with a value JSON cannot carry.",
+        "The host answered this call with a value JSON cannot carry.",
+      ],
+    });
+  });
 });
