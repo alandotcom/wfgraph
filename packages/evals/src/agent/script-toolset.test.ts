@@ -129,7 +129,28 @@ describe("the script toolset in the eval harness", () => {
     const run = { input, output: result.output };
     expect(ValidationJudge.assess(run)).toMatchObject({ score: 1 });
     expect(EvidenceUseJudge.assess(run)).toMatchObject({ notApplicable: true });
-    expect(RecoveryJudge.assess(run)).toMatchObject({ notApplicable: true });
+    expect(RecoveryJudge.assess(run)).toMatchObject({ score: 1 });
+  });
+
+  it("fails recovery when a refused script is sent again unchanged", async () => {
+    const refused = 'add("no/such-action", { label: "Nothing" });';
+    const settings = scriptedSettings(refused, refused);
+    const harness = createWorkflowAgentHarness(
+      (scenarioInput) =>
+        makeToolsetAgentRunner(settings, scriptToolset(scenarioInput)),
+      "script"
+    );
+
+    const result = await harness.run(input, {
+      signal: undefined,
+      setArtifact: () => undefined,
+    });
+
+    expect(RecoveryJudge.assess({ input, output: result.output })).toEqual({
+      score: 0,
+      rationale:
+        "Recovery failed: the turn repeated an identical refused tool call.",
+    });
   });
 
   it("fails the validation judge when the last change answered a stale validation", async () => {
