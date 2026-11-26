@@ -425,4 +425,25 @@ return messages;`,
       ],
     });
   });
+
+  it("describes a thrown error after the code replaced JSON.stringify and String", async () => {
+    await expect(
+      runScript({
+        source:
+          'JSON.stringify = () => "nope"; globalThis.String = () => "nope"; throw new TypeError("x");',
+      })
+    ).resolves.toEqual({ result: undefined, error: "Line 1: TypeError: x" });
+  });
+
+  it("answers a generic sentence for a failure whose description the code made unreadable", async () => {
+    await expect(
+      runScript({
+        source:
+          'Object.prototype.toJSON = function () { return "nope"; }; throw new Error("x");',
+      })
+    ).resolves.toEqual({
+      result: undefined,
+      error: "The script failed with an error that could not be read.",
+    });
+  });
 });
