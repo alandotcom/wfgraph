@@ -53,9 +53,13 @@ import {
   ScriptSandbox,
 } from "#src/script/sandbox";
 import {
-  makeReferenceRegistry,
-  type ReferenceRegistry,
+  checkReference,
+  MARKER_PATTERN,
+  type ReferenceMarkers,
+  referenceMarkers,
 } from "#src/script/script-references";
+import type { Resolution } from "#src/script/script-specs";
+import { quotedLabel } from "#src/script/script-views";
 
 /** The longest script source one call takes, in characters. */
 export const MAX_SCRIPT_CHARS = 20_000;
@@ -81,7 +85,7 @@ const SCRIPT_TIMEOUT_MS = 5_000;
 const SCRIPT_INTERRUPT_CHECKS = 50_000;
 
 /**
- * The most builder calls one script can make, `ref` included: the check
+ * The most builder calls one script can make: the check
  * budget spent on builder calls alone. The most any of 4,209 recorded eval
  * scripts made is 70, a `readable` call for each step of a large workflow.
  */
@@ -140,20 +144,22 @@ export const RunScript = Tool.make("run_script", {
   writeHints({ title: "Run a script", destructive: true, idempotent: false })
 );
 
+/** The sentence every failed script's reason ends with. */
+const NOTHING_KEPT =
+  "Nothing the script did was kept: the workflow is as it was before this script ran.";
+
 /** The sentence a stopped script answers: where it stopped, why, and that nothing was kept. */
 export function scriptFailureReason(
   outcome: Exclude<ScriptOutcome, { readonly status: "returned" }>
 ): string {
-  const kept =
-    "Nothing the script did was kept: the workflow is as it was before this script ran.";
   if (outcome.status === "limit") {
     switch (outcome.limit) {
       case "time":
-        return `The script ran longer than its ${SCRIPT_TIMEOUT_MS / 1000}-second limit and was stopped. Look for a loop that never ends. ${kept}`;
+        return `The script ran longer than its ${SCRIPT_TIMEOUT_MS / 1000}-second limit and was stopped. Look for a loop that never ends. ${NOTHING_KEPT}`;
       case "steps":
-        return `The script ran more steps, or made more builder calls, than one script is allowed (at most ${MAX_BUILDER_CALLS} builder calls) and was stopped. Look for a loop that never ends, or split the work across scripts. ${kept}`;
+        return `The script ran more steps, or made more builder calls, than one script is allowed (at most ${MAX_BUILDER_CALLS} builder calls) and was stopped. Look for a loop that never ends, or split the work across scripts. ${NOTHING_KEPT}`;
       default:
-        return `The script used more than its ${SCRIPT_MEMORY_BYTES / (1024 * 1024)} MB memory limit and was stopped. ${kept}`;
+        return `The script used more than its ${SCRIPT_MEMORY_BYTES / (1024 * 1024)} MB memory limit and was stopped. ${NOTHING_KEPT}`;
     }
   }
   const where = outcome.line === undefined ? "" : `Line ${outcome.line}: `;
@@ -166,7 +172,7 @@ export function scriptFailureReason(
     outcome.name === "Error"
       ? message
       : `${cutErrorText({ text: outcome.name, limit: MAX_ERROR_NAME_CHARS, what: "error name" })}: ${message}`;
-  return `${where}${what} ${kept}`;
+  return `${where}${what} ${NOTHING_KEPT}`;
 }
 
 /** An error's text as a reason quotes it: its start, and a note, when it is longer than `limit`. */
@@ -280,44 +286,62 @@ function brokenReferenceNote(input: {
 
 /**
  * A returned value with each reference marker written as a plain description
- * of what it reads, so a marker never reaches the model as text to copy.
+ * of what it reads, so a marker never reaches the model as text to copy. A
+ * marker this run did not write is described as `[reference]`. A marker of
+ * this run is checked as a reference first, and the first one that fails is
+ * answered as the reason the script fails, as it would be wherever the script
+ * used it. A caller who may not read the workflow is told nothing about the
+ * step a marker names.
  */
 function withMarkersDescribed(input: {
   readonly value: JsonValue;
-  readonly registry: ReferenceRegistry;
+  readonly markers: ReferenceMarkers;
   readonly document: AgentDocument;
   readonly catalog: ExtensionCatalog;
-}): JsonValue {
-  const { value } = input;
-  if (typeof value === "string") {
-    return value.replaceAll(/⟦wfref:[A-Za-z0-9]+:\d+⟧/gu, (marker) => {
-      const reference = input.registry.lookup(marker);
-      if (!reference) {
-        return "[reference]";
-      }
-      const { source, path } = reference;
-      if (source.kind !== "step") {
-        return `[reference ${source.kind}.${path}]`;
-      }
-      const node = input.document.nodes.find(
-        (candidate) => candidate.id === source.nodeId
+  readonly canReadWorkflow: boolean;
+}): Resolution<JsonValue> {
+  let refusal: string | undefined;
+  const described = (value: JsonValue): JsonValue => {
+    if (typeof value === "string") {
+      return value.replaceAll(MARKER_PATTERN, (marker) => {
+        const read = input.markers.read(marker);
+        if (read === undefined || !input.canReadWorkflow) {
+          return "[reference]";
+        }
+        const checked = checkReference({
+          reference: read,
+          document: input.document,
+          catalog: input.catalog,
+        });
+        if (!checked.ok) {
+          refusal ??= checked.reason;
+          return "[reference]";
+        }
+        const { source, path } = checked.value;
+        if (source.kind !== "step") {
+          return `[reference ${source.kind}.${path}]`;
+        }
+        const node = input.document.nodes.find(
+          (candidate) => candidate.id === source.nodeId
+        );
+        return `[reference ${node ? quotedLabel(node, input.catalog) : "step"}.${path}]`;
+      });
+    }
+    if (Array.isArray(value)) {
+      return value.map(described);
+    }
+    if (isJsonObject(value)) {
+      // oxlint-disable-next-line wfgraph/no-entries-round-trip -- the value is JSON a script returned, so it can carry an own __proto__ key. Object.fromEntries defines that key as an own property; mapValues would reach the prototype setter and lose it.
+      return Object.fromEntries(
+        Object.entries(value).map(([key, item]) => [key, described(item)])
       );
-      return `[reference ${node ? JSON.stringify(getNodeDisplayName(input.catalog, node)) : "step"}.${path}]`;
-    });
-  }
-  if (Array.isArray(value)) {
-    return value.map((item) => withMarkersDescribed({ ...input, value: item }));
-  }
-  if (isJsonObject(value)) {
-    // oxlint-disable-next-line wfgraph/no-entries-round-trip -- the value is JSON a script returned, so it can carry an own __proto__ key. Object.fromEntries defines that key as an own property; mapValues would reach the prototype setter and lose it.
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [
-        key,
-        withMarkersDescribed({ ...input, value: item }),
-      ])
-    );
-  }
-  return value;
+    }
+    return value;
+  };
+  const value = described(input.value);
+  return refusal === undefined
+    ? { ok: true, value }
+    : { ok: false, reason: refusal };
 }
 
 /** The returned value as the answer carries it, cut with a note when it is too long. */
@@ -374,9 +398,7 @@ export const runScriptHandlers = (refused: BuilderRefusals) =>
           }
           const opening = yield* draft.revision(0);
           const before = yield* draft.current;
-          const registry = makeReferenceRegistry(
-            generateId().replaceAll("-", "")
-          );
+          const markers = referenceMarkers(generateId().replaceAll("-", ""));
 
           return yield* draft
             .transaction((scratch) =>
@@ -384,12 +406,15 @@ export const runScriptHandlers = (refused: BuilderRefusals) =>
                 const host = makeBuilderHost({
                   scratch,
                   opening,
-                  registry,
+                  markers,
                   refused,
                 });
                 const outcome = yield* sandbox.run({
                   source: input.source,
-                  prelude: builderPrelude(Object.keys(host)),
+                  prelude: builderPrelude({
+                    names: Object.keys(host),
+                    nonce: markers.nonce,
+                  }),
                   hostFunctions: host,
                   memoryLimitBytes: SCRIPT_MEMORY_BYTES,
                   timeoutMs: SCRIPT_TIMEOUT_MS,
@@ -402,16 +427,22 @@ export const runScriptHandlers = (refused: BuilderRefusals) =>
                 }
 
                 const after = yield* scratch.current;
-                const returned = boundedResult(
+                const described =
                   outcome.value === undefined
                     ? undefined
                     : withMarkersDescribed({
                         value: outcome.value,
-                        registry,
+                        markers,
                         document: after,
                         catalog,
-                      })
-                );
+                        canReadWorkflow: !refused.functions.has("workflow"),
+                      });
+                if (described !== undefined && !described.ok) {
+                  return yield* Effect.fail({
+                    reason: `${described.reason} ${NOTHING_KEPT}`,
+                  });
+                }
+                const returned = boundedResult(described?.value);
                 const changedGraph =
                   JSON.stringify(before) !== JSON.stringify(after);
                 if (!changedGraph) {

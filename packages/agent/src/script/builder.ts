@@ -19,7 +19,6 @@ import {
   type ExtensionCatalog,
   findAction,
 } from "@wfgraph/shared/extensions/catalog";
-import { isGroupNode } from "@wfgraph/shared/graph/group-boundary";
 import { actionTypeOf } from "@wfgraph/shared/graph/node-config";
 import type { WorkflowNode } from "@wfgraph/shared/graph/types";
 import { workflowStepNumbers } from "@wfgraph/shared/graph/workflow-outline";
@@ -49,8 +48,7 @@ import type {
 } from "#src/script/builder-functions";
 import {
   holdsReference,
-  type ReferenceRegistry,
-  type ReferenceSource,
+  type ReferenceMarkers,
   readScriptText,
   resolveScriptText,
   stepName,
@@ -68,7 +66,6 @@ import {
   BUILT_IN_SCRIPT_NOTES,
   MAX_CATALOG_MATCHES,
   MAX_CATALOG_QUERIES,
-  quotedLabel,
   readableView,
   startRulesView,
   stepData,
@@ -242,7 +239,7 @@ function readConfig(input: {
   readonly actionId: string | undefined;
   readonly storedKeys: readonly string[];
   readonly catalog: ExtensionCatalog;
-  readonly registry: ReferenceRegistry;
+  readonly markers: ReferenceMarkers;
 }): Resolution<readonly ConfigEntry[]> {
   if (input.value === undefined || input.value === null) {
     return { ok: true, value: [] };
@@ -290,7 +287,7 @@ function readConfig(input: {
         ? undefined
         : readScriptText({
             text: value,
-            registry: input.registry,
+            markers: input.markers,
             where: `config key ${key}`,
           });
     if (reading && !reading.ok) {
@@ -405,11 +402,11 @@ export function makeBuilderHost(input: {
   readonly scratch: WorkflowDraftService;
   /** The graph the turn began with, which `revertTurn` puts back. */
   readonly opening: AgentDocument;
-  readonly registry: ReferenceRegistry;
+  readonly markers: ReferenceMarkers;
   /** The functions this caller may not call, or `ALL_BUILDER_FUNCTIONS_ALLOWED`. */
   readonly refused: BuilderRefusals;
 }): Readonly<Record<BuilderFunctionName, ScriptHostFunction>> {
-  const { scratch, opening, registry, refused } = input;
+  const { scratch, opening, markers, refused } = input;
   const { catalog } = scratch;
 
   /**
@@ -430,7 +427,7 @@ export function makeBuilderHost(input: {
   const contextOver = (document: AgentDocument): SpecContext => ({
     document,
     catalog,
-    registry,
+    markers,
   });
 
   /** A read over the scratch draft as it stands. */
@@ -498,7 +495,7 @@ export function makeBuilderHost(input: {
             targetNodeId: nodeId,
             document,
             catalog,
-            registry,
+            markers,
             where: `config key ${entry.key}`,
           });
           config.push({
@@ -570,67 +567,6 @@ export function makeBuilderHost(input: {
   };
 
   const hostFunctions: Record<BuilderFunctionName, ScriptHostFunction> = {
-    ref: ([source, path]) =>
-      read((document) => {
-        const fieldPath = scalarText(path);
-        if (fieldPath === undefined || fieldPath.trim() === "") {
-          return refuse('ref needs a field path, such as ref("email").');
-        }
-        if (isJsonObject(source) && source.entity === true) {
-          return Effect.succeed(
-            issue({ kind: "entity" }, fieldPath, `entity.${fieldPath}`)
-          );
-        }
-        if (isJsonObject(source) && source.step === "$start") {
-          return Effect.succeed(
-            issue({ kind: "start" }, fieldPath, `start.${fieldPath}`)
-          );
-        }
-        return Effect.flatMap(
-          fromResolution(
-            resolveStep({ value: source, document, catalog, where: "ref" })
-          ),
-          (node) => {
-            if (node.data.type === "lifecycle") {
-              return Effect.succeed(
-                issue({ kind: "start" }, fieldPath, `start.${fieldPath}`)
-              );
-            }
-            if (isGroupNode(node)) {
-              return refuse("A Group has no output to read.");
-            }
-            const action = findAction(catalog, actionTypeOf(node) ?? "");
-            const outputs = action?.outputFields ?? [];
-            const declared =
-              action === undefined ||
-              outputs.some(
-                (field) =>
-                  field.path === fieldPath ||
-                  (field.valueType !== undefined &&
-                    fieldPath.startsWith(`${field.path}.`))
-              );
-            if (!declared) {
-              const name = stepName({ node, document, catalog });
-              const paths = outputs
-                .filter((field) => field.hidden !== true)
-                .map((field) => field.path);
-              return refuse(
-                paths.length === 0
-                  ? `${name} has no output fields to read.`
-                  : `${name} has no output field at that path. Its output fields are ${paths.join(", ")}.`
-              );
-            }
-            return Effect.succeed(
-              issue(
-                { kind: "step", nodeId: node.id },
-                fieldPath,
-                `${quotedLabel(node, catalog)}.${fieldPath}`
-              )
-            );
-          }
-        );
-      }),
-
     workflow: () =>
       read((document) => Effect.succeed(workflowView({ document, catalog }))),
 
@@ -807,7 +743,7 @@ export function makeBuilderHost(input: {
               actionId,
               storedKeys: [],
               catalog,
-              registry,
+              markers,
             })
           );
           const added = yield* handlers.graph.add_node(
@@ -884,7 +820,7 @@ export function makeBuilderHost(input: {
               actionId,
               storedKeys: [],
               catalog,
-              registry,
+              markers,
             })
           );
           const inserted = yield* handlers.graph.insert_node_on_edge(
@@ -938,7 +874,7 @@ export function makeBuilderHost(input: {
               actionId,
               storedKeys: Object.keys(node.data.config ?? {}),
               catalog,
-              registry,
+              markers,
             })
           );
           const resolved: { key: string; value: string }[] = [];
@@ -952,7 +888,7 @@ export function makeBuilderHost(input: {
                 targetNodeId: node.id,
                 document,
                 catalog,
-                registry,
+                markers,
                 where: `config key ${entry.key}`,
               })
             );
@@ -1055,15 +991,6 @@ export function makeBuilderHost(input: {
         )
       ),
   };
-
-  /** Hands out a reference and answers what the script's reference object carries. */
-  function issue(
-    source: ReferenceSource,
-    path: string,
-    describes: string
-  ): JsonValue {
-    return { marker: registry.issue({ source, path }), describes };
-  }
 
   if (refused.functions.size === 0) {
     return hostFunctions;

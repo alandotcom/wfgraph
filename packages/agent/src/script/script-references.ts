@@ -4,18 +4,26 @@
  *
  * A script never writes `{{@nodeId:Label.path}}` itself. It asks the builder
  * for a reference (`start.ref("email")`, `lookup.ref("data.id")`,
- * `entity.ref("status")`), and the host answers a marker string carrying a
- * nonce the script cannot guess. The marker is what a reference becomes when
- * the script puts it in a template literal or passes it as a value, so text
- * that mixes words and references arrives as one string. Where the marker is
- * stored, the host looks the reference up in what `referencesForNode` offers
- * the step that reads it, which is the same answer `list_references` gives,
- * and writes that entry's token. A reference the step cannot read is refused
- * with the reason, and text typed to look like a token is refused outright.
+ * `entity.ref("status")`), and the prelude answers a reference object whose
+ * text is a marker naming the source and the path, under a nonce fresh for
+ * each run. The marker is what a reference becomes when the script puts it in
+ * a template literal or passes it as a value, so text that mixes words and
+ * references arrives as one string. Making a reference calls nothing on the
+ * host, so the host checks a marker where it is used: `checkReference` applies
+ * the checks a reference needs on its own, and `resolveReference` then looks
+ * it up in what `referencesForNode` offers the step that reads it, which is
+ * the same answer `list_references` gives, and writes that entry's token. A
+ * reference the step cannot read is refused with the reason, and text typed
+ * to look like a token is refused outright.
  */
 
-import type { ExtensionCatalog } from "@wfgraph/shared/extensions/catalog";
+import {
+  type ExtensionCatalog,
+  findAction,
+} from "@wfgraph/shared/extensions/catalog";
 import { parseEntityStateConditionPath } from "@wfgraph/shared/conditions/condition-model";
+import { isGroupNode } from "@wfgraph/shared/graph/group-boundary";
+import { actionTypeOf } from "@wfgraph/shared/graph/node-config";
 import { getNodeDisplayName } from "@wfgraph/shared/graph/node-display";
 import {
   ENTITY_STATE_SOURCE_ID,
@@ -54,32 +62,76 @@ type Resolution<A> =
 const LISTED_ALTERNATIVES = 15;
 
 /**
- * The references one script run has handed out, by marker. A marker is
- * `⟦wfref:<nonce>:<index>⟧`; the nonce is fresh for each run, so a marker
- * cannot be typed and one from an earlier run does not resolve.
+ * How one script run reads its reference markers. A marker is
+ * `⟦wfref:<nonce>:<source>:<id>:<path>⟧`, where `source` is `start`,
+ * `entity` or `step`, `id` is the step's node id (empty for the other two),
+ * and `id` and `path` are written with `encodeURIComponent`, so neither can
+ * hold `:` or `⟧`. The prelude writes markers in this form, and
+ * `referenceMarker` is the same encoding on the host. The nonce is fresh for
+ * each run, so a marker from an earlier run does not read.
  */
-export type ReferenceRegistry = {
-  readonly issue: (reference: ScriptReference) => string;
-  readonly lookup: (marker: string) => ScriptReference | undefined;
+export type ReferenceMarkers = {
+  /** The nonce this run's prelude writes into every marker. */
+  readonly nonce: string;
+  /**
+   * The reference a marker carries, or undefined for a marker of another run
+   * or text that does not decode.
+   */
+  readonly read: (marker: string) => ScriptReference | undefined;
 };
 
-const MARKER_PATTERN = /⟦wfref:([A-Za-z0-9]+):(\d+)⟧/gu;
+/** Every piece of text shaped like a marker, valid or not. */
+export const MARKER_PATTERN = /⟦wfref:[^⟧]*⟧/gu;
 
-export function makeReferenceRegistry(nonce: string): ReferenceRegistry {
-  const issued: ScriptReference[] = [];
+const MARKER_PARTS =
+  /^⟦wfref:([A-Za-z0-9]+):(start|entity|step):([^:⟧]*):([^:⟧]*)⟧$/u;
+
+/** `decodeURIComponent`, answering undefined for text it cannot decode. */
+function decodedPart(text: string): string | undefined {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return undefined;
+  }
+}
+
+export function referenceMarkers(nonce: string): ReferenceMarkers {
   return {
-    issue: (reference) => {
-      issued.push(reference);
-      return `⟦wfref:${nonce}:${issued.length - 1}⟧`;
-    },
-    lookup: (marker) => {
-      const match = new RegExp(MARKER_PATTERN.source, "u").exec(marker);
-      if (match?.[1] !== nonce || match[0] !== marker) {
+    nonce,
+    read: (marker) => {
+      const match = MARKER_PARTS.exec(marker);
+      if (match?.[1] !== nonce) {
         return undefined;
       }
-      return issued[Number(match[2])];
+      const [, , kind, encodedId = "", encodedPath = ""] = match;
+      const id = decodedPart(encodedId);
+      const path = decodedPart(encodedPath);
+      if (id === undefined || path === undefined) {
+        return undefined;
+      }
+      if (kind === "step") {
+        return id === ""
+          ? undefined
+          : { source: { kind: "step", nodeId: id }, path };
+      }
+      if (id !== "") {
+        return undefined;
+      }
+      return kind === "start"
+        ? { source: { kind: "start" }, path }
+        : { source: { kind: "entity" }, path };
     },
   };
+}
+
+/** The marker the prelude writes for `reference` in the run whose nonce is `nonce`. */
+export function referenceMarker(input: {
+  readonly nonce: string;
+  readonly reference: ScriptReference;
+}): string {
+  const { source, path } = input.reference;
+  const id = source.kind === "step" ? source.nodeId : "";
+  return `⟦wfref:${input.nonce}:${source.kind}:${encodeURIComponent(id)}:${encodeURIComponent(path)}⟧`;
 }
 
 /** One run of literal text or one reference, in the order a string holds them. */
@@ -93,13 +145,13 @@ export type TextPiece =
  */
 export function readScriptText(input: {
   readonly text: string;
-  readonly registry: ReferenceRegistry;
+  readonly markers: ReferenceMarkers;
   readonly where: string;
 }): Resolution<readonly TextPiece[]> {
   const pieces: TextPiece[] = [];
   let cursor = 0;
   for (const match of input.text.matchAll(MARKER_PATTERN)) {
-    const reference = input.registry.lookup(match[0]);
+    const reference = input.markers.read(match[0]);
     if (reference === undefined) {
       return {
         ok: false,
@@ -243,6 +295,70 @@ function entryMatches(
 }
 
 /**
+ * A reference as it reads on its own, before any step reads it: its path is
+ * not blank, its step is still in the workflow and is no Group, and the path
+ * is one the step's action declares as output. A reference to the Lifecycle
+ * Node is answered as a start reference. The prelude makes a reference
+ * without asking the host, so these checks run wherever a marker is used.
+ */
+export function checkReference(input: {
+  readonly reference: ScriptReference;
+  readonly document: AgentDocument;
+  readonly catalog: ExtensionCatalog;
+}): Resolution<ScriptReference> {
+  const { reference, document, catalog } = input;
+  const { source, path } = reference;
+  if (path.trim() === "") {
+    return {
+      ok: false,
+      reason: 'ref needs a field path, such as ref("email").',
+    };
+  }
+  if (source.kind !== "step") {
+    return { ok: true, value: reference };
+  }
+  const node = document.nodes.find(
+    (candidate) => candidate.id === source.nodeId
+  );
+  if (!node) {
+    return {
+      ok: false,
+      reason:
+        "ref: that step is no longer in the workflow. Call workflow() to see what it holds.",
+    };
+  }
+  if (node.data.type === "lifecycle") {
+    return { ok: true, value: { source: { kind: "start" }, path } };
+  }
+  if (isGroupNode(node)) {
+    return { ok: false, reason: "A Group has no output to read." };
+  }
+  const action = findAction(catalog, actionTypeOf(node) ?? "");
+  const outputs = action?.outputFields ?? [];
+  const declared =
+    action === undefined ||
+    outputs.some(
+      (field) =>
+        field.path === path ||
+        (field.valueType !== undefined && path.startsWith(`${field.path}.`))
+    );
+  if (declared) {
+    return { ok: true, value: reference };
+  }
+  const name = stepName({ node, document, catalog });
+  const paths = outputs
+    .filter((field) => field.hidden !== true)
+    .map((field) => field.path);
+  return {
+    ok: false,
+    reason:
+      paths.length === 0
+        ? `${name} has no output fields to read.`
+        : `${name} has no output field at that path. Its output fields are ${paths.join(", ")}.`,
+  };
+}
+
+/**
  * The entry `target` reads for `reference`, or the sentence saying why it
  * cannot read it and what it could read from that source instead.
  */
@@ -252,7 +368,12 @@ export function resolveReference(input: {
   readonly document: AgentDocument;
   readonly catalog: ExtensionCatalog;
 }): Resolution<ReadableEntry> {
-  const { reference, document, catalog } = input;
+  const { document, catalog } = input;
+  const checked = checkReference(input);
+  if (!checked.ok) {
+    return checked;
+  }
+  const reference = checked.value;
   const target = document.nodes.find((node) => node.id === input.targetNodeId);
   if (!target) {
     return {
@@ -377,7 +498,7 @@ export function resolveScriptText(input: {
   readonly targetNodeId: string;
   readonly document: AgentDocument;
   readonly catalog: ExtensionCatalog;
-  readonly registry: ReferenceRegistry;
+  readonly markers: ReferenceMarkers;
   readonly where: string;
 }): Resolution<string> {
   const reading = readScriptText(input);
@@ -408,7 +529,7 @@ export function resolveScriptText(input: {
  */
 export function soleReference(input: {
   readonly text: string;
-  readonly registry: ReferenceRegistry;
+  readonly markers: ReferenceMarkers;
   readonly where: string;
 }): Resolution<ScriptReference | undefined> {
   const reading = readScriptText(input);

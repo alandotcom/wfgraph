@@ -324,6 +324,44 @@ describe("run_script", () => {
     });
   });
 
+  it("describes each reference a script returns, as an object or inside text", async () => {
+    const session = await scriptSession(configuredApplicantDocument);
+
+    const outcome = await session.run(`
+      const score = step("Score applicant");
+      return {
+        object: score.ref("score"),
+        text: \`Hi \${start.ref("email")}, you scored \${score.ref("score")}\`,
+      };
+    `);
+
+    expect(outcome).toMatchObject({
+      _tag: "Success",
+      success: {
+        result: {
+          object: { reference: '"Score applicant".score' },
+          text: 'Hi [reference start.email], you scored [reference "Score applicant".score]',
+        },
+      },
+    });
+  });
+
+  it("fails a script that returns a reference no step could read, and says why", async () => {
+    const session = await scriptSession(configuredApplicantDocument);
+
+    const outcome = await session.run(
+      'return `${step("Score applicant").ref("rating")}`;'
+    );
+
+    expect(outcome).toMatchObject({
+      _tag: "Failure",
+      failure: {
+        reason:
+          'step 1 "Score applicant" has no output field at that path. Its output fields are score. Nothing the script did was kept: the workflow is as it was before this script ran.',
+      },
+    });
+  });
+
   it("answers a reason for a value nested a thousand levels deep, and keeps nothing", async () => {
     const session = await scriptSession(emptyDocument);
     const deep = "let v = []; for (let i = 0; i < 1000; i++) v = [v];";

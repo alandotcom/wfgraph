@@ -28,7 +28,6 @@ describe("builderFunctionOperations", () => {
       events: [],
       event: [],
       integrations: [integrationGetAll.id],
-      ref: read,
       workflow: read,
       step: read,
       readable: read,

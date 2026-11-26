@@ -18,7 +18,7 @@ import { MAX_CATALOG_QUERIES } from "#src/script/script-views";
 const { condition, wait, eventSplit } = BUILT_IN_ACTION_IDS;
 
 /** The builder's functions, as the declaration the model reads. */
-export const SCRIPT_BUILDER_DECLARATION = `// One script makes at most ${MAX_BUILDER_CALLS} calls to the functions below, ref included,
+export const SCRIPT_BUILDER_DECLARATION = `// One script makes at most ${MAX_BUILDER_CALLS} calls to the functions below,
 // and one call's arguments are at most ${MAX_HOST_ARGUMENT_CHARS} characters as JSON.
 
 // Reading. Each call answers JSON-shaped data; one script can make many.
