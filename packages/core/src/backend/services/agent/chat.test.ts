@@ -23,6 +23,7 @@ import {
   readAgentSettings,
 } from "#src/backend/agent/config";
 import { wfOpenAi } from "#src/backend/agent/providers/openai";
+import { nodeScriptSandbox } from "#src/backend/agent/quickjs-sandbox-node";
 import {
   makeAgentRunnerLayer,
   type AgentRunner,
@@ -220,6 +221,180 @@ describe("postAgentChat tool grants", () => {
           name: "list_actions",
           isFailure: false,
         });
+      })
+  );
+});
+
+const LIST_RUNS = Symbol("list_runs");
+
+type ToolAnswer = {
+  readonly name: string;
+  readonly isFailure: boolean;
+  readonly result: unknown;
+};
+
+/** The last result a tool call streamed, as the model reads it. */
+function lastAnswer(
+  results: Iterable<{
+    readonly isFailure: boolean;
+    readonly encodedResult: unknown;
+  }>
+): Omit<ToolAnswer, "name"> {
+  const last = Array.from(results).at(-1);
+  return { isFailure: last?.isFailure ?? false, result: last?.encodedResult };
+}
+
+/**
+ * Runs one turn for a caller with `allows` over the outline test workflow,
+ * whose runner calls the script toolkit's tools in order and answers what
+ * each returned and the draft's revision afterwards.
+ */
+function scriptTurn(input: {
+  readonly allows: (operation: { readonly id: string }) => Promise<boolean>;
+  /** Each a script's source, or `list_runs` for that tool. */
+  readonly calls: readonly (string | typeof LIST_RUNS)[];
+  readonly integrations?: readonly { id: string; type: string }[];
+}) {
+  return Effect.gen(function* () {
+    const answers: ToolAnswer[] = [];
+    let revision = -1;
+    const runner: AgentRunner = {
+      metadata: { provider: "test", model: "custom-runner" },
+      run: (turn) =>
+        Effect.gen(function* () {
+          const toolkit = yield* turn.session.scriptToolkit(nodeScriptSandbox);
+          for (const call of input.calls) {
+            const answer =
+              call === LIST_RUNS
+                ? lastAnswer(
+                    yield* toolkit
+                      .handle("list_runs", {})
+                      .pipe(Effect.flatMap(Stream.runCollect))
+                  )
+                : lastAnswer(
+                    yield* toolkit
+                      .handle("run_script", { source: call })
+                      .pipe(Effect.flatMap(Stream.runCollect))
+                  );
+            answers.push({
+              name: call === LIST_RUNS ? "list_runs" : "run_script",
+              ...answer,
+            });
+          }
+          revision = (yield* turn.session.draft.latest).revision;
+          return Stream.succeed(reply);
+        }).pipe(Effect.orDie),
+    };
+    const { nodes, edges } = heroGraph();
+
+    yield* postAgentChat({
+      workflowId: "workflow-1",
+      selectedNodeIds: [],
+      auth: { allows: input.allows },
+      messages: [{ role: "user", content: "Change it" }],
+      graph: createSerializedWorkflowGraph({ nodes, edges }),
+    }).pipe(
+      Effect.provide(
+        Layer.mergeAll(
+          makeAgentConfigLayer(
+            readAgentSettings(
+              wfOpenAi({
+                apiKey: "test-key",
+                model: "unused-built-in-model",
+              })
+            )
+          ),
+          makeAgentRunnerLayer(runner),
+          stubExtensions({ catalog: outlineTestCatalog }),
+          stubIntegrationRepo({
+            listIdentities: Effect.succeed([...(input.integrations ?? [])]),
+          }),
+          makeRecordingLogger().layer
+        )
+      ),
+      Effect.flatMap(Stream.runCollect)
+    );
+    return { answers, revision };
+  });
+}
+
+const removeFirstStep = "remove(1);";
+const countSteps = "return workflow().steps.length;";
+
+describe("postAgentChat script grants", () => {
+  it.effect(
+    "changes the draft through run_script for a caller granted everything",
+    () =>
+      Effect.gen(function* () {
+        const { answers, revision } = yield* scriptTurn({
+          allows: async () => true,
+          calls: [removeFirstStep],
+        });
+
+        expect(answers[0]).toMatchObject({
+          isFailure: false,
+          result: { changedGraph: true },
+        });
+        expect(revision).toBe(1);
+      })
+  );
+
+  it.effect(
+    "refuses a write through run_script to a caller without workflow.update, and still reads",
+    () =>
+      Effect.gen(function* () {
+        const { answers, revision } = yield* scriptTurn({
+          allows: async (operation) =>
+            operation.id !== WfGraphOperations.workflowUpdate.id,
+          calls: [removeFirstStep, countSteps],
+        });
+
+        expect(answers[0]).toMatchObject({ isFailure: true });
+        expect(JSON.stringify(answers[0]?.result)).toContain(
+          "Line 1: The person using the editor does not have permission for this function."
+        );
+        expect(answers[1]).toMatchObject({
+          isFailure: false,
+          result: { changedGraph: false, result: expect.any(Number) },
+        });
+        expect(revision).toBe(0);
+      })
+  );
+
+  it.effect(
+    "refuses integrations() to a caller without integration.getAll",
+    () =>
+      Effect.gen(function* () {
+        const { answers } = yield* scriptTurn({
+          allows: async (operation) =>
+            operation.id !== WfGraphOperations.integrationGetAll.id,
+          integrations: [{ id: "conn-secret", type: "slack" }],
+          calls: ["return integrations();", "return actions('wait').length;"],
+        });
+
+        expect(answers[0]).toMatchObject({ isFailure: true });
+        expect(JSON.stringify(answers[0]?.result)).toContain("permission");
+        expect(JSON.stringify(answers[0])).not.toContain("conn-secret");
+        expect(answers[1]).toMatchObject({ isFailure: false });
+      })
+  );
+
+  it.effect(
+    "refuses the run tools beside run_script to a caller without workflow.getById",
+    () =>
+      Effect.gen(function* () {
+        const { answers } = yield* scriptTurn({
+          allows: async (operation) =>
+            operation.id !== WfGraphOperations.workflowGetById.id,
+          calls: [LIST_RUNS, "return actions('wait').length;", countSteps],
+        });
+
+        expect(answers[0]).toMatchObject({
+          isFailure: true,
+          result: { reason: expect.stringContaining("permission") },
+        });
+        expect(answers[1]).toMatchObject({ isFailure: false });
+        expect(answers[2]).toMatchObject({ isFailure: true });
       })
   );
 });

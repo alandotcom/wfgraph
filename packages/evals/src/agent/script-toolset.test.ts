@@ -98,8 +98,7 @@ describe("the script toolset in the eval harness", () => {
       BUILD_SCRIPT
     );
     const harness = createWorkflowAgentHarness(
-      (scenarioInput) =>
-        makeToolsetAgentRunner(settings, scriptToolset(scenarioInput)),
+      () => makeToolsetAgentRunner(settings, scriptToolset()),
       "script"
     );
 
@@ -136,8 +135,7 @@ describe("the script toolset in the eval harness", () => {
     const refused = 'add("no/such-action", { label: "Nothing" });';
     const settings = scriptedSettings(refused, refused);
     const harness = createWorkflowAgentHarness(
-      (scenarioInput) =>
-        makeToolsetAgentRunner(settings, scriptToolset(scenarioInput)),
+      () => makeToolsetAgentRunner(settings, scriptToolset()),
       "script"
     );
 
@@ -156,8 +154,7 @@ describe("the script toolset in the eval harness", () => {
   it("fails the validation judge when the last change answered a stale validation", async () => {
     const settings = scriptedSettings(BUILD_SCRIPT);
     const harness = createWorkflowAgentHarness(
-      (scenarioInput) =>
-        makeToolsetAgentRunner(settings, scriptToolset(scenarioInput)),
+      () => makeToolsetAgentRunner(settings, scriptToolset()),
       "script"
     );
     const result = await harness.run(input, {

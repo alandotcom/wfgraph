@@ -29,10 +29,7 @@ import {
   runAgentRunner,
   type WfGraphAgentSelectedNode,
 } from "#src/backend/agent/runner";
-import {
-  makeAgentToolSession,
-  withRefusedTools,
-} from "#src/backend/agent/tool-session";
+import { makeAgentToolSession } from "#src/backend/agent/tool-session";
 import { deniedAgentTools } from "#src/backend/agent/tool-permissions";
 import type { AuthContext } from "#src/backend/lib/http/authorize";
 import {
@@ -52,9 +49,6 @@ import { IntegrationRepo } from "#src/backend/services/integrations/repo";
 import { getErrorMessage } from "@wfgraph/shared/utils";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 import { validateAgentDraft } from "#src/backend/agent/publication-validation";
-
-const TOOL_FORBIDDEN_REASON =
-  "The person using the editor does not have permission for this tool. Tell them what it would need, and continue without it.";
 
 const AGENT_BUSY_MESSAGE =
   "The build agent is busy with other turns. Wait for one to finish and try again.";
@@ -271,18 +265,22 @@ export const postAgentChat = Effect.fn("postAgentChat")(function* (
     )
   );
 
-  const refused = yield* Effect.promise(() =>
+  // The same grants the MCP endpoint asks of a tool call, so a chat turn
+  // lets a caller do nothing that endpoint would refuse them, through either
+  // toolset.
+  const denied = yield* Effect.promise(() =>
     deniedAgentTools(input.auth.allows)
   );
 
   const startedAt = Date.now();
   const trace = makeAgentTraceAccumulator();
   const opened = toDocument(input.graph);
-  const draftSession = yield* makeAgentToolSession({
+  const session = yield* makeAgentToolSession({
     catalog,
     integrations,
     document: opened,
     operations: input.operations,
+    denied,
     validateDraft: (document) =>
       validateAgentDraft({
         document,
@@ -290,13 +288,6 @@ export const postAgentChat = Effect.fn("postAgentChat")(function* (
         integrations,
       }),
   });
-  // The same grants the MCP endpoint asks of a tool call, so a chat turn
-  // shows a caller nothing that endpoint would refuse them.
-  const session = withRefusedTools(
-    draftSession,
-    refused,
-    TOOL_FORBIDDEN_REASON
-  );
   const stream = runAgentRunner(runner, {
     workflowId: input.workflowId,
     selectedNodes: selectedNodesOf(opened, input.selectedNodeIds, catalog),
