@@ -43,6 +43,10 @@ import { graphWriteToolHandlers } from "#src/tools/graph-write-tools";
 import { lifecycleToolHandlers } from "#src/tools/lifecycle-tools";
 import { waitToolHandlers } from "#src/tools/wait-tools";
 import type { ScriptHostAnswer, ScriptHostFunction } from "#src/script/sandbox";
+import type {
+  BuilderFunctionName,
+  BuilderRefusals,
+} from "#src/script/builder-functions";
 import {
   holdsReference,
   type ReferenceRegistry,
@@ -383,14 +387,21 @@ function searchAll<Item>(
   });
 }
 
+/**
+ * The builder's host functions over one script's scratch draft. Each function
+ * `refused` names answers its reason without running, so it changes nothing
+ * and the script throws that reason.
+ */
 export function makeBuilderHost(input: {
   /** The scratch draft of the script's transaction. */
   readonly scratch: WorkflowDraftService;
   /** The graph the turn began with, which `revertTurn` puts back. */
   readonly opening: AgentDocument;
   readonly registry: ReferenceRegistry;
-}): Readonly<Record<string, ScriptHostFunction>> {
-  const { scratch, opening, registry } = input;
+  /** Absent, every function runs. */
+  readonly refused?: BuilderRefusals | undefined;
+}): Readonly<Record<BuilderFunctionName, ScriptHostFunction>> {
+  const { scratch, opening, registry, refused } = input;
   const { catalog } = scratch;
 
   const contextOver = (document: AgentDocument): SpecContext => ({
@@ -535,7 +546,7 @@ export function makeBuilderHost(input: {
     return { ok: true, value: only.id };
   };
 
-  const hostFunctions: Record<string, ScriptHostFunction> = {
+  const hostFunctions: Record<BuilderFunctionName, ScriptHostFunction> = {
     ref: ([source, path]) =>
       read((document) => {
         const fieldPath = scalarText(path);
@@ -1041,5 +1052,13 @@ export function makeBuilderHost(input: {
     return { marker: registry.issue({ source, path }), describes };
   }
 
-  return hostFunctions;
+  if (refused === undefined || refused.functions.size === 0) {
+    return hostFunctions;
+  }
+  const refusal: ScriptHostAnswer = { ok: false, message: refused.reason };
+  const answered = { ...hostFunctions };
+  for (const name of refused.functions) {
+    answered[name] = () => refusal;
+  }
+  return answered;
 }

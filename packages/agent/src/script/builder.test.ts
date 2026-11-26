@@ -11,6 +11,14 @@ import {
 } from "#src/document";
 import { fixtureCatalog } from "#src/tools/catalog-fixture";
 import { makeBuilderHost } from "#src/script/builder";
+import {
+  BUILDER_FUNCTION_NAMES,
+  type BuilderFunctionName,
+  type BuilderRefusals,
+  CATALOG_BUILDER_FUNCTIONS,
+  READ_BUILDER_FUNCTIONS,
+  WRITE_BUILDER_FUNCTIONS,
+} from "#src/script/builder-functions";
 import type { ScriptHostAnswer } from "#src/script/sandbox";
 import { makeReferenceRegistry } from "#src/script/script-references";
 
@@ -22,7 +30,10 @@ const emptyDocument: AgentDocument = { nodes: [], edges: [] };
  * marker string `ref` answers, which is what a script's reference object
  * turns into on the way to the host.
  */
-function builderOver(document: AgentDocument = emptyDocument) {
+function builderOver(
+  document: AgentDocument = emptyDocument,
+  refused?: BuilderRefusals
+) {
   const draft: WorkflowDraftService = Effect.runSync(
     makeWorkflowDraft({
       document,
@@ -41,15 +52,16 @@ function builderOver(document: AgentDocument = emptyDocument) {
     scratch: draft,
     opening: document,
     registry: makeReferenceRegistry("testnonce"),
+    refused,
   });
-  const call = (name: string, ...values: JsonValue[]): ScriptHostAnswer => {
-    const hostFunction = host[name];
-    if (!hostFunction) {
-      throw new Error(`No host function ${name}`);
-    }
-    return hostFunction(values);
-  };
-  const value = (name: string, ...values: JsonValue[]): JsonValue => {
+  const call = (
+    name: BuilderFunctionName,
+    ...values: JsonValue[]
+  ): ScriptHostAnswer => host[name](values);
+  const value = (
+    name: BuilderFunctionName,
+    ...values: JsonValue[]
+  ): JsonValue => {
     const answer = call(name, ...values);
     if (!answer.ok) {
       throw new Error(answer.message);
@@ -64,7 +76,7 @@ function builderOver(document: AgentDocument = emptyDocument) {
     return answer.marker;
   };
   const nodes = () => Effect.runSync(draft.current).nodes;
-  return { call, value, marker, nodes, draft };
+  return { call, value, marker, nodes, draft, host };
 }
 
 function idOf(step: JsonValue): string {
@@ -268,5 +280,78 @@ describe("the script builder's references", () => {
     builder.value("revertTurn");
 
     expect(builder.nodes()).toEqual([]);
+  });
+});
+
+describe("the script builder's functions", () => {
+  it("classifies every host function as exactly one of catalog, read or write", () => {
+    const { host } = builderOver();
+    const classes = [
+      CATALOG_BUILDER_FUNCTIONS,
+      READ_BUILDER_FUNCTIONS,
+      WRITE_BUILDER_FUNCTIONS,
+    ];
+
+    expect(Object.keys(host).toSorted()).toEqual(
+      [...BUILDER_FUNCTION_NAMES].toSorted()
+    );
+    for (const name of BUILDER_FUNCTION_NAMES) {
+      expect(
+        classes.filter((names) => names.has(name)),
+        `${name} must be in exactly one of CATALOG_BUILDER_FUNCTIONS, READ_BUILDER_FUNCTIONS and WRITE_BUILDER_FUNCTIONS`
+      ).toHaveLength(1);
+    }
+  });
+
+  it("answers the refusal reason for each refused function and leaves the draft as it was", () => {
+    const seeded = builderOver();
+    seeded.value("setStart", { events: ["applicant.created"] });
+    const score = idOf(
+      seeded.value("add", "score-applicant", {
+        label: "Score applicant",
+        after: { step: "$start" },
+      })
+    );
+    const opening = Effect.runSync(seeded.draft.current);
+    const reason = "No permission for this function.";
+    const refusedNames = new Set([
+      ...READ_BUILDER_FUNCTIONS,
+      ...WRITE_BUILDER_FUNCTIONS,
+    ]);
+    const builder = builderOver(opening, {
+      functions: refusedNames,
+      reason,
+    });
+    // Arguments each function would accept, so a refusal is the grant's and
+    // not the arguments'.
+    const calls: Record<string, JsonValue[]> = {
+      ref: [{ step: score }, "score"],
+      step: [1],
+      readable: [{ step: score }],
+      setStart: [{ events: ["applicant.updated"] }],
+      add: ["score-applicant", { label: "Again", after: { step: score } }],
+      insert: [
+        "score-applicant",
+        {
+          label: "Between",
+          after: { step: "$start" },
+          before: { step: score },
+        },
+      ],
+      update: [{ step: score }, { label: "Renamed" }],
+      remove: [{ step: score }],
+      connect: [{ step: "$start" }, { step: score }],
+      disconnect: [{ step: "$start" }, { step: score }],
+    };
+
+    for (const name of refusedNames) {
+      expect(builder.call(name, ...(calls[name] ?? [])), name).toEqual({
+        ok: false,
+        message: reason,
+      });
+    }
+    expect(Effect.runSync(builder.draft.current)).toEqual(opening);
+    expect(Effect.runSync(builder.draft.latest).revision).toBe(0);
+    expect(builder.call("actions", "score")).toMatchObject({ ok: true });
   });
 });

@@ -29,7 +29,7 @@ export function scriptToolset(input: AgentEvalInput): AgentToolset {
       Effect.map(
         Effect.provide(
           scriptToolkit,
-          scriptToolkitLayer.pipe(
+          scriptToolkitLayer().pipe(
             Layer.provide(
               Layer.mergeAll(
                 layerFromDraft(session.draft),
