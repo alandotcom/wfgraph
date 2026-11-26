@@ -826,6 +826,24 @@ sources, apart from the source checks each later batch records.
 - Checks: `intent validate` and `intent maintainer check`, recorded in the
   review state.
 
+### The run_script toolset experiment (packages at 4.1.2, branch feat/agent-script-tool)
+
+- `@wfgraph/agent` gains an experimental `run_script` toolset under
+  `packages/agent/src/script/`: a `ScriptSandbox` port, a workflow builder
+  whose references are values rather than typed tokens, the tool, and its own
+  system prompt. Only the private eval harness reaches it, through
+  `WFGRAPH_EVAL_TOOLSET=script`, with a QuickJS sandbox in `@wfgraph/evals`.
+- `packages/core/src/backend/agent/chat.ts` runs a turn on a toolset through
+  `makeToolsetAgentRunner`; `makeBuiltInAgentRunner` is that runner on today's
+  prompt and tools. `streamAgentTurn`, `hostAgentRunner` and the graph part
+  after each write tool result are unchanged.
+- No change: every skill. build-agent's runner contract still holds, and no
+  published skill mentions the experiment.
+- Checks: `packages/agent/src/script/builder.test.ts`,
+  `packages/evals/src/agent/run-script.test.ts`,
+  `packages/evals/src/agent/quickjs-sandbox.test.ts` and
+  `packages/evals/src/agent/script-toolset.test.ts`.
+
 ### Remaining work
 
 1. Add discovery prompts for every skill, and executable task checks for
