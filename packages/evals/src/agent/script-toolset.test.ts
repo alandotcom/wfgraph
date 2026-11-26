@@ -32,10 +32,11 @@ add("slack/send-message", {
 });`;
 
 /**
- * Settings whose model calls run_script once with `source`, then replies.
- * No provider and no network: the parts are the ones a provider would stream.
+ * Settings whose model calls run_script once with each source in turn, then
+ * replies. No provider and no network: the parts are the ones a provider
+ * would stream.
  */
-function scriptedSettings(source: string): EnabledAgentSettings {
+function scriptedSettings(...sources: string[]): EnabledAgentSettings {
   let modelCalls = 0;
   const usage = new Response.Usage({
     inputTokens: { total: 10 },
@@ -51,11 +52,13 @@ function scriptedSettings(source: string): EnabledAgentSettings {
         LanguageModel.LanguageModel,
         LanguageModel.make({
           generateText: () => Effect.succeed([]),
-          streamText: () =>
-            modelCalls++ === 0
+          streamText: () => {
+            const source = sources[modelCalls];
+            modelCalls += 1;
+            return source !== undefined
               ? Stream.fromIterable([
                   part("tool-call", {
-                    id: "call-1",
+                    id: `call-${modelCalls}`,
                     name: "run_script",
                     params: { source },
                     providerExecuted: false,
@@ -69,7 +72,8 @@ function scriptedSettings(source: string): EnabledAgentSettings {
                       'Built step 1 "Notify recruiting". It is ready to publish.',
                   }),
                   part("finish", { reason: "stop", usage }),
-                ]),
+                ]);
+          },
         })
       ),
   };
@@ -88,7 +92,11 @@ const input: AgentEvalInput = scenario({
 
 describe("the script toolset in the eval harness", () => {
   it("runs a turn through run_script and records which toolset it measured", async () => {
-    const settings = scriptedSettings(BUILD_SCRIPT);
+    // A script that only reads stores no revision; the one that builds stores one.
+    const settings = scriptedSettings(
+      'return actions("slack").map((action) => action.id);',
+      BUILD_SCRIPT
+    );
     const harness = createWorkflowAgentHarness(
       (scenarioInput) =>
         makeToolsetAgentRunner(settings, scriptToolset(scenarioInput)),
@@ -104,8 +112,12 @@ describe("the script toolset in the eval harness", () => {
     expect(result.errors).toEqual([]);
     expect(result.output.toolset).toBe("script");
     expect(result.usage).toMatchObject({
-      toolCalls: 1,
-      metadata: { toolset: "script", modelCalls: 2, graphRevisions: 1 },
+      toolCalls: 2,
+      metadata: { toolset: "script", modelCalls: 3, graphRevisions: 1 },
+    });
+    expect(result.output.trajectory.graphRevisionSequence).toEqual({
+      status: "valid",
+      issues: [],
     });
     expect(
       result.output.finalDocument.nodes.map((node) => node.data.label)

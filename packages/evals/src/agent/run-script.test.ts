@@ -270,7 +270,7 @@ describe("run_script", () => {
     expect(await session.latest()).toEqual(before);
   });
 
-  it("answers what a reading script returns and changes nothing", async () => {
+  it("answers what a reading script returns, and stores no revision for it", async () => {
     const session = await scriptSession(configuredApplicantDocument);
 
     const outcome = await session.run(`
@@ -299,6 +299,7 @@ describe("run_script", () => {
     expect(outcome._tag === "Success" && "validation" in outcome.success).toBe(
       false
     );
+    expect((await session.latest()).revision).toBe(0);
   });
 
   it("shows a stored token in config as the script code that reads it", async () => {
