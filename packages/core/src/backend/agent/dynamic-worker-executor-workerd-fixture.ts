@@ -25,6 +25,12 @@ type Case = {
   readonly refused?: readonly BuilderFunctionName[];
 };
 
+/** A script's opening lines that build two steps and read them back as `steps`. */
+const TWO_STEPS = `await setStart({ events: ["applicant.created"] });
+await add("score-applicant", { label: "Score applicant", after: start });
+await add("score-applicant", { label: "Score again", after: start });
+const { steps } = await workflow();`;
+
 const CASES: Readonly<Record<string, Case>> = {
   "/edit": {
     source: `await setStart({ events: ["applicant.created"] });
@@ -54,6 +60,28 @@ return (await workflow()).steps.map((each) => each.label);`,
     source: 'await setStart({ events: [events("applicant")] });',
   },
   "/no-await-return": { source: 'actions("slack");\nreturn 1;' },
+  "/foreach-one-await": {
+    source: `${TWO_STEPS}
+steps.forEach(async (each) => {
+  await update(each, { description: "Checked" });
+});
+return "done";`,
+  },
+  "/foreach-two-awaits": {
+    source: `${TWO_STEPS}
+steps.forEach(async (each) => {
+  const found = await step(each.id);
+  await update(found, { description: "Checked" });
+});
+return "done";`,
+  },
+  "/promise-all": {
+    source: `${TWO_STEPS}
+await Promise.all(steps.map(async (each) => {
+  await update(each, { description: "Checked" });
+}));
+return "done";`,
+  },
   "/thrown": {
     source:
       'await setStart({ events: ["applicant.created"] });\nthrow new TypeError("step 2 has no output named total");',
@@ -93,6 +121,9 @@ function runCase(executor: ScriptExecutor, script: Case) {
         const text = node.data.config?.text;
         return typeof text === "string" ? [text] : [];
       }),
+      descriptions: latest.document.nodes.flatMap((node) =>
+        node.data.description === undefined ? [] : [node.data.description]
+      ),
     };
   }).pipe(Effect.orDie);
 }

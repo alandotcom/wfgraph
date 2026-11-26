@@ -118,6 +118,32 @@ describe("run_script on DynamicWorkerExecutor in the Workers runtime", () => {
     30_000
   );
 
+  it.each([
+    ["awaits one call", "/foreach-one-await", "update"],
+    ["reads, then edits", "/foreach-two-awaits", "step"],
+  ])(
+    "fails a script that returns while a forEach callback that %s is still running",
+    async (_name, path, name) => {
+      await expect(answer(path)).resolves.toMatchObject({
+        isFailure: true,
+        answer: {
+          reason: `${name}() was still running when the script returned. Await every builder call before the script ends, and use for...of in place of forEach with an async function. ${KEPT}`,
+        },
+        revision: 0,
+      });
+    },
+    30_000
+  );
+
+  it("keeps the edits of async callbacks the script awaits with Promise.all", async () => {
+    await expect(answer("/promise-all")).resolves.toMatchObject({
+      isFailure: false,
+      answer: { changedGraph: true, result: "done" },
+      revision: 1,
+      descriptions: ["Checked", "Checked"],
+    });
+  }, 30_000);
+
   it("fails a script that throws, with the error's message, and keeps nothing", async () => {
     await expect(answer("/thrown")).resolves.toMatchObject({
       isFailure: true,
