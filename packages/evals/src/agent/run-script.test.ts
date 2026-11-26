@@ -636,4 +636,37 @@ describe("run_script", () => {
     });
     expect(Date.now() - started).toBeLessThan(3_000);
   });
+
+  it.each([
+    [
+      "a toJSON in the returned value",
+      'return { toJSON() { setStart({ events: ["applicant.created"] }); return "x"; } };',
+      "Line 1: setStart() returns a promise, and the script used it without await. Write await before the call: await setStart(...).",
+    ],
+    [
+      "a forEach callback after a few microtasks",
+      '[1].forEach(async () => {\n  for (let i = 0; i < 5; i++) await null;\n  await setStart({ events: ["applicant.created"] });\n});\nreturn "done";',
+      "Line 3: setStart() was called after the script returned. Await every async function the script starts before the script ends.",
+    ],
+    [
+      "a two-stage chain the script left running",
+      '[1].forEach(async () => {\n  for (let i = 0; i < 5; i++) await null;\n  await workflow();\n  await setStart({ events: ["applicant.created"] });\n});\nreturn "done";',
+      "Line 3: workflow() was called after the script returned. Await every async function the script starts before the script ends.",
+    ],
+  ])(
+    "fails a script whose builder call comes from %s, and keeps nothing",
+    async (_name, source, reason) => {
+      const session = await scriptSession(emptyDocument);
+
+      const outcome = await session.run(source);
+
+      expect(outcome).toMatchObject({
+        _tag: "Failure",
+        failure: {
+          reason: `${reason} Nothing the script did was kept: the workflow is as it was before this script ran.`,
+        },
+      });
+      expect((await session.latest()).revision).toBe(0);
+    }
+  );
 });

@@ -19,13 +19,22 @@
  * prelude records when the call's promise settles. Reading any other property
  * from the tracked value, converting it to text or a number, or passing it to
  * a builder function throws an `Error` saying to write `await`. When the
- * script returns, `finish` throws the same `Error` for a call that was never
- * awaited, and then one saying the script returned too early for a call that
- * has not settled, such as an `await` inside an async callback that `forEach`
+ * script returns, `finish` serializes the returned value as JSON text, so
+ * every executor answers the host the same string, and then checks the calls
+ * made so far. It throws the same `Error` for a call that was never awaited,
+ * and then one saying the script returned too early for a call that has not
+ * settled, such as an `await` inside an async callback that `forEach`
  * started and nothing awaited. A host answers a call only after the script
  * has yielded to it, so a call still in flight when the script returns has
- * not settled when `finish` runs. `finish` hands the returned value back as
- * JSON text, so every executor answers the host the same string.
+ * not settled when `finish` runs. `finish` then makes one round trip to the
+ * host through `ROUND_TRIP_FUNCTION`, which lets every chain of microtasks
+ * the script left running reach its next builder call, and throws at the
+ * first call made since its checks, saying it was made after the script
+ * returned. Once `finish` completes, a builder function throws in the script
+ * and reaches no host function. A chain waiting on something other than a
+ * microtask, such as a timer in a Dynamic Worker, can still call after
+ * that; the call throws in the script, and the host refuses whatever reaches
+ * it once the run has settled.
  *
  * The prelude captures each builder method of the namespace and removes it
  * where the namespace allows, so calling the namespace directly skips none
@@ -37,6 +46,12 @@
  */
 
 import { MAX_SCRIPT_JSON_DEPTH } from "#src/script/executor";
+
+/**
+ * The provider function `finish` calls to yield to the host once. It does
+ * nothing on the host and counts against no limit.
+ */
+export const ROUND_TRIP_FUNCTION = "roundTrip";
 
 /**
  * The prelude source for the builder on the provider namespace `provider`, in
@@ -72,6 +87,13 @@ export function builderPrelude(input: {
     error.message = call.name + "() returns a promise, and the script used it without await. Write await before the call: await " + call.name + "(...).";
     return error;
   }
+  function afterReturn(call) {
+    const error = call.site;
+    error.message = call.name + "() was called after the script returned. Await every async function the script starts before the script ends.";
+    return error;
+  }
+  // Set once finish has completed; a builder call after it throws.
+  let finished = false;
   function unfinished(call) {
     const error = call.site;
     error.message = call.name + "() was still running when the script returned. Await every builder call before the script ends, and use for...of in place of forEach with an async function.";
@@ -117,8 +139,10 @@ export function builderPrelude(input: {
     return value;
   }
   function call(name, args, shape) {
+    const site = new Error();
+    if (finished) throw afterReturn({ name, site });
     const encoded = args.map((arg) => (arg === undefined ? null : encode(arg, 1)));
-    const record = { name, observed: false, settled: false, site: new Error() };
+    const record = { name, observed: false, settled: false, site };
     calls.push(record);
     const answer = then.call(raw[name](...encoded), shape);
     // Registered before any handler the script adds, so the call is marked
@@ -197,6 +221,8 @@ export function builderPrelude(input: {
     disconnect: (from, to, outlet) => call("disconnect", [from, to, outlet], nothing),
     revertTurn: () => call("revertTurn", [], nothing),
   };
+  raw[${JSON.stringify(ROUND_TRIP_FUNCTION)}] = host[${JSON.stringify(ROUND_TRIP_FUNCTION)}];
+  delete host[${JSON.stringify(ROUND_TRIP_FUNCTION)}];
   for (const name of Object.keys(api)) {
     if (name !== "start" && name !== "entity") {
       raw[name] = host[name];
@@ -206,14 +232,22 @@ export function builderPrelude(input: {
     }
     Object.defineProperty(globalThis, name, { value: api[name], writable: false, configurable: false });
   }
-  // Called with what the script's function returned, once it returns.
+  // Called with what the script's function returned, once it returns. The
+  // value is serialized first, so a toJSON that calls the builder is checked
+  // with the rest.
   Object.defineProperty(host, "finish", {
-    value: (value) => {
+    value: async (value) => {
+      const text = value === undefined ? undefined : stringify(value);
       const missed = calls.find((each) => !each.observed);
       if (missed !== undefined) throw unawaited(missed);
       const running = calls.find((each) => !each.settled);
       if (running !== undefined) throw unfinished(running);
-      return value === undefined ? undefined : stringify(value);
+      const checked = calls.length;
+      await raw[${JSON.stringify(ROUND_TRIP_FUNCTION)}]();
+      const late = calls[checked];
+      if (late !== undefined) throw afterReturn(late);
+      finished = true;
+      return text;
     },
   });
 })();`;

@@ -56,7 +56,10 @@ import type {
   ScriptHostAnswer,
   ScriptHostFunction,
 } from "#src/script/builder-functions";
-import { builderPrelude } from "#src/script/builder-prelude";
+import {
+  builderPrelude,
+  ROUND_TRIP_FUNCTION,
+} from "#src/script/builder-prelude";
 import {
   MAX_SCRIPT_JSON_DEPTH,
   type ScriptExecuteResult,
@@ -181,7 +184,7 @@ export function scriptFailureReason(error: string): string {
  * failure is the line the model wrote.
  */
 function scriptCode(source: string): string {
-  return `async () => { return ${BUILDER_PROVIDER}.finish(await (async () => {${source}\n})()); }`;
+  return `async () => { return await ${BUILDER_PROVIDER}.finish(await (async () => {${source}\n})()); }`;
 }
 
 /**
@@ -245,8 +248,11 @@ function builderFns(
       }
       return answer.value;
     };
-  // Keyed by the builder's own function names.
-  const fns: Record<string, (...args: unknown[]) => Promise<unknown>> = {};
+  // Keyed by the builder's own function names, beside the prelude's round
+  // trip, which reaches no builder function and so counts against nothing.
+  const fns: Record<string, (...args: unknown[]) => Promise<unknown>> = {
+    [ROUND_TRIP_FUNCTION]: async () => null,
+  };
   for (const [name, hostFunction] of Object.entries(host)) {
     fns[name] = wrapped(hostFunction);
   }
