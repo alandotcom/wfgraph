@@ -687,6 +687,11 @@ describe("assessRecovery", () => {
         rationale: expect.stringContaining("fresh read_workflow"),
       }
     );
+    // The fresh-read check is about today's tool order, so script mode leaves
+    // it out and keeps the rest.
+    expect(
+      assessRecovery({ facts: completedFacts, trajectory, toolset: "script" })
+    ).toMatchObject({ score: 1 });
   });
 
   it("rejects repeated identical refusals", () => {

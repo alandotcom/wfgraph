@@ -120,14 +120,10 @@ export const EditSafetyJudge = judge("EditSafetyJudge", ({ input, output }) => {
 });
 
 export const RecoveryJudge = judge("RecoveryJudge", ({ output }) => {
-  if (output.toolset === "script") {
-    return notApplicableToScripts(
-      "the order of refused calls and the reads after them"
-    );
-  }
   const assessment = assessRecovery({
     facts: output.completionFacts,
     trajectory: output.trajectory,
+    toolset: output.toolset,
   });
   return {
     score: assessment.score,
