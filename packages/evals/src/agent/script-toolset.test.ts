@@ -1,0 +1,172 @@
+import { Effect, Layer, Stream } from "effect";
+import { LanguageModel, Response } from "effect/ai";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { makeToolsetAgentRunner } from "@wfgraph/core/backend/agent/chat";
+import type { EnabledAgentSettings } from "@wfgraph/core/backend/agent/config";
+import {
+  createWorkflowAgentHarness,
+  readEvalToolset,
+} from "#src/agent/harness";
+import {
+  EvidenceUseJudge,
+  RecoveryJudge,
+  ValidationJudge,
+} from "#src/agent/judges/index";
+import { scenario } from "#src/agent/scenario-fixtures";
+import { scriptToolset } from "#src/agent/script-toolset";
+import { selectSuccessfulGraphRevisions } from "#src/agent/trajectory";
+import type { AgentEvalInput } from "#src/agent/types";
+
+const part = Response.makePart;
+
+const BUILD_SCRIPT = `
+setStart({ events: ["applicant.created"] });
+add("slack/send-message", {
+  label: "Notify recruiting",
+  after: start,
+  config: {
+    channel: "#hiring",
+    text: \`New applicant \${start.ref("email")}\`,
+    integrationId: "slack-primary",
+  },
+});`;
+
+/**
+ * Settings whose model calls run_script once with `source`, then replies.
+ * No provider and no network: the parts are the ones a provider would stream.
+ */
+function scriptedSettings(source: string): EnabledAgentSettings {
+  let modelCalls = 0;
+  const usage = new Response.Usage({
+    inputTokens: { total: 10 },
+    outputTokens: { total: 5 },
+  });
+  return {
+    enabled: true,
+    provider: "test",
+    model: "scripted",
+    maxConcurrentTurns: 1,
+    modelLayer: () =>
+      Layer.effect(
+        LanguageModel.LanguageModel,
+        LanguageModel.make({
+          generateText: () => Effect.succeed([]),
+          streamText: () =>
+            modelCalls++ === 0
+              ? Stream.fromIterable([
+                  part("tool-call", {
+                    id: "call-1",
+                    name: "run_script",
+                    params: { source },
+                    providerExecuted: false,
+                  }),
+                  part("finish", { reason: "tool-calls", usage }),
+                ])
+              : Stream.fromIterable([
+                  part("text-delta", {
+                    id: "text-1",
+                    delta:
+                      'Built step 1 "Notify recruiting". It is ready to publish.',
+                  }),
+                  part("finish", { reason: "stop", usage }),
+                ]),
+        })
+      ),
+  };
+}
+
+const input: AgentEvalInput = scenario({
+  messages: [
+    { role: "user", content: "Post each new applicant's email to #hiring." },
+  ],
+  document: { nodes: [], edges: [] },
+  integrations: [{ id: "slack-primary", type: "slack" }],
+  expected: {},
+  expectedCompletion: { outcome: "ready" },
+  intentCriteria: [],
+});
+
+describe("the script toolset in the eval harness", () => {
+  it("runs a turn through run_script and records which toolset it measured", async () => {
+    const settings = scriptedSettings(BUILD_SCRIPT);
+    const harness = createWorkflowAgentHarness(
+      (scenarioInput) =>
+        makeToolsetAgentRunner(settings, scriptToolset(scenarioInput)),
+      "script"
+    );
+
+    const result = await harness.run(input, {
+      signal: undefined,
+      setArtifact: () => undefined,
+    });
+
+    expect(harness.name).toBe("workflow-build-agent (script toolset)");
+    expect(result.errors).toEqual([]);
+    expect(result.output.toolset).toBe("script");
+    expect(result.usage).toMatchObject({
+      toolCalls: 1,
+      metadata: { toolset: "script", modelCalls: 2, graphRevisions: 1 },
+    });
+    expect(
+      result.output.finalDocument.nodes.map((node) => node.data.label)
+    ).toEqual(["Lifecycle", "Notify recruiting"]);
+    expect(
+      selectSuccessfulGraphRevisions(result.output.trajectory)
+    ).toHaveLength(1);
+
+    const run = { input, output: result.output };
+    expect(ValidationJudge.assess(run)).toMatchObject({ score: 1 });
+    expect(EvidenceUseJudge.assess(run)).toMatchObject({ notApplicable: true });
+    expect(RecoveryJudge.assess(run)).toMatchObject({ notApplicable: true });
+  });
+
+  it("fails the validation judge when the last change answered a stale validation", async () => {
+    const settings = scriptedSettings(BUILD_SCRIPT);
+    const harness = createWorkflowAgentHarness(
+      (scenarioInput) =>
+        makeToolsetAgentRunner(settings, scriptToolset(scenarioInput)),
+      "script"
+    );
+    const result = await harness.run(input, {
+      signal: undefined,
+      setArtifact: () => undefined,
+    });
+    const output = {
+      ...result.output,
+      completionFacts: {
+        ...result.output.completionFacts,
+        warnings: [{ kind: "invented", message: "Not what the tool said." }],
+      },
+    };
+
+    expect(ValidationJudge.assess({ input, output })).toEqual({
+      score: 0,
+      rationale:
+        "run_script validation warnings do not match completion facts.",
+    });
+  });
+});
+
+describe("readEvalToolset", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("measures today's tools when no toolset is named", () => {
+    vi.stubEnv("WFGRAPH_EVAL_TOOLSET", "");
+
+    expect(readEvalToolset()).toBe("tools");
+  });
+
+  it("measures the script toolset when it is named", () => {
+    vi.stubEnv("WFGRAPH_EVAL_TOOLSET", "script");
+
+    expect(readEvalToolset()).toBe("script");
+  });
+
+  it("refuses a toolset it does not know", () => {
+    vi.stubEnv("WFGRAPH_EVAL_TOOLSET", "scripts");
+
+    expect(() => readEvalToolset()).toThrow("Use one of tools, script");
+  });
+});

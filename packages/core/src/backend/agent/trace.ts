@@ -1,6 +1,5 @@
-import type { Response, Toolkit } from "effect/ai";
+import type { Response, Tool } from "effect/ai";
 import type { AgentDocument } from "@wfgraph/agent/document";
-import type { agentToolkit } from "@wfgraph/agent/toolkit";
 import {
   type JsonObject,
   type JsonValue,
@@ -10,8 +9,9 @@ import {
 import { getErrorMessage } from "@wfgraph/shared/utils";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 
+/** A response part on whichever toolkit the turn ran, read for its kind and tool name. */
 type AgentResponsePart = Response.StreamPart<
-  Toolkit.Tools<typeof agentToolkit>,
+  Record<string, Tool.Any>,
   "opaque"
 >;
 

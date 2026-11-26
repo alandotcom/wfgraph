@@ -18,9 +18,10 @@ import {
   Chat,
   type LanguageModel,
   Prompt,
+  type Tool,
   type Toolkit,
 } from "effect/ai";
-import { agentToolkit, WRITE_TOOL_NAMES } from "@wfgraph/agent/toolkit";
+import { WRITE_TOOL_NAMES } from "@wfgraph/agent/toolkit";
 import type { AgentDocument } from "@wfgraph/agent/document";
 import { buildSystemPrompt } from "@wfgraph/agent/prompt";
 import { createSerializedWorkflowGraph } from "@wfgraph/shared/graph/graph";
@@ -55,7 +56,8 @@ type AgentStreamPartIn = Parameters<typeof toAgentStreamPart>[0];
 
 /**
  * The conversation, in the shape the language model takes it, under the
- * built-in system prompt.
+ * built-in system prompt, or under `systemPrompt` when a toolset supplies its
+ * own.
  *
  * The system prompt rides on the prompt rather than beside it, because
  * `LanguageModel.streamText` takes no separate system option.
@@ -63,6 +65,7 @@ type AgentStreamPartIn = Parameters<typeof toAgentStreamPart>[0];
 export function agentPrompt(input: {
   readonly messages: readonly AgentMessage[];
   readonly selectedNodes: readonly WfGraphAgentSelectedNode[];
+  readonly systemPrompt?: string | undefined;
 }): Prompt.Prompt {
   const newest = input.messages.length - 1;
   return Prompt.make(
@@ -75,7 +78,7 @@ export function agentPrompt(input: {
             ? withSelectionNote(message.content, input.selectedNodes)
             : message.content,
     }))
-  ).pipe(Prompt.setSystem(buildSystemPrompt()));
+  ).pipe(Prompt.setSystem(input.systemPrompt ?? buildSystemPrompt()));
 }
 
 function quotedNodes(nodes: readonly WfGraphAgentSelectedNode[]): string {
@@ -166,42 +169,92 @@ function graphPartOf(document: AgentDocument): AgentStreamPart {
 }
 
 /**
+ * What a built-in turn offers the model: its system prompt, its model steps
+ * over a toolkit bound to the turn's session, and the names of that toolkit's
+ * tools that change the graph, after each of which the stream carries a
+ * `graph` part.
+ *
+ * `makeBuiltInAgentRunner` runs today's authoring tools. The eval harness
+ * passes the experimental script toolset to `makeToolsetAgentRunner`; no
+ * option an adopter sets reaches a toolset.
+ */
+export type AgentToolset = {
+  readonly systemPrompt: string;
+  /**
+   * `agenticSteps` over the chat and this toolset's toolkit. The toolkit must
+   * write through `session.draft`, because the `graph` parts are read from it.
+   */
+  readonly steps: (input: {
+    readonly chat: Chat.Chat;
+    readonly session: AgentToolSession;
+    readonly observeTrace: AgentTraceObserver;
+  }) => Effect.Effect<
+    Stream.Stream<SteppedAgentPart, unknown, LanguageModel.LanguageModel>
+  >;
+  readonly writeToolNames: ReadonlySet<string>;
+};
+
+/**
  * Runs one turn and answers the parts the panel renders.
  *
- * The runner uses the toolkit and draft from the request-scoped tool session.
- * The write-tool watcher reads the same draft that the handlers update.
+ * The runner uses the draft from the request-scoped tool session, and the
+ * toolkit the toolset builds over it. The write-tool watcher reads the same
+ * draft that the handlers update.
  */
-function runBuiltInAgentTurn(
+function runToolsetAgentTurn(
   settings: EnabledAgentSettings,
+  toolset: AgentToolset,
   input: AgentRunnerInput
 ): Effect.Effect<Stream.Stream<AgentStreamPart, unknown>> {
   const model = settings.modelLayer({ workflowId: input.workflowId });
   return Effect.gen(function* () {
-    const session = yield* Chat.fromPrompt(
+    const chat = yield* Chat.fromPrompt(
       agentPrompt({
         messages: input.messages,
         selectedNodes: input.selectedNodes,
+        systemPrompt: toolset.systemPrompt,
       })
     ).pipe(Effect.provide(model));
 
-    const parts = agenticSteps({
-      session,
-      toolkit: input.session.toolkit,
+    const steps = yield* toolset.steps({
+      chat,
+      session: input.session,
       observeTrace: input.observeTrace,
-    }).pipe(Stream.provide(model));
+    });
+    const parts = steps.pipe(Stream.provide(model));
 
-    return withGraphParts(parts, input.session, input.observeTrace);
+    return withGraphParts(
+      parts,
+      input.session,
+      input.observeTrace,
+      toolset.writeToolNames
+    );
   });
 }
 
-/** The default runner backed by the configured Effect AI model. */
-export function makeBuiltInAgentRunner(
-  settings: EnabledAgentSettings
+/** A runner backed by the configured Effect AI model, over the given toolset. */
+export function makeToolsetAgentRunner(
+  settings: EnabledAgentSettings,
+  toolset: AgentToolset
 ): AgentRunner {
   return {
     metadata: { provider: settings.provider, model: settings.model },
-    run: (input) => runBuiltInAgentTurn(settings, input),
+    run: (input) => runToolsetAgentTurn(settings, toolset, input),
   };
+}
+
+/** The default runner backed by the configured Effect AI model, on today's tools. */
+export function makeBuiltInAgentRunner(
+  settings: EnabledAgentSettings
+): AgentRunner {
+  return makeToolsetAgentRunner(settings, {
+    systemPrompt: buildSystemPrompt(),
+    steps: ({ chat, session, observeTrace }) =>
+      Effect.succeed(
+        agenticSteps({ session: chat, toolkit: session.toolkit, observeTrace })
+      ),
+    writeToolNames: WRITE_TOOL_NAMES,
+  });
 }
 
 /**
@@ -244,12 +297,17 @@ function unparsableArgumentsNote(toolName: string): string {
  * arguments runs once more, opening with a note that names the tool. `Chat`
  * keeps what the failed step streamed before the failure, and the unparsed
  * call itself never reached the history.
+ *
+ * Generic over the toolkit so a toolset other than today's tools runs the
+ * same loop. The stream needs the language model and whatever services the
+ * toolkit's tools declare, which is none for a toolkit whose handlers are
+ * already provided, as every toolkit here is.
  */
-export function agenticSteps(input: {
+export function agenticSteps<Tools extends Record<string, Tool.Any>>(input: {
   readonly session: Chat.Chat;
-  readonly toolkit: Toolkit.WithHandler<Toolkit.Tools<typeof agentToolkit>>;
+  readonly toolkit: Toolkit.WithHandler<Tools>;
   readonly observeTrace: AgentTraceObserver;
-}): Stream.Stream<SteppedAgentPart, unknown, LanguageModel.LanguageModel> {
+}) {
   // An empty prompt continues the conversation the chat already holds: the tool
   // results of the previous step are in its history, and this step is the model
   // reading them.
@@ -293,12 +351,13 @@ export type SteppedAgentPart = {
  *
  * A tool result names the tool, so the write set decides where the canvas has
  * something new to draw; a read tool leaves the graph as it found it and adds
- * nothing here.
+ * nothing here. The set is today's write tools unless a toolset names its own.
  */
 export function withGraphParts(
   parts: Stream.Stream<SteppedAgentPart, unknown>,
   session: Pick<AgentToolSession, "draft">,
-  observeTrace: AgentTraceObserver
+  observeTrace: AgentTraceObserver,
+  writeToolNames: ReadonlySet<string> = WRITE_TOOL_NAMES
 ): Stream.Stream<AgentStreamPart, unknown> {
   return parts.pipe(
     Stream.mapEffect(({ part, step }) =>
@@ -306,7 +365,7 @@ export function withGraphParts(
         const writesGraph =
           part.type === "tool-result" &&
           !part.isFailure &&
-          WRITE_TOOL_NAMES.has(part.name);
+          writeToolNames.has(part.name);
         const graphRevision = writesGraph
           ? yield* session.draft.latest
           : undefined;

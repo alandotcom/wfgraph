@@ -3,6 +3,7 @@ import type {
   AgentTraceEvent,
   AgentTraceUsage,
 } from "@wfgraph/core/backend/agent/trace";
+import { SCRIPT_WRITE_TOOL_NAMES } from "@wfgraph/agent/script/run-script";
 import { WRITE_TOOL_NAMES } from "@wfgraph/agent/toolkit";
 import { type JsonObject, type JsonValue } from "@wfgraph/shared/types/json";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
@@ -161,6 +162,16 @@ export function selectUnmatchedGraphRevisions(
   );
 }
 
+/**
+ * Every tool, in either toolset, whose successful result is followed by a
+ * graph revision. The two sets share no name, so a run on today's tools pairs
+ * its revisions exactly as it would against `WRITE_TOOL_NAMES` alone.
+ */
+const GRAPH_WRITE_TOOL_NAMES: ReadonlySet<string> = new Set([
+  ...WRITE_TOOL_NAMES,
+  ...SCRIPT_WRITE_TOOL_NAMES,
+]);
+
 function normalizedDocument(document: AgentDocument): AgentTrajectoryDocument {
   return normalizeAgentEvalDocument(document);
 }
@@ -302,7 +313,7 @@ export function buildAgentTrajectory(
               candidate.order < order &&
               candidate.step === event.step &&
               candidate.id === event.toolCallId &&
-              WRITE_TOOL_NAMES.has(candidate.name) &&
+              GRAPH_WRITE_TOOL_NAMES.has(candidate.name) &&
               result !== undefined &&
               result.order < order &&
               !result.failed &&
@@ -372,7 +383,7 @@ export function buildAgentTrajectory(
   const graphRevisionWrites = calls.flatMap((call) => {
     const result = resultByCallOrder.get(call.order);
     if (
-      !WRITE_TOOL_NAMES.has(call.name) ||
+      !GRAPH_WRITE_TOOL_NAMES.has(call.name) ||
       result === undefined ||
       result.failed
     ) {

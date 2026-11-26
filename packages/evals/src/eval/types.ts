@@ -67,13 +67,24 @@ export type Harness<Input, Output> = {
   ) => Promise<HarnessResult<Output>>;
 };
 
-/** A score from 0 to 1, where 1 is a pass, and the sentence explaining it. */
-export type JudgeResult = {
-  score: number;
-  rationale: string;
-  /** Whatever else the judge read, kept in the report beside the score. */
-  metadata?: JsonObject | undefined;
-};
+/**
+ * A score from 0 to 1, where 1 is a pass, and the sentence explaining it; or,
+ * for a judge whose question the run cannot answer, `notApplicable` and the
+ * sentence saying why. A judge that does not apply has no score, so it is
+ * counted as neither a pass nor a failure.
+ */
+export type JudgeResult =
+  | {
+      score: number;
+      rationale: string;
+      /** Whatever else the judge read, kept in the report beside the score. */
+      metadata?: JsonObject | undefined;
+    }
+  | {
+      notApplicable: true;
+      rationale: string;
+      metadata?: JsonObject | undefined;
+    };
 
 export type Judge<Input, Output> = {
   name: string;
