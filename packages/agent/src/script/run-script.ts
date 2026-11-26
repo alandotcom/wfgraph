@@ -1,0 +1,383 @@
+/**
+ * `run_script`: the build agent's experimental single tool, which runs a short
+ * JavaScript program against the workflow builder, and the toolkit that
+ * offers it beside the run tools.
+ *
+ * A script runs in the turn's draft through one transaction. When it throws
+ * or hits a limit, nothing it did is kept and the draft is as it was before
+ * the script ran; when it finishes, all of its edits are stored as one
+ * revision. The answer carries what the script returned, a sentence or two
+ * on what changed, the validation result and each step's current number and
+ * label, so a model can reply without another call.
+ *
+ * Nothing an adopter configures reaches this toolkit. The eval harness is its
+ * only caller, and it supplies the `ScriptSandbox` implementation.
+ */
+
+import { Effect, Schema } from "effect";
+import { Tool, Toolkit } from "effect/ai";
+import type { ExtensionCatalog } from "@wfgraph/shared/extensions/catalog";
+import { isGroupNode } from "@wfgraph/shared/graph/group-boundary";
+import { getNodeDisplayName } from "@wfgraph/shared/graph/node-display";
+import type { WorkflowNode } from "@wfgraph/shared/graph/types";
+import { isJsonObject, type JsonValue } from "@wfgraph/shared/types/json";
+import { isBlank } from "@wfgraph/shared/types/string";
+import { generateId } from "@wfgraph/shared/utils/id";
+import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
+import { type AgentDocument, WorkflowDraft } from "#src/document";
+import {
+  graphReadToolHandlers,
+  ValidateWorkflow,
+} from "#src/tools/graph-read-tools";
+import { referencesBrokenBetween } from "#src/tools/reference-diagnosis";
+import {
+  ListFieldOptions,
+  ListRuns,
+  ReadRun,
+  runToolHandlers,
+  StartTestRun,
+} from "#src/tools/run-tools";
+import { writeHints } from "#src/tools/tool-hints";
+import { makeBuilderHost } from "#src/script/builder";
+import { builderPrelude } from "#src/script/builder-prelude";
+import { type ScriptOutcome, ScriptSandbox } from "#src/script/sandbox";
+import {
+  makeReferenceRegistry,
+  type ReferenceRegistry,
+} from "#src/script/script-references";
+
+/** The longest script source one call takes, in characters. */
+export const MAX_SCRIPT_CHARS = 20_000;
+
+/** The longest returned value the answer carries, as JSON text. */
+export const MAX_RESULT_CHARS = 12_000;
+
+/** How long one script may run. */
+const SCRIPT_TIMEOUT_MS = 5_000;
+
+/** How much memory one script may allocate. */
+const SCRIPT_MEMORY_BYTES = 32 * 1024 * 1024;
+
+/** The most labels a change summary names before it counts the rest. */
+const NAMED_LABELS = 8;
+
+const validationFields = ValidateWorkflow.successSchema.fields;
+
+export const RunScript = Tool.make("run_script", {
+  description:
+    "Run a short JavaScript program against the workflow builder the instructions describe. The program reads the catalog and the workflow, edits the workflow, and returns a value. Whatever it returns is answered back. When it throws, nothing it did is kept. When it finishes, its edits are kept as one change, and the answer gives the validation result and every step's number and label.",
+  parameters: Schema.Struct({
+    source: Schema.String.annotate({
+      description: `The program, run as the body of a function, so return hands back a value. At most ${MAX_SCRIPT_CHARS} characters.`,
+    }),
+  }),
+  success: Schema.Struct({
+    /** What changed, in a sentence or two, or that nothing did. */
+    summary: Schema.String,
+    changedGraph: Schema.Boolean,
+    /** What the script returned, absent when it returned nothing or too much. */
+    result: Schema.optionalKey(Schema.MutableJson),
+    /** Why `result` is cut, and the start of the returned value. */
+    resultNote: Schema.optionalKey(Schema.String),
+    /** Config values this script left unreadable, which nothing else reports before Publish. */
+    notes: Schema.optionalKey(Schema.Array(Schema.String)),
+    validation: Schema.optionalKey(
+      Schema.Struct({
+        canSave: validationFields.canSave,
+        saveIssues: validationFields.saveIssues,
+        canPublish: validationFields.canPublish,
+        publishBlockers: validationFields.publishBlockers,
+        warnings: validationFields.warnings,
+      })
+    ),
+    steps: Schema.optionalKey(validationFields.steps),
+  }),
+  failure: Schema.Struct({ reason: Schema.String }),
+  failureMode: "return",
+}).annotateMerge(
+  writeHints({ title: "Run a script", destructive: true, idempotent: false })
+);
+
+/** The sentence a stopped script answers: where it stopped, why, and that nothing was kept. */
+export function scriptFailureReason(
+  outcome: Exclude<ScriptOutcome, { readonly status: "returned" }>
+): string {
+  const kept =
+    "Nothing the script did was kept: the workflow is as it was before this script ran.";
+  if (outcome.status === "limit") {
+    return outcome.limit === "time"
+      ? `The script ran longer than its ${SCRIPT_TIMEOUT_MS / 1000}-second limit and was stopped. Look for a loop that never ends. ${kept}`
+      : `The script used more than its ${SCRIPT_MEMORY_BYTES / (1024 * 1024)} MB memory limit and was stopped. ${kept}`;
+  }
+  const where = outcome.line === undefined ? "" : `Line ${outcome.line}: `;
+  const what =
+    outcome.name === "Error"
+      ? outcome.message
+      : `${outcome.name}: ${outcome.message}`;
+  return `${where}${what} ${kept}`;
+}
+
+function named(labels: readonly string[]): string {
+  const shown = labels.slice(0, NAMED_LABELS).join(", ");
+  return labels.length > NAMED_LABELS
+    ? `${shown} and ${labels.length - NAMED_LABELS} more`
+    : shown;
+}
+
+function edgeKeys(document: AgentDocument): Set<string> {
+  return new Set(
+    document.edges.map(
+      (edge) => `${edge.source} ${edge.target} ${edge.sourceHandle ?? ""}`
+    )
+  );
+}
+
+/** Whether a node is a step a person numbers, rather than the Lifecycle Node or a Group. */
+function isStep(node: WorkflowNode): boolean {
+  return node.data.type !== "lifecycle" && !isGroupNode(node);
+}
+
+/** What changed between two graphs, in a sentence or two. */
+export function describeChanges(input: {
+  readonly before: AgentDocument;
+  readonly after: AgentDocument;
+  readonly catalog: ExtensionCatalog;
+}): string {
+  const { before, after, catalog } = input;
+  const beforeById = new Map(before.nodes.map((node) => [node.id, node]));
+  const afterIds = new Set(after.nodes.map((node) => node.id));
+  const label = (node: WorkflowNode) =>
+    JSON.stringify(getNodeDisplayName(catalog, node));
+
+  const added = after.nodes.filter(
+    (node) => !beforeById.has(node.id) && isStep(node)
+  );
+  const removed = before.nodes.filter(
+    (node) => !afterIds.has(node.id) && isStep(node)
+  );
+  const dissolved = before.nodes.filter(
+    (node) => !afterIds.has(node.id) && isGroupNode(node)
+  );
+  const changed = after.nodes.filter((node) => {
+    const earlier = beforeById.get(node.id);
+    return (
+      earlier !== undefined && JSON.stringify(earlier) !== JSON.stringify(node)
+    );
+  });
+  const startChanged =
+    changed.some((node) => node.data.type === "lifecycle") ||
+    after.nodes.some(
+      (node) => node.data.type === "lifecycle" && !beforeById.has(node.id)
+    );
+  const changedSteps = changed.filter((node) => node.data.type !== "lifecycle");
+  const beforeEdges = edgeKeys(before);
+  const afterEdges = edgeKeys(after);
+  const edgesAdded = [...afterEdges].filter((key) => !beforeEdges.has(key));
+  const edgesRemoved = [...beforeEdges].filter((key) => !afterEdges.has(key));
+
+  const sentences = [
+    startChanged ? "Set the start rules." : undefined,
+    added.length > 0
+      ? `Added ${added.length === 1 ? "step" : `${added.length} steps`} ${named(added.map(label))}.`
+      : undefined,
+    changedSteps.length > 0
+      ? `Changed ${named(changedSteps.map(label))}.`
+      : undefined,
+    removed.length > 0 ? `Removed ${named(removed.map(label))}.` : undefined,
+    ...dissolved.map(
+      (group) =>
+        `Group ${label(group)} was removed because fewer than two steps were left in it.`
+    ),
+    edgesAdded.length > 0 || edgesRemoved.length > 0
+      ? `Edges: ${edgesAdded.length} added, ${edgesRemoved.length} removed.`
+      : undefined,
+  ];
+  return sentences.filter((sentence) => sentence !== undefined).join(" ");
+}
+
+/** The sentence naming config values the script left unreadable, if it left any. */
+function brokenReferenceNote(input: {
+  readonly before: AgentDocument;
+  readonly after: AgentDocument;
+  readonly catalog: ExtensionCatalog;
+}): string | undefined {
+  const broken = referencesBrokenBetween(input);
+  if (broken.length === 0) {
+    return undefined;
+  }
+  const where = named(
+    broken.map(
+      (reference) =>
+        `${JSON.stringify(reference.nodeLabel)}.${reference.configKey}`
+    )
+  );
+  return `These config values now read something their step can no longer reach: ${where}. Rewrite each with a reference its step can read; readable(step) lists them.`;
+}
+
+/**
+ * A returned value with each reference marker written as a plain description
+ * of what it reads, so a marker never reaches the model as text to copy.
+ */
+function withMarkersDescribed(input: {
+  readonly value: JsonValue;
+  readonly registry: ReferenceRegistry;
+  readonly document: AgentDocument;
+  readonly catalog: ExtensionCatalog;
+}): JsonValue {
+  const { value } = input;
+  if (typeof value === "string") {
+    return value.replaceAll(/⟦wfref:[A-Za-z0-9]+:\d+⟧/gu, (marker) => {
+      const reference = input.registry.lookup(marker);
+      if (!reference) {
+        return "[reference]";
+      }
+      const { source, path } = reference;
+      if (source.kind !== "step") {
+        return `[reference ${source.kind}.${path}]`;
+      }
+      const node = input.document.nodes.find(
+        (candidate) => candidate.id === source.nodeId
+      );
+      return `[reference ${node ? JSON.stringify(getNodeDisplayName(input.catalog, node)) : "step"}.${path}]`;
+    });
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => withMarkersDescribed({ ...input, value: item }));
+  }
+  if (isJsonObject(value)) {
+    // oxlint-disable-next-line wfgraph/no-entries-round-trip -- the value is JSON a script returned, so it can carry an own __proto__ key. Object.fromEntries defines that key as an own property; mapValues would reach the prototype setter and lose it.
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [
+        key,
+        withMarkersDescribed({ ...input, value: item }),
+      ])
+    );
+  }
+  return value;
+}
+
+/** The returned value as the answer carries it, cut with a note when it is too long. */
+function boundedResult(value: JsonValue | undefined): {
+  readonly result?: JsonValue;
+  readonly resultNote?: string;
+} {
+  if (value === undefined) {
+    return {};
+  }
+  const text = JSON.stringify(value);
+  if (text.length <= MAX_RESULT_CHARS) {
+    return { result: value };
+  }
+  return {
+    resultNote: `The returned value was ${text.length} characters, more than the ${MAX_RESULT_CHARS} this tool answers, so it was cut. Return fewer fields, or filter the list in the script. It began: ${text.slice(0, MAX_RESULT_CHARS)}`,
+  };
+}
+
+export const runScriptHandlers = Effect.gen(function* () {
+  const draft = yield* WorkflowDraft;
+  const sandbox = yield* ScriptSandbox;
+  const { catalog } = draft;
+
+  return {
+    run_script: (input: { readonly source: string }) =>
+      Effect.gen(function* () {
+        if (isBlank(input.source)) {
+          return yield* Effect.fail({
+            reason: "run_script needs a program in source.",
+          });
+        }
+        if (input.source.length > MAX_SCRIPT_CHARS) {
+          return yield* Effect.fail({
+            reason: `The program is longer than ${MAX_SCRIPT_CHARS} characters. Split it into a script that reads and a script that builds.`,
+          });
+        }
+        const opening = yield* draft.revision(0);
+        const before = yield* draft.current;
+        const registry = makeReferenceRegistry(
+          generateId().replaceAll("-", "")
+        );
+
+        return yield* draft.transaction((scratch) =>
+          Effect.gen(function* () {
+            const host = makeBuilderHost({ scratch, opening, registry });
+            const outcome = yield* sandbox.run({
+              source: input.source,
+              prelude: builderPrelude(Object.keys(host)),
+              hostFunctions: host,
+              memoryLimitBytes: SCRIPT_MEMORY_BYTES,
+              timeoutMs: SCRIPT_TIMEOUT_MS,
+            });
+            if (outcome.status !== "returned") {
+              return yield* Effect.fail({
+                reason: scriptFailureReason(outcome),
+              });
+            }
+
+            const after = yield* scratch.current;
+            const returned = boundedResult(
+              outcome.value === undefined
+                ? undefined
+                : withMarkersDescribed({
+                    value: outcome.value,
+                    registry,
+                    document: after,
+                    catalog,
+                  })
+            );
+            const changedGraph =
+              JSON.stringify(before) !== JSON.stringify(after);
+            if (!changedGraph) {
+              return {
+                summary: "The script changed nothing in the workflow.",
+                changedGraph,
+                ...returned,
+              };
+            }
+            const validated = yield* Effect.flatMap(
+              Effect.provideService(
+                graphReadToolHandlers,
+                WorkflowDraft,
+                scratch
+              ),
+              (handlers) => handlers.validate_workflow()
+            );
+            const note = brokenReferenceNote({ before, after, catalog });
+            const { steps, ...validation } = validated;
+            return omitUndefined({
+              summary: describeChanges({ before, after, catalog }),
+              changedGraph,
+              ...returned,
+              notes: note === undefined ? undefined : [note],
+              validation,
+              steps,
+            });
+          })
+        );
+      }),
+  };
+});
+
+/**
+ * The script toolset: `run_script`, and the run tools as they are, since a
+ * run is read, not built.
+ */
+export const scriptToolkit = Toolkit.make(
+  RunScript,
+  ListRuns,
+  ReadRun,
+  StartTestRun,
+  ListFieldOptions
+);
+
+export const scriptToolkitLayer = scriptToolkit.toLayer(
+  Effect.gen(function* () {
+    const script = yield* runScriptHandlers;
+    const runs = yield* runToolHandlers;
+    return { ...script, ...runs };
+  })
+);
+
+/** The script toolset's tools that change the graph; the counterpart of `WRITE_TOOL_NAMES`. */
+export const SCRIPT_WRITE_TOOL_NAMES: ReadonlySet<string> = new Set([
+  RunScript.name,
+]);
