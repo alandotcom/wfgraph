@@ -1,3 +1,4 @@
+import { JSValueHandle } from "quickjs-wasi";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ScriptExecuteResult } from "@wfgraph/agent/script/executor";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
@@ -445,5 +446,32 @@ return messages;`,
       result: undefined,
       error: "The script failed with an error that could not be read.",
     });
+  });
+
+  it("ends the run when V8 runs out of native stack inside a host call, and calls nothing more", async () => {
+    // The first handle read is the call's argument text; failing it the way
+    // a deep native stack fails stands in for a call made from deep inside
+    // the interpreter.
+    vi.spyOn(JSValueHandle.prototype, "toString").mockImplementationOnce(() => {
+      throw new RangeError("Maximum call stack size exceeded");
+    });
+    let calls = 0;
+    const outcome = await runScript({
+      source:
+        'try { await host.ping("x"); } catch (error) {}\nreturn "carried on";',
+      fns: {
+        ping: async () => {
+          calls += 1;
+          return null;
+        },
+      },
+    });
+
+    expect(outcome).toEqual({
+      result: undefined,
+      error:
+        "RangeError: The script nested its calls or values too deeply for the interpreter's stack. Replace deep recursion with a loop, and keep values flatter.",
+    });
+    expect(calls).toBe(0);
   });
 });

@@ -113,7 +113,8 @@ function bootstrapSource(providers: readonly ScriptProvider[]): string {
       namespace[name] = function (...args) {
         const site = new Error();
         const answer = call(index, name, stringify(args));
-        if (answer === ${JSON.stringify(STOP_ANSWER)}) for (;;) {}
+        // The host answers no promise once the run must stop.
+        if (answer === undefined || answer === ${JSON.stringify(STOP_ANSWER)}) for (;;) {}
         return then.call(
           answer,
           (text) => parse(text).value,
@@ -231,10 +232,6 @@ function isNativeStackOverflow(error: unknown): boolean {
 const STACK_OVERFLOW =
   "RangeError: The script nested its calls or values too deeply for the interpreter's stack. Replace deep recursion with a loop, and keep values flatter.";
 
-/** What a host call made from code nested too deeply for the host to read it is refused with. */
-const CALL_TOO_DEEP =
-  "This call came from code nested too deeply for the host to answer it. Replace deep recursion with a loop.";
-
 /** The sentence a run whose code waits on a promise nothing can settle answers. */
 const NEVER_SETTLES =
   "The script waited on a promise that nothing settles, so it was stopped. Await only builder calls, and promises the script resolves itself.";
@@ -253,6 +250,8 @@ type RunLimits = {
   readonly remainingMs: () => number;
   /** Marks the run stopped on its clock, for a deadline that passed while the host waited. */
   readonly expire: () => void;
+  /** Stops the run at its next interrupt check, whatever its budget and clock. */
+  readonly halt: () => void;
   /** The limit the run stopped on. */
   readonly stoppedBy: () => "time" | "steps";
 };
@@ -280,6 +279,9 @@ function runLimits(limits: QuickJsLimits): RunLimits {
     remainingMs: () => Math.max(deadline - Date.now(), 0),
     expire: () => {
       stopped ??= "time";
+    },
+    halt: () => {
+      stopped ??= "steps";
     },
     stoppedBy: () => stopped ?? "time",
   };
@@ -395,6 +397,9 @@ async function run(input: {
   const started: { readonly call: HostCall; readonly done: Promise<void> }[] =
     [];
 
+  // Set once V8 runs out of native stack inside the interpreter, in a host
+  // call or out of an evaluation.
+  let stackExhausted = false;
   // The trampoline that calls the host callback takes its own reference to
   // the handle the callback returns, and the callback keeps ownership of that
   // handle. Each one is disposed once the interpreter has returned to this
@@ -453,7 +458,13 @@ async function run(input: {
         return answerWith(answer.handle);
       } catch (error) {
         if (isNativeStackOverflow(error)) {
-          return refuse(CALL_TOO_DEEP);
+          // The interpreter's state is unknown now, and this callback still
+          // has to return into it: it answers undefined, which allocates
+          // nothing, and the namespace method then spins until the halted
+          // limits stop it at the next interrupt check.
+          stackExhausted = true;
+          input.runLimits.halt();
+          return vm.undefined;
         }
         throw error;
       }
@@ -464,13 +475,12 @@ async function run(input: {
 
   // The handles the run holds until it ends. After V8 runs out of native
   // stack inside the interpreter, the interpreter's own state is unknown, so
-  // nothing calls into it again and disposing the VM releases them all.
+  // the host calls into it no further and disposing the VM releases them all.
   const held: JSValueHandle[] = [];
   const hold = (handle: JSValueHandle): JSValueHandle => {
     held.push(handle);
     return handle;
   };
-  let stackExhausted = false;
   try {
     vm.evalCode(bootstrapSource(providers), "host.js").dispose();
     // Captured before any prelude or the code runs, so neither can replace
@@ -488,6 +498,9 @@ async function run(input: {
 
     for (;;) {
       vm.executePendingJobs();
+      if (stackExhausted) {
+        return failed(STACK_OVERFLOW);
+      }
       releaseReturned();
       if (outcome.promiseState !== 0) {
         break;
@@ -545,6 +558,10 @@ async function run(input: {
     }
     return { result: json === undefined ? undefined : JSON.parse(json) };
   } catch (error) {
+    if (stackExhausted || isNativeStackOverflow(error)) {
+      stackExhausted = true;
+      return failed(STACK_OVERFLOW);
+    }
     if (error instanceof JSException) {
       const { name, message, stack } = error;
       error.dispose();
@@ -555,10 +572,6 @@ async function run(input: {
         return failed(limitSentence(input.runLimits.stoppedBy(), limits));
       }
       return failed(errorSentence({ name, message, stack }));
-    }
-    if (isNativeStackOverflow(error)) {
-      stackExhausted = true;
-      return failed(STACK_OVERFLOW);
     }
     throw error;
   } finally {
