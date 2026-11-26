@@ -43,6 +43,7 @@ import {
 } from "#src/tools/run-tools";
 import { writeHints } from "#src/tools/tool-hints";
 import { makeBuilderHost } from "#src/script/builder";
+import type { BuilderRefusals } from "#src/script/builder-functions";
 import { builderPrelude } from "#src/script/builder-prelude";
 import { type ScriptOutcome, ScriptSandbox } from "#src/script/sandbox";
 import {
@@ -300,98 +301,108 @@ class ReadOnlyScript extends Data.TaggedError("ReadOnlyScript")<{
   readonly answer: RunScriptAnswer;
 }> {}
 
-export const runScriptHandlers = Effect.gen(function* () {
-  const draft = yield* WorkflowDraft;
-  const sandbox = yield* ScriptSandbox;
-  const { catalog } = draft;
+/**
+ * The `run_script` handler over the turn's draft. Each builder function
+ * `refused` names throws its reason inside the script instead of running.
+ */
+export const runScriptHandlers = (refused?: BuilderRefusals) =>
+  Effect.gen(function* () {
+    const draft = yield* WorkflowDraft;
+    const sandbox = yield* ScriptSandbox;
+    const { catalog } = draft;
 
-  return {
-    run_script: (input: { readonly source: string }) =>
-      Effect.gen(function* () {
-        if (isBlank(input.source)) {
-          return yield* Effect.fail({
-            reason: "run_script needs a program in source.",
-          });
-        }
-        if (input.source.length > MAX_SCRIPT_CHARS) {
-          return yield* Effect.fail({
-            reason: `The program is longer than ${MAX_SCRIPT_CHARS} characters. Split it into a script that reads and a script that builds.`,
-          });
-        }
-        const opening = yield* draft.revision(0);
-        const before = yield* draft.current;
-        const registry = makeReferenceRegistry(
-          generateId().replaceAll("-", "")
-        );
-
-        return yield* draft
-          .transaction((scratch) =>
-            Effect.gen(function* () {
-              const host = makeBuilderHost({ scratch, opening, registry });
-              const outcome = yield* sandbox.run({
-                source: input.source,
-                prelude: builderPrelude(Object.keys(host)),
-                hostFunctions: host,
-                memoryLimitBytes: SCRIPT_MEMORY_BYTES,
-                timeoutMs: SCRIPT_TIMEOUT_MS,
-                maxInterruptChecks: SCRIPT_INTERRUPT_CHECKS,
-              });
-              if (outcome.status !== "returned") {
-                return yield* Effect.fail({
-                  reason: scriptFailureReason(outcome),
-                });
-              }
-
-              const after = yield* scratch.current;
-              const returned = boundedResult(
-                outcome.value === undefined
-                  ? undefined
-                  : withMarkersDescribed({
-                      value: outcome.value,
-                      registry,
-                      document: after,
-                      catalog,
-                    })
-              );
-              const changedGraph =
-                JSON.stringify(before) !== JSON.stringify(after);
-              if (!changedGraph) {
-                return yield* new ReadOnlyScript({
-                  answer: {
-                    summary: "The script changed nothing in the workflow.",
-                    changedGraph,
-                    ...returned,
-                  },
-                });
-              }
-              const validated = yield* Effect.flatMap(
-                Effect.provideService(
-                  graphReadToolHandlers,
-                  WorkflowDraft,
-                  scratch
-                ),
-                (handlers) => handlers.validate_workflow()
-              );
-              const note = brokenReferenceNote({ before, after, catalog });
-              const { steps, ...validation } = validated;
-              return omitUndefined({
-                summary: describeChanges({ before, after, catalog }),
-                changedGraph,
-                ...returned,
-                notes: note === undefined ? undefined : [note],
-                validation,
-                steps,
-              });
-            })
-          )
-          .pipe(
-            Effect.catchTag("ReadOnlyScript", (readOnly) =>
-              Effect.succeed(readOnly.answer)
-            )
+    return {
+      run_script: (input: { readonly source: string }) =>
+        Effect.gen(function* () {
+          if (isBlank(input.source)) {
+            return yield* Effect.fail({
+              reason: "run_script needs a program in source.",
+            });
+          }
+          if (input.source.length > MAX_SCRIPT_CHARS) {
+            return yield* Effect.fail({
+              reason: `The program is longer than ${MAX_SCRIPT_CHARS} characters. Split it into a script that reads and a script that builds.`,
+            });
+          }
+          const opening = yield* draft.revision(0);
+          const before = yield* draft.current;
+          const registry = makeReferenceRegistry(
+            generateId().replaceAll("-", "")
           );
-      }),
-  };
-});
+
+          return yield* draft
+            .transaction((scratch) =>
+              Effect.gen(function* () {
+                const host = makeBuilderHost({
+                  scratch,
+                  opening,
+                  registry,
+                  refused,
+                });
+                const outcome = yield* sandbox.run({
+                  source: input.source,
+                  prelude: builderPrelude(Object.keys(host)),
+                  hostFunctions: host,
+                  memoryLimitBytes: SCRIPT_MEMORY_BYTES,
+                  timeoutMs: SCRIPT_TIMEOUT_MS,
+                  maxInterruptChecks: SCRIPT_INTERRUPT_CHECKS,
+                });
+                if (outcome.status !== "returned") {
+                  return yield* Effect.fail({
+                    reason: scriptFailureReason(outcome),
+                  });
+                }
+
+                const after = yield* scratch.current;
+                const returned = boundedResult(
+                  outcome.value === undefined
+                    ? undefined
+                    : withMarkersDescribed({
+                        value: outcome.value,
+                        registry,
+                        document: after,
+                        catalog,
+                      })
+                );
+                const changedGraph =
+                  JSON.stringify(before) !== JSON.stringify(after);
+                if (!changedGraph) {
+                  return yield* new ReadOnlyScript({
+                    answer: {
+                      summary: "The script changed nothing in the workflow.",
+                      changedGraph,
+                      ...returned,
+                    },
+                  });
+                }
+                const validated = yield* Effect.flatMap(
+                  Effect.provideService(
+                    graphReadToolHandlers,
+                    WorkflowDraft,
+                    scratch
+                  ),
+                  (handlers) => handlers.validate_workflow()
+                );
+                const note = brokenReferenceNote({ before, after, catalog });
+                const { steps, ...validation } = validated;
+                return omitUndefined({
+                  summary: describeChanges({ before, after, catalog }),
+                  changedGraph,
+                  ...returned,
+                  notes: note === undefined ? undefined : [note],
+                  validation,
+                  steps,
+                });
+              })
+            )
+            .pipe(
+              Effect.catchTag("ReadOnlyScript", (readOnly) =>
+                Effect.succeed(readOnly.answer)
+              )
+            );
+        }),
+    };
+  });
 
 /**
  * The script toolset: `run_script`, and the run tools as they are, since a
@@ -405,13 +416,15 @@ export const scriptToolkit = Toolkit.make(
   ListFieldOptions
 );
 
-export const scriptToolkitLayer = scriptToolkit.toLayer(
-  Effect.gen(function* () {
-    const script = yield* runScriptHandlers;
-    const runs = yield* runToolHandlers;
-    return { ...script, ...runs };
-  })
-);
+/** The script toolkit's handlers, with `refused` applied to `run_script`'s builder. */
+export const scriptToolkitLayer = (refused?: BuilderRefusals) =>
+  scriptToolkit.toLayer(
+    Effect.gen(function* () {
+      const script = yield* runScriptHandlers(refused);
+      const runs = yield* runToolHandlers;
+      return { ...script, ...runs };
+    })
+  );
 
 /**
  * Whether a successful call in the script toolset changed the graph, which is

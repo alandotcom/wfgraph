@@ -33,7 +33,7 @@ async function scriptSession(document: AgentDocument) {
   );
   const handlers = await Effect.runPromise(
     Effect.provide(
-      runScriptHandlers,
+      runScriptHandlers(),
       Layer.mergeAll(
         layerFromDraft(session.draft),
         Layer.succeed(ScriptSandbox, nodeScriptSandbox)
