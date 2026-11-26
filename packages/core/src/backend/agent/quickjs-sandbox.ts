@@ -16,6 +16,7 @@ import { Effect } from "effect";
 import { JSException, type JSValueHandle, QuickJS } from "quickjs-wasi";
 import type {
   ScriptHostAnswer,
+  ScriptHostFunction,
   ScriptOutcome,
   ScriptRunInput,
   ScriptSandboxService,
@@ -83,6 +84,9 @@ function answerText(answer: ScriptHostAnswer): string {
  * Runs the bootstrap, the prelude and the script in `vm`. A host function
  * that throws is recorded as `defect` and answered to the script as a
  * refusal, so the interpreter unwinds normally before the run dies with it.
+ * The interpreter failing inside a host call, such as running out of memory
+ * while it builds the answer, is no defect: that `JSException` propagates
+ * into the script, which ends the run with the interpreter's own outcome.
  */
 function evaluate(
   vm: QuickJS,
@@ -97,32 +101,43 @@ function evaluate(
   let previousAnswer: JSValueHandle | undefined;
   const answer = (text: string): JSValueHandle => {
     previousAnswer?.dispose();
-    previousAnswer = vm.newString(text);
-    return previousAnswer;
+    previousAnswer = undefined;
+    const created = vm.newString(text);
+    previousAnswer = created;
+    return created;
+  };
+  /** The host's answer to one call, as text. Only host code runs here. */
+  const answerFor = (
+    hostFunction: ScriptHostFunction | undefined,
+    argsText: string
+  ): string => {
+    if (hostFunction === undefined) {
+      return answerText({
+        ok: false,
+        message: "That function is not defined.",
+      });
+    }
+    try {
+      const parsed = readJsonValue(JSON.parse(argsText));
+      const args = Array.isArray(parsed) ? parsed : [];
+      return answerText(hostFunction(args));
+    } catch (error) {
+      defect ??= error;
+      return answerText({
+        ok: false,
+        message: "The host failed while answering this call.",
+      });
+    }
   };
   const names = Object.keys(input.hostFunctions);
   for (const name of names) {
     const hostFunction = input.hostFunctions[name];
-    const callback = vm.newFunction(`${RAW_PREFIX}${name}`, (argsText) => {
-      if (hostFunction === undefined) {
-        return answer(
-          answerText({ ok: false, message: "That function is not defined." })
-        );
-      }
-      try {
-        const parsed = readJsonValue(JSON.parse(argsText?.toString() ?? "[]"));
-        const args = Array.isArray(parsed) ? parsed : [];
-        return answer(answerText(hostFunction(args)));
-      } catch (error) {
-        defect ??= error;
-        return answer(
-          answerText({
-            ok: false,
-            message: "The host failed while answering this call.",
-          })
-        );
-      }
-    });
+    const callback = vm.newFunction(`${RAW_PREFIX}${name}`, (argsText) =>
+      // Reading the arguments and building the answer are the interpreter's
+      // work, outside answerFor's catch, so a JSException either raises
+      // reaches the script as the interpreter's failure.
+      answer(answerFor(hostFunction, argsText?.toString() ?? "[]"))
+    );
     vm.setProp(vm.global, `${RAW_PREFIX}${name}`, callback);
     callback.dispose();
   }

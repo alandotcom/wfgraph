@@ -160,6 +160,22 @@ describe("nodeScriptSandbox", () => {
     expect(calls).toBe(200_000);
   });
 
+  it("stops on its memory limit when the interpreter runs out of memory inside a host call", async () => {
+    // The host's answer is larger than the memory left, so the interpreter
+    // fails while turning that answer into a guest string, and the script
+    // cannot catch that failure.
+    await expect(
+      runScript({
+        source:
+          "try { return big().length; } catch (error) { return 'caught'; }",
+        hostFunctions: {
+          big: () => ({ ok: true, value: "x".repeat(8 * 1024 * 1024) }),
+        },
+        memoryLimitBytes: 4 * 1024 * 1024,
+      })
+    ).resolves.toEqual({ status: "limit", limit: "memory" });
+  });
+
   it("dies when a host function throws instead of answering", async () => {
     const exit = await Effect.runPromiseExit(
       sandboxRun({
