@@ -9,7 +9,7 @@ import {
 } from "@effect/ai-openrouter";
 import { Layer } from "effect";
 import { FetchHttpClient } from "effect/http";
-import type { ScriptSandboxService } from "@wfgraph/agent/script/sandbox";
+import type { ScriptExecutor } from "@wfgraph/agent/script/executor";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 import {
   AGENT_OFF,
@@ -47,12 +47,12 @@ export type OpenRouterAgentOptions = AgentTurnLimitOptions & {
 };
 
 /**
- * What `wfOpenRouter` returns, with every script the agent runs on `sandbox`. The
- * provider entry passes the sandbox for the runtime it was resolved for.
+ * What `wfOpenRouter` returns, with every script the agent runs on `executor`. The
+ * provider entry passes the executor for the runtime it was resolved for.
  */
 export function openRouterAgentModel(
   options: OpenRouterAgentOptions,
-  sandbox: ScriptSandboxService
+  executor: ScriptExecutor
 ): WfGraphAgentModel {
   const maxConcurrentTurns = readMaxConcurrentTurns(
     options.maxConcurrentTurns,
@@ -71,7 +71,7 @@ export function openRouterAgentModel(
     provider: "openrouter",
     model,
     maxConcurrentTurns,
-    sandbox,
+    executor,
     modelLayer: (turn) =>
       OpenRouterLanguageModel.model(
         model,

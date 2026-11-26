@@ -10,9 +10,9 @@ import {
   anthropicAgentModel,
   type AnthropicAgentOptions,
 } from "#src/backend/agent/providers/anthropic";
-import { workerdScriptSandbox } from "#src/backend/agent/quickjs-sandbox-workerd";
+import { workerdScriptExecutor } from "#src/backend/agent/quickjs-executor-workerd";
 
 /** Runs the build agent on Anthropic's Messages API; `src/anthropic.ts` documents its options. */
 export function wfAnthropic(options: AnthropicAgentOptions): WfGraphAgentModel {
-  return anthropicAgentModel(options, workerdScriptSandbox);
+  return anthropicAgentModel(options, workerdScriptExecutor);
 }

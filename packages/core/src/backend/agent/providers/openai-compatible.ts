@@ -9,7 +9,7 @@ import {
 } from "@effect/ai-openai-compat";
 import { Layer } from "effect";
 import { FetchHttpClient } from "effect/http";
-import type { ScriptSandboxService } from "@wfgraph/agent/script/sandbox";
+import type { ScriptExecutor } from "@wfgraph/agent/script/executor";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 import {
   AGENT_OFF,
@@ -42,12 +42,12 @@ export type OpenAiCompatibleAgentOptions = AgentTurnLimitOptions & {
 };
 
 /**
- * What `wfOpenAiCompatible` returns, with every script the agent runs on `sandbox`. The
- * provider entry passes the sandbox for the runtime it was resolved for.
+ * What `wfOpenAiCompatible` returns, with every script the agent runs on `executor`. The
+ * provider entry passes the executor for the runtime it was resolved for.
  */
 export function openAiCompatibleAgentModel(
   options: OpenAiCompatibleAgentOptions,
-  sandbox: ScriptSandboxService
+  executor: ScriptExecutor
 ): WfGraphAgentModel {
   const maxConcurrentTurns = readMaxConcurrentTurns(
     options.maxConcurrentTurns,
@@ -66,7 +66,7 @@ export function openAiCompatibleAgentModel(
     provider: "openai-compatible",
     model,
     maxConcurrentTurns,
-    sandbox,
+    executor,
     // The compat package takes the Responses API's field names and writes the
     // Chat Completions request from them: `max_output_tokens` is sent as
     // `max_tokens`, and a field it does not know, `reasoning_effort` here, is

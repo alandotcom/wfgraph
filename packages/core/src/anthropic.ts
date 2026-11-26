@@ -11,7 +11,7 @@ import {
   anthropicAgentModel,
   type AnthropicAgentOptions,
 } from "#src/backend/agent/providers/anthropic";
-import { nodeScriptSandbox } from "#src/backend/agent/quickjs-sandbox-node";
+import { nodeScriptExecutor } from "#src/backend/agent/quickjs-executor-node";
 
 export type { AnthropicAgentOptions };
 
@@ -22,5 +22,5 @@ export type { AnthropicAgentOptions };
  * or a `maxConcurrentTurns` that is not a positive integer throws.
  */
 export function wfAnthropic(options: AnthropicAgentOptions): WfGraphAgentModel {
-  return anthropicAgentModel(options, nodeScriptSandbox);
+  return anthropicAgentModel(options, nodeScriptExecutor);
 }

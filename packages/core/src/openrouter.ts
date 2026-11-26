@@ -11,7 +11,7 @@ import {
   openRouterAgentModel,
   type OpenRouterAgentOptions,
 } from "#src/backend/agent/providers/openrouter";
-import { nodeScriptSandbox } from "#src/backend/agent/quickjs-sandbox-node";
+import { nodeScriptExecutor } from "#src/backend/agent/quickjs-executor-node";
 
 export type { OpenRouterAgentOptions };
 
@@ -23,5 +23,5 @@ export type { OpenRouterAgentOptions };
 export function wfOpenRouter(
   options: OpenRouterAgentOptions
 ): WfGraphAgentModel {
-  return openRouterAgentModel(options, nodeScriptSandbox);
+  return openRouterAgentModel(options, nodeScriptExecutor);
 }

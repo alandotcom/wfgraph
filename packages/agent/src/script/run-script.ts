@@ -10,10 +10,16 @@
  * on what changed, the validation result and each step's current number and
  * label, so a model can reply without another call.
  *
+ * The script runs on a `ScriptExecutor`, through one provider namespace whose
+ * functions wrap the builder's synchronous host functions. The wrappers hold
+ * every executor to the same limits on what reaches the builder: a number of
+ * calls, arguments that are JSON of bounded depth and length, and no call
+ * answered once the run has settled.
+ *
  * A host that passes a provider function's value as `agent` runs this
- * toolkit, and the provider entry supplies the `ScriptSandbox`
- * implementation. A host's own runner and the MCP endpoint offer the
- * authoring tools in `#src/toolkit`.
+ * toolkit, and the provider entry supplies the executor, the host's own or
+ * QuickJS. A host's own runner and the MCP endpoint offer the authoring tools
+ * in `#src/toolkit`.
  */
 
 import { Data, Effect, Schema } from "effect";
@@ -45,13 +51,18 @@ import {
 } from "#src/tools/run-tools";
 import { writeHints } from "#src/tools/tool-hints";
 import { makeBuilderHost } from "#src/script/builder";
-import type { BuilderRefusals } from "#src/script/builder-functions";
+import type {
+  BuilderRefusals,
+  ScriptHostAnswer,
+  ScriptHostFunction,
+} from "#src/script/builder-functions";
 import { builderPrelude } from "#src/script/builder-prelude";
 import {
-  HOST_CALL_CHECKS,
-  type ScriptOutcome,
-  ScriptSandbox,
-} from "#src/script/sandbox";
+  MAX_SCRIPT_JSON_DEPTH,
+  type ScriptExecuteResult,
+  ScriptExecutor,
+} from "#src/script/executor";
+import { nestsDeeperThan, readHostArguments } from "#src/script/script-json";
 import {
   checkReference,
   MARKER_PATTERN,
@@ -67,42 +78,23 @@ export const MAX_SCRIPT_CHARS = 20_000;
 /** The longest returned value the answer carries, as JSON text. */
 export const MAX_RESULT_CHARS = 12_000;
 
-/** How long one script may run. */
-const SCRIPT_TIMEOUT_MS = 5_000;
-
 /**
- * How many interrupt checks one script may use, each builder call counting as
- * `HOST_CALL_CHECKS`. On Node a loop that does almost nothing on each pass
- * reaches this budget before the 5-second clock: `while (true) {}` stops
- * after about 0.8 seconds, and a loop that increments a counter after about
- * 4 seconds. A loop that does more on each pass, such as calling a function
- * or allocating, makes fewer checks a second and is stopped by the clock at
- * 5 seconds. A loop of builder calls stops after `MAX_BUILDER_CALLS` of them,
- * or at 5 seconds when the calls are slow. On a deployed Cloudflare Worker
- * the clock does not advance while a script runs, so there this budget is
- * what stops a runaway loop.
+ * The most builder calls one script can make. A call past it is refused, and
+ * the script fails on it even when the script catches the refusal. The most
+ * any of 4,209 recorded eval scripts made is 70, a `readable` call for each
+ * step of a large workflow.
  */
-const SCRIPT_INTERRUPT_CHECKS = 50_000;
+export const MAX_BUILDER_CALLS = 500;
 
 /**
- * The most builder calls one script can make: the check
- * budget spent on builder calls alone. The most any of 4,209 recorded eval
- * scripts made is 70, a `readable` call for each step of a large workflow.
- */
-export const MAX_BUILDER_CALLS = SCRIPT_INTERRUPT_CHECKS / HOST_CALL_CHECKS;
-
-/** How much memory one script may allocate. */
-const SCRIPT_MEMORY_BYTES = 32 * 1024 * 1024;
-
-/**
- * The longest error message a stopped script's reason quotes, in characters.
- * A script chooses its own error's message and name, so both are cut before
+ * The longest error text a stopped script's reason quotes, in characters. A
+ * script chooses its own error's message and name, so the text is cut before
  * the reason enters the chat history.
  */
 const MAX_ERROR_MESSAGE_CHARS = 2_000;
 
-/** The longest error name a stopped script's reason quotes, in characters. */
-const MAX_ERROR_NAME_CHARS = 100;
+/** The name of the builder's provider namespace where the script runs. */
+const BUILDER_PROVIDER = "wfgraph";
 
 /** The most labels a change summary names before it counts the rest. */
 const NAMED_LABELS = 8;
@@ -114,7 +106,7 @@ export const RunScript = Tool.make("run_script", {
     "Run a short JavaScript program against the workflow builder the instructions describe. The program reads the catalog and the workflow, edits the workflow, and returns a value. Whatever it returns is answered back. When it throws, nothing it did is kept. When it finishes, its edits are kept as one change, and the answer gives the validation result and every step's number and label.",
   parameters: Schema.Struct({
     source: Schema.String.annotate({
-      description: `The program, run as the body of a function, so return hands back a value. At most ${MAX_SCRIPT_CHARS} characters.`,
+      description: `The program, run as the body of an async function, so return hands back a value. At most ${MAX_SCRIPT_CHARS} characters.`,
     }),
   }),
   success: Schema.Struct({
@@ -148,43 +140,156 @@ export const RunScript = Tool.make("run_script", {
 const NOTHING_KEPT =
   "Nothing the script did was kept: the workflow is as it was before this script ran.";
 
-/** The sentence a stopped script answers: where it stopped, why, and that nothing was kept. */
-export function scriptFailureReason(
-  outcome: Exclude<ScriptOutcome, { readonly status: "returned" }>
-): string {
-  if (outcome.status === "limit") {
-    switch (outcome.limit) {
-      case "time":
-        return `The script ran longer than its ${SCRIPT_TIMEOUT_MS / 1000}-second limit and was stopped. Look for a loop that never ends. ${NOTHING_KEPT}`;
-      case "steps":
-        return `The script ran more steps, or made more builder calls, than one script is allowed (at most ${MAX_BUILDER_CALLS} builder calls) and was stopped. Look for a loop that never ends, or split the work across scripts. ${NOTHING_KEPT}`;
-      default:
-        return `The script used more than its ${SCRIPT_MEMORY_BYTES / (1024 * 1024)} MB memory limit and was stopped. ${NOTHING_KEPT}`;
-    }
-  }
-  const where = outcome.line === undefined ? "" : `Line ${outcome.line}: `;
-  const message = cutErrorText({
-    text: outcome.message,
-    limit: MAX_ERROR_MESSAGE_CHARS,
-    what: "error message",
-  });
-  const what =
-    outcome.name === "Error"
-      ? message
-      : `${cutErrorText({ text: outcome.name, limit: MAX_ERROR_NAME_CHARS, what: "error name" })}: ${message}`;
-  return `${where}${what} ${NOTHING_KEPT}`;
+/** The reason a script fails when it makes more builder calls than `MAX_BUILDER_CALLS`. */
+const TOO_MANY_CALLS = `The script ran more steps, or made more builder calls, than one script is allowed (at most ${MAX_BUILDER_CALLS} builder calls) and was stopped. Look for a loop that never ends, or split the work across scripts.`;
+
+/** What a builder call that arrives after the run settled is refused with. */
+const LATE_CALL =
+  "The script had already finished when this call arrived. Await every builder call before the script returns.";
+
+/** What a script reads when a host function threw rather than answering. */
+const HOST_FAILED = "The host failed while answering this call.";
+
+/** The reason a script fails when its result does not arrive as JSON text. */
+const RESULT_NOT_JSON =
+  "The script's returned value did not reach the host as JSON text.";
+
+/**
+ * The reason a stopped script answers: the executor's account of where it
+ * stopped and why, cut when it is long, and that nothing was kept.
+ */
+export function scriptFailureReason(error: string): string {
+  const text =
+    error.length <= MAX_ERROR_MESSAGE_CHARS
+      ? error
+      : `${error.slice(0, MAX_ERROR_MESSAGE_CHARS)} (The error message was ${error.length} characters, more than the ${MAX_ERROR_MESSAGE_CHARS} this tool answers, so it was cut here.)`;
+  return `${text} ${NOTHING_KEPT}`;
 }
 
-/** An error's text as a reason quotes it: its start, and a note, when it is longer than `limit`. */
-function cutErrorText(input: {
-  readonly text: string;
-  readonly limit: number;
-  readonly what: string;
-}): string {
-  const { text, limit, what } = input;
-  return text.length <= limit
-    ? text
-    : `${text.slice(0, limit)} (The ${what} was ${text.length} characters, more than the ${limit} this tool answers, so it was cut here.)`;
+/**
+ * The code an executor runs: the model's source as the body of an async
+ * function, whose returned value the prelude's `finish` hands back as JSON
+ * text. The source starts on the code's first line, so a line number in a
+ * failure is the line the model wrote.
+ */
+function scriptCode(source: string): string {
+  return `async () => { return ${BUILDER_PROVIDER}.finish(await (async () => {${source}\n})()); }`;
+}
+
+/** What the builder call wrappers of one run have seen. */
+type HostCalls = {
+  /** Set once `execute` has settled; a call after it is refused. */
+  settled: boolean;
+  count: number;
+  /** Whether a call was refused for going past `MAX_BUILDER_CALLS`. */
+  overLimit: boolean;
+  /** The first error a host function threw, which ends the run as a defect. */
+  defect: { readonly cause: unknown } | undefined;
+};
+
+/** One host function's answer, with a throw recorded on `calls` as a defect. */
+function answerOf(
+  hostFunction: ScriptHostFunction,
+  values: Parameters<ScriptHostFunction>[0],
+  calls: HostCalls
+): ScriptHostAnswer {
+  try {
+    return hostFunction(values);
+  } catch (cause) {
+    calls.defect ??= { cause };
+    return { ok: false, message: HOST_FAILED };
+  }
+}
+
+/**
+ * The provider functions over the builder's host functions. Each one counts
+ * itself against `MAX_BUILDER_CALLS`, reads its arguments with
+ * `readHostArguments`, and rejects with an `Error` carrying the message of a
+ * refusal.
+ */
+function builderFns(
+  host: Readonly<Record<string, ScriptHostFunction>>,
+  calls: HostCalls
+): Record<string, (...args: unknown[]) => Promise<unknown>> {
+  const wrapped = (hostFunction: ScriptHostFunction) =>
+    async function (...args: unknown[]): Promise<unknown> {
+      if (calls.settled) {
+        throw new Error(LATE_CALL);
+      }
+      calls.count += 1;
+      if (calls.count > MAX_BUILDER_CALLS) {
+        calls.overLimit = true;
+        throw new Error(TOO_MANY_CALLS);
+      }
+      const read = readHostArguments(args);
+      if (!read.ok) {
+        throw new Error(read.message);
+      }
+      const answer = answerOf(hostFunction, read.values, calls);
+      if (!answer.ok) {
+        throw new Error(answer.message);
+      }
+      return answer.value;
+    };
+  // Keyed by the builder's own function names.
+  const fns: Record<string, (...args: unknown[]) => Promise<unknown>> = {};
+  for (const [name, hostFunction] of Object.entries(host)) {
+    fns[name] = wrapped(hostFunction);
+  }
+  return fns;
+}
+
+/** How one `execute` call settled. */
+type Execution =
+  | { readonly rejected: false; readonly result: ScriptExecuteResult }
+  | { readonly rejected: true; readonly error: unknown };
+
+/** The message an executor's rejection carries. */
+function rejectionMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message;
+  }
+  return typeof error === "string" ? error : "The executor failed.";
+}
+
+/**
+ * What a settled run answers: the value the script returned, absent when it
+ * returned nothing, or the reason it failed, before the sentence saying
+ * nothing was kept.
+ */
+function executionOutcome(
+  execution: Execution,
+  calls: HostCalls
+):
+  | { readonly ok: true; readonly value: JsonValue | undefined }
+  | { readonly ok: false; readonly error: string } {
+  if (calls.overLimit) {
+    return { ok: false, error: TOO_MANY_CALLS };
+  }
+  if (execution.rejected) {
+    return { ok: false, error: rejectionMessage(execution.error) };
+  }
+  const { error, result } = execution.result;
+  if (error !== undefined) {
+    return { ok: false, error };
+  }
+  if (result === undefined) {
+    return { ok: true, value: undefined };
+  }
+  if (typeof result !== "string") {
+    return { ok: false, error: RESULT_NOT_JSON };
+  }
+  if (nestsDeeperThan(result, MAX_SCRIPT_JSON_DEPTH)) {
+    return {
+      ok: false,
+      error: `The script returned a value nested more than ${MAX_SCRIPT_JSON_DEPTH} levels deep. Return a flatter value.`,
+    };
+  }
+  try {
+    return { ok: true, value: readJsonValue(JSON.parse(result)) ?? undefined };
+  } catch {
+    return { ok: false, error: RESULT_NOT_JSON };
+  }
 }
 
 function named(labels: readonly string[]): string {
@@ -380,7 +485,7 @@ class ReadOnlyScript extends Data.TaggedError("ReadOnlyScript")<{
 export const runScriptHandlers = (refused: BuilderRefusals) =>
   Effect.gen(function* () {
     const draft = yield* WorkflowDraft;
-    const sandbox = yield* ScriptSandbox;
+    const executor = yield* ScriptExecutor;
     const { catalog } = draft;
 
     return {
@@ -409,20 +514,44 @@ export const runScriptHandlers = (refused: BuilderRefusals) =>
                   markers,
                   refused,
                 });
-                const outcome = yield* sandbox.run({
-                  source: input.source,
+                const calls: HostCalls = {
+                  settled: false,
+                  count: 0,
+                  overLimit: false,
+                  defect: undefined,
+                };
+                const provider = {
+                  name: BUILDER_PROVIDER,
+                  fns: builderFns(host, calls),
                   prelude: builderPrelude({
-                    names: Object.keys(host),
+                    provider: BUILDER_PROVIDER,
                     nonce: markers.nonce,
                   }),
-                  hostFunctions: host,
-                  memoryLimitBytes: SCRIPT_MEMORY_BYTES,
-                  timeoutMs: SCRIPT_TIMEOUT_MS,
-                  maxInterruptChecks: SCRIPT_INTERRUPT_CHECKS,
-                });
-                if (outcome.status !== "returned") {
+                };
+                // The scratch draft is held across this await with no lock:
+                // the turn runs its tool calls one at a time (concurrency: 1
+                // in core's agent/chat.ts), so nothing else reads or writes
+                // the draft while the script runs.
+                const execution = yield* Effect.promise(
+                  (): Promise<Execution> =>
+                    executor.execute(scriptCode(input.source), [provider]).then(
+                      (result) => ({ rejected: false, result }),
+                      (error: unknown) => ({ rejected: true, error })
+                    )
+                ).pipe(
+                  Effect.ensuring(
+                    Effect.sync(() => {
+                      calls.settled = true;
+                    })
+                  )
+                );
+                if (calls.defect !== undefined) {
+                  return yield* Effect.die(calls.defect.cause);
+                }
+                const outcome = executionOutcome(execution, calls);
+                if (!outcome.ok) {
                   return yield* Effect.fail({
-                    reason: scriptFailureReason(outcome),
+                    reason: scriptFailureReason(outcome.error),
                   });
                 }
 

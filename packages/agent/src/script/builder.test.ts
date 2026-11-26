@@ -21,7 +21,7 @@ import {
   READ_BUILDER_FUNCTIONS,
   WRITE_BUILDER_FUNCTIONS,
 } from "#src/script/builder-functions";
-import type { ScriptHostAnswer } from "#src/script/sandbox";
+import type { ScriptHostAnswer } from "#src/script/builder-functions";
 import {
   type ReferenceSource,
   referenceMarker,
@@ -95,7 +95,7 @@ const groupedDocument: AgentDocument = {
 
 /**
  * The builder's host functions over a fresh draft, called the way the
- * sandbox calls them: by name, with JSON arguments. A reference is the
+ * run_script calls them: by name, with JSON arguments. A reference is the
  * marker string the prelude's `ref` writes, which is what a script's
  * reference object turns into on the way to the host.
  */

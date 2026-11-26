@@ -9,8 +9,8 @@
  * name the script function that does the same job.
  *
  * The handlers are Effects over a `Ref`, so each call runs synchronously with
- * `Effect.runSync`, which is what a host function called from inside the
- * interpreter has to be.
+ * `Effect.runSync`, and `run_script` wraps each one in the async function an
+ * executor calls.
  */
 
 import { Effect, Result } from "effect";
@@ -41,10 +41,11 @@ import { graphReadToolHandlers } from "#src/tools/graph-read-tools";
 import { graphWriteToolHandlers } from "#src/tools/graph-write-tools";
 import { lifecycleToolHandlers } from "#src/tools/lifecycle-tools";
 import { waitToolHandlers } from "#src/tools/wait-tools";
-import type { ScriptHostAnswer, ScriptHostFunction } from "#src/script/sandbox";
 import type {
   BuilderFunctionName,
   BuilderRefusals,
+  ScriptHostAnswer,
+  ScriptHostFunction,
 } from "#src/script/builder-functions";
 import {
   holdsReference,

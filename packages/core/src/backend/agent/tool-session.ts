@@ -23,10 +23,7 @@ import {
   scriptToolkit,
   scriptToolkitLayer,
 } from "@wfgraph/agent/script/run-script";
-import {
-  ScriptSandbox,
-  type ScriptSandboxService,
-} from "@wfgraph/agent/script/sandbox";
+import { ScriptExecutor } from "@wfgraph/agent/script/executor";
 import { agentToolkit, agentToolkitLayer } from "@wfgraph/agent/toolkit";
 import { serializeWorkflowGraphData } from "@wfgraph/shared/graph/graph";
 import type { AgentToolDenials } from "#src/backend/agent/tool-permissions";
@@ -51,10 +48,10 @@ export type AgentToolSession = {
   readonly toolkit: Toolkit.WithHandler<Toolkit.Tools<typeof agentToolkit>>;
   /**
    * `run_script` and the run tools, bound to the same draft, operations and
-   * grants, with each script run on `sandbox`.
+   * grants, with each script run on `executor`.
    */
   readonly scriptToolkit: (
-    sandbox: ScriptSandboxService
+    executor: ScriptExecutor
   ) => Effect.Effect<ScriptAgentToolkit>;
 };
 
@@ -104,13 +101,13 @@ export const makeAgentToolSession = Effect.fn("makeAgentToolSession")(
       functions: denied.builderFunctions,
       reason: BUILDER_FUNCTION_FORBIDDEN_REASON,
     };
-    const scriptToolkitOn = (sandbox: ScriptSandboxService) =>
+    const scriptToolkitOn = (executor: ScriptExecutor) =>
       Effect.map(
         Effect.provide(
           scriptToolkit,
           scriptToolkitLayer(builderRefusals).pipe(
             Layer.provide(
-              Layer.merge(services, Layer.succeed(ScriptSandbox, sandbox))
+              Layer.merge(services, Layer.succeed(ScriptExecutor, executor))
             )
           )
         ),

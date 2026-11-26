@@ -104,10 +104,11 @@ function importEveryEntryButInngest(): void {
 }
 
 /**
- * Runs one script through the sandbox the packed `@wfgraph/core/openai` entry
- * hands the built-in agent, which compiles QuickJS from the `quickjs-wasi`
- * binary the install resolves. The sandbox is read under the brand
- * `agentModel` stores a provider's settings at, since no entry exports it.
+ * Runs one script through the executor the packed `@wfgraph/core/openai`
+ * entry hands the built-in agent, which compiles QuickJS from the
+ * `quickjs-wasi` binary the install resolves. The executor is read under the
+ * brand `agentModel` stores a provider's settings at, since no entry exports
+ * it.
  */
 function runScriptThroughPackedProvider(): void {
   execFileSync(
@@ -116,38 +117,25 @@ function runScriptThroughPackedProvider(): void {
       "--input-type=module",
       "--eval",
       `
-        import { createRequire } from "node:module";
-        import { pathToFileURL } from "node:url";
         const { wfOpenAi } = await import("@wfgraph/core/openai");
-        const fromCore = createRequire(import.meta.resolve("@wfgraph/core/openai"));
-        const { Effect } = await import(pathToFileURL(fromCore.resolve("effect")).href);
         const settings = wfOpenAi({ apiKey: "smoke" })[Symbol.for("@wfgraph/core/agent-model")];
-        const outcome = await Effect.runPromise(
-          settings.sandbox.run({
-            source: "return 1 + 2;",
-            prelude: "",
-            hostFunctions: {},
-            memoryLimitBytes: 8 * 1024 * 1024,
-            timeoutMs: 1000,
-            maxInterruptChecks: 100000,
-          })
-        );
-        if (outcome.status !== "returned" || outcome.value !== 3) {
-          throw new Error("The packed provider's sandbox answered " + JSON.stringify(outcome));
+        const outcome = await settings.executor.execute("async () => 1 + 2", []);
+        if (outcome.error !== undefined || outcome.result !== 3) {
+          throw new Error("The packed provider's executor answered " + JSON.stringify(outcome));
         }
       `,
     ],
     { cwd: temporaryDirectory, stdio: "inherit" }
   );
-  console.log("Ran a script through the packed @wfgraph/core/openai sandbox");
+  console.log("Ran a script through the packed @wfgraph/core/openai executor");
 }
 
 /**
  * Bundles a Worker that imports `@wfgraph/core/openai` from the packed install
  * with wrangler, which resolves the entry's `workerd` export condition. The
- * bundle must carry the Worker sandbox and import the QuickJS interpreter as
- * a `.wasm` module wrangler writes beside it, and must not carry the Node
- * sandbox, which compiles WebAssembly from bytes and cannot run on a Worker.
+ * bundle must carry the Worker executor and import the QuickJS interpreter
+ * as a `.wasm` module wrangler writes beside it, and must not carry the Node
+ * executor, which compiles WebAssembly from bytes and cannot run on a Worker.
  */
 function bundleWorkerFromPackedProvider(): void {
   writeFileSync(
@@ -182,11 +170,11 @@ export default { fetch: () => new Response(typeof wfOpenAi) };
     );
   }
   if (
-    !bundle.includes("quickjs-sandbox-workerd") ||
-    bundle.includes("quickjs-sandbox-node")
+    !bundle.includes("quickjs-executor-workerd") ||
+    bundle.includes("quickjs-executor-node")
   ) {
     throw new Error(
-      "The packed @wfgraph/core/openai Worker bundle must carry the Worker sandbox and not the Node one, which a Worker cannot run"
+      "The packed @wfgraph/core/openai Worker bundle must carry the Worker executor and not the Node one, which a Worker cannot run"
     );
   }
   console.log(

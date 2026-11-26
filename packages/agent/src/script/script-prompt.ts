@@ -12,7 +12,7 @@
 
 import { BUILT_IN_ACTION_IDS } from "@wfgraph/shared/actions/built-in-actions";
 import { MAX_BUILDER_CALLS } from "#src/script/run-script";
-import { MAX_HOST_ARGUMENT_CHARS } from "#src/script/sandbox";
+import { MAX_HOST_ARGUMENT_CHARS } from "#src/script/executor";
 import { MAX_CATALOG_QUERIES } from "#src/script/script-views";
 
 const { condition, wait, eventSplit } = BUILT_IN_ACTION_IDS;
@@ -20,26 +20,28 @@ const { condition, wait, eventSplit } = BUILT_IN_ACTION_IDS;
 /** The builder's functions, as the declaration the model reads. */
 export const SCRIPT_BUILDER_DECLARATION = `// One script makes at most ${MAX_BUILDER_CALLS} calls to the functions below,
 // and one call's arguments are at most ${MAX_HOST_ARGUMENT_CHARS} characters as JSON.
+// Every function below returns a Promise: write await before each call.
+// start.ref, entity.ref and a step's ref return a Ref directly and take no await.
 
 // Reading. Each call answers JSON-shaped data; one script can make many.
-function workflow(): {
+function workflow(): Promise<{
   start: { id: string; rules: StartRules | null; next: Next[] } | null; // rules read back as setStart writes them
   steps: Step[]; // every step in run order, with number, config, next and testRun
   groups: { id: string; label: string; members: string[] }[];
-};
-function step(which: number | string): Step; // by step number, id or label
-function readable(step: Step): { from: string; path: string; type?: string; code: string }[];
-function actions(query?: string | string[]): { id: string; label: string; description: string; integration?: string }[];
-function action(id: string): { id: string; integration?: string; connectionIds?: string[];
+}>;
+function step(which: number | string): Promise<Step>; // by step number, id or label
+function readable(step: Step): Promise<{ from: string; path: string; type?: string; code: string }[]>;
+function actions(query?: string | string[]): Promise<{ id: string; label: string; description: string; integration?: string }[]>;
+function action(id: string): Promise<{ id: string; integration?: string; connectionIds?: string[];
   config: { key: string; type: string; required?: boolean; literal?: boolean; options?: string[] }[];
-  outputs: { path: string; type?: string }[] };
-function events(query?: string | string[]): { name: string; label: string; integration?: string }[];
+  outputs: { path: string; type?: string }[] }>;
+function events(query?: string | string[]): Promise<{ name: string; label: string; integration?: string }[]>;
 // actions and events take at most ${MAX_CATALOG_QUERIES} queries in one call.
-function event(name: string): { name: string; integration?: string; connectionIds?: string[];
+function event(name: string): Promise<{ name: string; integration?: string; connectionIds?: string[];
   payloadFields: { path: string; type?: string }[];
-  entityBindings: { name: string; entityType: string; stateFields: { path: string; type?: string }[] }[] };
-function integrations(): { type: string; label: string; connectionIds: string[] }[];
-function validate(): { canSave: boolean; canPublish: boolean; publishBlockers: Issue[]; warnings: Issue[] };
+  entityBindings: { name: string; entityType: string; stateFields: { path: string; type?: string }[] }[] }>;
+function integrations(): Promise<{ type: string; label: string; connectionIds: string[] }[]>;
+function validate(): Promise<{ canSave: boolean; canPublish: boolean; publishBlockers: Issue[]; warnings: Issue[] }>;
 
 // References. A step reads a value from a step above it through a Ref.
 const start: { ref(path: string): Ref }; // payload of the Event that put the run here
@@ -49,16 +51,16 @@ interface Step { id: string; number?: number; label: string; action?: string; re
 // Never type {{...}} yourself; it is refused.
 
 // Editing. Each call is checked as it runs, and a refusal throws an Error.
-function setStart(rules: StartRules): StartRules; // omitted keys keep what is stored; answers the stored rules
+function setStart(rules: StartRules): Promise<StartRules>; // omitted keys keep what is stored; answers the stored rules
 // Each setStart call is checked whole: give a new Cancel Event its correlation in the same call.
-function add(action: string, options: StepOptions & { after?: Step | typeof start; outlet?: Outlet }): Step;
+function add(action: string, options: StepOptions & { after?: Step | typeof start; outlet?: Outlet }): Promise<Step>;
 function insert(action: string, options: StepOptions & {
-  between: [Step | typeof start, Step]; outlet?: Outlet; nextOutlet?: Outlet }): Step;
-function update(step: Step, changes: Partial<StepOptions> & { enabled?: boolean }): void;
-function remove(step: Step): void;
-function connect(from: Step | typeof start, to: Step, outlet?: Outlet): void;
-function disconnect(from: Step | typeof start, to: Step, outlet?: Outlet): void;
-function revertTurn(): void; // put the graph back as it was when this turn began
+  between: [Step | typeof start, Step]; outlet?: Outlet; nextOutlet?: Outlet }): Promise<Step>;
+function update(step: Step, changes: Partial<StepOptions> & { enabled?: boolean }): Promise<void>;
+function remove(step: Step): Promise<void>;
+function connect(from: Step | typeof start, to: Step, outlet?: Outlet): Promise<void>;
+function disconnect(from: Step | typeof start, to: Step, outlet?: Outlet): Promise<void>;
+function revertTurn(): Promise<void>; // put the graph back as it was when this turn began
 
 type Outlet = "started" | "canceled" | "true" | "false" | \`event:\${string}\`;
 interface StepOptions {
@@ -99,11 +101,11 @@ interface StartRules {
 }`;
 
 const NEW_WORKFLOW_EXAMPLE = `First script, to look things up:
-  return { events: events("applicant"), sms: actions(["sms", "text"]), connections: integrations() };
+  return { events: await events("applicant"), sms: await actions(["sms", "text"]), connections: await integrations() };
 Second script, to build:
-  setStart({ events: ["applicant.created"] });
-  const pause = add("${wait}", { label: "Wait one day", after: start, wait: { duration: "1d" } });
-  add("twilio/send-sms", {
+  await setStart({ events: ["applicant.created"] });
+  const pause = await add("${wait}", { label: "Wait one day", after: start, wait: { duration: "1d" } });
+  await add("twilio/send-sms", {
     label: "Text applicant",
     after: pause,
     config: {
@@ -114,15 +116,15 @@ Second script, to build:
   });`;
 
 const EDIT_EXAMPLE = `"Only notify recruiting when the score is 80 or more, and post to #hiring":
-  const score = step("Score applicant");
-  const notify = step(3);
-  insert("${condition}", {
+  const score = await step("Score applicant");
+  const notify = await step(3);
+  await insert("${condition}", {
     label: "High score?",
     between: [score, notify],
     nextOutlet: "true",
     condition: { field: score.ref("score"), op: "greater_or_equal", value: 80 },
   });
-  update(notify, { config: { channel: "#hiring" } });`;
+  await update(notify, { config: { channel: "#hiring" } });`;
 
 /** The system prompt of one build-agent turn that builds through `run_script`. */
 export function buildScriptSystemPrompt(): string {

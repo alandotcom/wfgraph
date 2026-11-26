@@ -23,7 +23,7 @@ import {
   readAgentSettings,
 } from "#src/backend/agent/config";
 import { wfOpenAi } from "#src/openai";
-import { nodeScriptSandbox } from "#src/backend/agent/quickjs-sandbox-node";
+import { nodeScriptExecutor } from "#src/backend/agent/quickjs-executor-node";
 import {
   makeAgentRunnerLayer,
   type AgentRunner,
@@ -262,7 +262,7 @@ function scriptTurn(input: {
       metadata: { provider: "test", model: "custom-runner" },
       run: (turn) =>
         Effect.gen(function* () {
-          const toolkit = yield* turn.session.scriptToolkit(nodeScriptSandbox);
+          const toolkit = yield* turn.session.scriptToolkit(nodeScriptExecutor);
           for (const call of input.calls) {
             const answer =
               call === LIST_RUNS
@@ -318,8 +318,8 @@ function scriptTurn(input: {
   });
 }
 
-const removeFirstStep = "remove(1);";
-const countSteps = "return workflow().steps.length;";
+const removeFirstStep = "await remove(1);";
+const countSteps = "return (await workflow()).steps.length;";
 
 describe("postAgentChat script grants", () => {
   it.effect(
@@ -369,7 +369,10 @@ describe("postAgentChat script grants", () => {
           allows: async (operation) =>
             operation.id !== WfGraphOperations.integrationGetAll.id,
           integrations: [{ id: "conn-secret", type: "slack" }],
-          calls: ["return integrations();", "return actions('wait').length;"],
+          calls: [
+            "return await integrations();",
+            "return (await actions('wait')).length;",
+          ],
         });
 
         expect(answers[0]).toMatchObject({ isFailure: true });
@@ -386,7 +389,11 @@ describe("postAgentChat script grants", () => {
         const { answers } = yield* scriptTurn({
           allows: async (operation) =>
             operation.id !== WfGraphOperations.workflowGetById.id,
-          calls: [LIST_RUNS, "return actions('wait').length;", countSteps],
+          calls: [
+            LIST_RUNS,
+            "return (await actions('wait')).length;",
+            countSteps,
+          ],
         });
 
         expect(answers[0]).toMatchObject({

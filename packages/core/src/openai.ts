@@ -11,7 +11,7 @@ import {
   openAiAgentModel,
   type OpenAiAgentOptions,
 } from "#src/backend/agent/providers/openai";
-import { nodeScriptSandbox } from "#src/backend/agent/quickjs-sandbox-node";
+import { nodeScriptExecutor } from "#src/backend/agent/quickjs-executor-node";
 
 export type { OpenAiAgentOptions };
 
@@ -21,5 +21,5 @@ export type { OpenAiAgentOptions };
  * is not a positive integer throws.
  */
 export function wfOpenAi(options: OpenAiAgentOptions): WfGraphAgentModel {
-  return openAiAgentModel(options, nodeScriptSandbox);
+  return openAiAgentModel(options, nodeScriptExecutor);
 }

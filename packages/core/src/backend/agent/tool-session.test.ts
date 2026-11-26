@@ -5,7 +5,7 @@ import {
   type WfGraphOperation,
   WfGraphOperations,
 } from "@wfgraph/shared/authorization/operations";
-import { nodeScriptSandbox } from "#src/backend/agent/quickjs-sandbox-node";
+import { nodeScriptExecutor } from "#src/backend/agent/quickjs-executor-node";
 import {
   ALL_AGENT_TOOLS_ALLOWED,
   deniedAgentTools,
@@ -68,21 +68,21 @@ const CONNECTION_IDS = ["conn-secret-slack", "conn-secret-linear"];
  */
 const EVERY_FUNCTION_SCRIPT = `
 const answers = {};
-const attempt = (name, call) => {
-  try { answers[name] = call(); } catch (error) { answers[name] = String(error.message); }
+const attempt = async (name, call) => {
+  try { answers[name] = await call(); } catch (error) { answers[name] = String(error.message); }
 };
-attempt("actions", () => actions());
-attempt("action", () => actions().map((found) => action(found.id)));
-attempt("events", () => events());
-attempt("event", () => events().map((found) => event(found.name)));
-attempt("integrations", () => integrations());
-attempt("setStart", () => setStart({ events: ["applicant.created"] }));
-attempt("add", () => add("slack/send-message", { label: "Notify", after: start, config: { channel: "#hiring", text: "Hi" } }));
-attempt("workflow", () => workflow());
-attempt("step", () => step(1));
-attempt("readable", () => readable(1));
-attempt("ref", () => start.ref("email"));
-attempt("validate", () => validate());
+await attempt("actions", () => actions());
+await attempt("action", async () => Promise.all((await actions()).map((found) => action(found.id))));
+await attempt("events", () => events());
+await attempt("event", async () => Promise.all((await events()).map((found) => event(found.name))));
+await attempt("integrations", () => integrations());
+await attempt("setStart", () => setStart({ events: ["applicant.created"] }));
+await attempt("add", () => add("slack/send-message", { label: "Notify", after: start, config: { channel: "#hiring", text: "Hi" } }));
+await attempt("workflow", () => workflow());
+await attempt("step", () => step(1));
+await attempt("readable", () => readable(1));
+await attempt("ref", () => start.ref("email"));
+await attempt("validate", () => validate());
 return answers;`;
 
 /** What run_script answers a caller granted `granted`, with every Start Event owned by Slack. */
@@ -112,7 +112,7 @@ const runEveryFunction = (granted: readonly WfGraphOperation[]) =>
         warnings: [],
       }),
     });
-    const toolkit = yield* session.scriptToolkit(nodeScriptSandbox);
+    const toolkit = yield* session.scriptToolkit(nodeScriptExecutor);
     const last = yield* Stream.runLast(
       yield* toolkit.handle(
         "run_script",

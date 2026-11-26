@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { unstable_startWorker } from "wrangler";
 
 /**
- * Runs scripts on the Worker build of the QuickJS sandbox inside workerd, the
+ * Runs scripts on the Worker build of the QuickJS executor inside workerd, the
  * Workers runtime, which wrangler starts locally. wrangler bundles the fixture
  * the way it bundles a host's Worker, so `quickjs-wasi/quickjs.wasm` arrives
  * as the module the runtime compiled, and a runaway script has to be stopped
@@ -11,7 +11,7 @@ import { unstable_startWorker } from "wrangler";
  */
 
 const fixture = fileURLToPath(
-  new URL("quickjs-sandbox-workerd-fixture.ts", import.meta.url)
+  new URL("quickjs-executor-workerd-fixture.ts", import.meta.url)
 );
 const tsconfig = fileURLToPath(
   new URL("../../../../../tsconfig.json", import.meta.url)
@@ -19,7 +19,7 @@ const tsconfig = fileURLToPath(
 
 type StartedWorker = Awaited<ReturnType<typeof unstable_startWorker>>;
 
-describe("the QuickJS sandbox in the Workers runtime", () => {
+describe("the QuickJS executor in the Workers runtime", () => {
   let worker: StartedWorker | undefined;
 
   beforeAll(async () => {
@@ -47,7 +47,7 @@ describe("the QuickJS sandbox in the Workers runtime", () => {
     if (worker === undefined) {
       throw new Error("The Worker did not start");
     }
-    const response = await worker.fetch(`http://sandbox.test${path}`);
+    const response = await worker.fetch(`http://executor.test${path}`);
     expect(response.status).toBe(200);
     return await response.json();
   }
@@ -63,8 +63,7 @@ describe("the QuickJS sandbox in the Workers runtime", () => {
 
   it("stops a script that never ends on its check budget", async () => {
     await expect(answer("/loop-checks")).resolves.toEqual({
-      status: "limit",
-      limit: "steps",
+      error: expect.stringMatching(/^The script ran more steps/u),
     });
   }, 30_000);
 
@@ -73,15 +72,14 @@ describe("the QuickJS sandbox in the Workers runtime", () => {
   // execution, which is why the check budget exists; this test cannot see that.
   it("stops a script that never ends on its clock", async () => {
     await expect(answer("/loop-clock")).resolves.toEqual({
-      status: "limit",
-      limit: "time",
+      error:
+        "The script ran longer than its 0.5-second limit and was stopped. Look for a loop that never ends.",
     });
   }, 30_000);
 
   it("stops a script that allocates past its memory limit", async () => {
     await expect(answer("/memory")).resolves.toEqual({
-      status: "limit",
-      limit: "memory",
+      error: "The script used more than its 4 MB memory limit and was stopped.",
     });
   }, 30_000);
 });

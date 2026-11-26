@@ -3,7 +3,7 @@
 import { OpenAiClient, OpenAiLanguageModel } from "@effect/ai-openai";
 import { Layer } from "effect";
 import { FetchHttpClient } from "effect/http";
-import type { ScriptSandboxService } from "@wfgraph/agent/script/sandbox";
+import type { ScriptExecutor } from "@wfgraph/agent/script/executor";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 import {
   AGENT_OFF,
@@ -75,12 +75,12 @@ export type OpenAiAgentOptions = AgentTurnLimitOptions & {
 };
 
 /**
- * What `wfOpenAi` returns, with every script the agent runs on `sandbox`. The
- * provider entry passes the sandbox for the runtime it was resolved for.
+ * What `wfOpenAi` returns, with every script the agent runs on `executor`. The
+ * provider entry passes the executor for the runtime it was resolved for.
  */
 export function openAiAgentModel(
   options: OpenAiAgentOptions,
-  sandbox: ScriptSandboxService
+  executor: ScriptExecutor
 ): WfGraphAgentModel {
   const maxConcurrentTurns = readMaxConcurrentTurns(
     options.maxConcurrentTurns,
@@ -99,7 +99,7 @@ export function openAiAgentModel(
     provider: "openai",
     model,
     maxConcurrentTurns,
-    sandbox,
+    executor,
     // The reasoning effort is pinned so a default that moves under us cannot
     // change how the agent behaves, and the summary is what the panel renders
     // as the agent's working-out: the provider bills the reasoning tokens
