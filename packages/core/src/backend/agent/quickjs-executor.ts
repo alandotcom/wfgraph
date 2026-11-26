@@ -303,6 +303,22 @@ function refusalMessage(error: unknown): string {
   return typeof error === "string" ? error : "The host refused this call.";
 }
 
+/** What a call is refused with when its function answers a value JSON cannot carry. */
+const ANSWER_NOT_JSON =
+  "The host answered this call with a value JSON cannot carry.";
+
+/** A function's answer as the JSON text the guest parses, or the refusal when it is not JSON. */
+function answerText(
+  value: unknown
+): { readonly text: string } | { readonly message: string } {
+  try {
+    return { text: JSON.stringify({ value }) };
+  } catch {
+    // A BigInt or a cycle.
+    return { message: ANSWER_NOT_JSON };
+  }
+}
+
 /** Starts one host call's function and records how it settles. */
 function startCall(call: HostCall): Promise<void> {
   const { fn } = call;
@@ -312,7 +328,7 @@ function startCall(call: HostCall): Promise<void> {
       : Promise.resolve().then(() => fn(...readArguments(call.argsText)));
   return started.then(
     (value) => {
-      call.settled = { text: JSON.stringify({ value }) };
+      call.settled = answerText(value);
     },
     (error: unknown) => {
       call.settled = { message: refusalMessage(error) };
