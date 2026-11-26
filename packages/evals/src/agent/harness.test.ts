@@ -80,7 +80,7 @@ describe("collectAgentTurn", () => {
       intentCriteria: [],
     };
     const artifacts: string[] = [];
-    const harness = createWorkflowAgentHarness(() => runner);
+    const harness = createWorkflowAgentHarness(() => runner, "tools");
 
     const result = await harness.run(input, {
       signal: undefined,

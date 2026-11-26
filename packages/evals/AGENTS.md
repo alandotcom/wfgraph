@@ -27,13 +27,15 @@ names the report the run writes, beside `WFGRAPH_EVAL_AGENT_MODEL` and
 provider but `openai` needs `WFGRAPH_EVAL_AGENT_MODEL`, such as
 `claude-sonnet-5-5`. A suite whose provider has no key is skipped.
 
-`WFGRAPH_EVAL_TOOLSET` selects the tools a run offers: `tools` (the default) or
-`script`, the experimental `run_script` toolset with its own system prompt
-(`packages/agent/src/script/`). Every scenario runs in both. In script mode
-`EvidenceUseJudge` records itself as not applicable and counts as neither pass
-nor failure, `RecoveryJudge` leaves out only its check for a fresh
-read_workflow after a refusal, `ValidationJudge` reads the validation the
-last `run_script` that changed the graph answered, and the two scenarios whose
+`WFGRAPH_EVAL_TOOLSET` selects the tools a run offers: `script` (the default),
+the `run_script` toolset and its system prompt that the built-in agent runs,
+built by core's own `makeBuiltInAgentRunner`, or `tools`, the authoring tools
+and their prompt that a host's own runner and an MCP client use
+(`evalAgentRunner` in `src/agent/harness.ts`). Every scenario runs in both. In
+script mode `EvidenceUseJudge` records itself as not applicable and counts as
+neither pass nor failure, `RecoveryJudge` leaves out only its check for a fresh
+read_workflow after a refusal, `ValidationJudge` reads the validation the last
+`run_script` that changed the graph answered, and the two scenarios whose
 `editSafety.forbiddenMutations` names today's tools cannot trip that list,
 since `run_script` is not on it. The report names the toolset in each case's
 usage line and in `usage.metadata.toolset`.

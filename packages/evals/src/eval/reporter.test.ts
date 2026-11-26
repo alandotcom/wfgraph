@@ -77,7 +77,7 @@ describe("formatEvalCase", () => {
     ]);
   });
 
-  it("names a toolset other than today's tools and marks a judge that does not apply", () => {
+  it("names the toolset a run measured and marks a judge that does not apply", () => {
     const lines = formatEvalCase({
       name: "suite > builds it",
       state: "passed",

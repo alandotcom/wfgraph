@@ -1,6 +1,11 @@
 import { Cause, Effect, Stream } from "effect";
 import { wfAnthropic } from "@wfgraph/core/anthropic";
 import {
+  authoringToolset,
+  makeBuiltInAgentRunner,
+  makeToolsetAgentRunner,
+} from "@wfgraph/core/backend/agent/chat";
+import {
   agentModelSettings,
   type EnabledAgentSettings,
 } from "@wfgraph/core/backend/agent/config";
@@ -74,13 +79,15 @@ export function readEvalProvider(): EvalProvider {
 const EVAL_TOOLSETS: readonly EvalToolset[] = ["tools", "script"];
 
 /**
- * The toolset this run measures, `tools` when the variable is unset, refusing
- * an unknown one for the reason `readReasoningEffort` gives.
+ * The toolset this run measures, refusing an unknown one for the reason
+ * `readReasoningEffort` gives. Unset, it is `script`, the toolset the
+ * built-in agent runs; `tools` measures the authoring tools a host's own
+ * runner and an MCP client use.
  */
 export function readEvalToolset(): EvalToolset {
   const requested = process.env[TOOLSET_ENV]?.trim();
   if (!requested) {
-    return "tools";
+    return "script";
   }
   const toolset = EVAL_TOOLSETS.find((known) => known === requested);
   if (!toolset) {
@@ -206,19 +213,32 @@ export function collectAgentTurn(
 export type AgentEvalRunner = (input: AgentEvalInput) => AgentRunner;
 
 /**
+ * The runner a run on `toolset` measures. For `script` it is the runner the
+ * application builds when a host passes a provider function's value as
+ * `agent`, from the same function. For `tools` it is the built-in turn loop
+ * over the authoring tools and their prompt, which is the loop
+ * `streamAgentTurn` gives a host's own runner.
+ */
+export function evalAgentRunner(
+  settings: EnabledAgentSettings,
+  toolset: EvalToolset
+): AgentRunner {
+  return toolset === "script"
+    ? makeBuiltInAgentRunner(settings)
+    : makeToolsetAgentRunner(settings, authoringToolset);
+}
+
+/**
  * Builds the eval harness around the runner under assessment. `toolset` names
  * the tools that runner offers, which the output, the usage and the harness
  * name all carry so a report says which toolset a run measured.
  */
 export function createWorkflowAgentHarness(
   resolveRunner: AgentEvalRunner,
-  toolset: EvalToolset = "tools"
+  toolset: EvalToolset
 ): Harness<AgentEvalInput, AgentEvalOutput> {
   return {
-    name:
-      toolset === "tools"
-        ? "workflow-build-agent"
-        : `workflow-build-agent (${toolset} toolset)`,
+    name: `workflow-build-agent (${toolset} toolset)`,
     run: async (input, { setArtifact, signal }) => {
       const runner = resolveRunner(input);
       const trace: AgentTraceEvent[] = [];

@@ -272,8 +272,9 @@ export type AgentEvalTrajectory = JsonNormalized<AgentTrajectory>;
 export type AgentEvalTraceSummary = JsonNormalized<AgentTraceSummary, null>;
 
 /**
- * The tools a run offers the model: today's authoring tools, or the
- * experimental `run_script` toolset, chosen by `WFGRAPH_EVAL_TOOLSET`.
+ * The tools a run offers the model, chosen by `WFGRAPH_EVAL_TOOLSET`:
+ * `script`, the `run_script` toolset the built-in agent runs, or `tools`, the
+ * authoring tools a host's own runner and an MCP client use.
  */
 export type EvalToolset = "tools" | "script";
 

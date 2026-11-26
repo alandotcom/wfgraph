@@ -54,10 +54,7 @@ export function formatEvalCase(reported: ReportedCase): string[] {
   if (record.usage) {
     const { usage } = record;
     const toolset = usage.metadata.toolset;
-    const measured =
-      typeof toolset === "string" && toolset !== "tools"
-        ? ` (${toolset} toolset)`
-        : "";
+    const measured = typeof toolset === "string" ? ` (${toolset} toolset)` : "";
     lines.push(
       `  ${usage.provider}/${usage.model}${measured}: ${usage.totalTokens} tokens (${usage.inputTokens} in, ${usage.outputTokens} out, ${usage.reasoningTokens} reasoning), ${usage.toolCalls} tool calls`
     );
