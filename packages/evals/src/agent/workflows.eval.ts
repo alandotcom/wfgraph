@@ -36,7 +36,9 @@ const workflowAgentHarness = createWorkflowAgentHarness(
 
 // Every judge runs in both toolsets. In script mode EvidenceUseJudge records
 // itself as not applicable, RecoveryJudge leaves out its fresh read_workflow
-// check, and ValidationJudge reads the validation run_script answered.
+// check, ValidationJudge reads the validation run_script answered, and
+// EditSafetyJudge reads each script's source for the builder counterpart of a
+// forbidden tool.
 const deterministicJudges = [
   CompletionOutcomeJudge,
   GroundedGraphJudge,

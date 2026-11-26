@@ -10,6 +10,7 @@ import type {
 } from "@wfgraph/shared/conditions/condition-model";
 import type { Concurrency } from "@wfgraph/shared/lifecycle/lifecycle-rules";
 import type { CompletionFacts } from "#src/agent/completion-facts";
+import type { ForbiddableWriteTool } from "#src/agent/judges/edit-safety";
 import type { JsonNormalized } from "#src/agent/evidence";
 import type { AgentEvalDocument } from "#src/agent/result";
 import type { AgentTrajectory } from "#src/agent/trajectory";
@@ -51,8 +52,10 @@ export type AgentEvalEditSafety = {
    *
    * A list of tool names is the different question of which tool was used, for
    * a scenario about reaching for `insert_node_on_edge` over add-and-connect.
+   * In script mode each name stands for its builder counterpart in
+   * `BUILDER_FUNCTION_OF_WRITE_TOOL`, such as `add` for `add_node`.
    */
-  forbiddenMutations?: "all" | string[];
+  forbiddenMutations?: "all" | ForbiddableWriteTool[];
 };
 
 export type AgentEvalEfficiencyBudget = {
