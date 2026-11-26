@@ -35,7 +35,7 @@ const toolset = readEvalToolset();
 const workflowAgentHarness = createWorkflowAgentHarness((input) => {
   const settings = readEvalModelSettings(input.model);
   return toolset === "script"
-    ? makeToolsetAgentRunner(settings, scriptToolset(input))
+    ? makeToolsetAgentRunner(settings, scriptToolset())
     : makeBuiltInAgentRunner(settings);
 }, toolset);
 
