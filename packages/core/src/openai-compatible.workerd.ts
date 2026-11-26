@@ -1,8 +1,8 @@
 /**
  * The `@wfgraph/core/openai-compatible` entry a Cloudflare Worker resolves, through the
  * `workerd` export condition wrangler bundles with. It answers what
- * `src/openai-compatible.ts` answers, with each script the agent writes run on the
- * QuickJS module wrangler bundles beside the Worker.
+ * `src/openai-compatible.ts` answers. When the host passes no `executor`, each script the agent
+ * writes runs on the QuickJS module wrangler bundles beside the Worker.
  */
 
 import type { WfGraphAgentModel } from "#src/backend/agent/config";

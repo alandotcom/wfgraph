@@ -13,6 +13,7 @@ import type { ScriptExecutor } from "@wfgraph/agent/script/executor";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 import {
   AGENT_OFF,
+  type AgentScriptOptions,
   agentModel,
   type AgentTurnLimitOptions,
   readMaxConcurrentTurns,
@@ -26,28 +27,30 @@ import {
 } from "#src/backend/agent/model";
 
 /** The options `wfOpenAiCompatible` takes. */
-export type OpenAiCompatibleAgentOptions = AgentTurnLimitOptions & {
-  /**
-   * Required, and what turns the agent on: a blank one leaves it off. A
-   * conventional value ends in `/v1`. The server must implement
-   * `POST {baseUrl}/chat/completions` with `stream: true` and function tools.
-   */
-  readonly baseUrl: string | undefined;
-  /** Sent as a bearer token when non-blank. A local server may need none. */
-  readonly apiKey?: string | undefined;
-  /** Required: the server's own model id. */
-  readonly model: string;
-  /** Sent as the top-level `reasoning_effort` field only when set. */
-  readonly reasoningEffort?: string | undefined;
-};
+export type OpenAiCompatibleAgentOptions = AgentTurnLimitOptions &
+  AgentScriptOptions & {
+    /**
+     * Required, and what turns the agent on: a blank one leaves it off. A
+     * conventional value ends in `/v1`. The server must implement
+     * `POST {baseUrl}/chat/completions` with `stream: true` and function tools.
+     */
+    readonly baseUrl: string | undefined;
+    /** Sent as a bearer token when non-blank. A local server may need none. */
+    readonly apiKey?: string | undefined;
+    /** Required: the server's own model id. */
+    readonly model: string;
+    /** Sent as the top-level `reasoning_effort` field only when set. */
+    readonly reasoningEffort?: string | undefined;
+  };
 
 /**
- * What `wfOpenAiCompatible` returns, with every script the agent runs on `executor`. The
- * provider entry passes the executor for the runtime it was resolved for.
+ * What `wfOpenAiCompatible` returns, with every script the agent runs on the host's
+ * `executor`, or on `defaultExecutor` when the host passes none. The provider
+ * entry passes the QuickJS executor for the runtime it was resolved for.
  */
 export function openAiCompatibleAgentModel(
   options: OpenAiCompatibleAgentOptions,
-  executor: ScriptExecutor
+  defaultExecutor: ScriptExecutor
 ): WfGraphAgentModel {
   const maxConcurrentTurns = readMaxConcurrentTurns(
     options.maxConcurrentTurns,
@@ -66,7 +69,7 @@ export function openAiCompatibleAgentModel(
     provider: "openai-compatible",
     model,
     maxConcurrentTurns,
-    executor,
+    executor: options.executor ?? defaultExecutor,
     // The compat package takes the Responses API's field names and writes the
     // Chat Completions request from them: `max_output_tokens` is sent as
     // `max_tokens`, and a field it does not know, `reasoning_effort` here, is
