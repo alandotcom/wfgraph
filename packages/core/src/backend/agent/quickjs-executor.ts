@@ -321,6 +321,8 @@ function failed(error: string): ScriptExecuteResult {
 
 /** A host call waiting for its turn, or for its function's promise to settle. */
 type HostCall = {
+  /** The provider function's name, as the code called it. */
+  readonly name: string;
   readonly fn: ((...args: unknown[]) => Promise<unknown>) | undefined;
   readonly argsText: string;
   readonly answer: ReturnType<QuickJS["newPromise"]>;
@@ -460,6 +462,7 @@ async function run(input: {
         const provider = providers[indexHandle?.toNumber() ?? -1];
         const name = nameHandle?.toString() ?? "";
         queued.push({
+          name,
           fn:
             provider !== undefined && Object.hasOwn(provider.fns, name)
               ? provider.fns[name]
@@ -549,6 +552,17 @@ async function run(input: {
     }
 
     const settled = await vm.resolvePromise(outcome);
+    // Code that returns while a call it made is queued or running would lose
+    // that call, so it fails instead. Code that threw keeps its own error.
+    const open = [...queued, ...started.map((each) => each.call)].find(
+      (call) => call.settled === undefined
+    );
+    if (open !== undefined && !("error" in settled)) {
+      hold(settled.value);
+      return failed(
+        `The script returned while ${open.name}() was still running. Await every call before the script returns.`
+      );
+    }
     if ("error" in settled) {
       const error = hold(settled.error);
       const described = hold(vm.callFunction(describe, vm.undefined, error));

@@ -154,14 +154,24 @@ describe("the QuickJS executor", () => {
     });
   });
 
-  it("finishes when the code returns while a call it did not await is still open", async () => {
-    await expect(
-      runScript({
-        source: "host.never();\nreturn 1;",
-        fns: { never: () => new Promise(() => {}) },
-      })
-    ).resolves.toEqual({ result: 1 });
-  });
+  it.each([
+    ["made before it returned", "host.never();\nreturn 1;"],
+    [
+      "made in a later microtask",
+      "Promise.resolve().then(() => host.never());\nreturn 1;",
+    ],
+  ])(
+    "fails code that returns while a call it did not await is open, %s",
+    async (_name, source) => {
+      await expect(
+        runScript({ source, fns: { never: () => new Promise(() => {}) } })
+      ).resolves.toEqual({
+        result: undefined,
+        error:
+          "The script returned while never() was still running. Await every call before the script returns.",
+      });
+    }
+  );
 
   it("stops code that awaits a call past its deadline", async () => {
     await expect(

@@ -144,6 +144,30 @@ describe("run_script on DynamicWorkerExecutor in the Workers runtime", () => {
     });
   }, 30_000);
 
+  it.each([
+    ["a toJSON in the returned value", "/to-json", unawaited("setStart")],
+    [
+      "a forEach callback after a few microtasks",
+      "/after-return",
+      `setStart() was called after the script returned. Await every async function the script starts before the script ends. ${KEPT}`,
+    ],
+    [
+      "a two-stage chain the script left running",
+      "/after-return-two-stages",
+      `workflow() was called after the script returned. Await every async function the script starts before the script ends. ${KEPT}`,
+    ],
+  ])(
+    "fails a script whose builder call comes from %s, and keeps nothing",
+    async (_name, path, reason) => {
+      await expect(answer(path)).resolves.toMatchObject({
+        isFailure: true,
+        answer: { reason },
+        revision: 0,
+      });
+    },
+    30_000
+  );
+
   it("fails a script that throws, with the error's message, and keeps nothing", async () => {
     await expect(answer("/thrown")).resolves.toMatchObject({
       isFailure: true,

@@ -82,6 +82,28 @@ await Promise.all(steps.map(async (each) => {
 }));
 return "done";`,
   },
+  "/to-json": {
+    source:
+      'return { toJSON() { setStart({ events: ["applicant.created"] }); return "x"; } };',
+  },
+  // A chain that waits only on microtasks reaches its next builder call
+  // while finish yields to the host. One suspended on a timer is out of
+  // scope: its late call throws in the script, and the host refuses it.
+  "/after-return": {
+    source: `[1].forEach(async () => {
+  for (let i = 0; i < 5; i++) await null;
+  await setStart({ events: ["applicant.created"] });
+});
+return "done";`,
+  },
+  "/after-return-two-stages": {
+    source: `[1].forEach(async () => {
+  for (let i = 0; i < 5; i++) await null;
+  await workflow();
+  await setStart({ events: ["applicant.created"] });
+});
+return "done";`,
+  },
   "/thrown": {
     source:
       'await setStart({ events: ["applicant.created"] });\nthrow new TypeError("step 2 has no output named total");',
