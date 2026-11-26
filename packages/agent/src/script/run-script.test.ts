@@ -325,4 +325,33 @@ describe("run_script on an executor", () => {
         expect(Exit.hasDies(exit)).toBe(true);
       })
   );
+
+  it.effect(
+    "answers the start of a returned text past ten times the answer limit without parsing it, and keeps the edits",
+    () =>
+      Effect.gen(function* () {
+        const marker = "⟦wfref:anything:start::email⟧";
+        // Not JSON at all, so only a reader that does not parse it can succeed.
+        const text = `{"note": "${marker}" ${"x".repeat(200_000)}`;
+        const { handlers, draft } = yield* runOn(
+          executorRunning(async (provider) => {
+            await fn(provider, "setStart")({ events: ["applicant.created"] });
+            return { result: text };
+          })
+        );
+
+        const answer = yield* handlers.run_script({ source: "return 1;" });
+
+        expect(answer.changedGraph).toBe(true);
+        expect("result" in answer).toBe(false);
+        expect(answer.resultNote).toContain(
+          `The returned value was ${text.length} characters, more than the 12000 this tool answers, so it was cut.`
+        );
+        expect(answer.resultNote).toContain(
+          'It began: {"note": "[reference]" xxx'
+        );
+        expect(answer.resultNote).not.toMatch(/[⟦⟧]/u);
+        expect((yield* draft.current).nodes).toHaveLength(1);
+      })
+  );
 });

@@ -79,6 +79,14 @@ export const MAX_SCRIPT_CHARS = 20_000;
 export const MAX_RESULT_CHARS = 12_000;
 
 /**
+ * The longest returned text the host parses, ten times what the answer
+ * carries. Longer text is never parsed or walked: the answer quotes its
+ * start in `resultNote`, so a script cannot spend the host's memory and time
+ * on a value it will not answer anyway.
+ */
+const MAX_PARSED_RESULT_CHARS = 10 * MAX_RESULT_CHARS;
+
+/**
  * The most builder calls one script can make. A call past it is refused, and
  * the script fails on it even when the script catches the refusal. The most
  * any of 4,209 recorded eval scripts made is 70, a `readable` call for each
@@ -268,6 +276,7 @@ function executionOutcome(
   calls: HostCalls
 ):
   | { readonly ok: true; readonly value: JsonValue | undefined }
+  | { readonly ok: true; readonly cut: string }
   | { readonly ok: false; readonly error: string } {
   if (calls.overLimit) {
     return { ok: false, error: TOO_MANY_CALLS };
@@ -284,6 +293,9 @@ function executionOutcome(
   }
   if (typeof result !== "string") {
     return { ok: false, error: RESULT_NOT_JSON };
+  }
+  if (result.length > MAX_PARSED_RESULT_CHARS) {
+    return { ok: true, cut: result };
   }
   if (nestsDeeperThan(result, MAX_SCRIPT_JSON_DEPTH)) {
     return {
@@ -486,9 +498,25 @@ function boundedResult(value: JsonValue | undefined): {
   if (text.length <= MAX_RESULT_CHARS) {
     return { result: value };
   }
-  return {
-    resultNote: `The returned value was ${text.length} characters, more than the ${MAX_RESULT_CHARS} this tool answers, so it was cut. Return fewer fields, or filter the list in the script. It began: ${text.slice(0, MAX_RESULT_CHARS)}`,
-  };
+  return { resultNote: cutResultNote(text.length, text) };
+}
+
+/** Why a returned value is cut, and its start. */
+function cutResultNote(length: number, text: string): string {
+  return `The returned value was ${length} characters, more than the ${MAX_RESULT_CHARS} this tool answers, so it was cut. Return fewer fields, or filter the list in the script. It began: ${text.slice(0, MAX_RESULT_CHARS)}`;
+}
+
+/**
+ * The note for returned text too long to parse: its start, with every
+ * marker in it, and a marker the cut leaves open at the end, written as
+ * `[reference]`.
+ */
+function unparsedResultNote(text: string): string {
+  const start = text
+    .slice(0, MAX_RESULT_CHARS)
+    .replaceAll(MARKER_PATTERN, "[reference]")
+    .replace(/⟦[^⟧]*$/u, "[reference]");
+  return cutResultNote(text.length, start);
 }
 
 type RunScriptAnswer = typeof RunScript.successSchema.Type;
@@ -592,7 +620,7 @@ export const runScriptHandlers = (refused: BuilderRefusals) =>
 
                 const after = yield* scratch.current;
                 const described =
-                  outcome.value === undefined
+                  "cut" in outcome || outcome.value === undefined
                     ? undefined
                     : withMarkersDescribed({
                         value: outcome.value,
@@ -606,7 +634,10 @@ export const runScriptHandlers = (refused: BuilderRefusals) =>
                     reason: `${described.reason} ${NOTHING_KEPT}`,
                   });
                 }
-                const returned = boundedResult(described?.value);
+                const returned =
+                  "cut" in outcome
+                    ? { resultNote: unparsedResultNote(outcome.cut) }
+                    : boundedResult(described?.value);
                 const changedGraph =
                   JSON.stringify(before) !== JSON.stringify(after);
                 if (!changedGraph) {
