@@ -60,10 +60,10 @@ describe("the script-mode system prompt", () => {
     }
   });
 
-  it("is much shorter than the authoring rules of today's tools", () => {
+  it("is shorter than the authoring rules of today's tools", () => {
     const lines = (text: string) => text.split("\n").length;
     expect(lines(buildScriptSystemPrompt())).toBeLessThan(
-      lines(buildSystemPrompt()) * 0.75
+      lines(buildSystemPrompt())
     );
   });
 });

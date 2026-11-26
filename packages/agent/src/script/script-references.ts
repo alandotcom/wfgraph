@@ -348,7 +348,7 @@ export function resolveReference(input: {
     if (because) {
       return {
         ok: false,
-        reason: `${targetName} cannot read that start Event field. ${because}`,
+        reason: `${targetName} cannot read that start Event field. ${because} To read it from a step output, search actions() for a lookup whose output carries that value, add it above the Wait, and read the lookup's output with its ref.`,
       };
     }
     return {
