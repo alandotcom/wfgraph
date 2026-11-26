@@ -568,4 +568,32 @@ describe("run_script", () => {
         .map((node) => node.data.description)
     ).toEqual(["Checked", "Checked"]);
   });
+
+  it("describes a reference used as an object key", async () => {
+    const session = await scriptSession(configuredApplicantDocument);
+
+    const outcome = await session.run('return { [start.ref("email")]: 1 };');
+
+    expect(outcome).toMatchObject({
+      _tag: "Success",
+      success: { result: { "[reference start.email]": 1 } },
+    });
+  });
+
+  it("answers no marker text inside a description, even from a forged marker", async () => {
+    const session = await scriptSession(configuredApplicantDocument);
+
+    // A marker of this run whose path decodes to another marker's text.
+    const outcome = await session.run(`
+      const real = \`\${start.ref("email")}\`;
+      return real.replace(":email⟧", ":" + encodeURIComponent(real) + "⟧");
+    `);
+
+    expect(outcome._tag).toBe("Success");
+    const text = JSON.stringify(
+      outcome._tag === "Success" ? outcome.success.result : null
+    );
+    expect(text).toMatch(/^"\[reference start\.wfref:/u);
+    expect(text).not.toMatch(/[⟦⟧]/u);
+  });
 });
