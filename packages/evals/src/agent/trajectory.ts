@@ -3,7 +3,7 @@ import type {
   AgentTraceEvent,
   AgentTraceUsage,
 } from "@wfgraph/core/backend/agent/trace";
-import { SCRIPT_WRITE_TOOL_NAMES } from "@wfgraph/agent/script/run-script";
+import { scriptCallChangedGraph } from "@wfgraph/agent/script/run-script";
 import { WRITE_TOOL_NAMES } from "@wfgraph/agent/toolkit";
 import { type JsonObject, type JsonValue } from "@wfgraph/shared/types/json";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
@@ -163,14 +163,14 @@ export function selectUnmatchedGraphRevisions(
 }
 
 /**
- * Every tool, in either toolset, whose successful result is followed by a
- * graph revision. The two sets share no name, so a run on today's tools pairs
- * its revisions exactly as it would against `WRITE_TOOL_NAMES` alone.
+ * Whether a successful result, in either toolset, is followed by a graph
+ * revision: any of today's write tools, or a `run_script` that changed the
+ * graph. No tool of today's is named run_script, so a run on today's tools
+ * pairs its revisions exactly as it would against `WRITE_TOOL_NAMES` alone.
  */
-const GRAPH_WRITE_TOOL_NAMES: ReadonlySet<string> = new Set([
-  ...WRITE_TOOL_NAMES,
-  ...SCRIPT_WRITE_TOOL_NAMES,
-]);
+function wroteGraph(name: string, result: JsonValue): boolean {
+  return WRITE_TOOL_NAMES.has(name) || scriptCallChangedGraph({ name, result });
+}
 
 function normalizedDocument(document: AgentDocument): AgentTrajectoryDocument {
   return normalizeAgentEvalDocument(document);
@@ -313,8 +313,8 @@ export function buildAgentTrajectory(
               candidate.order < order &&
               candidate.step === event.step &&
               candidate.id === event.toolCallId &&
-              GRAPH_WRITE_TOOL_NAMES.has(candidate.name) &&
               result !== undefined &&
+              wroteGraph(candidate.name, result.result) &&
               result.order < order &&
               !result.failed &&
               result.graphRevision === event.revision
@@ -383,9 +383,9 @@ export function buildAgentTrajectory(
   const graphRevisionWrites = calls.flatMap((call) => {
     const result = resultByCallOrder.get(call.order);
     if (
-      !GRAPH_WRITE_TOOL_NAMES.has(call.name) ||
       result === undefined ||
-      result.failed
+      result.failed ||
+      !wroteGraph(call.name, result.result)
     ) {
       return [];
     }

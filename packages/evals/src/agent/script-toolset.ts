@@ -8,7 +8,7 @@ import { Effect, Layer } from "effect";
 import { layerFromDraft } from "@wfgraph/agent/document";
 import { WorkflowOperations } from "@wfgraph/agent/operations";
 import {
-  SCRIPT_WRITE_TOOL_NAMES,
+  scriptCallChangedGraph,
   scriptToolkit,
   scriptToolkitLayer,
 } from "@wfgraph/agent/script/run-script";
@@ -42,6 +42,6 @@ export function scriptToolset(input: AgentEvalInput): AgentToolset {
         ),
         (toolkit) => agenticSteps({ session: chat, toolkit, observeTrace })
       ),
-    writeToolNames: SCRIPT_WRITE_TOOL_NAMES,
+    writesGraph: scriptCallChangedGraph,
   };
 }

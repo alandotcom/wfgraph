@@ -170,8 +170,8 @@ function graphPartOf(document: AgentDocument): AgentStreamPart {
 
 /**
  * What a built-in turn offers the model: its system prompt, its model steps
- * over a toolkit bound to the turn's session, and the names of that toolkit's
- * tools that change the graph, after each of which the stream carries a
+ * over a toolkit bound to the turn's session, and which successful tool
+ * results changed the graph, after each of which the stream carries a
  * `graph` part.
  *
  * `makeBuiltInAgentRunner` runs today's authoring tools. The eval harness
@@ -191,8 +191,22 @@ export type AgentToolset = {
   }) => Effect.Effect<
     Stream.Stream<SteppedAgentPart, unknown, LanguageModel.LanguageModel>
   >;
-  readonly writeToolNames: ReadonlySet<string>;
+  readonly writesGraph: GraphWritePredicate;
 };
+
+/**
+ * Whether a successful tool result changed the graph, from the tool's name and
+ * its encoded result. Today's tools decide by name alone; a tool that may or
+ * may not edit, such as `run_script`, says so in its result.
+ */
+export type GraphWritePredicate = (result: {
+  readonly name: string;
+  readonly result: unknown;
+}) => boolean;
+
+/** Today's write tools, each of which changes the graph whenever it succeeds. */
+const builtInWritesGraph: GraphWritePredicate = ({ name }) =>
+  WRITE_TOOL_NAMES.has(name);
 
 /**
  * Runs one turn and answers the parts the panel renders.
@@ -227,7 +241,7 @@ function runToolsetAgentTurn(
       parts,
       input.session,
       input.observeTrace,
-      toolset.writeToolNames
+      toolset.writesGraph
     );
   });
 }
@@ -253,7 +267,7 @@ export function makeBuiltInAgentRunner(
       Effect.succeed(
         agenticSteps({ session: chat, toolkit: session.toolkit, observeTrace })
       ),
-    writeToolNames: WRITE_TOOL_NAMES,
+    writesGraph: builtInWritesGraph,
   });
 }
 
@@ -351,22 +365,23 @@ export type SteppedAgentPart = {
  *
  * A tool result names the tool, so the write set decides where the canvas has
  * something new to draw; a read tool leaves the graph as it found it and adds
- * nothing here. The set is today's write tools unless a toolset names its own.
+ * nothing here. The predicate is today's write tools unless a toolset gives
+ * its own.
  */
 export function withGraphParts(
   parts: Stream.Stream<SteppedAgentPart, unknown>,
   session: Pick<AgentToolSession, "draft">,
   observeTrace: AgentTraceObserver,
-  writeToolNames: ReadonlySet<string> = WRITE_TOOL_NAMES
+  writesGraph: GraphWritePredicate = builtInWritesGraph
 ): Stream.Stream<AgentStreamPart, unknown> {
   return parts.pipe(
     Stream.mapEffect(({ part, step }) =>
       Effect.gen(function* () {
-        const writesGraph =
+        const wroteGraph =
           part.type === "tool-result" &&
           !part.isFailure &&
-          writeToolNames.has(part.name);
-        const graphRevision = writesGraph
+          writesGraph({ name: part.name, result: part.encodedResult });
+        const graphRevision = wroteGraph
           ? yield* session.draft.latest
           : undefined;
         const traceEvent = traceResponsePart({
@@ -386,7 +401,7 @@ export function withGraphParts(
           return [];
         }
 
-        if (writesGraph && graphRevision !== undefined) {
+        if (wroteGraph && graphRevision !== undefined) {
           observeTrace({
             type: "graph-revision",
             step,

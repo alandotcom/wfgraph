@@ -6,7 +6,7 @@
  * A script runs in the turn's draft through one transaction. When it throws
  * or hits a limit, nothing it did is kept and the draft is as it was before
  * the script ran; when it finishes, all of its edits are stored as one
- * revision. The answer carries what the script returned, a sentence or two
+ * revision, and a script that changed nothing stores none. The answer carries what the script returned, a sentence or two
  * on what changed, the validation result and each step's current number and
  * label, so a model can reply without another call.
  *
@@ -14,13 +14,17 @@
  * only caller, and it supplies the `ScriptSandbox` implementation.
  */
 
-import { Effect, Schema } from "effect";
+import { Data, Effect, Schema } from "effect";
 import { Tool, Toolkit } from "effect/ai";
 import type { ExtensionCatalog } from "@wfgraph/shared/extensions/catalog";
 import { isGroupNode } from "@wfgraph/shared/graph/group-boundary";
 import { getNodeDisplayName } from "@wfgraph/shared/graph/node-display";
 import type { WorkflowNode } from "@wfgraph/shared/graph/types";
-import { isJsonObject, type JsonValue } from "@wfgraph/shared/types/json";
+import {
+  isJsonObject,
+  type JsonValue,
+  readJsonValue,
+} from "@wfgraph/shared/types/json";
 import { isBlank } from "@wfgraph/shared/types/string";
 import { generateId } from "@wfgraph/shared/utils/id";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
@@ -273,6 +277,17 @@ function boundedResult(value: JsonValue | undefined): {
   };
 }
 
+type RunScriptAnswer = typeof RunScript.successSchema.Type;
+
+/**
+ * A script that finished without changing the graph, raised out of its
+ * transaction so the draft stores no revision for it, and answered as a
+ * success outside.
+ */
+class ReadOnlyScript extends Data.TaggedError("ReadOnlyScript")<{
+  readonly answer: RunScriptAnswer;
+}> {}
+
 export const runScriptHandlers = Effect.gen(function* () {
   const draft = yield* WorkflowDraft;
   const sandbox = yield* ScriptSandbox;
@@ -297,62 +312,70 @@ export const runScriptHandlers = Effect.gen(function* () {
           generateId().replaceAll("-", "")
         );
 
-        return yield* draft.transaction((scratch) =>
-          Effect.gen(function* () {
-            const host = makeBuilderHost({ scratch, opening, registry });
-            const outcome = yield* sandbox.run({
-              source: input.source,
-              prelude: builderPrelude(Object.keys(host)),
-              hostFunctions: host,
-              memoryLimitBytes: SCRIPT_MEMORY_BYTES,
-              timeoutMs: SCRIPT_TIMEOUT_MS,
-            });
-            if (outcome.status !== "returned") {
-              return yield* Effect.fail({
-                reason: scriptFailureReason(outcome),
+        return yield* draft
+          .transaction((scratch) =>
+            Effect.gen(function* () {
+              const host = makeBuilderHost({ scratch, opening, registry });
+              const outcome = yield* sandbox.run({
+                source: input.source,
+                prelude: builderPrelude(Object.keys(host)),
+                hostFunctions: host,
+                memoryLimitBytes: SCRIPT_MEMORY_BYTES,
+                timeoutMs: SCRIPT_TIMEOUT_MS,
               });
-            }
+              if (outcome.status !== "returned") {
+                return yield* Effect.fail({
+                  reason: scriptFailureReason(outcome),
+                });
+              }
 
-            const after = yield* scratch.current;
-            const returned = boundedResult(
-              outcome.value === undefined
-                ? undefined
-                : withMarkersDescribed({
-                    value: outcome.value,
-                    registry,
-                    document: after,
-                    catalog,
-                  })
-            );
-            const changedGraph =
-              JSON.stringify(before) !== JSON.stringify(after);
-            if (!changedGraph) {
-              return {
-                summary: "The script changed nothing in the workflow.",
+              const after = yield* scratch.current;
+              const returned = boundedResult(
+                outcome.value === undefined
+                  ? undefined
+                  : withMarkersDescribed({
+                      value: outcome.value,
+                      registry,
+                      document: after,
+                      catalog,
+                    })
+              );
+              const changedGraph =
+                JSON.stringify(before) !== JSON.stringify(after);
+              if (!changedGraph) {
+                return yield* new ReadOnlyScript({
+                  answer: {
+                    summary: "The script changed nothing in the workflow.",
+                    changedGraph,
+                    ...returned,
+                  },
+                });
+              }
+              const validated = yield* Effect.flatMap(
+                Effect.provideService(
+                  graphReadToolHandlers,
+                  WorkflowDraft,
+                  scratch
+                ),
+                (handlers) => handlers.validate_workflow()
+              );
+              const note = brokenReferenceNote({ before, after, catalog });
+              const { steps, ...validation } = validated;
+              return omitUndefined({
+                summary: describeChanges({ before, after, catalog }),
                 changedGraph,
                 ...returned,
-              };
-            }
-            const validated = yield* Effect.flatMap(
-              Effect.provideService(
-                graphReadToolHandlers,
-                WorkflowDraft,
-                scratch
-              ),
-              (handlers) => handlers.validate_workflow()
-            );
-            const note = brokenReferenceNote({ before, after, catalog });
-            const { steps, ...validation } = validated;
-            return omitUndefined({
-              summary: describeChanges({ before, after, catalog }),
-              changedGraph,
-              ...returned,
-              notes: note === undefined ? undefined : [note],
-              validation,
-              steps,
-            });
-          })
-        );
+                notes: note === undefined ? undefined : [note],
+                validation,
+                steps,
+              });
+            })
+          )
+          .pipe(
+            Effect.catchTag("ReadOnlyScript", (readOnly) =>
+              Effect.succeed(readOnly.answer)
+            )
+          );
       }),
   };
 });
@@ -377,7 +400,20 @@ export const scriptToolkitLayer = scriptToolkit.toLayer(
   })
 );
 
-/** The script toolset's tools that change the graph; the counterpart of `WRITE_TOOL_NAMES`. */
-export const SCRIPT_WRITE_TOOL_NAMES: ReadonlySet<string> = new Set([
-  RunScript.name,
-]);
+/**
+ * Whether a successful call in the script toolset changed the graph, which is
+ * when the draft stored a revision for it: a `run_script` whose answer says
+ * `changedGraph`. The counterpart of `WRITE_TOOL_NAMES`, read off the answer
+ * because a script that only reads stores nothing.
+ */
+export function scriptCallChangedGraph(input: {
+  readonly name: string;
+  readonly result: unknown;
+}): boolean {
+  const result = readJsonValue(input.result) ?? undefined;
+  return (
+    input.name === RunScript.name &&
+    isJsonObject(result) &&
+    result.changedGraph === true
+  );
+}
