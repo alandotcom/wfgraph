@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baseline": "3ba1808741203578fc60bc3727e761b953a5577e",
+  "baseline": "2ec22c2376318a680e50571755501e8e612ffb42",
   "items": {
     "skill:packages/core/skills/wfgraph-core/SKILL.md": {
       "fingerprint": "06e679a519c686737ce7b88fffebe04f0f2882239fc0258cbdec110487ab40ed",
@@ -237,16 +237,16 @@
       ]
     },
     "source:pnpm-workspace.yaml": {
-      "fingerprint": "79adfdaca85c42a18659875da86c1b51a7dfd8ce2f49d8f4684fe054d09d67ae",
+      "fingerprint": "1fa9e22412e74f8dfb47c92b7512b38fb7e6eda849cd8216d301dfbb52dc17e1",
       "snapshot": {
-        "pnpm-workspace.yaml": "4e2d919293a4260474109101dc8d807736effe43ea87d22e43e52c3cab3eedcb"
+        "pnpm-workspace.yaml": "220533e126e3d3b55e2bd19098ef0a9f2f3a5a0bba4f9a3ff9a2394d7b08983c"
       },
-      "head": "a79f0e26fc89c8637a642b143a5c761cb172622e",
+      "head": "7e74ee280dd4fae1488a5861f33ad7d6912f91e2",
       "outcome": "out-of-scope",
-      "reason": "Workspace build configuration: the Effect 4.1.4 catalog, the provider packages for the agent, pnpm release-age exclusions (drizzle-orm and drizzle-kit rc.6; none needed for Effect 4.1.4, tsrs 0.25.0 or @effect/tsgo 0.70.0), and allowed Effect AI annotation keys. No published skill names a dependency or tool version.",
+      "reason": "Catalog versions move (Effect 4.1.7, oRPC beta.53, croner 11.0.1 and others) and stale minimumReleaseAgeExclude entries go. No published skill names a dependency version; library_version tracks the @wfgraph version, which this PR does not change.",
       "evidence": [
-        "git grep finds no effect, tsrs, @effect/tsgo or drizzle version in packages/core/skills or packages/plugins/skills.",
-        "tsrs and @effect/tsgo are root devDependencies in package.json and reach no published tarball."
+        "pnpm-workspace.yaml",
+        "skills grep at 7e74ee28 in packages/core/skills and packages/plugins/skills for orpc, croner and effect versions finds none"
       ]
     },
     "skill:packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": {
@@ -294,18 +294,14 @@
       ]
     },
     "source:packages/evals/src/skills/cloudflare-worker/worker.test.ts": {
-      "fingerprint": "8287296d9da26a24978fac10c4a3305cb5f5bc6358cbf83256cfa6bf3865a6eb",
+      "fingerprint": "903ae146e748a43d8ed1012b0dbdb4718aa411067f00f9dea90cf2b35c5dbb80",
       "snapshot": {
-        "packages/evals/src/skills/cloudflare-worker/worker.test.ts": "71efeb05ed54cd994122d861a7cf10f5891f513a1aa9954e6eb9a470335ad919"
+        "packages/evals/src/skills/cloudflare-worker/worker.test.ts": "01b5da986e20e2d750c90c7fb8c6e3cc899046ab2b425ff143a6555d33d64760"
       },
-      "head": "48c5c11cacd00ba8c5cab433542777a5e80ccdfe",
+      "head": "7e74ee280dd4fae1488a5861f33ad7d6912f91e2",
       "outcome": "out-of-scope",
-      "reason": "An executable task check or its fixture for the cloudflare-worker skill (decision 5). It grades the guidance and is no source of it, so no skill reads it.",
-      "evidence": [
-        "packages/evals/src/skills/cloudflare-worker/worker.test.ts",
-        "pnpm exec vitest run --project node packages/evals/src/skills: 8 cloudflare-worker cases passed; the Queue-only deployment fails the grader with the run still waiting and the deployment with neither fails with no run",
-        "WFGRAPH_TEST_DATABASE_URL=postgresql://workflow:workflow@127.0.0.1:55437/workflow_builder vitest --project postgres: 3 Hyperdrive cases passed against the docker compose server"
-      ]
+      "reason": "The fake ExecutionContext's waitUntil and settled helpers use block bodies instead of void for tsrs5's lint. Eval support test only; the cloudflare-worker skill is unchanged.",
+      "evidence": ["packages/evals/src/skills/cloudflare-worker/worker.test.ts"]
     },
     "source:packages/agent/src/document.ts": {
       "fingerprint": "35167a78d7a6fcb960949dd2e94f55eab80b9e49c9d02d59ad1a46fd59a3b19a",
@@ -2522,16 +2518,15 @@
       ]
     },
     "source:packages/core/src/backend/services/executions/repo/schedule.ts": {
-      "fingerprint": "c6ccf1aa0a0a9ed02283d0b6e404ea3329129d12dbd018473f10d8a19c77df84",
+      "fingerprint": "b315d1959cf52b2c3f6b57500abe23e48c0e382d5daf030f888d936e2800c5d2",
       "snapshot": {
-        "packages/core/src/backend/services/executions/repo/schedule.ts": "e1b0e06acdea8e362d66035fa0840556416fea123a7c7e6cc45e7c7f8d80249b"
+        "packages/core/src/backend/services/executions/repo/schedule.ts": "7c78a81e9126f3e6b5b0d806e642c854706837e9a8bf0f7a73376309de80d21f"
       },
-      "head": "0e28c68d7e2a767dfd41d2efe9ac71cf6d600490",
-      "outcome": "no-change",
-      "reason": "Server contract changes: workflow.continueWait (run.manage), entity on runs, waitType on waits, and the run list behind them. No skill teaches RPC response shapes, which the served OpenAPI document carries, and the auth skill grants run.manage by permission and routes to WfGraphOperationIds for the operation list.",
+      "head": "7e74ee280dd4fae1488a5861f33ad7d6912f91e2",
+      "outcome": "out-of-scope",
+      "reason": "claimDue's two chained .pipe calls merged into one for the Effect language service's unnecessaryPipeChain suggestion. Same effect, no contract change.",
       "evidence": [
-        "git diff 3b99bc72..0e28c68d -- packages/core/src/backend/services/executions/repo/schedule.ts",
-        "docs/embedding.md (permission table lists workflow.continueWait)"
+        "packages/core/src/backend/services/executions/repo/schedule.ts"
       ]
     },
     "source:packages/core/src/backend/services/executions/run-rows.test.ts": {
@@ -8318,14 +8313,14 @@
       ]
     },
     "source:knip.ts": {
-      "fingerprint": "c2260c5f471d2ea3ef2285cc6de9dfccc77e155291d9a5e8e96ea1dc4a20bd0b",
+      "fingerprint": "bf4e99c08b31e5ff2e20a66a314142fb4271236477b08e27897e8709fc89f740",
       "snapshot": {
-        "knip.ts": "4ac08c04eaa45e1392b786a8419aae861d3ea72b08110550d3cc2ed1312d2c01"
+        "knip.ts": "a9db715a78358867b6e5c8049f28974d51a325973d2bdab8b0243406b04b82ae"
       },
-      "head": "513383f3a478a01e7ed953a66ed0f665b4d62abd",
+      "head": "7e74ee280dd4fae1488a5861f33ad7d6912f91e2",
       "outcome": "out-of-scope",
-      "reason": "knip's core workspace now derives its entry list from the exports map of packages/core/package.json. Repository lint configuration an adopter never runs.",
-      "evidence": ["git diff origin/main...513383f3 -- knip.ts"]
+      "reason": "Drops the explicit SQLite schema entry knip 6.49 now resolves through its Drizzle plugin. Repository lint configuration, no published skill's source.",
+      "evidence": ["knip.ts"]
     },
     "source:packages/core/src/backend/extensions/config-options-wiring.test.ts": {
       "fingerprint": "bb9a3485b478fc2eb8e2e1c7146aeed4ade2b481fd486ffa11ebf6d5ce5d62a8",
@@ -14577,6 +14572,64 @@
       "evidence": [
         ".claude/skills/verify-durable-executor/check.sh",
         "skills grep for tla-ts, everystate, TLA+ and verify-durable at f44f7bdd finds none in packages/core/skills or packages/plugins/skills"
+      ]
+    },
+    "source:packages/client/src/components/workflows/run-history-search.tsx": {
+      "fingerprint": "5e6cc8ab4db6adc1cf79aa2b782baa51222e964e0249a6bc76183c5251aae0aa",
+      "snapshot": {
+        "packages/client/src/components/workflows/run-history-search.tsx": "b729e218cdc76c4e716ed8488a93434fbe9f6a7f37fa51e99d14be3e8e08187c"
+      },
+      "head": "7e74ee280dd4fae1488a5861f33ad7d6912f91e2",
+      "outcome": "out-of-scope",
+      "reason": "Exhaustiveness check rewritten as `satisfies never` for tsrs5's no-meaningless-void-operator. No behaviour change; no published skill describes the Runs search.",
+      "evidence": [
+        "packages/client/src/components/workflows/run-history-search.tsx",
+        "skills grep at 7e74ee28 in packages/core/skills and packages/plugins/skills for run history search finds none"
+      ]
+    },
+    "source:packages/core/src/backend/agent/stream.test.ts": {
+      "fingerprint": "258bc1bf07f350e6268c02ad0e0a83549c2afedbfa5ae11461d8a707ed5b8004",
+      "snapshot": {
+        "packages/core/src/backend/agent/stream.test.ts": "5686f929e90c021ee9b8c926254eb596c15074efca4b7f469daba38a63a90852"
+      },
+      "head": "7e74ee280dd4fae1488a5861f33ad7d6912f91e2",
+      "outcome": "out-of-scope",
+      "reason": "Test builds its finish part's usage with `new Response.Usage` for tsrs5's no-unsafe-class-instance-assignment. Test-only; the build-agent skill's usage part is unchanged.",
+      "evidence": ["packages/core/src/backend/agent/stream.test.ts"]
+    },
+    "source:packages/core/src/backend/extensions/define-action-config.test.ts": {
+      "fingerprint": "8c9596112650fc7fc5af8f13d556783c202f96f8fec2b87bfcf88ed5e2ca1dc0",
+      "snapshot": {
+        "packages/core/src/backend/extensions/define-action-config.test.ts": "0b0ed16b86d4644691f1287135c723b6f0e4c2cb3fc6bcce485499b2bfb9e48b"
+      },
+      "head": "7e74ee280dd4fae1488a5861f33ad7d6912f91e2",
+      "outcome": "out-of-scope",
+      "reason": "Type assertion rewritten as expectTypeOf(...).not.toHaveProperty for tsrs5's lint. Test-only; the option-callback contract the skills teach is unchanged.",
+      "evidence": [
+        "packages/core/src/backend/extensions/define-action-config.test.ts"
+      ]
+    },
+    "source:packages/plugins/src/integration-oauth-contract.test.ts": {
+      "fingerprint": "f8df3654a1452d4354241153945e88837ee5c29d2dbeb65021c4bc60d6e33bd5",
+      "snapshot": {
+        "packages/plugins/src/integration-oauth-contract.test.ts": "9d429e6958e25d61a7b82ac1d5b8e2a0280e2bd286b35d7f960ac6d1b954cd29"
+      },
+      "head": "7e74ee280dd4fae1488a5861f33ad7d6912f91e2",
+      "outcome": "out-of-scope",
+      "reason": "Contract assertions rewritten with expectTypeOf for tsrs5's lint, with the same negative and positive key checks (verified to fail when wrong). Test-only; the OAuth contract the integrations skill teaches is unchanged.",
+      "evidence": ["packages/plugins/src/integration-oauth-contract.test.ts"]
+    },
+    "source:packages/shared/src/lifecycle/cron-schedule.ts": {
+      "fingerprint": "b3729e7622d4eb0b0f884e5a88b635cb026495fbbf481e8a8397c33e21d59031",
+      "snapshot": {
+        "packages/shared/src/lifecycle/cron-schedule.ts": "04542f55c7b9c02fcef985033aeb2aea5a21ef8fa9f6d97012a4afd794fc4940"
+      },
+      "head": "7e74ee280dd4fae1488a5861f33ad7d6912f91e2",
+      "outcome": "out-of-scope",
+      "reason": "latestSlotAtOrBefore pads its croner reference by 1 ms instead of 1 s, since croner 11.0.1's previousRuns is millisecond-exact. This restores the documented at-or-before slot; the skills mention cron fires and their claim slot but not the late-claim slot rule, so no sentence changes.",
+      "evidence": [
+        "packages/shared/src/lifecycle/cron-schedule.ts",
+        "skills grep at 7e74ee28 in packages/core/skills and packages/plugins/skills for cron finds wfgraph-core/SKILL.md and observability/SKILL.md, neither stating the late-claim slot rule"
       ]
     }
   }
