@@ -8313,14 +8313,16 @@
       ]
     },
     "source:knip.ts": {
-      "fingerprint": "bf4e99c08b31e5ff2e20a66a314142fb4271236477b08e27897e8709fc89f740",
+      "fingerprint": "62b102ab24754b4e83e85bc18f49d6f5d033cbaa0c7c82c0c0d920979dd470aa",
       "snapshot": {
-        "knip.ts": "a9db715a78358867b6e5c8049f28974d51a325973d2bdab8b0243406b04b82ae"
+        "knip.ts": "39b7622eb486bf3cf67dc4a6ee6b5aa0aadabaebfc0f7812b7769d79b99287a8"
       },
-      "head": "7e74ee280dd4fae1488a5861f33ad7d6912f91e2",
-      "outcome": "out-of-scope",
-      "reason": "Drops the explicit SQLite schema entry knip 6.49 now resolves through its Drizzle plugin. Repository lint configuration, no published skill's source.",
-      "evidence": ["knip.ts"]
+      "head": "7c7a4a518ec43a2fe72ce233cc5895446e86efb3",
+      "outcome": "no-change",
+      "reason": "knip.ts now passes the derived core entry list directly instead of spreading it into a one-element array literal (oxlint). Repository lint configuration, no published skill's source.",
+      "evidence": [
+        "Changed: knip.ts at 7c7a4a518ec43a2fe72ce233cc5895446e86efb3"
+      ]
     },
     "source:packages/core/src/backend/extensions/config-options-wiring.test.ts": {
       "fingerprint": "bb9a3485b478fc2eb8e2e1c7146aeed4ade2b481fd486ffa11ebf6d5ce5d62a8",

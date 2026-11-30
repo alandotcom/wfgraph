@@ -121,11 +121,9 @@ const config: KnipConfig = {
       // "./<name>" is src/<name>.ts. knip's tsdown plugin reads only the literal
       // values in that config, so it cannot see entries the config derives, and
       // this list derives them from the same map.
-      entry: [
-        ...Object.keys(coreManifest.exports).map(
-          (subpath) => `src/${subpath === "." ? "index" : subpath.slice(2)}.ts`
-        ),
-      ],
+      entry: Object.keys(coreManifest.exports).map(
+        (subpath) => `src/${subpath === "." ? "index" : subpath.slice(2)}.ts`
+      ),
       project: ["src/**/*.{ts,tsx}"],
 
       ignoreDependencies: [
