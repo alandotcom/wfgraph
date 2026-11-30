@@ -147,8 +147,8 @@ describe("defineAction config fields", () => {
         options: {
           senderId: async (config) => {
             expectTypeOf(config.templateId).toEqualTypeOf<string | undefined>();
-            // @ts-expect-error option callbacks see schema keys only
-            void config.missing;
+            // Option callbacks see schema keys only.
+            expectTypeOf(config).not.toHaveProperty("missing");
             return [];
           },
           // @ts-expect-error option keys must name an input schema field

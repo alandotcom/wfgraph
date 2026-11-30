@@ -142,10 +142,8 @@ export function RunHistorySearch({
         setMenuOpen(false);
         resetDraft();
         return;
-      default: {
-        const exhaustive: never = action;
-        void exhaustive;
-      }
+      default:
+        action satisfies never;
     }
   };
 

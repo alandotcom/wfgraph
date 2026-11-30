@@ -4,7 +4,7 @@ import type {
   OAuthGrant,
   OAuthTokenSet,
 } from "@wfgraph/core/plugin";
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 
 const grant: OAuthGrant = {
   credentials: { MY_SERVICE_ACCESS_TOKEN: "access-token" },
@@ -34,12 +34,7 @@ const registeredClientOAuth = {
     url.searchParams.set("state", state);
     return url;
   },
-  exchange: async ({ client, code, redirectUri }) => {
-    void client;
-    void code;
-    void redirectUri;
-    return grant;
-  },
+  exchange: async ({ code }) => ({ ...grant, accountLabel: code }),
   refresh: async () => refreshedTokens,
   revoke: async () => undefined,
 } satisfies IntegrationOAuth;
@@ -83,20 +78,17 @@ function assertNonPkceInputsStayNarrow(
   authorize: Parameters<typeof registeredClientOAuth.authorize>[0],
   exchange: Parameters<typeof registeredClientOAuth.exchange>[0]
 ): void {
-  // @ts-expect-error A registered non-PKCE client never receives a challenge.
-  void authorize.codeChallenge;
-  // @ts-expect-error A registered non-PKCE client never receives a verifier.
-  void exchange.codeVerifier;
+  // A registered non-PKCE client never receives a challenge or a verifier.
+  expectTypeOf(authorize).not.toHaveProperty("codeChallenge");
+  expectTypeOf(exchange).not.toHaveProperty("codeVerifier");
 }
 
 function assertPkceInputsStayRequired(
   authorize: Parameters<typeof publicMetadataClientOAuth.authorize>[0],
   exchange: Parameters<typeof publicMetadataClientOAuth.exchange>[0]
 ): void {
-  const challenge: string = authorize.codeChallenge;
-  const verifier: string = exchange.codeVerifier;
-  void challenge;
-  void verifier;
+  expectTypeOf(authorize.codeChallenge).toEqualTypeOf<string>();
+  expectTypeOf(exchange.codeVerifier).toEqualTypeOf<string>();
 }
 
 const metadataWithUnknownField = {
