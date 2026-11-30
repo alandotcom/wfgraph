@@ -52,9 +52,9 @@ reaches this package through `@wfgraph/core/plugin`. That is deliberate: the rep
 rule it holds is the one an integration written outside this repo would otherwise invent,
 and inventing it wrong sends a second message to a real person.
 
-`ExternalTransport` beside it provides `FetchHttpClient.Fetch` explicitly, with a function
-reading `globalThis.fetch` per call, for the `Context.Reference` caching reason root
-AGENTS.md's "Pitfalls that have bitten" section covers. A step handler is given it.
+`ExternalTransport` beside it is Effect's fetch client, which reads `globalThis.fetch` per
+request, so a test stubbing fetch per case reaches its stub; root AGENTS.md's "Pitfalls that
+have bitten" section says why that is not true of every `Context.Reference`. A step handler is given it.
 `callExternalAsync` provides it. A `client.test.ts` exercising a client outside a step
 provides it by name.
 

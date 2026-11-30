@@ -1,13 +1,11 @@
 /**
  * That a step's HTTP calls read `globalThis.fetch` at the moment they are made.
  *
- * `FetchHttpClient.Fetch` is a `Context.Reference`, and a reference computes its
- * default once and keeps it on itself for the life of the process. Left to that
- * default the first `fetch` anything in the process saw would serve every later
- * request, which production never notices and a suite stubbing fetch per case
- * does. Two runs against two stubs is what says the lookup happens per call, and
- * it is the whole reason `external-transport.ts` exists rather than
- * `FetchHttpClient.layer` being provided directly.
+ * `FetchHttpClient.Fetch` is a `Context.Reference`, whose default is computed
+ * once and kept for the life of the process. Effect's fetch client has read the
+ * global per request without resolving that default since effect 4.1.6; before
+ * it, the first stub a suite installed served every later case. Two runs against
+ * two stubs say the lookup still happens per call.
  */
 
 import { Effect, Schema } from "effect";
