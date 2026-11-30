@@ -8442,16 +8442,15 @@
       ]
     },
     "source:packages/plugins/src/AGENTS.md": {
-      "fingerprint": "bda9e550e75277d47f6be19d390ea1f3b8f32c9738bc42fa3863a128788827fd",
+      "fingerprint": "934ba85d53cbbabc34b8362f0716b2cd5c88794154fe040a481fbc84d2dc656d",
       "snapshot": {
-        "packages/plugins/src/AGENTS.md": "cd277894b3e9da8a8f0f9c89c0f28b150a6ae1245b32ca3f5a6f2ca5a9433b3e"
+        "packages/plugins/src/AGENTS.md": "a121161aa46ab0d9624dc4b324145911b20095380d07bb43bdd13fcbc69e7dc0"
       },
-      "head": "718ca8a4f2c5271ac147a6f99ebe6211d87b83c9",
-      "outcome": "out-of-scope",
-      "reason": "Maintainer instructions for writing the six built-ins inside this repository (one entry per integration, the SDK rule, the steps for adding one). It is not shipped guidance, and no published skill lists it.",
+      "head": "17dd12471097ae1ebc6fe2eb1e0b0ddd9428fa83",
+      "outcome": "no-change",
+      "reason": "ExternalTransport is now FetchHttpClient.layer as is: effect 4.1.6+ reads globalThis.fetch per request without resolving the Fetch reference's cached default, so the explicit per-call provider was redundant. Same type and per-request behaviour from @wfgraph/core/plugin; skills grep for ExternalTransport, FetchHttpClient and fetch stubbing finds none in packages/core/skills or packages/plugins/skills.",
       "evidence": [
-        "git diff origin/main...718ca8a4 -- packages/plugins/src/AGENTS.md",
-        "At 718ca8a4: pnpm run test passed (520 files, 6842 tests passed, 236 skipped without a database); scripts/plugins/worker-bundle.test.ts, packages/plugins/src/integrations.test.ts, packages/plugins/src/clerk, packages/plugins/src/linear, packages/core/src/backend/extensions and packages/core/src/backend/services/integrations passed (44 files, 581 tests)"
+        "Changed: packages/plugins/src/AGENTS.md at 17dd12471097ae1ebc6fe2eb1e0b0ddd9428fa83"
       ]
     },
     "source:packages/plugins/src/clerk/clerk-users.test.ts": {
@@ -14632,6 +14631,30 @@
       "evidence": [
         "packages/shared/src/lifecycle/cron-schedule.ts",
         "skills grep at 7e74ee28 in packages/core/skills and packages/plugins/skills for cron finds wfgraph-core/SKILL.md and observability/SKILL.md, neither stating the late-claim slot rule"
+      ]
+    },
+    "source:packages/core/src/backend/extensions/steps/external-transport.test.ts": {
+      "fingerprint": "ded67aa5b8583a7e5178716488ba96c474ff18a3f044fad1605b7d1580d5dc2a",
+      "snapshot": {
+        "packages/core/src/backend/extensions/steps/external-transport.test.ts": "34ae2d069b97031edb8d5567647f842a1764e0927dd3fac01528b5f936752f52"
+      },
+      "head": "17dd12471097ae1ebc6fe2eb1e0b0ddd9428fa83",
+      "outcome": "no-change",
+      "reason": "ExternalTransport is now FetchHttpClient.layer as is: effect 4.1.6+ reads globalThis.fetch per request without resolving the Fetch reference's cached default, so the explicit per-call provider was redundant. Same type and per-request behaviour from @wfgraph/core/plugin; skills grep for ExternalTransport, FetchHttpClient and fetch stubbing finds none in packages/core/skills or packages/plugins/skills.",
+      "evidence": [
+        "Changed: packages/core/src/backend/extensions/steps/external-transport.test.ts at 17dd12471097ae1ebc6fe2eb1e0b0ddd9428fa83"
+      ]
+    },
+    "source:packages/core/src/backend/extensions/steps/external-transport.ts": {
+      "fingerprint": "5f5d375d4bc82b3072b1cc1707a71c3c55bbedd483074a6cfa53de5501a3c2e2",
+      "snapshot": {
+        "packages/core/src/backend/extensions/steps/external-transport.ts": "55ff0561795a00df8b5035cf05daf0ce33e91b32493cf1697498504bdbb291dd"
+      },
+      "head": "17dd12471097ae1ebc6fe2eb1e0b0ddd9428fa83",
+      "outcome": "no-change",
+      "reason": "ExternalTransport is now FetchHttpClient.layer as is: effect 4.1.6+ reads globalThis.fetch per request without resolving the Fetch reference's cached default, so the explicit per-call provider was redundant. Same type and per-request behaviour from @wfgraph/core/plugin; skills grep for ExternalTransport, FetchHttpClient and fetch stubbing finds none in packages/core/skills or packages/plugins/skills.",
+      "evidence": [
+        "Changed: packages/core/src/backend/extensions/steps/external-transport.ts at 17dd12471097ae1ebc6fe2eb1e0b0ddd9428fa83"
       ]
     }
   }

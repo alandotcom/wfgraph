@@ -8,25 +8,13 @@
  * names the layer.
  */
 
-import { Layer } from "effect";
+import type { Layer } from "effect";
 import { FetchHttpClient, type HttpClient } from "effect/http";
 
 /**
- * `fetch` read from the global at the moment of each call.
- *
- * `FetchHttpClient.Fetch` is a `Context.Reference`, and a reference caches its
- * default value on itself the first time anything reads it. Left to that
- * default, the first `globalThis.fetch` the process ever sees would be the one
- * every later request used, which is invisible in production and wrong in a
- * test that stubs fetch per case. Handing the reference a function that looks
- * the global up per call puts that lookup back where it was.
+ * Effect's fetch client, which reads `globalThis.fetch` at each request unless
+ * `FetchHttpClient.Fetch` is provided, so a suite stubbing fetch per case
+ * reaches its own stub. `external-transport.test.ts` holds it to that.
  */
 export const ExternalTransport: Layer.Layer<HttpClient.HttpClient> =
-  Layer.provide(
-    FetchHttpClient.layer,
-    Layer.succeed(
-      FetchHttpClient.Fetch,
-      (input: RequestInfo | URL, init?: RequestInit) =>
-        globalThis.fetch(input, init)
-    )
-  );
+  FetchHttpClient.layer;

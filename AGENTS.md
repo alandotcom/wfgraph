@@ -351,12 +351,12 @@ in the file then throws at collection.
 
 **A `Context.Reference` caches its default value forever.** The first read of a reference
 with no explicit provider computes its `defaultValue` and stores it on the reference object
-itself, for the life of the process. `FetchHttpClient.Fetch` defaults to `globalThis.fetch`,
-so a suite stubbing the global per test would have every case after the first running
-against the first case's stub. `ExternalTransport`
-(`packages/core/src/backend/extensions/steps/external-transport.ts`) provides that reference
-explicitly, with a function reading the global per call, which is what makes fetch stubbing
-work at all.
+itself, for the life of the process, so a reference defaulting to a global keeps the first
+value it saw. `FetchHttpClient.Fetch` is one, but Effect's fetch client skips its default and
+reads `globalThis.fetch` per request, which is what lets a suite stub fetch per case through
+`ExternalTransport` (`packages/core/src/backend/extensions/steps/external-transport.ts`).
+`external-transport.test.ts` fails if that stops being true. Code of ours that reads such a
+reference with `yield*` gets the cached value.
 
 **A pass replays the run against its step memo.** The database executor memoizes each durable
 step's value as JSON and runs the body again from the top on every pass, answering a step
