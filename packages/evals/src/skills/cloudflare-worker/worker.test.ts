@@ -54,9 +54,13 @@ function executionContext() {
   const pending: Promise<unknown>[] = [];
   return {
     context: {
-      waitUntil: (promise: Promise<unknown>) => void pending.push(promise),
+      waitUntil: (promise: Promise<unknown>) => {
+        pending.push(promise);
+      },
     },
-    settled: async () => void (await Promise.all(pending)),
+    settled: async () => {
+      await Promise.all(pending);
+    },
   };
 }
 

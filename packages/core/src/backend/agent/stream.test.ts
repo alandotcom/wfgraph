@@ -132,7 +132,7 @@ describe("toAgentStreamPart", () => {
       part("tool-params-end", { id: "c1" }),
       part("finish", {
         reason: "stop",
-        usage: { inputTokens: {}, outputTokens: {} },
+        usage: new Response.Usage({ inputTokens: {}, outputTokens: {} }),
       }),
     ];
 

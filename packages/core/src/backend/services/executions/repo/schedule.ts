@@ -580,63 +580,62 @@ export function makeScheduleMethods(
       }),
 
     claimDue: (input) =>
-      databaseClockOffset(database)
-        .pipe(
-          Effect.flatMap((offsetMs) =>
-            database.query((db) =>
-              db.transaction(async (tx) => {
-                const lanes = input.lanes.filter((lane) => lane.limit > 0);
-                if (lanes.length === 0) return [];
-                const due = await lockDueRows(tx, lanes, {
-                  now: input.now,
-                  leaseNow: onDatabaseClock(input.now, offsetMs),
-                });
-                if (due.length === 0) return [];
+      databaseClockOffset(database).pipe(
+        Effect.flatMap((offsetMs) =>
+          database.query((db) =>
+            db.transaction(async (tx) => {
+              const lanes = input.lanes.filter((lane) => lane.limit > 0);
+              if (lanes.length === 0) return [];
+              const due = await lockDueRows(tx, lanes, {
+                now: input.now,
+                leaseNow: onDatabaseClock(input.now, offsetMs),
+              });
+              if (due.length === 0) return [];
 
-                // A swept step whose memo row already settled counts against the
-                // run instead, so no expired lease goes uncounted.
-                const uncounted: string[] = [];
-                for (const swept of sweptStepFailures(due)) {
-                  // eslint-disable-next-line eslint/no-await-in-loop -- one transaction runs one statement at a time
-                  const counted = await countFailureOnStep(tx, swept);
-                  if (counted === null) uncounted.push(swept.scheduleId);
-                }
+              // A swept step whose memo row already settled counts against the
+              // run instead, so no expired lease goes uncounted.
+              const uncounted: string[] = [];
+              for (const swept of sweptStepFailures(due)) {
+                // eslint-disable-next-line eslint/no-await-in-loop -- one transaction runs one statement at a time
+                const counted = await countFailureOnStep(tx, swept);
+                if (counted === null) uncounted.push(swept.scheduleId);
+              }
 
-                const claimed = await tx
-                  .update(workflowExecutionSchedule)
-                  .set({
-                    state: "leased",
-                    ownerToken: sql`gen_random_uuid()::text`,
-                    leaseExpiresAt: onDatabaseClock(
-                      new Date(input.now.getTime() + input.leaseMs),
-                      offsetMs
-                    ),
-                    workerId: input.workerId,
-                    attempt: claimAttempt(workflowExecutionSchedule, uncounted),
-                    runningStepId: null,
-                    runningNodeId: null,
-                  })
-                  .where(
-                    inArray(
-                      workflowExecutionSchedule.id,
-                      due.map((row) => row.id)
-                    )
-                  )
-                  .returning();
-
-                await resolveOverdueParks(
-                  tx,
-                  claimed.flatMap((row) =>
-                    row.executionId === null ? [] : [row.executionId]
+              const claimed = await tx
+                .update(workflowExecutionSchedule)
+                .set({
+                  state: "leased",
+                  ownerToken: sql`gen_random_uuid()::text`,
+                  leaseExpiresAt: onDatabaseClock(
+                    new Date(input.now.getTime() + input.leaseMs),
+                    offsetMs
                   ),
-                  input.now
-                );
-                return claimed;
-              })
-            )
+                  workerId: input.workerId,
+                  attempt: claimAttempt(workflowExecutionSchedule, uncounted),
+                  runningStepId: null,
+                  runningNodeId: null,
+                })
+                .where(
+                  inArray(
+                    workflowExecutionSchedule.id,
+                    due.map((row) => row.id)
+                  )
+                )
+                .returning();
+
+              await resolveOverdueParks(
+                tx,
+                claimed.flatMap((row) =>
+                  row.executionId === null ? [] : [row.executionId]
+                ),
+                input.now
+              );
+              return claimed;
+            })
           )
-        )
-        .pipe(Effect.flatMap(claimedSchedules)),
+        ),
+        Effect.flatMap(claimedSchedules)
+      ),
 
     wakePark: (input) =>
       database

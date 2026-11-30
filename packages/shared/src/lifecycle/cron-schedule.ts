@@ -185,9 +185,9 @@ export function nextFireTimes(
  * The most recent fire time at or before `at`, which is the slot a late claim
  * fires for. Undefined when the expression matched no earlier date.
  *
- * Croner's previous run is strictly before a reference it reads in whole
- * seconds. Slots fall on whole minutes, so a reference one second past `at`
- * adds a slot falling exactly on `at` and no other.
+ * Croner's previous run is strictly before its reference, to the millisecond,
+ * so a reference one millisecond past `at` adds a slot falling exactly on `at`
+ * and no other.
  */
 export function latestSlotAtOrBefore(
   schedule: CronSchedule,
@@ -195,7 +195,7 @@ export function latestSlotAtOrBefore(
 ): Date | undefined {
   const [slot] = croner(schedule.cron, schedule.timeZone).previousRuns(
     1,
-    new Date(at.getTime() + 1000)
+    new Date(at.getTime() + 1)
   );
   return slot;
 }

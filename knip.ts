@@ -121,15 +121,10 @@ const config: KnipConfig = {
       // "./<name>" is src/<name>.ts. knip's tsdown plugin reads only the literal
       // values in that config, so it cannot see entries the config derives, and
       // this list derives them from the same map.
-      //
-      // The SQLite schema is an input to drizzle-kit rather than runtime code.
-      // Its config is registered above, but knip's Drizzle plugin does not carry
-      // a schema reached from a second config across workspace boundaries.
       entry: [
         ...Object.keys(coreManifest.exports).map(
           (subpath) => `src/${subpath === "." ? "index" : subpath.slice(2)}.ts`
         ),
-        "src/backend/persistence/sqlite/schema.ts",
       ],
       project: ["src/**/*.{ts,tsx}"],
 
