@@ -5,7 +5,6 @@ import {
   useStoreApi,
 } from "@xyflow/react";
 import { createStore, Provider as JotaiProvider } from "jotai";
-import { useRef } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearSelectionAtom,
@@ -89,16 +88,14 @@ function renderCamera(
   let onMoveEnd = () => undefined as void;
 
   function Harness() {
-    const canvas = useRef<HTMLDivElement>(null);
     const flowStore = useStoreApi();
     flow = flowStore;
     const camera = useRevealCamera({
       isCanvasPlaced: () => true,
       isCanvasReady: true,
-      canvas,
     });
     onMoveEnd = camera.onMoveEnd;
-    return <div ref={canvas} />;
+    return null;
   }
 
   render(

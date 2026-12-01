@@ -61,6 +61,7 @@ import type {
 import type { WorkflowNode, WorkflowMode } from "@wfgraph/shared/graph/types";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 import { ReviewSheet, runsLeftOnOlderVersions } from "./review-sheet";
+import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
 
 const WORKFLOW_ID = "workflow_1";
 
@@ -356,7 +357,9 @@ function ToolbarShortcuts() {
 }
 
 const sheet = (view: ReturnType<typeof render>) =>
-  view.container.querySelector<HTMLElement>('[data-slot="review-sheet"]');
+  view.container.querySelector<HTMLElement>(
+    `[data-slot="${CANVAS_SLOTS.reviewSheet}"]`
+  );
 
 beforeEach(() => {
   requests.length = 0;

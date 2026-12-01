@@ -17,7 +17,7 @@ import {
   editorShortcutLabels,
   isApplePlatform,
 } from "#src/lib/shortcut-label";
-import { workflowFitViewOptions } from "#src/components/workflow/workflow-viewport";
+import { workflowFitViewOptions } from "#src/components/workflow/usable-canvas";
 import { viewportAnimationDuration } from "#src/lib/motion";
 import { showMinimapAtom } from "#src/lib/workflow-ui-store";
 

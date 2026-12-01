@@ -18,17 +18,14 @@ import {
   mobileSheetCameraStep,
   type MobileSheetCameraSlot,
 } from "./reveal-camera";
-import {
-  measureObstacles,
-  subjectBounds,
-  usableAboveSheet,
-} from "./reveal-geometry";
+import { measureUsableAboveSheet } from "#src/components/workflow/usable-canvas";
+import { subjectBounds } from "./reveal-geometry";
 
 /**
  * Moves the phone's camera the least it must when a summary sheet opens, so the
  * sheet's subject stays visible above the sheet's top edge. `state` is the
  * mobile Reveal state on screen, null while no sheet shows. `sheet` is the
- * sheet element, measured inside the canvas box it floats over. The hook only
+ * sheet element, whose top edge bounds the usable canvas. The hook only
  * places: removing a sheet leaves the camera where it is.
  */
 export function useMobileSheetCamera(input: {
@@ -56,9 +53,8 @@ export function useMobileSheetCamera(input: {
     const step = mobileSheetCameraStep({ shown: shownRef.current, next });
     shownRef.current = next;
     const sheet = input.sheet.current;
-    const area = sheet?.parentElement;
     const { width, height } = flowStore.getState();
-    if (step === "keep" || !state || !sheet || !area || width <= 0) {
+    if (step === "keep" || !state || !sheet || width <= 0) {
       return;
     }
     const placed = subjectBounds(state.subject.placement, flow);
@@ -66,12 +62,7 @@ export function useMobileSheetCamera(input: {
       return;
     }
     const size = { width, height };
-    const areaTop = area.getBoundingClientRect().top;
-    const usable = usableAboveSheet({
-      canvas: size,
-      sheetTop: sheet.getBoundingClientRect().top - areaTop,
-      obstacles: measureObstacles(area),
-    });
+    const usable = measureUsableAboveSheet({ canvas: size, sheet });
     if (!usable) {
       return;
     }

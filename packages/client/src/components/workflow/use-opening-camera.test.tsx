@@ -7,7 +7,6 @@ import {
   useStoreApi,
 } from "@xyflow/react";
 import { createStore, Provider as JotaiProvider, useAtomValue } from "jotai";
-import { useRef } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   canvasGraphAtom,
@@ -25,10 +24,10 @@ import {
   recordCameraMotion,
 } from "./camera-motion-test-support";
 import { inspectorCoveredWidthAtom } from "./canvas-reveal/canvas-reveal-state";
-import { REVEAL_PADDING_PX } from "./canvas-reveal/reveal-geometry";
 import { useOpeningCamera } from "./use-opening-camera";
 import {
   cardTierAtZoom,
+  REVEAL_PADDING_PX,
   WORKFLOW_CANVAS_MIN_ZOOM,
   WORKFLOW_FIT_VIEW_MAX_ZOOM,
   WORKFLOW_FIT_VIEW_PADDING,
@@ -124,15 +123,13 @@ async function renderOpeningCamera(input: {
   let painted: WorkflowNode[] = [];
 
   function Harness() {
-    const canvas = useRef<HTMLDivElement>(null);
     flow = useStoreApi();
     painted = useAtomValue(canvasGraphAtom).nodes;
     place = useOpeningCamera({
-      canvas,
       paintedNodes: painted,
       graphNodes: useAtomValue(displayNodesAtom),
     });
-    return <div ref={canvas} />;
+    return null;
   }
 
   render(

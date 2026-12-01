@@ -2,12 +2,6 @@
 
 import { getViewportForBounds } from "@xyflow/react";
 import { COMPACT_TITLE_MIN_PX } from "#src/components/flow-elements/compact-card";
-import {
-  CANVAS_OBSTACLE_SLOTS,
-  measureAgentColumnCovers,
-  REVEAL_CONTEXT_PX,
-  REVEAL_PADDING_PX,
-} from "./canvas-reveal/reveal-geometry";
 
 export const WORKFLOW_CANVAS_MIN_ZOOM = 0.025;
 export const WORKFLOW_FIT_VIEW_PADDING = 0.2;
@@ -36,30 +30,12 @@ export const WORKFLOW_NUMBER_CARD_ZOOM = 11 / COMPACT_TITLE_MIN_PX;
 export type CardTier = "full" | "compact" | "number";
 
 type Viewport = { x: number; y: number; zoom: number };
-type Bounds = { x: number; y: number; width: number; height: number };
-type CanvasSize = { width: number; height: number };
-
-/** Screen pixels a fit keeps between the graph and the agent's column. */
-const AGENT_COLUMN_FIT_GAP_PX = 24;
-
 /**
- * The screen pixels the agent's column and the zoom controls past its right
- * edge cover at the left of the canvas box, measured, or 0 where the editor
- * has no agent column.
+ * A box in CSS pixels or flow coordinates, measured from its space's origin to
+ * the box's top left.
  */
-export function agentColumnCoveredWidth(): number {
-  const column = document.querySelector<HTMLElement>(
-    `[data-slot="${CANVAS_OBSTACLE_SLOTS.agentColumn}"]`
-  );
-  const box = column?.closest('[data-slot="canvas-box"]');
-  if (!column || !box || column.getClientRects().length === 0) {
-    return 0;
-  }
-  const right = Math.max(
-    ...measureAgentColumnCovers(box).map((cover) => cover.right)
-  );
-  return Math.max(0, right - box.getBoundingClientRect().left);
-}
+export type Rect = { x: number; y: number; width: number; height: number };
+type CanvasSize = { width: number; height: number };
 
 /**
  * The lowest zoom any placement the person did not ask for may choose: opening
@@ -68,36 +44,6 @@ export function agentColumnCoveredWidth(): number {
  * shows its title. Only Fit view and zooming by hand go below it.
  */
 const WORKFLOW_AUTOMATIC_FIT_MIN_ZOOM = WORKFLOW_NUMBER_CARD_ZOOM;
-
-/**
- * The limits Fit view uses, so the control cannot strand a large workflow.
- * Where the agent's column covers the left of the canvas, the fit keeps the
- * graph to the right of the column and of the zoom controls past it.
- */
-export function workflowFitViewOptions(duration: number): {
-  padding:
-    | number
-    | { top: number; left: `${number}px`; right: number; bottom: number };
-  minZoom: number;
-  maxZoom: number;
-  duration: number;
-} {
-  const covered = agentColumnCoveredWidth();
-  return {
-    padding:
-      covered > 0
-        ? {
-            top: WORKFLOW_FIT_VIEW_PADDING,
-            left: `${Math.round(covered + AGENT_COLUMN_FIT_GAP_PX)}px`,
-            right: WORKFLOW_FIT_VIEW_PADDING,
-            bottom: WORKFLOW_FIT_VIEW_PADDING,
-          }
-        : WORKFLOW_FIT_VIEW_PADDING,
-    minZoom: WORKFLOW_CANVAS_MIN_ZOOM,
-    maxZoom: WORKFLOW_FIT_VIEW_MAX_ZOOM,
-    duration,
-  };
-}
 
 export function lifecycleAnchorViewport(input: {
   canvasWidth: number;
@@ -120,8 +66,8 @@ const LIFECYCLE_TOP_PX = 48;
 
 /** Whether `viewport` shows all of `graphBounds` inside `area`, in canvas pixels. */
 function viewportShowsGraph(input: {
-  area: Bounds;
-  graphBounds: Bounds;
+  area: Rect;
+  graphBounds: Rect;
   viewport: Viewport;
 }): boolean {
   const { area, graphBounds, viewport } = input;
@@ -153,8 +99,8 @@ function viewportShowsGraph(input: {
  * anchor and runs off the bottom edge; Fit view still fits it whole.
  */
 export function openingViewport(input: {
-  usable: Bounds;
-  graphBounds: Bounds;
+  usable: Rect;
+  graphBounds: Rect;
   lifecycle: {
     nodePosition: { x: number; y: number };
     nodeWidth: number;
@@ -273,6 +219,12 @@ function axisShift(input: {
   return 0;
 }
 
+/** Screen pixels between a placed step and the edge of the usable rectangle. */
+export const REVEAL_PADDING_PX = 24;
+
+/** Screen pixels of neighboring canvas kept around a step Reveal places. */
+const REVEAL_CONTEXT_PX = 64;
+
 /**
  * The viewport that places `bounds` (flow coordinates) inside `usable` (canvas
  * pixels). The zoom is kept when the bounds fit and otherwise
@@ -288,9 +240,9 @@ function axisShift(input: {
  */
 export function revealViewport(input: {
   viewport: Viewport;
-  usable: Bounds;
-  bounds: Bounds;
-  optionalBounds?: readonly Bounds[] | undefined;
+  usable: Rect;
+  bounds: Rect;
+  optionalBounds?: readonly Rect[] | undefined;
   padding?: number | undefined;
   context?: number | undefined;
   minZoom?: number | undefined;
@@ -359,7 +311,7 @@ export function revealViewport(input: {
   return { x: scaled.x + shiftX, y: scaled.y + shiftY, zoom };
 }
 
-function unionBounds(left: Bounds, right: Bounds): Bounds {
+function unionBounds(left: Rect, right: Rect): Rect {
   const x = Math.min(left.x, right.x);
   const y = Math.min(left.y, right.y);
   return {

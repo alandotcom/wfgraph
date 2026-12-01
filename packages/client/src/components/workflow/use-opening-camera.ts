@@ -1,6 +1,6 @@
 import { useReactFlow, useStoreApi } from "@xyflow/react";
 import { useAtomValue, useStore } from "jotai";
-import { useRef, type RefObject } from "react";
+import { useRef } from "react";
 import { compact } from "es-toolkit/array";
 import { useAfterPaint } from "#src/hooks/effects";
 import { viewportAnimationDuration } from "#src/lib/motion";
@@ -8,17 +8,9 @@ import { executionOverlayGraphAtom } from "#src/lib/workflow-graph-store";
 import type { WorkflowNode } from "#src/lib/workflow-graph-types";
 import { currentWorkflowIdAtom } from "#src/lib/workflow-save-store";
 import { workflowGraphUpdateAtom } from "#src/lib/workflow-ui-store";
-import { useIsMobile } from "#src/hooks/use-mobile";
-import {
-  canvasRevealAtom,
-  inspectorCoveredWidthAtom,
-} from "./canvas-reveal/canvas-reveal-state";
-import {
-  measureCoveredRightWidth,
-  measureObstacles,
-  placementNodeIds,
-  usableCanvasRect,
-} from "./canvas-reveal/reveal-geometry";
+import { canvasRevealAtom } from "./canvas-reveal/canvas-reveal-state";
+import { placementNodeIds } from "./canvas-reveal/reveal-geometry";
+import { measureUsableCanvas } from "./usable-canvas";
 import {
   openingViewport,
   revealViewport,
@@ -43,12 +35,12 @@ type OpeningPlacement = {
 /**
  * Places the camera where a workflow opens, or where a workspace view with no
  * remembered camera starts, in one `setViewport`. The graph is placed by
- * `openingViewport` inside the usable canvas: the canvas less the
- * controls and the agent's column or the outline over it, and less the Inspector card or
- * the review sheet where either covers its right edge. Then the nodes the Inspector's subject
- * names, or on a run that stopped the step where it stopped, move the least
- * distance that keeps them inside that usable canvas, at the zoom the graph
- * was placed at. A step inside a collapsed Group is placed by its Group card.
+ * `openingViewport` inside the usable canvas `measureUsableCanvas` answers,
+ * or the whole canvas where the overlays leave too little. Then the nodes the
+ * Inspector's subject names, or on a run that stopped the step where it
+ * stopped, move the least distance that keeps them inside that usable canvas,
+ * at the zoom the graph was placed at. A step inside a collapsed Group is
+ * placed by its Group card.
  *
  * The hook also places the graph this way, animated and anchored on the
  * painted Lifecycle card, after each `workflowGraphUpdateAtom` revision for the
@@ -59,7 +51,6 @@ type OpeningPlacement = {
  * nothing, while the canvas has no size or paints no node.
  */
 export function useOpeningCamera(input: {
-  canvas: RefObject<HTMLElement | null>;
   paintedNodes: readonly WorkflowNode[];
   graphNodes: readonly WorkflowNode[];
 }): (placement: OpeningPlacement) => boolean {
@@ -70,8 +61,6 @@ export function useOpeningCamera(input: {
   const workflowId = useAtomValue(currentWorkflowIdAtom);
   // The revision the hook mounted at is a graph the opening already placed.
   const handledRevisionRef = useRef(graphUpdate?.revision ?? 0);
-  // A phone has no Inspector card.
-  const isMobile = useIsMobile();
 
   /** The painted nodes the placement keeps in view after placing the graph. */
   const nodesToPlace = (): WorkflowNode[] => {
@@ -96,18 +85,7 @@ export function useOpeningCamera(input: {
     if (width <= 0 || height <= 0 || input.paintedNodes.length === 0) {
       return false;
     }
-    const canvas = { width, height };
-    const element = input.canvas.current;
-    const usable = usableCanvasRect({
-      canvas,
-      rightOccupiedWidth: element
-        ? measureCoveredRightWidth(
-            element,
-            isMobile ? 0 : store.get(inspectorCoveredWidthAtom)
-          )
-        : 0,
-      obstacles: element ? measureObstacles(element) : [],
-    }) ?? { x: 0, y: 0, ...canvas };
+    const usable = measureUsableCanvas({ store, canvas: { width, height } });
     const opening = openingViewport({
       usable,
       graphBounds: getNodesBounds([...input.paintedNodes]),

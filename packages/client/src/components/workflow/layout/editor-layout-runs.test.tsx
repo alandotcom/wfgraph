@@ -41,6 +41,7 @@ import { activeSelectionAtom } from "#src/lib/workflow-workspace-navigation";
 import { emptyExtensionCatalog } from "@wfgraph/shared/extensions/catalog";
 import { outlineHiddenAtom } from "./editor-layout-store";
 import { EditorLayout } from "./editor-layout";
+import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
 
 beforeEach(() => {
   (
@@ -124,7 +125,9 @@ async function renderEditorInRuns(input: {
     inspector()?.querySelector('[data-slot="reveal-title"]')?.textContent ??
     undefined;
   const floatingOutline = () =>
-    view.container.querySelector<HTMLElement>('[data-slot="floating-outline"]');
+    view.container.querySelector<HTMLElement>(
+      `[data-slot="${CANVAS_SLOTS.floatingOutline}"]`
+    );
   // Hidden, the outline stays mounted, out of sight and inert.
   const outlineShown = () => {
     const outline = floatingOutline();

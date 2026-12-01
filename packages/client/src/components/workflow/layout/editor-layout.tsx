@@ -19,12 +19,14 @@ import {
 } from "#src/components/workflow/canvas-reveal/canvas-reveal-state";
 import { MobileRevealCovered } from "#src/components/workflow/canvas-reveal/mobile-reveal";
 import {
-  CANVAS_OBSTACLE_SLOTS,
   coveredNodeIds,
-  measureAgentColumnCovers,
-  MIN_USABLE_SIZE,
   placementNodeIds,
 } from "#src/components/workflow/canvas-reveal/reveal-geometry";
+import {
+  CANVAS_SLOTS,
+  measureAgentColumnCovers,
+  MIN_USABLE_SIZE,
+} from "#src/components/workflow/usable-canvas";
 import { requestRevealPlacementAtom } from "#src/components/workflow/canvas-reveal/reveal-requests";
 import { useAfterCommit } from "#src/hooks/effects";
 import { useIsMobile } from "#src/hooks/use-mobile";
@@ -61,7 +63,7 @@ function FloatingOutline({
     <section
       aria-label="Outline"
       className="pointer-events-none absolute top-3 left-3 z-10 flex w-72 flex-col [text-shadow:0_0_2px_var(--background),0_0_6px_var(--background)]"
-      data-slot="floating-outline"
+      data-slot={CANVAS_SLOTS.floatingOutline}
       hidden={hidden}
       inert={hidden}
       style={{
@@ -173,7 +175,7 @@ function AgentColumn({
   return (
     <div
       className="absolute inset-y-0 left-0 z-10 flex flex-col border-r bg-sidebar"
-      data-slot={CANVAS_OBSTACLE_SLOTS.agentColumn}
+      data-slot={CANVAS_SLOTS.agentColumn}
       id={AGENT_COLUMN_ID}
       ref={columnRef}
       style={{ width: "var(--agent-column-width)" }}
@@ -428,7 +430,7 @@ function PhoneMain({
   return (
     <div
       className="relative min-h-[min(20rem,40dvh)] min-w-0 flex-1"
-      data-slot="canvas-box"
+      data-slot={CANVAS_SLOTS.canvasBox}
     >
       <div className="contents" inert={!showsMap}>
         {children}
@@ -525,7 +527,7 @@ export function EditorLayout({
     >
       <div
         className="relative min-h-[min(20rem,40dvh)] min-w-0 flex-1 overflow-clip"
-        data-slot="canvas-box"
+        data-slot={CANVAS_SLOTS.canvasBox}
         ref={canvasBox}
         style={hasColumn ? agentColumnWidthStyle(resize.width) : undefined}
       >

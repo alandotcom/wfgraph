@@ -7,7 +7,7 @@ import type { WorkflowToolbarActions } from "#src/components/workflow/workflow-t
 import type { WorkflowToolbarState } from "#src/components/workflow/workflow-toolbar-state";
 import { useWorkflowWorkspaceNavigation } from "#src/hooks/use-workflow-workspace-navigation";
 import { viewportAnimationDuration } from "#src/lib/motion";
-import { workflowFitViewOptions } from "./workflow-viewport";
+import { workflowFitViewOptions } from "./usable-canvas";
 import { useTopologyAuthoring } from "./canvas-interaction";
 import {
   currentPlatform,

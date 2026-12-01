@@ -25,8 +25,8 @@ import {
   recordWorkspaceCameraAtom,
 } from "#src/lib/workflow-workspace-navigation";
 import type { WorkflowNode } from "#src/lib/workflow-graph-types";
+import { agentColumnCoveredWidth } from "./usable-canvas";
 import {
-  agentColumnCoveredWidth,
   openingViewport,
   viewportFromWorldCamera,
   WORKFLOW_FIT_VIEW_MAX_ZOOM,
