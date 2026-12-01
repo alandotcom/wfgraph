@@ -428,21 +428,25 @@ describe("workflowFitViewOptions and the agent's column", () => {
     };
   }
 
-  it("keeps a fit to the right of the agent's column while it shows", () => {
+  it("keeps a fit to the right of the agent's column and the zoom controls while they show", () => {
     const box = document.createElement("div");
     box.dataset.slot = "canvas-box";
     const column = document.createElement("section");
     column.dataset.slot = "agent-column";
-    box.append(column);
+    const controls = document.createElement("div");
+    controls.dataset.slot = "workflow-canvas-controls";
+    box.append(column, controls);
     document.body.append(box);
     box.getBoundingClientRect = () => rect(100, 1300);
     column.getBoundingClientRect = () => rect(100, 460);
     column.getClientRects = () => [rect(100, 460)] as unknown as DOMRectList;
+    controls.getBoundingClientRect = () => rect(476, 504);
     try {
       expect(workflowFitViewOptions(0).padding).toEqual({
         top: WORKFLOW_FIT_VIEW_PADDING,
-        // 360px of column and 24px of room.
-        left: "384px",
+        // 360px of column, the zoom controls 16px past it and 28px wide, and
+        // 24px of room.
+        left: "428px",
         right: WORKFLOW_FIT_VIEW_PADDING,
         bottom: WORKFLOW_FIT_VIEW_PADDING,
       });

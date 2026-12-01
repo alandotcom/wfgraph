@@ -4,6 +4,7 @@ import { getViewportForBounds } from "@xyflow/react";
 import { COMPACT_TITLE_MIN_PX } from "#src/components/flow-elements/compact-card";
 import {
   CANVAS_OBSTACLE_SLOTS,
+  measureAgentColumnCovers,
   REVEAL_CONTEXT_PX,
   REVEAL_PADDING_PX,
 } from "./canvas-reveal/reveal-geometry";
@@ -42,8 +43,9 @@ type CanvasSize = { width: number; height: number };
 const AGENT_COLUMN_FIT_GAP_PX = 24;
 
 /**
- * The screen pixels the agent's column covers at the left of the canvas box,
- * measured, or 0 where the editor has no agent column.
+ * The screen pixels the agent's column and the zoom controls past its right
+ * edge cover at the left of the canvas box, measured, or 0 where the editor
+ * has no agent column.
  */
 export function agentColumnCoveredWidth(): number {
   const column = document.querySelector<HTMLElement>(
@@ -53,10 +55,10 @@ export function agentColumnCoveredWidth(): number {
   if (!column || !box || column.getClientRects().length === 0) {
     return 0;
   }
-  return Math.max(
-    0,
-    column.getBoundingClientRect().right - box.getBoundingClientRect().left
+  const right = Math.max(
+    ...measureAgentColumnCovers(box).map((cover) => cover.right)
   );
+  return Math.max(0, right - box.getBoundingClientRect().left);
 }
 
 /**
@@ -70,7 +72,7 @@ const WORKFLOW_AUTOMATIC_FIT_MIN_ZOOM = WORKFLOW_NUMBER_CARD_ZOOM;
 /**
  * The limits Fit view uses, so the control cannot strand a large workflow.
  * Where the agent's column covers the left of the canvas, the fit keeps the
- * graph to its right.
+ * graph to the right of the column and of the zoom controls past it.
  */
 export function workflowFitViewOptions(duration: number): {
   padding:
