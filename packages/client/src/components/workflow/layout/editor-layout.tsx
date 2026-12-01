@@ -333,7 +333,9 @@ function useAgentColumnResize(input: {
     resizeTo(next);
   };
 
-  const onKeyUp = () => {
+  // A key resize is stored when the key comes up, or when focus leaves the
+  // edge first.
+  const endKeyResize = () => {
     if (start.current !== null && !dragging) {
       commit();
     }
@@ -356,8 +358,9 @@ function useAgentColumnResize(input: {
         dragging && "after:opacity-100"
       )}
       data-slot="agent-column-resize"
+      onBlur={endKeyResize}
       onKeyDown={onKeyDown}
-      onKeyUp={onKeyUp}
+      onKeyUp={endKeyResize}
       onLostPointerCapture={() => {
         if (dragging) {
           commit();
