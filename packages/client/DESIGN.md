@@ -929,7 +929,9 @@ lands ends the redo branch, so an edit undone before the publish cannot come
 back after it; Undo still steps back through the edits made before it.
 
 The sheet covers the Inspector and reaches over the canvas from the
-editor's right edge, 8px inside it, up to 640px wide. The Inspector keeps
+editor's right edge, 8px inside it, up to 640px wide. Where the agent's column
+shows, the sheet narrows as far as it must to keep 8px clear of the zoom
+controls beside the column, so it never covers the column or the controls. The Inspector keeps
 its subject beneath it and returns as it was when the sheet closes. The sheet's header holds its title, one line of counts,
 **Version history** on the draft's review, and **Close**; a page opened over
 another leads with **Back**. Its footer holds the decision. The body between

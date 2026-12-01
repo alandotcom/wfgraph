@@ -71,6 +71,17 @@ import { ReviewDocument, reviewEditElementId } from "./review-document";
 import { usePublishReview } from "./use-publish-review";
 import { type ReviewActions, useReviewActions } from "./use-review-actions";
 
+/**
+ * The sheet's CSS width at `md` and wider: 40rem, which fits its one column of
+ * differences, or less where the agent's column shows, so the sheet ends 8px
+ * short of the zoom controls past the column as it ends 8px inside the
+ * editor's right edge. `--agent-column-covered-width` is the width the
+ * column and the controls cover, published by the editor layout while the
+ * column shows; without it the sheet keeps 8px from the editor's left edge.
+ */
+const REVIEW_SHEET_DESKTOP_WIDTH =
+  "min(40rem, calc(100% - var(--agent-column-covered-width, 0px) - 1rem))";
+
 /** A page's identity, which moves focus to its title when it changes. */
 function contentKey(content: ReviewSheetContent | null): string {
   if (content === null) return "closed";
@@ -156,12 +167,12 @@ export function ReviewSheet() {
         isMobile
           ? "fixed inset-0 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]"
           : // It covers the Inspector and reaches over the canvas from
-            // the editor's right edge, 8px inside it, at a width that fits
-            // its one column of differences.
-            "absolute inset-y-2 right-2 w-[min(40rem,calc(100%-1rem))] rounded-xl border shadow-sm"
+            // the editor's right edge, 8px inside it.
+            "absolute inset-y-2 right-2 rounded-xl border shadow-sm"
       )}
       data-slot={CANVAS_SLOTS.reviewSheet}
       onKeyDown={onKeyDown}
+      style={isMobile ? undefined : { width: REVIEW_SHEET_DESKTOP_WIDTH }}
     >
       <SheetHeader
         actions={actions}

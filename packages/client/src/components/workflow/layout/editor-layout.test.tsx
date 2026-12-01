@@ -125,6 +125,16 @@ function resizeHandle(): HTMLElement {
   return screen.getByRole("separator", { name: "Resize the agent column" });
 }
 
+function editorLayout(): HTMLElement {
+  const layout = document.querySelector<HTMLElement>(
+    '[data-slot="editor-layout"]'
+  );
+  if (layout === null) {
+    throw new Error("the editor layout did not render");
+  }
+  return layout;
+}
+
 function canvasBox(): HTMLElement {
   const box = document.querySelector<HTMLElement>(
     `[data-slot="${CANVAS_SLOTS.canvasBox}"]`
@@ -185,7 +195,21 @@ describe("EditorLayout", () => {
       document.querySelector(`[data-slot="${CANVAS_SLOTS.agentColumn}"]`)
     ).toBeNull();
     expect(outlineSection()?.dataset.slot).toBe(CANVAS_SLOTS.floatingOutline);
-    expect(canvasBox().style.getPropertyValue("--agent-column-width")).toBe("");
+    expect(editorLayout().style.getPropertyValue("--agent-column-width")).toBe(
+      ""
+    );
+    expect(
+      editorLayout().style.getPropertyValue("--agent-column-covered-width")
+    ).toBe("");
+  });
+
+  it("publishes the width the agent's column and the zoom controls past it cover, which the review sheet keeps clear of", () => {
+    setViewportWidth(1440);
+    renderLayout();
+
+    expect(
+      editorLayout().style.getPropertyValue("--agent-column-covered-width")
+    ).toBe("calc(var(--agent-column-width) + 43px)");
   });
 
   it("opens the Inspector while a step is selected and closes it when the selection clears", () => {
@@ -220,13 +244,13 @@ describe("EditorLayout", () => {
   it("keeps the agent's column in place as the Inspector opens and closes", () => {
     setViewportWidth(1440);
     const store = renderLayout();
-    const width = canvasBox().style.getPropertyValue("--agent-column-width");
+    const width = editorLayout().style.getPropertyValue("--agent-column-width");
     const column = agentColumn();
 
     act(() => store.set(selectOnlyNodeAtom, "send"));
     expect(inspector()?.dataset.open).toBe("true");
     expect(agentColumn()).toBe(column);
-    expect(canvasBox().style.getPropertyValue("--agent-column-width")).toBe(
+    expect(editorLayout().style.getPropertyValue("--agent-column-width")).toBe(
       width
     );
   });
@@ -236,9 +260,9 @@ describe("EditorLayout", () => {
       localStorage.clear();
     });
 
-    /** The chosen width the canvas box publishes for the column. */
+    /** The chosen width the editor layout publishes for the column. */
     function publishedWidth(): string {
-      return canvasBox().style.getPropertyValue("--agent-column-width");
+      return editorLayout().style.getPropertyValue("--agent-column-width");
     }
 
     /** Gives the column and the canvas box a laid-out width, which happy-dom lacks. */
