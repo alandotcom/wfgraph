@@ -30,6 +30,8 @@ export const CANVAS_SLOTS = {
   controls: "workflow-canvas-controls",
   /** The agent's column at the canvas's left edge. */
   agentColumn: "agent-column",
+  /** A phone's sheet showing a step, a summary over the canvas's bottom or full screen. */
+  mobileSheet: "mobile-reveal",
 } as const;
 
 /** The CSS selector of the element carrying `slot` as its `data-slot`. */
@@ -284,6 +286,11 @@ export function measureUsableCanvas(input: {
       minSize: MIN_USABLE_SIZE,
     }) ?? { x: 0, y: 0, ...input.canvas }
   );
+}
+
+/** The phone's sheet showing a step, or null while none shows. */
+export function mobileSheetElement(): Element | null {
+  return document.querySelector(slotSelector("mobileSheet"));
 }
 
 /**
