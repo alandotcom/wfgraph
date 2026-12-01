@@ -938,6 +938,24 @@ sources, apart from the source checks each later batch records.
   still passes. Discovery and a fresh consumer session are unverified, and no
   program has run on a deployed Worker.
 
+### The docked agent column (packages at 4.2.0, branch agent-dock, base c059201f)
+
+- On desktop the build agent moves from the bottom centre of the canvas into
+  a resizable column along the canvas's left edge, below the outline, and its
+  Hide agent control and Cmd+J (Ctrl+J) are removed. The rest of the diff is
+  under `packages/client/src` and teaches an adopter nothing new.
+  `docs/embedding.md` rewrites the "Workspaces and the canvas" paragraph to
+  match.
+- build-agent: the opening paragraph places the prompt line at the foot of
+  the column and drops the Cmd+J sentence and the Show agent control, and says
+  a host with no agent sees the outline floating over the canvas. The domain
+  map's "missing prompt line" task and failure mode stay accurate.
+- No change: wfgraph-core, auth, cloudflare-worker, host-actions, mcp,
+  observability and wfgraph-plugins, which were reopened only by the
+  `docs/embedding.md` paragraph, which none of them cites.
+- Checks: `intent validate` and `intent maintainer check`, recorded in the
+  review state.
+
 ### Remaining work
 
 1. Add discovery prompts for every skill, and executable task checks for

@@ -3,13 +3,13 @@
   "baseline": "2ec22c2376318a680e50571755501e8e612ffb42",
   "items": {
     "skill:packages/core/skills/wfgraph-core/SKILL.md": {
-      "fingerprint": "fd3bacf26106456401203505f7ddab71eb99f13999b04b309b46ddb8d1a360dc",
+      "fingerprint": "c5027cab713bcc0f62042c8f21035ef9edb7e572f83a29d9caf3fc79c8acfa3c",
       "snapshot": {
         "README.md": "5f892a1af0314742b9fff202057bf97b99bf8eab5181d1dbe6243ae857da3297",
-        "docs/embedding.md": "1d8198641a292c6cf3f263a2c1edf6ef5c58cd825808658eed9aeeba040f2993",
+        "docs/embedding.md": "1a84ab1382b476a795747a45a5470180eeed03026329c18852c93e1aa647ea9f",
         "packages/core/skills/wfgraph-core/SKILL.md": "653f65cc0e19f3ebaa97caf6494c81b8d91dc4cc25be86a85230f3509829fcfe",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "37bc9d1d02e38c05575e53b07eaaf57bb00f6ea77ecbe0960b15353f7c7364ef",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "fcda915296b9964a2cb9a0b1716fed20ab8ac4a1ac25adccf05fe7ff395a18c4",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
         "packages/core/skills/wfgraph-core/events/SKILL.md": "d1ec732cb258db21685a66fe35e278ddc8b71875d62f7143634fe2bfa8fd6365",
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc",
@@ -17,12 +17,13 @@
         "packages/core/skills/wfgraph-core/mcp/SKILL.md": "9ef9cc1122f4e8154b0b70b02674e5546c00869765498423f3921ad7e08df1c6",
         "packages/core/skills/wfgraph-core/observability/SKILL.md": "9e556ba2a7371800e01c9d06dd2a92c8e9f55b73e5dbc2ca8540456959dc7f0b"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "no-change",
-      "reason": "Reopened because docs/embedding.md and the build-agent SKILL.md in its snapshot changed. Both changes describe the provider functions' executor option, which the build-agent skill owns. This skill routes the editor's chat agent to wfgraph-core/build-agent and states nothing about where scripts run.",
+      "reason": "The router skill names the build-agent skill and its task, which are unchanged; the build-agent skill and docs/embedding.md changes are about where the editor draws the agent, which the router does not describe.",
       "evidence": [
-        "git diff 2cd92e5d..HEAD -- docs/embedding.md",
-        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+        "packages/core/skills/wfgraph-core/SKILL.md",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "docs/embedding.md"
       ]
     },
     "skill:packages/core/skills/wfgraph-core/events/SKILL.md": {
@@ -41,19 +42,19 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/host-actions/SKILL.md": {
-      "fingerprint": "97e1a48eaccda7b356f585f91bce91965d3006d615c0a8ca633f23abde94e3fc",
+      "fingerprint": "e76b4930b5ba145b23fb77a0083ac600ece17338381ae1fe3c1f3be49b0e83e1",
       "snapshot": {
-        "docs/embedding.md": "1d8198641a292c6cf3f263a2c1edf6ef5c58cd825808658eed9aeeba040f2993",
+        "docs/embedding.md": "1a84ab1382b476a795747a45a5470180eeed03026329c18852c93e1aa647ea9f",
         "docs/integrations.md": "7a00925bb0b4c7f0b15c8533e6b0416e8a7db774081c7fc98996137e54cb5657",
         "packages/client/src/lib/test-run-skip.ts": "f1fe8451622dc9eb782d1192eec96b26e89e9c27059acc32411d80e204d56e5f",
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "no-change",
-      "reason": "Reopened only because docs/embedding.md changed in its snapshot. The change adds an executor row to the provider options table and two bullets to \"The build agent\" saying that run_script programs run in QuickJS by default and that a provider function's executor option takes an object with Cloudflare Code Mode's Executor shape. The build-agent skill teaches that option, and nothing this skill states changed.",
+      "reason": "Reopened only by the docs/embedding.md \"Workspaces and the canvas\" paragraph, which now places the build agent in a column at the canvas's left edge. This skill does not cite that paragraph, and nothing it teaches changed.",
       "evidence": [
-        "git diff 2cd92e5d..HEAD -- docs/embedding.md",
-        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+        "packages/core/skills/wfgraph-core/host-actions/SKILL.md",
+        "docs/embedding.md"
       ]
     },
     "skill:packages/core/skills/wfgraph-core/integrations/SKILL.md": {
@@ -76,35 +77,35 @@
       ]
     },
     "skill:packages/plugins/skills/wfgraph-plugins/SKILL.md": {
-      "fingerprint": "0aa8ac256397a56fd2242c4755e9fe9f0b225a173bac63bdf7a3a8ec465890aa",
+      "fingerprint": "c696d040c2ae20d5e3ed9d55c19b06615672f98b05c2704cc9c36016f0da3bcd",
       "snapshot": {
-        "docs/embedding.md": "1d8198641a292c6cf3f263a2c1edf6ef5c58cd825808658eed9aeeba040f2993",
+        "docs/embedding.md": "1a84ab1382b476a795747a45a5470180eeed03026329c18852c93e1aa647ea9f",
         "packages/plugins/README.md": "30c8b45b5bd662156cf0875cbe5ddcadae94871f2993388da154383bbd2ad2de",
         "packages/plugins/skills/wfgraph-plugins/SKILL.md": "f5e1bf6047f8205bb673c5fd22711bd61b7bf1b24e37e11b68cd3f8b45e4ec7f"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "no-change",
-      "reason": "Reopened only because docs/embedding.md changed in its snapshot. The change adds an executor row to the provider options table and two bullets to \"The build agent\" saying that run_script programs run in QuickJS by default and that a provider function's executor option takes an object with Cloudflare Code Mode's Executor shape. The build-agent skill teaches that option, and nothing this skill states changed.",
+      "reason": "Reopened only by the docs/embedding.md \"Workspaces and the canvas\" paragraph, which now places the build agent in a column at the canvas's left edge. This skill does not cite that paragraph, and nothing it teaches changed.",
       "evidence": [
-        "git diff 2cd92e5d..HEAD -- docs/embedding.md",
-        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+        "packages/plugins/skills/wfgraph-plugins/SKILL.md",
+        "docs/embedding.md"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "89e8a9c65e841b87f949f7dab1a43af4a18bfcdcdf114b52df9587f3e0f03bfa",
+      "fingerprint": "ec958a10d10d8d67bf26d1669c1e9f4e9a5ab75b6109247e379f7264655ac13e",
       "snapshot": {
         "README.md": "5f892a1af0314742b9fff202057bf97b99bf8eab5181d1dbe6243ae857da3297",
         "_artifacts/domain_map.yaml": "3ae954d35837361ed73c3b497bfbee0c35adba5598a5e7cb028be1325b358c3a",
-        "_artifacts/skill_spec.md": "ea4f72ebdf91fc47c61b6c57bfd14ad2decddf23a37303a4c0d4ccc4a30572b0",
+        "_artifacts/skill_spec.md": "4afebfeeb55c7a7a370997387b717be5b5f455eb33c066c39d576ce97c0d7863",
         "_artifacts/skill_tree.yaml": "411abb25cca0fd9dd10ca7cca2f7ea16846f89f35bc0d509d4f02d226daa6da0",
-        "docs/embedding.md": "1d8198641a292c6cf3f263a2c1edf6ef5c58cd825808658eed9aeeba040f2993",
+        "docs/embedding.md": "1a84ab1382b476a795747a45a5470180eeed03026329c18852c93e1aa647ea9f",
         "docs/events.md": "ec1aba5049e0679f23bc94e4113dca694e322d645e12a57f01ff805c59d4e76c",
         "docs/integrations.md": "7a00925bb0b4c7f0b15c8533e6b0416e8a7db774081c7fc98996137e54cb5657",
         "packages/agent/src/tools/test-run-behavior.ts": "d9b1b69db202391c5d5447895bf30b9fc2c33fd0e6b1dc2553baf12db486eeb6",
         "packages/client/src/lib/test-run-skip.ts": "f1fe8451622dc9eb782d1192eec96b26e89e9c27059acc32411d80e204d56e5f",
         "packages/core/skills/wfgraph-core/SKILL.md": "653f65cc0e19f3ebaa97caf6494c81b8d91dc4cc25be86a85230f3509829fcfe",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "37bc9d1d02e38c05575e53b07eaaf57bb00f6ea77ecbe0960b15353f7c7364ef",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "fcda915296b9964a2cb9a0b1716fed20ab8ac4a1ac25adccf05fe7ff395a18c4",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
         "packages/core/skills/wfgraph-core/events/SKILL.md": "d1ec732cb258db21685a66fe35e278ddc8b71875d62f7143634fe2bfa8fd6365",
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc",
@@ -131,15 +132,10 @@
         "packages/plugins/skills/wfgraph-plugins/SKILL.md": "f5e1bf6047f8205bb673c5fd22711bd61b7bf1b24e37e11b68cd3f8b45e4ec7f",
         "packages/shared/src/authorization/operations.ts": "189a61d3f9979abd4843ef0b1038ebda56ddc9823c8550369848163024e54323"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "updated",
-      "reason": "skill_spec.md gains a section for the executor option: the ScriptExecutor port, the executor option on each provider function, the asynchronous script language, the build-agent change, the decisions and the checks. domain_map.yaml adds the executor option to build-agent's covers and tasks, and extends the open build-agent gap to DynamicWorkerExecutor running only in the local Workers runtime. skill_tree.yaml stays accurate, since the build-agent frontmatter and sources did not change, and intent maintainer sync reported nothing to synchronize. domain_map.yaml names gpt-6-luna as the build-agent skill's default model.",
-      "evidence": [
-        "git diff 2cd92e5d..HEAD -- _artifacts",
-        "git diff origin/main..HEAD -- _artifacts",
-        "domain_map.yaml and skill_tree.yaml parse with the yaml package",
-        "pnpm exec intent maintainer sync: Nothing to synchronize."
-      ]
+      "reason": "skill_spec.md records the docked agent column review: the build-agent update and the skills reopened only by docs/embedding.md. The domain map's missing prompt line task and failure mode stay accurate, since the editor still shows a prompt line only when the agent is on.",
+      "evidence": ["_artifacts/skill_spec.md", "_artifacts/domain_map.yaml"]
     },
     "source:.changeset/skill-activation-descriptions.md": {
       "fingerprint": "29663a0b9cb91e8ef3bc2e8a3d1c1ce4408390528deec93cf2bebfc1f0dee648",
@@ -155,19 +151,19 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/auth/SKILL.md": {
-      "fingerprint": "652d6af1bacdef469f0649531c1e3ddeb5156815f48864379581e8f10badbb40",
+      "fingerprint": "6ffb3749452e7069fee0cba3065aff218f55e79f787e804582be93af1dd8f71e",
       "snapshot": {
-        "docs/embedding.md": "1d8198641a292c6cf3f263a2c1edf6ef5c58cd825808658eed9aeeba040f2993",
+        "docs/embedding.md": "1a84ab1382b476a795747a45a5470180eeed03026329c18852c93e1aa647ea9f",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
         "packages/core/src/backend/lib/http/authorize.ts": "99fb36e0b7819afbf6165cab930cdff057806adf0dd47e84c0ca0cfeb8cec656",
         "packages/shared/src/authorization/operations.ts": "189a61d3f9979abd4843ef0b1038ebda56ddc9823c8550369848163024e54323"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "no-change",
-      "reason": "Reopened only because docs/embedding.md changed in its snapshot. The change adds an executor row to the provider options table and two bullets to \"The build agent\" saying that run_script programs run in QuickJS by default and that a provider function's executor option takes an object with Cloudflare Code Mode's Executor shape. The build-agent skill teaches that option, and nothing this skill states changed.",
+      "reason": "Reopened only by the docs/embedding.md \"Workspaces and the canvas\" paragraph, which now places the build agent in a column at the canvas's left edge. This skill does not cite that paragraph, and nothing it teaches changed.",
       "evidence": [
-        "git diff 2cd92e5d..HEAD -- docs/embedding.md",
-        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+        "packages/core/skills/wfgraph-core/auth/SKILL.md",
+        "docs/embedding.md"
       ]
     },
     "source:packages/evals/src/skills/auth/access-policy.test.ts": {
@@ -196,20 +192,20 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/observability/SKILL.md": {
-      "fingerprint": "6ec0c5629c33c588b0931dd4cc1e235a1da1b001567ff3c9dbb36f702a97f889",
+      "fingerprint": "17e06c29b53e9cd0c22004361949fb787f41c535446ac562f8f90520e109d568",
       "snapshot": {
-        "docs/embedding.md": "1d8198641a292c6cf3f263a2c1edf6ef5c58cd825808658eed9aeeba040f2993",
+        "docs/embedding.md": "1a84ab1382b476a795747a45a5470180eeed03026329c18852c93e1aa647ea9f",
         "packages/core/skills/wfgraph-core/observability/SKILL.md": "9e556ba2a7371800e01c9d06dd2a92c8e9f55b73e5dbc2ca8540456959dc7f0b",
         "packages/core/src/backend/lib/log-config.ts": "aeb4f336e561854ea2f0f0f4da0324fd7db8fde0ba260ebd393b0c0eeed20e77",
         "packages/core/src/backend/lib/telemetry.ts": "fd42027f8e51654d9f4eead7de20e6a04d73e59b1781402ff307c215852246be",
         "packages/core/src/logging.ts": "64f9709517fa60f431ff35ed41b13f7cb945c6d47d99f399ec2de3872eaaef06"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "no-change",
-      "reason": "Reopened only because docs/embedding.md changed in its snapshot. The change adds an executor row to the provider options table and two bullets to \"The build agent\" saying that run_script programs run in QuickJS by default and that a provider function's executor option takes an object with Cloudflare Code Mode's Executor shape. The build-agent skill teaches that option, and nothing this skill states changed.",
+      "reason": "Reopened only by the docs/embedding.md \"Workspaces and the canvas\" paragraph, which now places the build agent in a column at the canvas's left edge. This skill does not cite that paragraph, and nothing it teaches changed.",
       "evidence": [
-        "git diff 2cd92e5d..HEAD -- docs/embedding.md",
-        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+        "packages/core/skills/wfgraph-core/observability/SKILL.md",
+        "docs/embedding.md"
       ]
     },
     "source:packages/evals/src/skills/observability/logging.test.ts": {
@@ -251,19 +247,19 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": {
-      "fingerprint": "0c5d6d70aa83821a03ef04507b5ce2d5a48bb483b766c1ec82cd628060c7db8f",
+      "fingerprint": "f03f92096544df4feec326f83362f5a657296134b982f7b404ebb906376bfbe4",
       "snapshot": {
-        "docs/embedding.md": "1d8198641a292c6cf3f263a2c1edf6ef5c58cd825808658eed9aeeba040f2993",
+        "docs/embedding.md": "1a84ab1382b476a795747a45a5470180eeed03026329c18852c93e1aa647ea9f",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
         "packages/core/src/backend/persistence/hyperdrive-postgres.ts": "4acc325d7987dfc59635a5a6deb2529b9bcebcc8e2f67fc7a79a5538f822173a",
         "packages/core/src/backend/worker.ts": "b8130c59d3f831e0fbf03a0f81be482206a08e46277e0ac5169d9f7586aa35d3"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "no-change",
-      "reason": "Reopened only because docs/embedding.md changed. The executor option is an option of the provider functions, so passing DynamicWorkerExecutor changes no wfWorker option this skill lists, and the provider entry's Worker upload the build-agent skill states is unchanged. The import path, Worker Loader binding and example live in docs/embedding.md (\"The build agent\").",
+      "reason": "Reopened only by the docs/embedding.md \"Workspaces and the canvas\" paragraph, which now places the build agent in a column at the canvas's left edge. This skill does not cite that paragraph, and nothing it teaches changed.",
       "evidence": [
-        "git diff 2cd92e5d..HEAD -- docs/embedding.md",
-        "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md"
+        "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md",
+        "docs/embedding.md"
       ]
     },
     "source:packages/evals/src/skills/cloudflare-worker/hyperdrive.pg.test.ts": {
@@ -344,16 +340,16 @@
       ]
     },
     "source:packages/client/src/components/agent/use-agent-runtime.ts": {
-      "fingerprint": "e5d173c332e6af13417431a70ba5690730212c077ed3beffc212d3bbd53c27f7",
+      "fingerprint": "8bbf375b9caace099a021d441b00e263905be35d9f97ea5bab6ed06722322869",
       "snapshot": {
-        "packages/client/src/components/agent/use-agent-runtime.ts": "7c564028daa4563f77e7b573b997c40915b9b38d95424a3ca77915c04d7a8f71"
+        "packages/client/src/components/agent/use-agent-runtime.ts": "409baf9de23d7200862ec354b3cd9436b8e00f66e0fbbf324f49fafea33b9cde"
       },
-      "head": "0e28c68d7e2a767dfd41d2efe9ac71cf6d600490",
-      "outcome": "updated",
-      "reason": "Editor code for the build agent's chat: the removed panel, and the prompt line on the canvas with steps attached to a message as chips. Its adopter-visible consequences, the prompt line and turn.selectedNodes as attached steps, are taught in the build-agent skill, updated in 0e28c68d.",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
+      "outcome": "out-of-scope",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
-        "git diff 3b99bc72..0e28c68d -- packages/client/src/components/agent/use-agent-runtime.ts",
-        "skill guidance commit 0e28c68d (docs(skills): teach the skipped test-run status and the agent's prompt line)"
+        "packages/client/src/components/agent/use-agent-runtime.ts",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/overlays/add-connection-overlay.tsx": {
@@ -454,16 +450,16 @@
       ]
     },
     "source:packages/client/src/components/workflow/workflow-canvas.tsx": {
-      "fingerprint": "d0838ca5ff6e3f39c8e1c3e7623a5dcfaed0846efccce9bb93bb94b66e340432",
+      "fingerprint": "c64b3ae95e0d1384c313c3ee98eceff71fe6bba234a95ab570a1286d59d94241",
       "snapshot": {
-        "packages/client/src/components/workflow/workflow-canvas.tsx": "aaf58028d08c3d914795a66a70a12df9f9544a5729edc3fa546a3d3a50ea6e2f"
+        "packages/client/src/components/workflow/workflow-canvas.tsx": "bd348a50860eb3fa519cda78a4f9ffd69155fdc764795915a127511c8a01f6ee"
       },
-      "head": "48d5a20e9c4d5e3dd2a21e309d25f1fe5ce5cc5a",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "The minimap floats at the top right, clear of the attribution and of the Inspector card's column. Editor canvas layout no published skill teaches.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
         "packages/client/src/components/workflow/workflow-canvas.tsx",
-        "skills grep for minimap at 48d5a20e finds none in packages/core/skills or packages/plugins/skills"
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/workflow/workflow-draft-sync.test.tsx": {
@@ -820,29 +816,29 @@
       ]
     },
     "source:packages/client/src/lib/workflow-ui-store.ts": {
-      "fingerprint": "83d44ff3392d53fed4eb6416ee9915d323e2953200253b0fbf10f7cd591c98d7",
+      "fingerprint": "5034c560e1b9233c469bfa107e62c3e21f2569578ffe0ba768fe3ef4793f645b",
       "snapshot": {
-        "packages/client/src/lib/workflow-ui-store.ts": "e95c9b789dac256dbac4ec557be239182f6ec38607f1848e333f13e6fa74fdae"
+        "packages/client/src/lib/workflow-ui-store.ts": "02c6be53ebe7f9049f28047572dc53652a47342cf32c236f2c8ab3da296f9a06"
       },
-      "head": "d4b84535445900a3306327eda3f3e28a13769163",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "A client source file of the editor's hideable build agent box. No published skill teaches the editor's controls, shortcuts or UI preferences, so the change is outside every skill's scope; the one skill sentence it made incomplete is recorded on the build-agent skill item.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
-        "packages/client/src/lib/workflow-ui-store.ts is not among any published skill's sources; the only client file a skill lists is packages/client/src/lib/test-run-skip.ts, in host-actions",
-        "git show c07dca24 --stat lists this file in the client feature commit"
+        "packages/client/src/lib/workflow-ui-store.ts",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/routes/workflows/[workflowId]/page.tsx": {
-      "fingerprint": "fc395e920ad0dccc23f59dfec79587512c6bc404894b33afa6bd9cda163d17fe",
+      "fingerprint": "c5ca39c55e35c66733a59e1fc24d4ba8200033ae42b20b5de07f7ea1e6e1dd70",
       "snapshot": {
-        "packages/client/src/routes/workflows/[workflowId]/page.tsx": "9b671adea2fc85b80b38c1343c598d7ba08bfa1f58a12f8a832a933806f054a8"
+        "packages/client/src/routes/workflows/[workflowId]/page.tsx": "376ff5961afdd8e3e02d86da1777072f8ceee918517e451984a036169fb1e552"
       },
-      "head": "9cc749b42f1b8668d76a58df70a9c6b7661683fa",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "Opening the editor lands focus on the outline's first row without a focus ring. Editor focus behaviour no published skill teaches.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
         "packages/client/src/routes/workflows/[workflowId]/page.tsx",
-        "skills grep for attribution, focus ring, Hide agent, touch target, 44px, hit area and step list at 9cc749b4 finds none; the build-agent skill's prompt-line sentences stay true"
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/core/src/backend/agent/chat.test.ts": {
@@ -2917,15 +2913,16 @@
       ]
     },
     "source:CONTEXT.md": {
-      "fingerprint": "4c58d7e0085054756c230ddece2f147fbcd29e28aa79eb09370d8770b1ad4f8b",
+      "fingerprint": "a5ceed59f11bd99262dc67957aa144f8ed67d0bcc5031921abd3b029517588ac",
       "snapshot": {
-        "CONTEXT.md": "f3ec053115f3a6100f0e23e88241b8821b80fbb95c0c3baa73caab77cc51f3a8"
+        "CONTEXT.md": "b47c02fabb3c3bc213bb35286a9f7676d23e03e911fcf94948a54035ecde0d29"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
-        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; CONTEXT.md is none of their sources."
+        "CONTEXT.md",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/agent/src/prompt.ts": {
@@ -3088,11 +3085,11 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/build-agent/SKILL.md": {
-      "fingerprint": "77eb30d524840aa87e8013523d016e9cfdb775415615dff47bcc245266c036ae",
+      "fingerprint": "fd70be53211d9ec7135ec122545ecf6fe4eddffbb733aee5a7f8d7682ace6e51",
       "snapshot": {
-        "docs/embedding.md": "1d8198641a292c6cf3f263a2c1edf6ef5c58cd825808658eed9aeeba040f2993",
+        "docs/embedding.md": "1a84ab1382b476a795747a45a5470180eeed03026329c18852c93e1aa647ea9f",
         "packages/agent/src/tools/test-run-behavior.ts": "d9b1b69db202391c5d5447895bf30b9fc2c33fd0e6b1dc2553baf12db486eeb6",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "37bc9d1d02e38c05575e53b07eaaf57bb00f6ea77ecbe0960b15353f7c7364ef",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "fcda915296b9964a2cb9a0b1716fed20ab8ac4a1ac25adccf05fe7ff395a18c4",
         "packages/core/src/backend/agent/config.ts": "7d3ca108e272651fa588b46a355b90741c149ebebdaf832bdef24ea68126768c",
         "packages/core/src/backend/agent/providers/anthropic.ts": "4c7413db93735592f14fcdf1a489c16f92f112eb5d65b66e136b560e6a082a8a",
         "packages/core/src/backend/agent/providers/openai-compatible.ts": "af044dbc4cd8ec336ad64dd55102e393e22be474d371729546007f2fc126fa1b",
@@ -3101,36 +3098,31 @@
         "packages/core/src/backend/agent/runner.ts": "013bfd4d1d0c30df1e97cdee68cc392f04739ae823dfe2aaad1c0f4897e78cca",
         "packages/core/src/backend/agent/tool-permissions.ts": "7c80e78c59404efef2d58432ff757c2c34a251fe37069839f72db94a67414a5d"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "updated",
-      "reason": "Each provider function gained an optional executor (AgentScriptOptions in config.ts, read as options.executor ?? defaultExecutor in the four provider modules). The skill's section \"What a built-in turn calls\" now says a program runs in a QuickJS interpreter by default, and that the executor option takes any object with Code Mode's Executor shape, such as DynamicWorkerExecutor, whose time and memory limits then apply. The rest of the snapshot changes rename the sandbox to the executor and add the same option to docs/embedding.md. The frontmatter, provider table and procedure stay accurate. The provider table also names gpt-6-luna as wfOpenAi's default model, which DEFAULT_AGENT_MODEL in packages/core/src/backend/agent/providers/openai.ts now holds.",
+      "reason": "The editor docks the build agent in a resizable column at the left of the canvas and removes the Hide agent control and Cmd+J, so the opening paragraph now places the prompt line at the foot of that column, drops the Cmd+J and Show agent sentence, and says a host with no agent sees the outline floating over the canvas.",
       "evidence": [
-        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
-        "git diff 2cd92e5d..HEAD -- packages/core/src/backend/agent/config.ts packages/core/src/backend/agent/providers",
-        "git diff 2cd92e5d..HEAD -- docs/embedding.md",
-        "provider-functions.test.ts: runs scripts on the host's executor, and on QuickJS when it passes none (passes for all four provider functions)",
-        "dynamic-worker-executor-workerd.test.ts: 16 tests pass in the local Workers runtime",
-        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass",
-        "pnpm run skills:validate passes",
-        "Discovery and a fresh consumer session are unverified",
-        "packages/core/src/backend/agent/providers/openai.ts"
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "packages/client/src/components/workflow/layout/editor-layout.tsx",
+        "packages/client/src/components/agent/workflow-agent.tsx",
+        "packages/client/src/components/workflow/layout/editor-layout.test.tsx"
       ]
     },
     "skill:packages/core/skills/wfgraph-core/mcp/SKILL.md": {
-      "fingerprint": "07913bf099451bf78170341e0dab0cdb5ecd8e0ce7b5aa5b71e83c77b256941c",
+      "fingerprint": "fd128567e6f8746f7547c41dbec98caf655cc4e7921df6cea9900fbead9c021e",
       "snapshot": {
-        "docs/embedding.md": "1d8198641a292c6cf3f263a2c1edf6ef5c58cd825808658eed9aeeba040f2993",
+        "docs/embedding.md": "1a84ab1382b476a795747a45a5470180eeed03026329c18852c93e1aa647ea9f",
         "packages/core/skills/wfgraph-core/mcp/SKILL.md": "9ef9cc1122f4e8154b0b70b02674e5546c00869765498423f3921ad7e08df1c6",
         "packages/core/src/backend/agent/mcp-http.ts": "eb64621d16127a927adbfaca3d011cd02f6918f8ca3f3acac702e412e8d84dd4",
         "packages/core/src/backend/agent/mcp-server.ts": "14e4d54e4dd9841cbedf878a364335ace257d7de754dc392af494bb4015b0d09",
         "packages/core/src/mcp.ts": "d333f50179ef656eb25ddde62d59f9548c8ee2c12a8f59c4157b2adb2a74d416"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "no-change",
-      "reason": "Reopened only because docs/embedding.md changed. The change concerns where the built-in agent's run_script programs run. The MCP endpoint and a host runner run no scripts (commit 83c6ea26), so the skill's statement that the endpoint serves the authoring tools a host runner receives still holds.",
+      "reason": "Reopened only by the docs/embedding.md \"Workspaces and the canvas\" paragraph, which now places the build agent in a column at the canvas's left edge. This skill does not cite that paragraph, and nothing it teaches changed.",
       "evidence": [
-        "git diff 2cd92e5d..HEAD -- docs/embedding.md",
-        "packages/core/skills/wfgraph-core/mcp/SKILL.md"
+        "packages/core/skills/wfgraph-core/mcp/SKILL.md",
+        "docs/embedding.md"
       ]
     },
     "source:.agents/behaviors/workflow-authoring/BEHAVIOR.md": {
@@ -9113,29 +9105,29 @@
       ]
     },
     "source:packages/client/DESIGN.md": {
-      "fingerprint": "675e66cce4df94c16881f410a3cb950bc2f610dd5411877b5b60bc4b06214736",
+      "fingerprint": "90039b30baf63ba0b82411f95c409ee7b8939ca123ecd348895a18120f5e1f05",
       "snapshot": {
-        "packages/client/DESIGN.md": "866114803adf8292dc448a33adcc52e74a88ebc4b910c3aa7ee184382978a542"
+        "packages/client/DESIGN.md": "d67aaf610a437f5705bcfd2e77aa10024783b0a119d81747a3558ae4d85c795c"
       },
-      "head": "48d5a20e9c4d5e3dd2a21e309d25f1fe5ce5cc5a",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "DESIGN.md now places the minimap 36px below the canvas top, ending 12px short of where the Inspector card starts whether or not it is open, and at the top right of a phone's map. It is the editor's design vocabulary and no published skill's source.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
         "packages/client/DESIGN.md",
-        "skills grep for minimap at 48d5a20e finds none in packages/core/skills or packages/plugins/skills"
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/PRODUCT.md": {
-      "fingerprint": "4398f41e642e22e1ce21819c3ec75d8faec00d4e447085ae4050261b568f36fa",
+      "fingerprint": "3699dd3f32ca4edef08adbf5f1e43c01f9339a0309d6abf777e292225b7b9fc0",
       "snapshot": {
-        "packages/client/PRODUCT.md": "259ccf33ea5f128abdcfb06ef78b28b275ee12354359e90225acf27db5924a63"
+        "packages/client/PRODUCT.md": "9dfb5d7b6954fca17c6bf2816a7ae131ee95b360aff2e3a812fb62ba8431183e"
       },
-      "head": "32942500b3cab62694b00fd4c5b60d229aacf839",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "Editor internals of @wfgraph/client (floating outline, Inspector card, canvas, Start form, info-icon help, agent prompt pill, layout renames and their tests). Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes clientBundle, which did not change.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
-        "packages/client/PRODUCT.md is no skill's source in _artifacts/skill_tree.yaml",
-        "docs/embedding.md describes the editor layout for its users in \"Workspaces and the canvas\", which the skill spec assesses as holding no adopter code task"
+        "packages/client/PRODUCT.md",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/agent/attached-steps.ts": {
@@ -9188,29 +9180,29 @@
       ]
     },
     "source:packages/client/src/components/agent/workflow-agent.test.tsx": {
-      "fingerprint": "03e61f8a1dbb4069b37c8b9395d338339e9f08f9756a2dca56bffdcd196c55ad",
+      "fingerprint": "035055226d3015292c88aa30b2d09f50594cc3dd5393bd7f2a1fa654cc488e08",
       "snapshot": {
-        "packages/client/src/components/agent/workflow-agent.test.tsx": "4bb6413670f3d8e62111e0072c2b92e38d67e51f104e1f24c2038a2b8d937399"
+        "packages/client/src/components/agent/workflow-agent.test.tsx": "8d4951c2de63cdca009ed2351d977e6ea1c7076606155e4594562ffcae68f38f"
       },
-      "head": "9cc749b42f1b8668d76a58df70a9c6b7661683fa",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "The chip-row test asserts the row is absent at rest, since the row now unmounts instead of closing inert. A client test that no skill describes.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
         "packages/client/src/components/agent/workflow-agent.test.tsx",
-        "skills grep for attribution, focus ring, Hide agent, touch target, 44px, hit area and step list at 9cc749b4 finds none; the build-agent skill's prompt-line sentences stay true"
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/agent/workflow-agent.tsx": {
-      "fingerprint": "55a95adebf3ce13bfddee6b029573385b0d117d70981a1f2d8c1cdd35fe15e06",
+      "fingerprint": "54635c3789ab3cf8377e9d4eb9cd5ae1d9d291784b13b57a9d006d6229b6c00d",
       "snapshot": {
-        "packages/client/src/components/agent/workflow-agent.tsx": "680e19f74b85dc256b268df07f184891b2f19fd5707ff15cd3eba80835f6834c"
+        "packages/client/src/components/agent/workflow-agent.tsx": "836ffac6365098121502cc6e5c6f2ae6df248bc46f94c1d65ecf485ad079c735"
       },
-      "head": "9cc749b42f1b8668d76a58df70a9c6b7661683fa",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "The prompt line grows by a Motion layout animation instead of width and grid-template-rows transitions, the Hide agent control has a 24px target clear of the field, and the chip row carries a data-slot for its touch areas. Hiding, showing and the line's place are unchanged, so the build-agent skill's prompt-line sentences stay true.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
         "packages/client/src/components/agent/workflow-agent.tsx",
-        "skills grep for attribution, focus ring, Hide agent, touch target, 44px, hit area and step list at 9cc749b4 finds none; the build-agent skill's prompt-line sentences stay true"
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/flow-elements/canvas.tsx": {
@@ -9287,16 +9279,16 @@
       ]
     },
     "source:packages/client/src/components/flow-elements/controls.tsx": {
-      "fingerprint": "3deafe906ccb7b899ce88b77593f83b323b6a1be9a1f197fe2164b74020b03b4",
+      "fingerprint": "3e8a6a114f442ed56fc058822d6289838ee0f5dbd1c679418bded124b78e41f2",
       "snapshot": {
-        "packages/client/src/components/flow-elements/controls.tsx": "4006e883f2725c369f53328130902336072d25992965825fdc1128aba3ee5532"
+        "packages/client/src/components/flow-elements/controls.tsx": "da60f5fa414c6587d4fdaffe3b2ca79b2070f485818b81c43f7ec0cacf78ce8a"
       },
-      "head": "32942500b3cab62694b00fd4c5b60d229aacf839",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "Editor internals of @wfgraph/client (floating outline, Inspector card, canvas, Start form, info-icon help, agent prompt pill, layout renames and their tests). Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes clientBundle, which did not change.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
-        "packages/client/src/components/flow-elements/controls.tsx is no skill's source in _artifacts/skill_tree.yaml",
-        "docs/embedding.md describes the editor layout for its users in \"Workspaces and the canvas\", which the skill spec assesses as holding no adopter code task"
+        "packages/client/src/components/flow-elements/controls.tsx",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/flow-elements/edge-label.test.ts": {
@@ -9796,16 +9788,16 @@
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/canvas-reveal-state.ts": {
-      "fingerprint": "735b6416b035b234994bbf3095431e63b268fde5d629b848aa98ba2720424fdc",
+      "fingerprint": "ea889f4af70fb2312161eb78f1c5d102a23f86a797153403a04497eb12486157",
       "snapshot": {
-        "packages/client/src/components/workflow/canvas-reveal/canvas-reveal-state.ts": "e967e6faa4260132876b4dcd2f8463e874fde3fa6454e2b0603b93df54d82737"
+        "packages/client/src/components/workflow/canvas-reveal/canvas-reveal-state.ts": "13ed74f7a8ea1108d89913938d44884fc0b1f951b33f3191698f08a7ccaf3f39"
       },
-      "head": "48d5a20e9c4d5e3dd2a21e309d25f1fe5ce5cc5a",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "Adds INSPECTOR_CLEARANCE_PX, the right-edge clearance the agent's box and the minimap keep from the Inspector card. Editor layout internals no published skill teaches.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
         "packages/client/src/components/workflow/canvas-reveal/canvas-reveal-state.ts",
-        "skills grep for minimap at 48d5a20e finds none in packages/core/skills or packages/plugins/skills"
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/canvas-reveal.tsx": {
@@ -10160,29 +10152,29 @@
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/reveal-geometry.test.ts": {
-      "fingerprint": "4d9c70582bc91a2f213a6f8c336c9ffc2225e960fd46019b2cacef3ee9fdb193",
+      "fingerprint": "7504bf1ca8669bf01cfcf33ead7a5e8926bee8a83172309ecd6098822d74c277",
       "snapshot": {
-        "packages/client/src/components/workflow/canvas-reveal/reveal-geometry.test.ts": "ab2424dcc7c9cfedc8f1db17a692e9c650ac973b61f7864375279c0e331e47b6"
+        "packages/client/src/components/workflow/canvas-reveal/reveal-geometry.test.ts": "b8e79b174d81f9a78497a6f119564fdc3c609f2d5f086e30077e6b13d80f2c58"
       },
-      "head": "32942500b3cab62694b00fd4c5b60d229aacf839",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "Editor internals of @wfgraph/client (floating outline, Inspector card, canvas, Start form, info-icon help, agent prompt pill, layout renames and their tests). Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes clientBundle, which did not change.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
-        "packages/client/src/components/workflow/canvas-reveal/reveal-geometry.test.ts is no skill's source in _artifacts/skill_tree.yaml",
-        "docs/embedding.md describes the editor layout for its users in \"Workspaces and the canvas\", which the skill spec assesses as holding no adopter code task"
+        "packages/client/src/components/workflow/canvas-reveal/reveal-geometry.test.ts",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/reveal-geometry.ts": {
-      "fingerprint": "7cdd8886b43e72d024b2eecc02b345ad8b466ac55cab0ae2c2768d1a64a6b5e0",
+      "fingerprint": "5619ca74b42d8246304f17524a524af80dc1e73c79b5be3b2443cbe9d04ed317",
       "snapshot": {
-        "packages/client/src/components/workflow/canvas-reveal/reveal-geometry.ts": "e7761f5b0231e4eba8d5a74e47c7c07254ee58988922552afdb84659a3016497"
+        "packages/client/src/components/workflow/canvas-reveal/reveal-geometry.ts": "3cd9f235903377304099e36e8847892ddc00735a29e351368a23f6953890c44e"
       },
-      "head": "d4b84535445900a3306327eda3f3e28a13769163",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "A client source file of the editor's hideable build agent box. No published skill teaches the editor's controls, shortcuts or UI preferences, so the change is outside every skill's scope; the one skill sentence it made incomplete is recorded on the build-agent skill item.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
-        "packages/client/src/components/workflow/canvas-reveal/reveal-geometry.ts is not among any published skill's sources; the only client file a skill lists is packages/client/src/lib/test-run-skip.ts, in host-actions",
-        "git show c07dca24 --stat lists this file in the client feature commit"
+        "packages/client/src/components/workflow/canvas-reveal/reveal-geometry.ts",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/reveal-header.tsx": {
@@ -11133,16 +11125,16 @@
       ]
     },
     "source:packages/client/src/components/workflow/node-config-panel.tsx": {
-      "fingerprint": "3d759bd3276c31f2c640bd2ccd430d9476118cecca5c7367593cef17f93e26e2",
+      "fingerprint": "afa410689a1f658e4bcd00ed859999344e076a7961ffc660f0478e55381caf0b",
       "snapshot": {
-        "packages/client/src/components/workflow/node-config-panel.tsx": "86c0811c4a40add49e171c501041a460eb016e68ecb3fcf404226f4227d1889f"
+        "packages/client/src/components/workflow/node-config-panel.tsx": "3cd87aeaa0727454608294832085277ecf9fe25dfcd67ac6d73675f56479c674"
       },
-      "head": "32942500b3cab62694b00fd4c5b60d229aacf839",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "Editor internals of @wfgraph/client (floating outline, Inspector card, canvas, Start form, info-icon help, agent prompt pill, layout renames and their tests). Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes clientBundle, which did not change.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
-        "packages/client/src/components/workflow/node-config-panel.tsx is no skill's source in _artifacts/skill_tree.yaml",
-        "docs/embedding.md describes the editor layout for its users in \"Workspaces and the canvas\", which the skill spec assesses as holding no adopter code task"
+        "packages/client/src/components/workflow/node-config-panel.tsx",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/workflow/nodes/action-node-outlets.test.tsx": {
@@ -11562,16 +11554,16 @@
       ]
     },
     "source:packages/client/src/components/workflow/step-focus-landing.ts": {
-      "fingerprint": "3238d8c5acfa3eabcdad469e67f459636935e1f0820e3441713dc051f004a056",
+      "fingerprint": "83803c6476ce433e2227f6f0d60ae529ae308b94a7ea2d00571035f456da9588",
       "snapshot": {
-        "packages/client/src/components/workflow/step-focus-landing.ts": "ec9b44ce04f57e2e5aeb5b137409e72b2755457b93a747055f2e93b33d565fc6"
+        "packages/client/src/components/workflow/step-focus-landing.ts": "57417bcb4ebf2b689b54cdb92e7652b0315de7e1b2d133adef1049eb84d154b7"
       },
-      "head": "9cc749b42f1b8668d76a58df70a9c6b7661683fa",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "focusOutlineCurrentRow takes focusVisible: false for a landing nobody asked for. An editor focus helper no published skill teaches.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
         "packages/client/src/components/workflow/step-focus-landing.ts",
-        "skills grep for attribution, focus ring, Hide agent, touch target, 44px, hit area and step list at 9cc749b4 finds none; the build-agent skill's prompt-line sentences stay true"
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/workflow/template-text.tsx": {
@@ -11648,16 +11640,16 @@
       ]
     },
     "source:packages/client/src/components/workflow/use-opening-camera.ts": {
-      "fingerprint": "6841a8d5fdf0dccd684d3d6e1fb2d25926984eeec5eade948e8d00a193e0c916",
+      "fingerprint": "87c9a847f2a456e7f59126b52009ba6e959ac97377cc252fc81cf5121e5f66fd",
       "snapshot": {
-        "packages/client/src/components/workflow/use-opening-camera.ts": "e1e32f2f1df75ddeb8357433ac7698427dc3d62eeac57d063ae1ff4ef9f2369c"
+        "packages/client/src/components/workflow/use-opening-camera.ts": "18af770d42fb774e94b2be615a3e73434c5c4dec13d1590f79b44c49d14741f5"
       },
-      "head": "d879bfbdc43a1f75b24027f920a54336db7cecfb",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "Reviewed the editor fixes after the redesign (readable opening zoom on automatic fits, fixed prompt line placement, step picker highlight, rename from the Inspector title with the Label form field removed, Start filter row wrapping, refusal timing and wording, shared filter seed). No published skill describes these editor controls or quotes the refusal text; the node label property and the prompt line the skills name are unchanged.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
         "packages/client/src/components/workflow/use-opening-camera.ts",
-        "skills grep for Label, rename, prompt line, refusal wording at d879bfbd"
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/workflow/use-reflow-layout.ts": {
@@ -11786,16 +11778,16 @@
       ]
     },
     "source:packages/client/src/components/workflow/use-workspace-camera.ts": {
-      "fingerprint": "3c923c91d2466bdca332a49ffdb6331eabf78e5d554e76307dbc12f018b16abc",
+      "fingerprint": "39ee80c0c832e64dd535d8d771402068bf46e2680832dda758acdb4652fb00db",
       "snapshot": {
-        "packages/client/src/components/workflow/use-workspace-camera.ts": "def0bb4ee8773b13fba57b586471f4042e10e148a09dd7cd36d5abb3bf8fe56a"
+        "packages/client/src/components/workflow/use-workspace-camera.ts": "9f43e21e5682076505d91023ae5c5c081663efae35a1f747bec6d55f3548e325"
       },
-      "head": "d879bfbdc43a1f75b24027f920a54336db7cecfb",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "Reviewed the editor fixes after the redesign (readable opening zoom on automatic fits, fixed prompt line placement, step picker highlight, rename from the Inspector title with the Label form field removed, Start filter row wrapping, refusal timing and wording, shared filter seed). No published skill describes these editor controls or quotes the refusal text; the node label property and the prompt line the skills name are unchanged.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
         "packages/client/src/components/workflow/use-workspace-camera.ts",
-        "skills grep for Label, rename, prompt line, refusal wording at d879bfbd"
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/workflow/workflow-cancellation-failures.tsx": {
@@ -12021,16 +12013,16 @@
       ]
     },
     "source:packages/client/src/components/workflow/workflow-toolbar-chrome.tsx": {
-      "fingerprint": "6d0088ccb0aea1000055d4cc7d09edf6b16eb4a8d4d14db5b899438d3a33e450",
+      "fingerprint": "671b349f583d9e2ec69978190f23270706abd618e623a4af68dd05d5794493f4",
       "snapshot": {
-        "packages/client/src/components/workflow/workflow-toolbar-chrome.tsx": "d22855e28f528b22edfc2c71f6dc109cc98acf30e659ac506ac49275c0389370"
+        "packages/client/src/components/workflow/workflow-toolbar-chrome.tsx": "17d663c47a84a8f15d9a0e78c62b8992156dfb74d363ac0763958a7a61624f74"
       },
-      "head": "d4b84535445900a3306327eda3f3e28a13769163",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "A client source file of the editor's hideable build agent box. No published skill teaches the editor's controls, shortcuts or UI preferences, so the change is outside every skill's scope; the one skill sentence it made incomplete is recorded on the build-agent skill item.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
-        "packages/client/src/components/workflow/workflow-toolbar-chrome.tsx is not among any published skill's sources; the only client file a skill lists is packages/client/src/lib/test-run-skip.ts, in host-actions",
-        "git show c07dca24 --stat lists this file in the client feature commit"
+        "packages/client/src/components/workflow/workflow-toolbar-chrome.tsx",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/workflow/workflow-toolbar-state.test.ts": {
@@ -12107,29 +12099,29 @@
       ]
     },
     "source:packages/client/src/components/workflow/workflow-viewport.test.ts": {
-      "fingerprint": "0db88875cee4dc4ea93ad0fe5712aa321976435161fd492b9f4038faa9526ebf",
+      "fingerprint": "9006eb1473ea53007c86984faf4b01c4cd3df865af6e8aea1accc2e31fcd1174",
       "snapshot": {
-        "packages/client/src/components/workflow/workflow-viewport.test.ts": "517c78cbaefdabe0695ab8917aafa3ceeff53ef632831c8094012abb9ba3c591"
+        "packages/client/src/components/workflow/workflow-viewport.test.ts": "7364a4f7dcd62504baf0bea363b6f5ec027f5228c3f134994b48963c1074265d"
       },
-      "head": "d1b76d7350ca193ea9952595ce3aa3ced5b2ce62",
+      "head": "9a97bbe8bbe3e3022cff8e454e1e5aaa0c793ff9",
       "outcome": "out-of-scope",
-      "reason": "The reveal camera now leaves a selected step or Start in place when it is already clear of the outline, the Inspector and the prompt line. No published skill describes the editor's camera.",
+      "reason": "Editor layout source and its tests for the docked agent column: Fit view also reserves the zoom controls past the column, and a keyboard resize of the column is stored on blur. No published skill teaches the editor camera or the column resize.",
       "evidence": [
         "packages/client/src/components/workflow/workflow-viewport.test.ts",
-        "skills grep for camera and selection at d1b76d73"
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/workflow/workflow-viewport.ts": {
-      "fingerprint": "2b823905957efbe736d17507956b3ce485f437de001cf59e765c61f18c7fc512",
+      "fingerprint": "618f7923f5ca97386e4222ab85ca070ed5997a08141e831e1709c7e33d76ce32",
       "snapshot": {
-        "packages/client/src/components/workflow/workflow-viewport.ts": "a1c2f4fdd7c79addfcfcbf3a78ef924aeb11c63124e1c50dbc116c16b000d209"
+        "packages/client/src/components/workflow/workflow-viewport.ts": "de0700088183356100e9773d5f2f866d342fff8acb3806747797457e39802db9"
       },
-      "head": "d1b76d7350ca193ea9952595ce3aa3ced5b2ce62",
+      "head": "9a97bbe8bbe3e3022cff8e454e1e5aaa0c793ff9",
       "outcome": "out-of-scope",
-      "reason": "The reveal camera now leaves a selected step or Start in place when it is already clear of the outline, the Inspector and the prompt line. No published skill describes the editor's camera.",
+      "reason": "Editor layout source and its tests for the docked agent column: Fit view also reserves the zoom controls past the column, and a keyboard resize of the column is stored on blur. No published skill teaches the editor camera or the column resize.",
       "evidence": [
         "packages/client/src/components/workflow/workflow-viewport.ts",
-        "skills grep for camera and selection at d1b76d73"
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/workflow/workspace-route-sync.test.tsx": {
@@ -12499,16 +12491,16 @@
       ]
     },
     "source:packages/client/src/lib/editor-shortcuts.ts": {
-      "fingerprint": "7d066ae20e5896f89394bb7400322de3b3d04c7535e320c4da07287d87c0cf0c",
+      "fingerprint": "1efb5a9ec97e5f4aa726f0ea82016c4c3963e8b9e31846014c60ab90f7e03189",
       "snapshot": {
-        "packages/client/src/lib/editor-shortcuts.ts": "ce6724336631247513b6360285df763e0d689da0f5931b47383bad71d6f5bb7b"
+        "packages/client/src/lib/editor-shortcuts.ts": "6afe5b1588961bfcc2b3159168b67044ef1ca6012e76c68ec5730524715148db"
       },
-      "head": "d4b84535445900a3306327eda3f3e28a13769163",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "A client source file of the editor's hideable build agent box. No published skill teaches the editor's controls, shortcuts or UI preferences, so the change is outside every skill's scope; the one skill sentence it made incomplete is recorded on the build-agent skill item.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
-        "packages/client/src/lib/editor-shortcuts.ts is not among any published skill's sources; the only client file a skill lists is packages/client/src/lib/test-run-skip.ts, in host-actions",
-        "git show c07dca24 --stat lists this file in the client feature commit"
+        "packages/client/src/lib/editor-shortcuts.ts",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/lib/event-split-outlets.ts": {
@@ -12889,29 +12881,29 @@
       ]
     },
     "source:packages/client/src/lib/shortcut-label.test.ts": {
-      "fingerprint": "2b8e7acff888a5d46ea08037cc75dd4f99d156d1b6ee97721aabd9710440c703",
+      "fingerprint": "b50669734e5aec277031b9b4cff6e2fa91c27254288f49bf2209d5ad27cc0ba6",
       "snapshot": {
-        "packages/client/src/lib/shortcut-label.test.ts": "dfcce535062469d2052689e5e35ea658cdbb7220251345d404da2faffb7b4d73"
+        "packages/client/src/lib/shortcut-label.test.ts": "dd7fbd59f0efb6e3d6c5884f4b326abb19e6baa111f12cf425be998a3c6c1b98"
       },
-      "head": "d4b84535445900a3306327eda3f3e28a13769163",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "A client source file of the editor's hideable build agent box. No published skill teaches the editor's controls, shortcuts or UI preferences, so the change is outside every skill's scope; the one skill sentence it made incomplete is recorded on the build-agent skill item.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
-        "packages/client/src/lib/shortcut-label.test.ts is not among any published skill's sources; the only client file a skill lists is packages/client/src/lib/test-run-skip.ts, in host-actions",
-        "git show c07dca24 --stat lists this file in the client feature commit"
+        "packages/client/src/lib/shortcut-label.test.ts",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/lib/shortcut-label.ts": {
-      "fingerprint": "793edffd2bf81183f3e5338c3afdecf456acff9a5cb71e3ce64f4c543c7b566e",
+      "fingerprint": "790bbe222428179276d889f211e45b4f1581920ea0e1b8832a268903f3794e81",
       "snapshot": {
-        "packages/client/src/lib/shortcut-label.ts": "bafc7a8e83e46d9311efb35f729d3ae59436cd5bdfb2970bdb48f71332cbd753"
+        "packages/client/src/lib/shortcut-label.ts": "f39b0fa235a9381445d2d2a0286520ca834818afddc8157f6e797bb1d680aa41"
       },
-      "head": "d4b84535445900a3306327eda3f3e28a13769163",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "A client source file of the editor's hideable build agent box. No published skill teaches the editor's controls, shortcuts or UI preferences, so the change is outside every skill's scope; the one skill sentence it made incomplete is recorded on the build-agent skill item.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
-        "packages/client/src/lib/shortcut-label.ts is not among any published skill's sources; the only client file a skill lists is packages/client/src/lib/test-run-skip.ts, in host-actions",
-        "git show c07dca24 --stat lists this file in the client feature commit"
+        "packages/client/src/lib/shortcut-label.ts",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/lib/shortcut-reference-store.ts": {
@@ -13023,16 +13015,16 @@
       ]
     },
     "source:packages/client/src/lib/workflow-commands.test.ts": {
-      "fingerprint": "152f43e1d2128ab94731430aec4ebdf75af3a25113c34421494954f34ad395f3",
+      "fingerprint": "9535c8c5ea62c18b561b3d2b81e193e15c75e17cc3fde8a079a876614dcfbfb7",
       "snapshot": {
-        "packages/client/src/lib/workflow-commands.test.ts": "18c197fe64d45b94b1aa89fa677a23d7cdd9d388f13d85e0c60fbd91b8a0d616"
+        "packages/client/src/lib/workflow-commands.test.ts": "1fccf9417f7a9f5f92ea2a225ed58329238922ff4a609a733c8ea16e1a78f237"
       },
-      "head": "d4b84535445900a3306327eda3f3e28a13769163",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "A client source file of the editor's hideable build agent box. No published skill teaches the editor's controls, shortcuts or UI preferences, so the change is outside every skill's scope; the one skill sentence it made incomplete is recorded on the build-agent skill item.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
-        "packages/client/src/lib/workflow-commands.test.ts is not among any published skill's sources; the only client file a skill lists is packages/client/src/lib/test-run-skip.ts, in host-actions",
-        "git show c07dca24 --stat lists this file in the client feature commit"
+        "packages/client/src/lib/workflow-commands.test.ts",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/lib/workflow-commands.tsx": {
@@ -14228,42 +14220,42 @@
       ]
     },
     "source:packages/client/src/components/workflow/layout/editor-layout-store.ts": {
-      "fingerprint": "8b44153d751be2f8f39ab004a3ee4664c972b9aa511bbc6d0948fde85761585b",
+      "fingerprint": "b7f6de0eec7a41b5a18093a2a36ca88b71862f116f45fe58deeb32cd606dc98e",
       "snapshot": {
-        "packages/client/src/components/workflow/layout/editor-layout-store.ts": "6f6a756c38a805fe33c5b8d8376dce06c3bf9f898bc7dcfde1fac26dadd2ab5d"
+        "packages/client/src/components/workflow/layout/editor-layout-store.ts": "55001f4f49bb9c88100b12b9cdefd01c9ef64f9600b837ac6e7399aebdc9263d"
       },
-      "head": "32942500b3cab62694b00fd4c5b60d229aacf839",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "Editor internals of @wfgraph/client (floating outline, Inspector card, canvas, Start form, info-icon help, agent prompt pill, layout renames and their tests). Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes clientBundle, which did not change.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
-        "packages/client/src/components/workflow/layout/editor-layout-store.ts is no skill's source in _artifacts/skill_tree.yaml",
-        "docs/embedding.md describes the editor layout for its users in \"Workspaces and the canvas\", which the skill spec assesses as holding no adopter code task"
+        "packages/client/src/components/workflow/layout/editor-layout-store.ts",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/workflow/layout/editor-layout.test.tsx": {
-      "fingerprint": "9d6995e896e55114f227d6f0927fd85adb4c4933343e37201d113977ce1d0835",
+      "fingerprint": "0edff37a2c370bccf5d85e4e6e78fbf77d1906b490885ea1d526f4e668db1300",
       "snapshot": {
-        "packages/client/src/components/workflow/layout/editor-layout.test.tsx": "e7ca3d25997892eaf14815ec4344435d5fea1b064563e2159a7616178505c43f"
+        "packages/client/src/components/workflow/layout/editor-layout.test.tsx": "1b57f5540c68c51009c8e20ad63cdf8ff28f48f7fbd6d25250aa1fcff5976e6a"
       },
-      "head": "d879bfbdc43a1f75b24027f920a54336db7cecfb",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "Reviewed the editor fixes after the redesign (readable opening zoom on automatic fits, fixed prompt line placement, step picker highlight, rename from the Inspector title with the Label form field removed, Start filter row wrapping, refusal timing and wording, shared filter seed). No published skill describes these editor controls or quotes the refusal text; the node label property and the prompt line the skills name are unchanged.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
         "packages/client/src/components/workflow/layout/editor-layout.test.tsx",
-        "skills grep for Label, rename, prompt line, refusal wording at d879bfbd"
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/workflow/layout/editor-layout.tsx": {
-      "fingerprint": "88dc98c12aaf0c446f01c86ef069915e3f3389b2605d4152e618fcab3c90b170",
+      "fingerprint": "11b39bffb52d195ba83827ddf34ae5d7b6b4cc923e9e30cb0a4fcb41392c2607",
       "snapshot": {
-        "packages/client/src/components/workflow/layout/editor-layout.tsx": "757b7f450c31ae86b0f179c1b63c38f1c43a12abb2973218aaa9bca05e1e1cee"
+        "packages/client/src/components/workflow/layout/editor-layout.tsx": "56e3dca90e4251e889aa72f6aaebc84159a6d6adaab0717b525835c04e7a94da"
       },
-      "head": "48d5a20e9c4d5e3dd2a21e309d25f1fe5ce5cc5a",
+      "head": "9a97bbe8bbe3e3022cff8e454e1e5aaa0c793ff9",
       "outcome": "out-of-scope",
-      "reason": "The agent's box reads its right clearance from INSPECTOR_CLEARANCE_PX instead of a local constant of the same value. Editor layout internals no published skill teaches.",
+      "reason": "Editor layout source and its tests for the docked agent column: Fit view also reserves the zoom controls past the column, and a keyboard resize of the column is stored on blur. No published skill teaches the editor camera or the column resize.",
       "evidence": [
         "packages/client/src/components/workflow/layout/editor-layout.tsx",
-        "skills grep for minimap at 48d5a20e finds none in packages/core/skills or packages/plugins/skills"
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/workflow/layout/editor-shell.tsx": {
@@ -14280,29 +14272,29 @@
       ]
     },
     "source:packages/client/src/components/workflow/layout/use-outline-controls.ts": {
-      "fingerprint": "c1db2f7e428f32d58a96d697f3cddc1f49503da49bbbf34ab7a9dfea5d8e9d0a",
+      "fingerprint": "9d8282c2487fafaee0208fc80b5bd882b25590757086e04b97a1c4180c77553d",
       "snapshot": {
-        "packages/client/src/components/workflow/layout/use-outline-controls.ts": "0dd6702b7e816cc825d8753c2fe31e89ba9019c3628fd70606d8865ccbaee52b"
+        "packages/client/src/components/workflow/layout/use-outline-controls.ts": "53eb58c5b0606ccc9d804862b5a5986a3cc410b4afc5b9f1bd4a4c47389f9c42"
       },
-      "head": "32942500b3cab62694b00fd4c5b60d229aacf839",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "Editor internals of @wfgraph/client (floating outline, Inspector card, canvas, Start form, info-icon help, agent prompt pill, layout renames and their tests). Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes clientBundle, which did not change.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
-        "packages/client/src/components/workflow/layout/use-outline-controls.ts is no skill's source in _artifacts/skill_tree.yaml",
-        "docs/embedding.md describes the editor layout for its users in \"Workspaces and the canvas\", which the skill spec assesses as holding no adopter code task"
+        "packages/client/src/components/workflow/layout/use-outline-controls.ts",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/workflow/outline/editor-outline.tsx": {
-      "fingerprint": "4a3bfb3a5d8ae617eddccf456a784fd454f5868fa96d244a2e0f12c4cb5c769a",
+      "fingerprint": "ac188a7946446ff0dfcad0d1486d91ce6454dc2f570836b275905f8c90622c22",
       "snapshot": {
-        "packages/client/src/components/workflow/outline/editor-outline.tsx": "ecea0e724e0876f44c4dd8e993f26638b8fbe92f64360b7aa8acabb7949bcd4f"
+        "packages/client/src/components/workflow/outline/editor-outline.tsx": "45dccced05e95931a4330904915ceb2efb7b9a96d2ca86e78046568c733580ba"
       },
-      "head": "32942500b3cab62694b00fd4c5b60d229aacf839",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "Editor internals of @wfgraph/client (floating outline, Inspector card, canvas, Start form, info-icon help, agent prompt pill, layout renames and their tests). Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes clientBundle, which did not change.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
-        "packages/client/src/components/workflow/outline/editor-outline.tsx is no skill's source in _artifacts/skill_tree.yaml",
-        "docs/embedding.md describes the editor layout for its users in \"Workspaces and the canvas\", which the skill spec assesses as holding no adopter code task"
+        "packages/client/src/components/workflow/outline/editor-outline.tsx",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/workflow/outline/outline-filter.tsx": {
@@ -14371,16 +14363,16 @@
       ]
     },
     "source:packages/client/src/components/workflow/run-stopped-step.tsx": {
-      "fingerprint": "fd286f11b9ddc177cc51aa9312b563146359e760d892907647234cd4c2d698bc",
+      "fingerprint": "e24636a3b66787cdf4b68391c5cef4bd6d75af1424a406195efdacd79d83bcc0",
       "snapshot": {
-        "packages/client/src/components/workflow/run-stopped-step.tsx": "9a28b44521407c1692825d49cfa3a800b6737444de24001ed0d1089fb36dc053"
+        "packages/client/src/components/workflow/run-stopped-step.tsx": "b938e5a21c9ad322d2efde003b21caa7245d1ddf4371d206a1f1def18d4d9ee1"
       },
-      "head": "32942500b3cab62694b00fd4c5b60d229aacf839",
+      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
       "outcome": "out-of-scope",
-      "reason": "Editor internals of @wfgraph/client (floating outline, Inspector card, canvas, Start form, info-icon help, agent prompt pill, layout renames and their tests). Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes clientBundle, which did not change.",
+      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
       "evidence": [
-        "packages/client/src/components/workflow/run-stopped-step.tsx is no skill's source in _artifacts/skill_tree.yaml",
-        "docs/embedding.md describes the editor layout for its users in \"Workspaces and the canvas\", which the skill spec assesses as holding no adopter code task"
+        "packages/client/src/components/workflow/run-stopped-step.tsx",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/client/src/components/workflow/step-focus-landing.test.ts": {
