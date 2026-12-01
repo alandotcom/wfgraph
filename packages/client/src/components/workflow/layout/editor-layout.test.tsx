@@ -34,6 +34,7 @@ import {
 } from "./editor-layout-store";
 import { useOutlineControls } from "./use-outline-controls";
 import { agentConversationOpenAtom } from "#src/lib/workflow-ui-store";
+import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
 
 /**
  * The viewport itself, because the layout is read through media queries that
@@ -112,7 +113,7 @@ function outlineShown(): boolean {
 
 function agentColumn(): HTMLElement {
   const column = document.querySelector<HTMLElement>(
-    '[data-slot="agent-column"]'
+    `[data-slot="${CANVAS_SLOTS.agentColumn}"]`
   );
   if (column === null) {
     throw new Error("the agent's column did not render");
@@ -125,7 +126,9 @@ function resizeHandle(): HTMLElement {
 }
 
 function canvasBox(): HTMLElement {
-  const box = document.querySelector<HTMLElement>('[data-slot="canvas-box"]');
+  const box = document.querySelector<HTMLElement>(
+    `[data-slot="${CANVAS_SLOTS.canvasBox}"]`
+  );
   if (box === null) {
     throw new Error("the canvas box did not render");
   }
@@ -155,7 +158,7 @@ describe("EditorLayout", () => {
           '[data-slot="editor-layout"] > *'
         ),
       ].map((element) => element.dataset.slot)
-    ).toEqual(["canvas-box"]);
+    ).toEqual([CANVAS_SLOTS.canvasBox]);
     expect(box.contains(screen.getByTestId("canvas"))).toBe(true);
     expect(box.contains(inspector())).toBe(true);
     // The column holds the outline above the agent, and both come before the
@@ -169,15 +172,19 @@ describe("EditorLayout", () => {
     expect(column.compareDocumentPosition(screen.getByTestId("canvas"))).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING
     );
-    expect(document.querySelector('[data-slot="floating-outline"]')).toBeNull();
+    expect(
+      document.querySelector(`[data-slot="${CANVAS_SLOTS.floatingOutline}"]`)
+    ).toBeNull();
   });
 
   it("floats the outline over the canvas where the editor has no agent", () => {
     setViewportWidth(1440);
     renderLayout({ withAgent: false });
 
-    expect(document.querySelector('[data-slot="agent-column"]')).toBeNull();
-    expect(outlineSection()?.dataset.slot).toBe("floating-outline");
+    expect(
+      document.querySelector(`[data-slot="${CANVAS_SLOTS.agentColumn}"]`)
+    ).toBeNull();
+    expect(outlineSection()?.dataset.slot).toBe(CANVAS_SLOTS.floatingOutline);
     expect(canvasBox().style.getPropertyValue("--agent-column-width")).toBe("");
   });
 

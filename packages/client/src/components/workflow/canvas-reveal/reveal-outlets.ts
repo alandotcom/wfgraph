@@ -10,7 +10,7 @@ import {
   getEdgeParams,
   getWorkflowEdgePath,
 } from "#src/components/flow-elements/edge-path";
-import type { Rect } from "./reveal-geometry";
+import type { Rect } from "#src/components/workflow/workflow-viewport";
 
 /**
  * A box at least as large as the outlet label the canvas draws at an edge's

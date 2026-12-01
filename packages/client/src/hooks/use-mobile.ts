@@ -39,8 +39,11 @@ function subscribe(onViewportChange: () => void) {
   return () => query.removeEventListener("change", onViewportChange);
 }
 
-/** Whether the viewport is below `md` right now: `useIsMobile`'s snapshot. */
-function isMobileViewport() {
+/**
+ * Whether the viewport is below `md` right now: `useIsMobile`'s snapshot, and
+ * the same answer for code that runs outside render, such as a camera placement.
+ */
+export function isMobileViewport(): boolean {
   return !getDesktopQuery().matches;
 }
 

@@ -66,6 +66,7 @@ import type {
 import { cn } from "@wfgraph/shared/utils";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 import { formatExactTime } from "@wfgraph/shared/utils/time";
+import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
 import { ReviewDocument, reviewEditElementId } from "./review-document";
 import { usePublishReview } from "./use-publish-review";
 import { type ReviewActions, useReviewActions } from "./use-review-actions";
@@ -159,7 +160,7 @@ export function ReviewSheet() {
             // its one column of differences.
             "absolute inset-y-2 right-2 w-[min(40rem,calc(100%-1rem))] rounded-xl border shadow-sm"
       )}
-      data-slot="review-sheet"
+      data-slot={CANVAS_SLOTS.reviewSheet}
       onKeyDown={onKeyDown}
     >
       <SheetHeader

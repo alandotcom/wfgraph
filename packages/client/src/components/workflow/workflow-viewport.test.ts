@@ -10,9 +10,12 @@ import {
   openingViewport,
   revealViewport,
   viewportFromWorldCamera,
-  workflowFitViewOptions,
   worldCameraFromViewport,
 } from "#src/components/workflow/workflow-viewport";
+import {
+  CANVAS_SLOTS,
+  workflowFitViewOptions,
+} from "#src/components/workflow/usable-canvas";
 import { COMPACT_TITLE_MIN_PX } from "#src/components/flow-elements/compact-card";
 
 describe("workspace camera", () => {
@@ -411,6 +414,20 @@ describe("revealViewport", () => {
       })
     ).toBe(viewport);
   });
+  it("places a node near the bottom of a phone's canvas above the summary sheet's top edge", () => {
+    const sheetTop = 420;
+    const bounds = { x: 100, y: 600, width: 200, height: 80 };
+    const viewport = revealViewport({
+      viewport: { x: 0, y: 0, zoom: 1 },
+      usable: { x: 0, y: 0, width: 390, height: sheetTop },
+      bounds,
+    });
+    const top = viewport.y + bounds.y * viewport.zoom;
+    const bottom = viewport.y + (bounds.y + bounds.height) * viewport.zoom;
+    expect(viewport.zoom).toBe(1);
+    expect(top).toBeGreaterThanOrEqual(0);
+    expect(bottom).toBeLessThanOrEqual(sheetTop);
+  });
 });
 
 describe("workflowFitViewOptions and the agent's column", () => {
@@ -430,11 +447,11 @@ describe("workflowFitViewOptions and the agent's column", () => {
 
   it("keeps a fit to the right of the agent's column and the zoom controls while they show", () => {
     const box = document.createElement("div");
-    box.dataset.slot = "canvas-box";
+    box.dataset.slot = CANVAS_SLOTS.canvasBox;
     const column = document.createElement("section");
-    column.dataset.slot = "agent-column";
+    column.dataset.slot = CANVAS_SLOTS.agentColumn;
     const controls = document.createElement("div");
-    controls.dataset.slot = "workflow-canvas-controls";
+    controls.dataset.slot = CANVAS_SLOTS.controls;
     box.append(column, controls);
     document.body.append(box);
     box.getBoundingClientRect = () => rect(100, 1300);
