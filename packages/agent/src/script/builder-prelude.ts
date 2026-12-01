@@ -45,6 +45,11 @@
  * argument, hold the call limit and answer nothing once the run settles.
  */
 
+import {
+  type BuilderAnswer,
+  BUILDER_FUNCTION_NAMES,
+  BUILDER_FUNCTIONS,
+} from "#src/script/builder-functions";
 import { MAX_SCRIPT_JSON_DEPTH } from "#src/script/executor";
 
 /**
@@ -52,6 +57,32 @@ import { MAX_SCRIPT_JSON_DEPTH } from "#src/script/executor";
  * nothing on the host and counts against no limit.
  */
 export const ROUND_TRIP_FUNCTION = "roundTrip";
+
+/**
+ * The prelude function each answer kind passes to `call` as its `shape`. A
+ * `value` answer passes none, so the script receives the host's JSON as is.
+ */
+const ANSWER_SHAPES: Record<BuilderAnswer, string | undefined> = {
+  step: "stepHandle",
+  workflow: "workflowWithHandles",
+  value: undefined,
+  nothing: "nothing",
+};
+
+/**
+ * The properties of the prelude's `api` object, one line per builder
+ * function, such as
+ * `add: (action, options) => call("add", [action, options], stepHandle),`.
+ */
+function builderApiFunctions(): string {
+  return BUILDER_FUNCTION_NAMES.map((name) => {
+    const { parameters, answer } = BUILDER_FUNCTIONS[name];
+    const list = parameters.join(", ");
+    const shape = ANSWER_SHAPES[answer];
+    const shaping = shape === undefined ? "" : `, ${shape}`;
+    return `    ${name}: (${list}) => call(${JSON.stringify(name)}, [${list}]${shaping}),`;
+  }).join("\n");
+}
 
 /**
  * The prelude source for the builder on the provider namespace `provider`, in
@@ -191,6 +222,10 @@ export function builderPrelude(input: {
     return Object.freeze(handle);
   }
   const nothing = () => undefined;
+  function workflowWithHandles(view) {
+    view.steps = view.steps.map(stepHandle);
+    return view;
+  }
   const start = { kind: "start" };
   Object.defineProperty(start, STEP, { value: "$start" });
   Object.defineProperty(start, "ref", { value: referenceReader("start", "", "start") });
@@ -199,27 +234,7 @@ export function builderPrelude(input: {
   const api = {
     start: Object.freeze(start),
     entity: Object.freeze(entity),
-    workflow: () =>
-      call("workflow", [], (view) => {
-        view.steps = view.steps.map(stepHandle);
-        return view;
-      }),
-    step: (which) => call("step", [which], stepHandle),
-    readable: (which) => call("readable", [which]),
-    actions: (query) => call("actions", [query]),
-    action: (id) => call("action", [id]),
-    events: (query) => call("events", [query]),
-    event: (name) => call("event", [name]),
-    integrations: () => call("integrations", []),
-    validate: () => call("validate", []),
-    setStart: (rules) => call("setStart", [rules]),
-    add: (action, options) => call("add", [action, options], stepHandle),
-    insert: (action, options) => call("insert", [action, options], stepHandle),
-    update: (which, changes) => call("update", [which, changes], nothing),
-    remove: (which) => call("remove", [which], nothing),
-    connect: (from, to, outlet) => call("connect", [from, to, outlet], nothing),
-    disconnect: (from, to, outlet) => call("disconnect", [from, to, outlet], nothing),
-    revertTurn: () => call("revertTurn", [], nothing),
+${builderApiFunctions()}
   };
   raw[${JSON.stringify(ROUND_TRIP_FUNCTION)}] = host[${JSON.stringify(ROUND_TRIP_FUNCTION)}];
   delete host[${JSON.stringify(ROUND_TRIP_FUNCTION)}];
