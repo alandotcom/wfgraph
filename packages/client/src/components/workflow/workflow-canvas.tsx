@@ -711,11 +711,16 @@ export function WorkflowCanvas() {
           onPaneContextMenu={topologyLocked ? undefined : onPaneContextMenu}
           selectionKeyCode={interaction.selectionKeyCode}
         >
+          {/* The controls start past the agent's column, whose width the
+              canvas box publishes as `--agent-column-width` while it shows. */}
           <Panel
             className="[--workflow-controls-bottom:3.5rem] border-none bg-transparent p-0 md:[--workflow-controls-bottom:0px]"
             data-slot={CANVAS_OBSTACLE_SLOTS.controls}
             position="bottom-left"
-            style={{ bottom: "var(--workflow-controls-bottom)" }}
+            style={{
+              bottom: "var(--workflow-controls-bottom)",
+              left: "var(--agent-column-width, 0px)",
+            }}
           >
             <Controls
               canReflow={!graphEditingLocked && canReflow}

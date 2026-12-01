@@ -12,7 +12,7 @@ import {
 } from "./editor-layout-store";
 
 export type OutlineControls = {
-  /** Whether the outline is on screen: floating over the canvas, or a phone's main view. */
+  /** Whether the outline is on screen: over the canvas's left edge, or a phone's main view. */
   shown: boolean;
   /**
    * Whether `[` and the palette command can hide the outline now. The run
@@ -39,7 +39,7 @@ export type OutlineControls = {
 };
 
 /**
- * Whether the floating outline shows, and the one action `[`, its palette
+ * Whether the desktop outline shows, and the one action `[`, its palette
  * command and "Find a step" share. In Runs with no run open the outline is
  * the run list, which always shows.
  */
@@ -104,7 +104,7 @@ export function useFindStepShortcut(controls: OutlineControls): void {
 }
 
 /**
- * `[` hides and shows the floating outline from anywhere in the editor but a
+ * `[` hides and shows the desktop outline from anywhere in the editor but a
  * text field, an open dialog or menu, or with a modifier held.
  */
 export function useOutlineShortcut(controls: OutlineControls): void {

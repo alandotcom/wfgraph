@@ -37,15 +37,12 @@ const PANEL_MARGIN_PX = 15;
 const CLEARANCE_GAP_PX = 20;
 
 /**
- * The room the controls take in the canvas's bottom-left corner at `md` and
- * wider, with the gap an element floating over the canvas keeps from them, in
- * pixels: `height` above the bottom edge, which the floating outline ends
- * short of, and `width` from the left edge, which the agent's box starts past.
+ * The room the controls take above the canvas's bottom edge at `md` and wider,
+ * with the gap an element floating over the canvas keeps from them, in pixels.
+ * The outline floating at the top left ends this far short of the bottom edge.
  */
-export const DESKTOP_CONTROLS_CLEARANCE_PX = {
-  width: PANEL_MARGIN_PX + DESKTOP_BUTTON_PX + CLEARANCE_GAP_PX,
-  height: PANEL_MARGIN_PX + MOST_BUTTONS * DESKTOP_BUTTON_PX + CLEARANCE_GAP_PX,
-} as const;
+export const DESKTOP_CONTROLS_CLEARANCE_HEIGHT_PX =
+  PANEL_MARGIN_PX + MOST_BUTTONS * DESKTOP_BUTTON_PX + CLEARANCE_GAP_PX;
 
 type ControlsProps = {
   onReflow?: (() => void) | undefined;

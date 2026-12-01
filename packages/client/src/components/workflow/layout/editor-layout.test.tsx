@@ -1,4 +1,10 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+} from "@testing-library/react";
 import { createStore, Provider as JotaiProvider } from "jotai";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -27,6 +33,7 @@ import {
   phoneShowsMapAtom,
 } from "./editor-layout-store";
 import { useOutlineControls } from "./use-outline-controls";
+import { agentConversationOpenAtom } from "#src/lib/workflow-ui-store";
 
 /**
  * The viewport itself, because the layout is read through media queries that
@@ -40,7 +47,11 @@ function setViewportWidth(width: number): void {
   ).happyDOM.setViewport({ width });
 }
 
-function renderLayout() {
+/**
+ * The layout over a two-step workflow, with an agent unless `withAgent` is
+ * false, as for a host that offers none.
+ */
+function renderLayout(options?: { withAgent?: boolean }) {
   const store = createStore();
   store.set(currentWorkflowIdAtom, "wf_1");
   store.set(loadWorkflowGraphAtom, {
@@ -65,7 +76,11 @@ function renderLayout() {
     <JotaiProvider store={store}>
       <EditorLayout
         canvas={<div data-testid="canvas" />}
-        composer={<div data-testid="composer" />}
+        composer={
+          options?.withAgent === false ? undefined : (
+            <div data-testid="composer" />
+          )
+        }
         inspector={<span>Inspector body</span>}
         outline={
           <>
@@ -84,14 +99,29 @@ function inspector(): HTMLElement | null {
   return document.querySelector<HTMLElement>('[data-slot="inspector-card"]');
 }
 
-function floatingOutline(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('[data-slot="floating-outline"]');
+/** The outline: in the agent's column, or floating where there is no agent. */
+function outlineSection(): HTMLElement | null {
+  return document.querySelector<HTMLElement>('section[aria-label="Outline"]');
 }
 
-/** Whether the floating outline is on screen; hidden, it stays mounted. */
+/** Whether the outline is on screen; hidden, it stays mounted. */
 function outlineShown(): boolean {
-  const outline = floatingOutline();
+  const outline = outlineSection();
   return outline !== null && !outline.hidden && !outline.inert;
+}
+
+function agentColumn(): HTMLElement {
+  const column = document.querySelector<HTMLElement>(
+    '[data-slot="agent-column"]'
+  );
+  if (column === null) {
+    throw new Error("the agent's column did not render");
+  }
+  return column;
+}
+
+function resizeHandle(): HTMLElement {
+  return screen.getByRole("separator", { name: "Resize the agent column" });
 }
 
 function canvasBox(): HTMLElement {
@@ -113,12 +143,12 @@ describe("EditorLayout", () => {
     setViewportWidth(1024);
   });
 
-  it("fills the editor with the canvas and floats the outline and the Inspector over it", () => {
+  it("fills the editor with the canvas, with the agent's column at its left and the Inspector over it", () => {
     setViewportWidth(1440);
     renderLayout();
 
     const box = canvasBox();
-    // The canvas box is the layout's only child; the rest floats inside it.
+    // The canvas box is the layout's only child; the rest sits inside it.
     expect(
       [
         ...document.querySelectorAll<HTMLElement>(
@@ -127,12 +157,28 @@ describe("EditorLayout", () => {
       ].map((element) => element.dataset.slot)
     ).toEqual(["canvas-box"]);
     expect(box.contains(screen.getByTestId("canvas"))).toBe(true);
-    expect(box.contains(floatingOutline())).toBe(true);
     expect(box.contains(inspector())).toBe(true);
-    // The outline comes first in Tab order.
+    // The column holds the outline above the agent, and both come before the
+    // canvas in Tab order.
+    const column = agentColumn();
+    expect(column.contains(outlineSection())).toBe(true);
+    expect(column.contains(screen.getByTestId("composer"))).toBe(true);
     expect(
-      floatingOutline()?.compareDocumentPosition(screen.getByTestId("canvas"))
+      outlineSection()?.compareDocumentPosition(screen.getByTestId("composer"))
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(column.compareDocumentPosition(screen.getByTestId("canvas"))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING
+    );
+    expect(document.querySelector('[data-slot="floating-outline"]')).toBeNull();
+  });
+
+  it("floats the outline over the canvas where the editor has no agent", () => {
+    setViewportWidth(1440);
+    renderLayout({ withAgent: false });
+
+    expect(document.querySelector('[data-slot="agent-column"]')).toBeNull();
+    expect(outlineSection()?.dataset.slot).toBe("floating-outline");
+    expect(canvasBox().style.getPropertyValue("--agent-column-width")).toBe("");
   });
 
   it("opens the Inspector while a step is selected and closes it when the selection clears", () => {
@@ -153,39 +199,176 @@ describe("EditorLayout", () => {
     expect(inspector()?.dataset.open).toBe("false");
   });
 
-  it("keeps the agent's box in one place as the Inspector opens and closes, clear of the card", () => {
+  it("caps the outline while the conversation is open and lifts the cap once it closes", () => {
     setViewportWidth(1440);
     const store = renderLayout();
-    const composerBox = () => {
-      const box = document.querySelector<HTMLElement>(
-        '[data-slot="agent-composer-box"]'
-      );
-      if (box === null) {
-        throw new Error("the agent's box did not render");
-      }
-      return box;
-    };
-    const placement = () => {
-      const { left, right, top, bottom } = getComputedStyle(composerBox());
-      return { left, right, top, bottom };
-    };
-    const closed = placement();
-    const box = composerBox();
+    expect(outlineSection()?.className).not.toContain("max-h-[40%]");
+
+    act(() => store.set(agentConversationOpenAtom, true));
+    expect(outlineSection()?.className).toContain("max-h-[40%]");
+    act(() => store.set(agentConversationOpenAtom, false));
+    expect(outlineSection()?.className).not.toContain("max-h-[40%]");
+  });
+
+  it("keeps the agent's column in place as the Inspector opens and closes", () => {
+    setViewportWidth(1440);
+    const store = renderLayout();
+    const width = canvasBox().style.getPropertyValue("--agent-column-width");
+    const column = agentColumn();
 
     act(() => store.set(selectOnlyNodeAtom, "send"));
     expect(inspector()?.dataset.open).toBe("true");
-    expect(composerBox()).toBe(box);
-    expect(placement()).toEqual(closed);
-    // The box ends past everything the open card covers, its inset included.
-    const card = getComputedStyle(inspector() ?? document.body);
-    expect(Number.parseFloat(closed.right)).toBeGreaterThan(
-      Number.parseFloat(card.width) + Number.parseFloat(card.right)
+    expect(agentColumn()).toBe(column);
+    expect(canvasBox().style.getPropertyValue("--agent-column-width")).toBe(
+      width
     );
+  });
 
-    act(() => store.set(clearSelectionAtom));
-    expect(placement()).toEqual(closed);
-    act(() => store.set(selectOnlyNodeAtom, "wait"));
-    expect(placement()).toEqual(closed);
+  describe("resizing the agent's column", () => {
+    afterEach(() => {
+      localStorage.clear();
+    });
+
+    /** The chosen width the canvas box publishes for the column. */
+    function publishedWidth(): string {
+      return canvasBox().style.getPropertyValue("--agent-column-width");
+    }
+
+    /** Gives the column and the canvas box a laid-out width, which happy-dom lacks. */
+    function layOut(input: { column: number; box: number }) {
+      const rect = (width: number) =>
+        ({
+          left: 0,
+          right: width,
+          width,
+          top: 0,
+          bottom: 800,
+          height: 800,
+          x: 0,
+          y: 0,
+          toJSON: () => ({}),
+        }) as DOMRect;
+      agentColumn().getBoundingClientRect = () => rect(input.column);
+      canvasBox().getBoundingClientRect = () => rect(input.box);
+    }
+
+    it("starts at 360px and moves by 16px per arrow key, 64px with Shift, between 288px and 560px", () => {
+      setViewportWidth(1440);
+      renderLayout();
+      const handle = resizeHandle();
+      expect(handle.getAttribute("aria-valuenow")).toBe("360");
+      expect(handle.getAttribute("aria-valuemin")).toBe("288");
+      expect(handle.getAttribute("aria-valuemax")).toBe("560");
+      expect(handle.getAttribute("aria-orientation")).toBe("vertical");
+      expect(publishedWidth()).toContain("360px");
+      layOut({ column: 360, box: 1440 });
+
+      fireEvent.keyDown(handle, { key: "ArrowRight" });
+      fireEvent.keyUp(handle, { key: "ArrowRight" });
+      expect(handle.getAttribute("aria-valuenow")).toBe("376");
+      layOut({ column: 376, box: 1440 });
+      fireEvent.keyDown(handle, { key: "ArrowLeft", shiftKey: true });
+      fireEvent.keyUp(handle, { key: "ArrowLeft" });
+      expect(handle.getAttribute("aria-valuenow")).toBe("312");
+
+      fireEvent.keyDown(handle, { key: "Home" });
+      fireEvent.keyUp(handle, { key: "Home" });
+      expect(handle.getAttribute("aria-valuenow")).toBe("288");
+      fireEvent.keyDown(handle, { key: "End" });
+      fireEvent.keyUp(handle, { key: "End" });
+      expect(handle.getAttribute("aria-valuenow")).toBe("560");
+      expect(publishedWidth()).toContain("560px");
+    });
+
+    it("keeps the width this browser chose across a remount", () => {
+      setViewportWidth(1440);
+      renderLayout();
+      layOut({ column: 360, box: 1440 });
+      fireEvent.keyDown(resizeHandle(), { key: "End" });
+      fireEvent.keyUp(resizeHandle(), { key: "End" });
+      expect(localStorage.getItem("wfgraph:agent-column-width")).toBe("560");
+
+      cleanup();
+      renderLayout();
+      expect(resizeHandle().getAttribute("aria-valuenow")).toBe("560");
+    });
+
+    it("reads a stored width held to the column's bounds", () => {
+      localStorage.setItem("wfgraph:agent-column-width", "9000");
+      setViewportWidth(1440);
+      renderLayout();
+      expect(resizeHandle().getAttribute("aria-valuenow")).toBe("560");
+    });
+
+    it("stores a drag once the pointer lets go, and moves the camera once for the cards it grew over", () => {
+      setViewportWidth(1440);
+      const store = renderLayout();
+      const card = document.createElement("div");
+      card.className = "react-flow__node";
+      card.dataset.id = "wait";
+      card.getBoundingClientRect = () =>
+        ({
+          left: 380,
+          right: 440,
+          width: 60,
+          top: 100,
+          bottom: 180,
+          height: 80,
+          x: 380,
+          y: 100,
+          toJSON: () => ({}),
+        }) as DOMRect;
+      canvasBox().append(card);
+      layOut({ column: 360, box: 1440 });
+      const handle = resizeHandle();
+      handle.setPointerCapture = () => {};
+      const before = store.get(revealPlacementRequestAtom);
+
+      fireEvent.pointerDown(handle, { button: 0, clientX: 360, pointerId: 1 });
+      fireEvent.pointerMove(handle, { clientX: 400, pointerId: 1 });
+      layOut({ column: 400, box: 1440 });
+      fireEvent.pointerMove(handle, { clientX: 460, pointerId: 1 });
+      layOut({ column: 460, box: 1440 });
+      // Nothing is stored and the camera holds still while the drag goes on.
+      expect(handle.getAttribute("aria-valuenow")).toBe("460");
+      expect(localStorage.getItem("wfgraph:agent-column-width")).toBeNull();
+      expect(store.get(revealPlacementRequestAtom)).toBe(before);
+
+      fireEvent.lostPointerCapture(handle, { pointerId: 1 });
+      expect(localStorage.getItem("wfgraph:agent-column-width")).toBe("460");
+      expect(store.get(revealPlacementRequestAtom)?.nodeIds).toEqual(["wait"]);
+    });
+
+    it("moves no camera when the column narrows", () => {
+      setViewportWidth(1440);
+      const store = renderLayout();
+      layOut({ column: 360, box: 1440 });
+      const handle = resizeHandle();
+      handle.setPointerCapture = () => {};
+      const before = store.get(revealPlacementRequestAtom);
+
+      fireEvent.pointerDown(handle, { button: 0, clientX: 360, pointerId: 1 });
+      fireEvent.pointerMove(handle, { clientX: 300, pointerId: 1 });
+      layOut({ column: 300, box: 1440 });
+      fireEvent.lostPointerCapture(handle, { pointerId: 1 });
+
+      expect(localStorage.getItem("wfgraph:agent-column-width")).toBe("300");
+      expect(store.get(revealPlacementRequestAtom)).toBe(before);
+    });
+
+    it("holds a drag to the width the canvas can give beside the open Inspector", () => {
+      setViewportWidth(1024);
+      renderLayout();
+      layOut({ column: 360, box: 1024 });
+      const handle = resizeHandle();
+      handle.setPointerCapture = () => {};
+
+      fireEvent.pointerDown(handle, { button: 0, clientX: 360, pointerId: 1 });
+      fireEvent.pointerMove(handle, { clientX: 900, pointerId: 1 });
+      // 1024px less the Inspector's 360px clearance and the 240px a placement
+      // needs.
+      expect(handle.getAttribute("aria-valuenow")).toBe("424");
+    });
   });
 
   it("closes the Inspector while several steps are selected", () => {
@@ -277,10 +460,10 @@ describe("EditorLayout", () => {
 
     pressKey("[");
 
-    expect(floatingOutline()?.hidden).toBe(true);
-    expect(floatingOutline()?.inert).toBe(true);
+    expect(outlineSection()?.hidden).toBe(true);
+    expect(outlineSection()?.inert).toBe(true);
     // The same field, with its text, is still there to come back to.
-    expect(floatingOutline()?.contains(field)).toBe(true);
+    expect(outlineSection()?.contains(field)).toBe(true);
     pressKey("[");
     expect(
       screen.getByRole<HTMLInputElement>("searchbox", { name: "Filter steps" })

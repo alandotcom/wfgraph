@@ -401,11 +401,13 @@ const wfgraph = await createWfGraphApp({ client: clientBundle, ... });
 
 The editor shows a workflow in two workspaces. **Draft** edits the workflow, and **Runs**
 inspects its runs. In each workspace the canvas fills the editor below the toolbar, and the
-rest floats over it. The outline, the workflow in run order, floats at the top left as plain
-rows; in Runs it is the run list or the open run's outline. The Inspector is a card at the
-right edge of the canvas that opens while something is selected and shows that object's
-editor; in Runs it shows the open run or a run node's evidence. The build agent is a prompt
-line at the bottom of the canvas. **Publish** opens a review sheet over the right of the
+rest sits over it. A column along the canvas's left edge holds the outline, the workflow in
+run order, above the build agent's conversation and prompt line; in Runs the outline is the
+run list or the open run's outline. A person resizes the column from its right edge, and the
+browser keeps the width. Where the host turns no agent on, the outline floats at the top left
+as plain rows instead. The Inspector is a card at the right edge of the canvas that opens
+while something is selected and shows that object's editor; in Runs it shows the open run or
+a run node's evidence. **Publish** opens a review sheet over the right of the
 canvas that lists each edit the draft makes to the published version, in the order a run
 reaches it, and ends in the decision to publish. Version history opens what each past
 version changed in the same sheet.

@@ -413,39 +413,38 @@ describe("revealViewport", () => {
   });
 });
 
-describe("workflowFitViewOptions and the agent's prompt line", () => {
-  function rect(top: number, bottom: number): DOMRect {
+describe("workflowFitViewOptions and the agent's column", () => {
+  function rect(left: number, right: number): DOMRect {
     return {
-      top,
-      bottom,
-      left: 0,
-      right: 1200,
-      width: 1200,
-      height: bottom - top,
-      x: 0,
-      y: top,
+      top: 0,
+      bottom: 800,
+      left,
+      right,
+      width: right - left,
+      height: 800,
+      x: left,
+      y: 0,
       toJSON: () => ({}),
     };
   }
 
-  it("keeps a fit above the prompt line, and above the row a selection adds to it, while it shows", () => {
+  it("keeps a fit to the right of the agent's column while it shows", () => {
     const box = document.createElement("div");
     box.dataset.slot = "canvas-box";
-    const line = document.createElement("div");
-    line.dataset.slot = "agent-composer";
-    box.append(line);
+    const column = document.createElement("section");
+    column.dataset.slot = "agent-column";
+    box.append(column);
     document.body.append(box);
-    box.getBoundingClientRect = () => rect(0, 800);
-    line.getBoundingClientRect = () => rect(736, 788);
-    line.getClientRects = () => [rect(736, 788)] as unknown as DOMRectList;
+    box.getBoundingClientRect = () => rect(100, 1300);
+    column.getBoundingClientRect = () => rect(100, 460);
+    column.getClientRects = () => [rect(100, 460)] as unknown as DOMRectList;
     try {
       expect(workflowFitViewOptions(0).padding).toEqual({
         top: WORKFLOW_FIT_VIEW_PADDING,
-        left: WORKFLOW_FIT_VIEW_PADDING,
+        // 360px of column and 24px of room.
+        left: "384px",
         right: WORKFLOW_FIT_VIEW_PADDING,
-        // 64px of prompt line, the 24px row a selected step adds above it,
-        // and 24px of room.
-        bottom: "112px",
+        bottom: WORKFLOW_FIT_VIEW_PADDING,
       });
     } finally {
       box.remove();

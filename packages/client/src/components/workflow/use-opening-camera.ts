@@ -44,7 +44,7 @@ type OpeningPlacement = {
  * Places the camera where a workflow opens, or where a workspace view with no
  * remembered camera starts, in one `setViewport`. The graph is placed by
  * `openingViewport` inside the usable canvas: the canvas less the
- * controls and the outline floating over it, and less the Inspector card or
+ * controls and the agent's column or the outline over it, and less the Inspector card or
  * the review sheet where either covers its right edge. Then the nodes the Inspector's subject
  * names, or on a run that stopped the step where it stopped, move the least
  * distance that keeps them inside that usable canvas, at the zoom the graph

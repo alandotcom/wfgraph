@@ -4,7 +4,7 @@ import { workflowWorkspaceViewAtom } from "#src/lib/workflow-ui-store";
 import { RunsOutline } from "./runs-outline";
 
 /**
- * The editor's outline, which floats over the canvas on desktop and fills a
+ * The editor's outline, which sits over the left of the canvas on desktop and fills a
  * phone's screen. In Draft it holds the workflow's outline in run order. In
  * Runs it holds the run list, or the open run's outline.
  */

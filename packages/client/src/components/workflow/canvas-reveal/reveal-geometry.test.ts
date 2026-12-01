@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  coveredNodeIds,
   MIN_USABLE_SIZE,
   measureObstacles,
   usableAboveSheet,
@@ -103,19 +104,20 @@ describe("measureObstacles", () => {
     };
   }
 
-  it("counts the row a selection adds above the agent's prompt line as covered", () => {
+  it("counts the agent's column at the canvas's left edge as covered", () => {
     const area = document.createElement("div");
     area.dataset.slot = "canvas-box";
     const canvas = document.createElement("div");
-    const composer = document.createElement("div");
-    composer.dataset.slot = "agent-composer";
-    area.append(canvas, composer);
+    const column = document.createElement("section");
+    column.dataset.slot = "agent-column";
+    area.append(column, canvas);
     document.body.append(area);
     canvas.getBoundingClientRect = () => box({ top: 0, height: 800 });
-    composer.getBoundingClientRect = () => box({ top: 736, height: 52 });
+    column.getBoundingClientRect = () =>
+      box({ top: 0, height: 800, left: 300, width: 360 });
     try {
       expect(measureObstacles(canvas)).toEqual([
-        { x: 0, y: 736 - 24, width: 560, height: 52 + 24 },
+        { x: 0, y: 0, width: 360, height: 800 },
       ]);
     } finally {
       area.remove();
@@ -140,5 +142,56 @@ describe("measureObstacles", () => {
     } finally {
       area.remove();
     }
+  });
+});
+
+describe("coveredNodeIds", () => {
+  function card(input: { id: string; left: number; top: number }) {
+    const element = document.createElement("div");
+    element.className = "react-flow__node";
+    element.dataset.id = input.id;
+    element.getBoundingClientRect = () => ({
+      top: input.top,
+      bottom: input.top + 80,
+      left: input.left,
+      right: input.left + 60,
+      width: 60,
+      height: 80,
+      x: input.left,
+      y: input.top,
+      toJSON: () => ({}),
+    });
+    return element;
+  }
+
+  it("names the cards wholly on screen that overlap any cover", () => {
+    const area = document.createElement("div");
+    area.getBoundingClientRect = () => ({
+      top: 0,
+      bottom: 800,
+      left: 0,
+      right: 1200,
+      width: 1200,
+      height: 800,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    });
+    area.append(
+      card({ id: "under", left: 300, top: 100 }),
+      card({ id: "straddling", left: 330, top: 300 }),
+      card({ id: "clear", left: 400, top: 100 }),
+      card({ id: "by-the-controls", left: 370, top: 650 }),
+      card({ id: "past-the-bottom", left: 300, top: 760 })
+    );
+    expect(
+      coveredNodeIds({
+        canvasArea: area,
+        covers: [
+          { left: 0, right: 360, top: 0, bottom: 800 },
+          { left: 376, right: 404, top: 600, bottom: 740 },
+        ],
+      })
+    ).toEqual(["under", "straddling", "by-the-controls"]);
   });
 });

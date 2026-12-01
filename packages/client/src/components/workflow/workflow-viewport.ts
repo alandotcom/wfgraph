@@ -3,7 +3,7 @@
 import { getViewportForBounds } from "@xyflow/react";
 import { COMPACT_TITLE_MIN_PX } from "#src/components/flow-elements/compact-card";
 import {
-  AGENT_CONTEXT_ROW_PX,
+  CANVAS_OBSTACLE_SLOTS,
   REVEAL_CONTEXT_PX,
   REVEAL_PADDING_PX,
 } from "./canvas-reveal/reveal-geometry";
@@ -38,37 +38,25 @@ type Viewport = { x: number; y: number; zoom: number };
 type Bounds = { x: number; y: number; width: number; height: number };
 type CanvasSize = { width: number; height: number };
 
-/** Screen pixels a fit keeps between the graph and the agent's prompt line. */
-const AGENT_COMPOSER_FIT_GAP_PX = 24;
+/** Screen pixels a fit keeps between the graph and the agent's column. */
+const AGENT_COLUMN_FIT_GAP_PX = 24;
 
 /**
- * The screen pixels the agent's prompt line covers at the bottom of the canvas
- * box, measured, or 0 while it does not show, as under the review sheet.
+ * The screen pixels the agent's column covers at the left of the canvas box,
+ * measured, or 0 where the editor has no agent column.
  */
-function agentComposerCoveredHeight(): number {
-  const line = document.querySelector<HTMLElement>(
-    '[data-slot="agent-composer"]'
+export function agentColumnCoveredWidth(): number {
+  const column = document.querySelector<HTMLElement>(
+    `[data-slot="${CANVAS_OBSTACLE_SLOTS.agentColumn}"]`
   );
-  const box = line?.closest('[data-slot="canvas-box"]');
-  if (!line || !box || line.getClientRects().length === 0) {
+  const box = column?.closest('[data-slot="canvas-box"]');
+  if (!column || !box || column.getClientRects().length === 0) {
     return 0;
   }
   return Math.max(
     0,
-    box.getBoundingClientRect().bottom - line.getBoundingClientRect().top
+    column.getBoundingClientRect().right - box.getBoundingClientRect().left
   );
-}
-
-/**
- * The screen pixels a fit leaves free at the bottom of the canvas box for the
- * agent's prompt line, the row a selection adds to it and a gap above both, or
- * 0 while the line does not show.
- */
-export function agentComposerReservedHeight(): number {
-  const covered = agentComposerCoveredHeight();
-  return covered > 0
-    ? Math.round(covered + AGENT_CONTEXT_ROW_PX + AGENT_COMPOSER_FIT_GAP_PX)
-    : 0;
 }
 
 /**
@@ -81,26 +69,26 @@ const WORKFLOW_AUTOMATIC_FIT_MIN_ZOOM = WORKFLOW_NUMBER_CARD_ZOOM;
 
 /**
  * The limits Fit view uses, so the control cannot strand a large workflow.
- * While the agent's prompt line shows, the fit keeps the graph above it and
- * above the row a selection adds to it.
+ * Where the agent's column covers the left of the canvas, the fit keeps the
+ * graph to its right.
  */
 export function workflowFitViewOptions(duration: number): {
   padding:
     | number
-    | { top: number; left: number; right: number; bottom: `${number}px` };
+    | { top: number; left: `${number}px`; right: number; bottom: number };
   minZoom: number;
   maxZoom: number;
   duration: number;
 } {
-  const reserved = agentComposerReservedHeight();
+  const covered = agentColumnCoveredWidth();
   return {
     padding:
-      reserved > 0
+      covered > 0
         ? {
             top: WORKFLOW_FIT_VIEW_PADDING,
-            left: WORKFLOW_FIT_VIEW_PADDING,
+            left: `${Math.round(covered + AGENT_COLUMN_FIT_GAP_PX)}px`,
             right: WORKFLOW_FIT_VIEW_PADDING,
-            bottom: `${reserved}px`,
+            bottom: WORKFLOW_FIT_VIEW_PADDING,
           }
         : WORKFLOW_FIT_VIEW_PADDING,
     minZoom: WORKFLOW_CANVAS_MIN_ZOOM,
