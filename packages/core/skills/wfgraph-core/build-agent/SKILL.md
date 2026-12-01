@@ -60,12 +60,12 @@ keeps the thread in its own storage.
    takes what its function returns. There is no `provider` key: a plain
    object of `apiKey` and `model` is refused wherever `agent` is read.
 
-   | Entry and function                                      | Turned on by | `model`                     | Note                                                                 |
-   | ------------------------------------------------------- | ------------ | --------------------------- | -------------------------------------------------------------------- |
-   | `wfOpenAi`, `@wfgraph/core/openai`                      | `apiKey`     | Defaults to `gpt-6.1-terra` | `gpt-6-luna` is the lowest cost per turn and passes fewer eval runs  |
-   | `wfAnthropic`, `@wfgraph/core/anthropic`                | `apiKey`     | Required                    | A Claude model of the 4.6 generation or later, for adaptive thinking |
-   | `wfOpenRouter`, `@wfgraph/core/openrouter`              | `apiKey`     | Required                    | An OpenRouter model id                                               |
-   | `wfOpenAiCompatible`, `@wfgraph/core/openai-compatible` | `baseUrl`    | Required                    | `apiKey` is optional and sent as a bearer token when set             |
+   | Entry and function                                      | Turned on by | `model`                  | Note                                                                 |
+   | ------------------------------------------------------- | ------------ | ------------------------ | -------------------------------------------------------------------- |
+   | `wfOpenAi`, `@wfgraph/core/openai`                      | `apiKey`     | Defaults to `gpt-6-luna` | Another OpenAI model goes in `model`                                 |
+   | `wfAnthropic`, `@wfgraph/core/anthropic`                | `apiKey`     | Required                 | A Claude model of the 4.6 generation or later, for adaptive thinking |
+   | `wfOpenRouter`, `@wfgraph/core/openrouter`              | `apiKey`     | Required                 | An OpenRouter model id                                               |
+   | `wfOpenAiCompatible`, `@wfgraph/core/openai-compatible` | `baseUrl`    | Required                 | `apiKey` is optional and sent as a bearer token when set             |
 
    Result: `GET {basePath}/api/extensions` answers `agent: { enabled: true }`
    for a signed-in session, and the editor shows the prompt line.

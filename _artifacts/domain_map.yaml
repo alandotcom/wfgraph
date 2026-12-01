@@ -955,7 +955,7 @@ skills:
     covers:
       - the provider entries @wfgraph/core/openai, /anthropic, /openrouter and /openai-compatible
       - wfOpenAi, wfAnthropic, wfOpenRouter and wfOpenAiCompatible, and their apiKey, model, reasoningEffort and baseUrl options
-      - the default model gpt-6.1-terra
+      - the default model gpt-6-luna
       - maxConcurrentTurns on a provider function and beside agent.runner
       - agent.runner, WfGraphAgentRunner and WfGraphAgentTurn
       - WfGraphAgentTurn.selectedNodes, the steps attached to the newest message, each with its stepNumber

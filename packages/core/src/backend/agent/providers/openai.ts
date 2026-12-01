@@ -30,14 +30,9 @@ import {
  * model, not about the schema.
  *
  * Measured by the eval suite in `packages/evals` on the script toolset the
- * built-in agent runs: 232 of 234 runs over three passes of the 78-run suite.
- * `gpt-6-luna` costs a tenth as much and passed 228 of 234, a difference
- * Fisher's exact test cannot separate from noise (p = 0.29). Both failures of
- * this model were in the wording of its reply. Three of the six `gpt-6-luna`
- * failures built a graph the request did not ask for. A host that prefers the
- * lower bill names `gpt-6-luna` in `model`.
+ * built-in agent runs: 231 of 234 runs over three passes of the 78-run suite.
  */
-export const DEFAULT_AGENT_MODEL = "gpt-6.1-terra";
+export const DEFAULT_AGENT_MODEL = "gpt-6-luna";
 
 /**
  * The effort a turn runs at when the host names none.

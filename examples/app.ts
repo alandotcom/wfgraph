@@ -304,10 +304,7 @@ const wfgraph = await createWfGraphApp({
   },
   // The build agent is off without a key, and the editor then shows no chat
   // panel, so an adopter who wants no AI in their editor writes nothing here.
-  agent: wfOpenAi({
-    model: "gpt-6-luna",
-    apiKey: process.env.OPENAI_API_KEY,
-  }),
+  agent: wfOpenAi({ apiKey: process.env.OPENAI_API_KEY }),
   // The example exposes the authoring tools to local MCP clients. A tool
   // request authenticates with the editor's demo session cookie, or with
   // `WFGRAPH_MCP_TOKEN` as a bearer token, and any other request answers 401.
