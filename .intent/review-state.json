@@ -3,26 +3,26 @@
   "baseline": "2ec22c2376318a680e50571755501e8e612ffb42",
   "items": {
     "skill:packages/core/skills/wfgraph-core/SKILL.md": {
-      "fingerprint": "06e679a519c686737ce7b88fffebe04f0f2882239fc0258cbdec110487ab40ed",
+      "fingerprint": "fd3bacf26106456401203505f7ddab71eb99f13999b04b309b46ddb8d1a360dc",
       "snapshot": {
         "README.md": "5f892a1af0314742b9fff202057bf97b99bf8eab5181d1dbe6243ae857da3297",
-        "docs/embedding.md": "c1c6ea5128827fa9bf05375a7ad87cc9fd624880399276b00e1d78e2cbc73e98",
+        "docs/embedding.md": "1d8198641a292c6cf3f263a2c1edf6ef5c58cd825808658eed9aeeba040f2993",
         "packages/core/skills/wfgraph-core/SKILL.md": "653f65cc0e19f3ebaa97caf6494c81b8d91dc4cc25be86a85230f3509829fcfe",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "6825393a8f2ab3d083ce946756fdaf0bbc51550d562fd36409783be4f9750ec0",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "37bc9d1d02e38c05575e53b07eaaf57bb00f6ea77ecbe0960b15353f7c7364ef",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
         "packages/core/skills/wfgraph-core/events/SKILL.md": "d1ec732cb258db21685a66fe35e278ddc8b71875d62f7143634fe2bfa8fd6365",
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc",
         "packages/core/skills/wfgraph-core/integrations/SKILL.md": "ea2a062a0fd7f183c00007b481e38e6de64e8b1c4b76d6d48ddae765b91b1cef",
-        "packages/core/skills/wfgraph-core/mcp/SKILL.md": "3aa43342b0e7311ff74eb620c6db0c439d6b54bc08e3814e2f169f80f23ed99e",
+        "packages/core/skills/wfgraph-core/mcp/SKILL.md": "9ef9cc1122f4e8154b0b70b02674e5546c00869765498423f3921ad7e08df1c6",
         "packages/core/skills/wfgraph-core/observability/SKILL.md": "9e556ba2a7371800e01c9d06dd2a92c8e9f55b73e5dbc2ca8540456959dc7f0b"
       },
-      "head": "d4b84535445900a3306327eda3f3e28a13769163",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "no-change",
-      "reason": "The router skill sends build agent configuration work to build-agent and describes none of the editor's agent controls, so a person hiding the prompt line changes nothing it routes.",
+      "reason": "Reopened because docs/embedding.md and the build-agent SKILL.md in its snapshot changed. Both changes describe the provider functions' executor option, which the build-agent skill owns. This skill routes the editor's chat agent to wfgraph-core/build-agent and states nothing about where scripts run.",
       "evidence": [
-        "packages/core/skills/wfgraph-core/SKILL.md names build-agent as the route for the chat agent and has no text about the prompt line, Cmd+J or the Show agent control",
-        "The only skill text this branch head changes is build-agent/SKILL.md, in commit d4b84535"
+        "git diff 2cd92e5d..HEAD -- docs/embedding.md",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "skill:packages/core/skills/wfgraph-core/events/SKILL.md": {
@@ -41,20 +41,19 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/host-actions/SKILL.md": {
-      "fingerprint": "f36369a6284399ca17e910467212705d39821a77a4b634edfbd466667853ee44",
+      "fingerprint": "97e1a48eaccda7b356f585f91bce91965d3006d615c0a8ca633f23abde94e3fc",
       "snapshot": {
-        "docs/embedding.md": "c1c6ea5128827fa9bf05375a7ad87cc9fd624880399276b00e1d78e2cbc73e98",
+        "docs/embedding.md": "1d8198641a292c6cf3f263a2c1edf6ef5c58cd825808658eed9aeeba040f2993",
         "docs/integrations.md": "7a00925bb0b4c7f0b15c8533e6b0416e8a7db774081c7fc98996137e54cb5657",
         "packages/client/src/lib/test-run-skip.ts": "f1fe8451622dc9eb782d1192eec96b26e89e9c27059acc32411d80e204d56e5f",
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc"
       },
-      "head": "32942500b3cab62694b00fd4c5b60d229aacf839",
-      "outcome": "updated",
-      "reason": "The Action links section said the editor shows a host action's links in its details column; the branch removed that column, so the sentence now names the Inspector.",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "no-change",
+      "reason": "Reopened only because docs/embedding.md changed in its snapshot. The change adds an executor row to the provider options table and two bullets to \"The build agent\" saying that run_script programs run in QuickJS by default and that a provider function's executor option takes an object with Cloudflare Code Mode's Executor shape. The build-agent skill teaches that option, and nothing this skill states changed.",
       "evidence": [
-        "packages/core/skills/wfgraph-core/host-actions/SKILL.md \"Action links and readDraftNode\" now says \"in the editor's Inspector\"",
-        "packages/client/src/components/workflow/canvas-reveal/step-browse.tsx renders ActionLinks in the Inspector's step view, and packages/client/src/components/workflow/inspector/inspector-contents.test.tsx \"shows a host action's links at Browse\" checks it",
-        "docs/embedding.md Action Link paragraph says the same"
+        "git diff 2cd92e5d..HEAD -- docs/embedding.md",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "skill:packages/core/skills/wfgraph-core/integrations/SKILL.md": {
@@ -77,49 +76,50 @@
       ]
     },
     "skill:packages/plugins/skills/wfgraph-plugins/SKILL.md": {
-      "fingerprint": "13c1188c7298460b865a164cae3aca8b8e389a8d0ea50b6afd979ddf8b03c99b",
+      "fingerprint": "0aa8ac256397a56fd2242c4755e9fe9f0b225a173bac63bdf7a3a8ec465890aa",
       "snapshot": {
-        "docs/embedding.md": "c1c6ea5128827fa9bf05375a7ad87cc9fd624880399276b00e1d78e2cbc73e98",
+        "docs/embedding.md": "1d8198641a292c6cf3f263a2c1edf6ef5c58cd825808658eed9aeeba040f2993",
         "packages/plugins/README.md": "30c8b45b5bd662156cf0875cbe5ddcadae94871f2993388da154383bbd2ad2de",
         "packages/plugins/skills/wfgraph-plugins/SKILL.md": "f5e1bf6047f8205bb673c5fd22711bd61b7bf1b24e37e11b68cd3f8b45e4ec7f"
       },
-      "head": "32942500b3cab62694b00fd4c5b60d229aacf839",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "no-change",
-      "reason": "The skill cites no part of docs/embedding.md that changed; the branch changed only the Action Link sentence and the editor workspace section, which describe the editor for its users.",
+      "reason": "Reopened only because docs/embedding.md changed in its snapshot. The change adds an executor row to the provider options table and two bullets to \"The build agent\" saying that run_script programs run in QuickJS by default and that a provider function's executor option takes an object with Cloudflare Code Mode's Executor shape. The build-agent skill teaches that option, and nothing this skill states changed.",
       "evidence": [
-        "docs/embedding.md changed only the Action Link sentence (details column to Inspector) and the section \"Workspaces and columns\", renamed \"Workspaces and the canvas\"",
-        "grep for details column, side column and Inspector in packages/plugins/skills/wfgraph-plugins/SKILL.md finds nothing"
+        "git diff 2cd92e5d..HEAD -- docs/embedding.md",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "4dc98593b81a7a81cdbde18774c0779b84451e93fa2ebebb4e6379d1286d83f0",
+      "fingerprint": "89e8a9c65e841b87f949f7dab1a43af4a18bfcdcdf114b52df9587f3e0f03bfa",
       "snapshot": {
         "README.md": "5f892a1af0314742b9fff202057bf97b99bf8eab5181d1dbe6243ae857da3297",
-        "_artifacts/domain_map.yaml": "b316a021714a1693ab6499ba9b3926a01bb3986f9c54dc824d05a74309e6e576",
-        "_artifacts/skill_spec.md": "203a1226e10e42174dd274d420937c0a12b05ef5123389a0f66d01dbbf6b3372",
-        "_artifacts/skill_tree.yaml": "a89e9ea91c88e5c2f7c05c50cba5fc51cfa937b188d73fcf0721b7cb03264dce",
-        "docs/embedding.md": "c1c6ea5128827fa9bf05375a7ad87cc9fd624880399276b00e1d78e2cbc73e98",
+        "_artifacts/domain_map.yaml": "3ae954d35837361ed73c3b497bfbee0c35adba5598a5e7cb028be1325b358c3a",
+        "_artifacts/skill_spec.md": "ea4f72ebdf91fc47c61b6c57bfd14ad2decddf23a37303a4c0d4ccc4a30572b0",
+        "_artifacts/skill_tree.yaml": "411abb25cca0fd9dd10ca7cca2f7ea16846f89f35bc0d509d4f02d226daa6da0",
+        "docs/embedding.md": "1d8198641a292c6cf3f263a2c1edf6ef5c58cd825808658eed9aeeba040f2993",
         "docs/events.md": "ec1aba5049e0679f23bc94e4113dca694e322d645e12a57f01ff805c59d4e76c",
         "docs/integrations.md": "7a00925bb0b4c7f0b15c8533e6b0416e8a7db774081c7fc98996137e54cb5657",
         "packages/agent/src/tools/test-run-behavior.ts": "d9b1b69db202391c5d5447895bf30b9fc2c33fd0e6b1dc2553baf12db486eeb6",
         "packages/client/src/lib/test-run-skip.ts": "f1fe8451622dc9eb782d1192eec96b26e89e9c27059acc32411d80e204d56e5f",
         "packages/core/skills/wfgraph-core/SKILL.md": "653f65cc0e19f3ebaa97caf6494c81b8d91dc4cc25be86a85230f3509829fcfe",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "6825393a8f2ab3d083ce946756fdaf0bbc51550d562fd36409783be4f9750ec0",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "37bc9d1d02e38c05575e53b07eaaf57bb00f6ea77ecbe0960b15353f7c7364ef",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
         "packages/core/skills/wfgraph-core/events/SKILL.md": "d1ec732cb258db21685a66fe35e278ddc8b71875d62f7143634fe2bfa8fd6365",
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc",
         "packages/core/skills/wfgraph-core/integrations/SKILL.md": "ea2a062a0fd7f183c00007b481e38e6de64e8b1c4b76d6d48ddae765b91b1cef",
-        "packages/core/skills/wfgraph-core/mcp/SKILL.md": "3aa43342b0e7311ff74eb620c6db0c439d6b54bc08e3814e2f169f80f23ed99e",
+        "packages/core/skills/wfgraph-core/mcp/SKILL.md": "9ef9cc1122f4e8154b0b70b02674e5546c00869765498423f3921ad7e08df1c6",
         "packages/core/skills/wfgraph-core/observability/SKILL.md": "9e556ba2a7371800e01c9d06dd2a92c8e9f55b73e5dbc2ca8540456959dc7f0b",
-        "packages/core/src/backend/agent/config.ts": "b7d7412566fe7badef45b1a40dcd8d501b6d15a1286137f24b2282b1ed7427fd",
+        "packages/core/src/backend/agent/config.ts": "7d3ca108e272651fa588b46a355b90741c149ebebdaf832bdef24ea68126768c",
         "packages/core/src/backend/agent/mcp-http.ts": "eb64621d16127a927adbfaca3d011cd02f6918f8ca3f3acac702e412e8d84dd4",
-        "packages/core/src/backend/agent/mcp-server.ts": "3f293721d68459abaeeb103ac2dcaee540f1b825e14f3c7454ac97fc7f91b652",
-        "packages/core/src/backend/agent/providers/anthropic.ts": "0777874840d9941635f529b793b66cbadab709d58df3e6200f59139cd1bb359a",
-        "packages/core/src/backend/agent/providers/openai-compatible.ts": "15fec14a0e2e692e16e6fbc814b0278cd179e6b5db5db91d6e4e93c568a3785b",
-        "packages/core/src/backend/agent/providers/openai.ts": "a81be4a201cb788578a1a48ed544caa7b00184673c3f4176172b644b495eab09",
-        "packages/core/src/backend/agent/providers/openrouter.ts": "8bfd2d9ccc3080d27507854358d41814bdbe1e6485ee57a47b47a608f046ab33",
-        "packages/core/src/backend/agent/runner.ts": "e68d5e0bd18a6c3e5f02952af3421a734face7288da4eefc188a0005e456e439",
+        "packages/core/src/backend/agent/mcp-server.ts": "14e4d54e4dd9841cbedf878a364335ace257d7de754dc392af494bb4015b0d09",
+        "packages/core/src/backend/agent/providers/anthropic.ts": "4c7413db93735592f14fcdf1a489c16f92f112eb5d65b66e136b560e6a082a8a",
+        "packages/core/src/backend/agent/providers/openai-compatible.ts": "af044dbc4cd8ec336ad64dd55102e393e22be474d371729546007f2fc126fa1b",
+        "packages/core/src/backend/agent/providers/openai.ts": "ba361b9932d03d1a248d5c30880186ef2fa034359eef4b7bdf099f9522499630",
+        "packages/core/src/backend/agent/providers/openrouter.ts": "dc8dde0dd556aba2390595999ebe4ac02b7a3a3c8be0979939a5f243ca7e5f78",
+        "packages/core/src/backend/agent/runner.ts": "013bfd4d1d0c30df1e97cdee68cc392f04739ae823dfe2aaad1c0f4897e78cca",
+        "packages/core/src/backend/agent/tool-permissions.ts": "7c80e78c59404efef2d58432ff757c2c34a251fe37069839f72db94a67414a5d",
         "packages/core/src/backend/lib/http/authorize.ts": "99fb36e0b7819afbf6165cab930cdff057806adf0dd47e84c0ca0cfeb8cec656",
         "packages/core/src/backend/lib/log-config.ts": "aeb4f336e561854ea2f0f0f4da0324fd7db8fde0ba260ebd393b0c0eeed20e77",
         "packages/core/src/backend/lib/telemetry.ts": "fd42027f8e51654d9f4eead7de20e6a04d73e59b1781402ff307c215852246be",
@@ -131,12 +131,14 @@
         "packages/plugins/skills/wfgraph-plugins/SKILL.md": "f5e1bf6047f8205bb673c5fd22711bd61b7bf1b24e37e11b68cd3f8b45e4ec7f",
         "packages/shared/src/authorization/operations.ts": "189a61d3f9979abd4843ef0b1038ebda56ddc9823c8550369848163024e54323"
       },
-      "head": "d4b84535445900a3306327eda3f3e28a13769163",
-      "outcome": "no-change",
-      "reason": "The build-agent skill keeps the same scope, sources and failure modes: one overview sentence now names a hidden prompt line, which adds no task, domain or failure mode to domain_map.yaml, skill_spec.md or skill_tree.yaml.",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "skill_spec.md gains a section for the executor option: the ScriptExecutor port, the executor option on each provider function, the asynchronous script language, the build-agent change, the decisions and the checks. domain_map.yaml adds the executor option to build-agent's covers and tasks, and extends the open build-agent gap to DynamicWorkerExecutor running only in the local Workers runtime. skill_tree.yaml stays accurate, since the build-agent frontmatter and sources did not change, and intent maintainer sync reported nothing to synchronize. domain_map.yaml names gpt-6-luna as the build-agent skill's default model.",
       "evidence": [
-        "_artifacts/skill_spec.md lists build-agent coverage as provider entries, options, runner, streamAgentTurn, maxConcurrentTurns and per-tool grants, none of which changed",
-        "_artifacts/skill_tree.yaml build-agent entry keeps its path and sources"
+        "git diff 2cd92e5d..HEAD -- _artifacts",
+        "git diff origin/main..HEAD -- _artifacts",
+        "domain_map.yaml and skill_tree.yaml parse with the yaml package",
+        "pnpm exec intent maintainer sync: Nothing to synchronize."
       ]
     },
     "source:.changeset/skill-activation-descriptions.md": {
@@ -153,19 +155,19 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/auth/SKILL.md": {
-      "fingerprint": "de8ff669837fc40eb99cb8562cb73716b29d520dd7279234c0a01d0b996fa429",
+      "fingerprint": "652d6af1bacdef469f0649531c1e3ddeb5156815f48864379581e8f10badbb40",
       "snapshot": {
-        "docs/embedding.md": "c1c6ea5128827fa9bf05375a7ad87cc9fd624880399276b00e1d78e2cbc73e98",
+        "docs/embedding.md": "1d8198641a292c6cf3f263a2c1edf6ef5c58cd825808658eed9aeeba040f2993",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
         "packages/core/src/backend/lib/http/authorize.ts": "99fb36e0b7819afbf6165cab930cdff057806adf0dd47e84c0ca0cfeb8cec656",
         "packages/shared/src/authorization/operations.ts": "189a61d3f9979abd4843ef0b1038ebda56ddc9823c8550369848163024e54323"
       },
-      "head": "32942500b3cab62694b00fd4c5b60d229aacf839",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "no-change",
-      "reason": "The skill cites no part of docs/embedding.md that changed; the branch changed only the Action Link sentence and the editor workspace section, which describe the editor for its users.",
+      "reason": "Reopened only because docs/embedding.md changed in its snapshot. The change adds an executor row to the provider options table and two bullets to \"The build agent\" saying that run_script programs run in QuickJS by default and that a provider function's executor option takes an object with Cloudflare Code Mode's Executor shape. The build-agent skill teaches that option, and nothing this skill states changed.",
       "evidence": [
-        "docs/embedding.md changed only the Action Link sentence (details column to Inspector) and the section \"Workspaces and columns\", renamed \"Workspaces and the canvas\"",
-        "grep for details column, side column and Inspector in packages/core/skills/wfgraph-core/auth/SKILL.md finds nothing"
+        "git diff 2cd92e5d..HEAD -- docs/embedding.md",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/evals/src/skills/auth/access-policy.test.ts": {
@@ -194,20 +196,20 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/observability/SKILL.md": {
-      "fingerprint": "c61988929ded130104c4707438b814ed17403ea051782fdf7c001851d6d53e3b",
+      "fingerprint": "6ec0c5629c33c588b0931dd4cc1e235a1da1b001567ff3c9dbb36f702a97f889",
       "snapshot": {
-        "docs/embedding.md": "c1c6ea5128827fa9bf05375a7ad87cc9fd624880399276b00e1d78e2cbc73e98",
+        "docs/embedding.md": "1d8198641a292c6cf3f263a2c1edf6ef5c58cd825808658eed9aeeba040f2993",
         "packages/core/skills/wfgraph-core/observability/SKILL.md": "9e556ba2a7371800e01c9d06dd2a92c8e9f55b73e5dbc2ca8540456959dc7f0b",
         "packages/core/src/backend/lib/log-config.ts": "aeb4f336e561854ea2f0f0f4da0324fd7db8fde0ba260ebd393b0c0eeed20e77",
         "packages/core/src/backend/lib/telemetry.ts": "fd42027f8e51654d9f4eead7de20e6a04d73e59b1781402ff307c215852246be",
         "packages/core/src/logging.ts": "64f9709517fa60f431ff35ed41b13f7cb945c6d47d99f399ec2de3872eaaef06"
       },
-      "head": "32942500b3cab62694b00fd4c5b60d229aacf839",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "no-change",
-      "reason": "The skill cites no part of docs/embedding.md that changed; the branch changed only the Action Link sentence and the editor workspace section, which describe the editor for its users.",
+      "reason": "Reopened only because docs/embedding.md changed in its snapshot. The change adds an executor row to the provider options table and two bullets to \"The build agent\" saying that run_script programs run in QuickJS by default and that a provider function's executor option takes an object with Cloudflare Code Mode's Executor shape. The build-agent skill teaches that option, and nothing this skill states changed.",
       "evidence": [
-        "docs/embedding.md changed only the Action Link sentence (details column to Inspector) and the section \"Workspaces and columns\", renamed \"Workspaces and the canvas\"",
-        "grep for details column, side column and Inspector in packages/core/skills/wfgraph-core/observability/SKILL.md finds nothing"
+        "git diff 2cd92e5d..HEAD -- docs/embedding.md",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:packages/evals/src/skills/observability/logging.test.ts": {
@@ -237,32 +239,31 @@
       ]
     },
     "source:pnpm-workspace.yaml": {
-      "fingerprint": "1fa9e22412e74f8dfb47c92b7512b38fb7e6eda849cd8216d301dfbb52dc17e1",
+      "fingerprint": "c7e6d8c26148b7472f56169e675f41b4a838dea671538a83cd1c582fe22d8e83",
       "snapshot": {
-        "pnpm-workspace.yaml": "220533e126e3d3b55e2bd19098ef0a9f2f3a5a0bba4f9a3ff9a2394d7b08983c"
+        "pnpm-workspace.yaml": "14039f097884e85e7e7f0260c4065bdcc9845297b6aecbcb25b75155a63327be"
       },
-      "head": "7e74ee280dd4fae1488a5861f33ad7d6912f91e2",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "Catalog versions move (Effect 4.1.7, oRPC beta.53, croner 11.0.1 and others) and stale minimumReleaseAgeExclude entries go. No published skill names a dependency version; library_version tracks the @wfgraph version, which this PR does not change.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "pnpm-workspace.yaml",
-        "skills grep at 7e74ee28 in packages/core/skills and packages/plugins/skills for orpc, croner and effect versions finds none"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; pnpm-workspace.yaml is none of their sources."
       ]
     },
     "skill:packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": {
-      "fingerprint": "4de54b5b0d14b42f92ad13bee3dbf2b748d0e76adf7952ac27e77c596ff4ffb2",
+      "fingerprint": "0c5d6d70aa83821a03ef04507b5ce2d5a48bb483b766c1ec82cd628060c7db8f",
       "snapshot": {
-        "docs/embedding.md": "c1c6ea5128827fa9bf05375a7ad87cc9fd624880399276b00e1d78e2cbc73e98",
+        "docs/embedding.md": "1d8198641a292c6cf3f263a2c1edf6ef5c58cd825808658eed9aeeba040f2993",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
         "packages/core/src/backend/persistence/hyperdrive-postgres.ts": "4acc325d7987dfc59635a5a6deb2529b9bcebcc8e2f67fc7a79a5538f822173a",
         "packages/core/src/backend/worker.ts": "b8130c59d3f831e0fbf03a0f81be482206a08e46277e0ac5169d9f7586aa35d3"
       },
-      "head": "32942500b3cab62694b00fd4c5b60d229aacf839",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "no-change",
-      "reason": "The skill cites no part of docs/embedding.md that changed; the branch changed only the Action Link sentence and the editor workspace section, which describe the editor for its users.",
+      "reason": "Reopened only because docs/embedding.md changed. The executor option is an option of the provider functions, so passing DynamicWorkerExecutor changes no wfWorker option this skill lists, and the provider entry's Worker upload the build-agent skill states is unchanged. The import path, Worker Loader binding and example live in docs/embedding.md (\"The build agent\").",
       "evidence": [
-        "docs/embedding.md changed only the Action Link sentence (details column to Inspector) and the section \"Workspaces and columns\", renamed \"Workspaces and the canvas\"",
-        "grep for details column, side column and Inspector in packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md finds nothing"
+        "git diff 2cd92e5d..HEAD -- docs/embedding.md",
+        "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md"
       ]
     },
     "source:packages/evals/src/skills/cloudflare-worker/hyperdrive.pg.test.ts": {
@@ -304,17 +305,17 @@
       "evidence": ["packages/evals/src/skills/cloudflare-worker/worker.test.ts"]
     },
     "source:packages/agent/src/document.ts": {
-      "fingerprint": "35167a78d7a6fcb960949dd2e94f55eab80b9e49c9d02d59ad1a46fd59a3b19a",
+      "fingerprint": "bd7252e937b4b6b952c4e8d645bac41efe9cfb6b50aa57dd1589935454b92375",
       "snapshot": {
-        "packages/agent/src/document.ts": "421ae1cd3ac234d56f60a1ac799ce9dd25266583ff05abd994c885ea9c68262e"
+        "packages/agent/src/document.ts": "dff3e97530e0132a228050aa98a4feab94a822505ecd4d9d9df95097c17bd9d4"
       },
-      "head": "55e6fcd6979bdd7ce68bac866d2bc7a1ed284757",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "The build agent's tools, toolkit and system prompt: apply_edits, the run tools, newIssues, validate_workflow's canSave and canPublish, label-and-id names in results, placement that keeps positions, and prompt rules. A host neither calls nor configures these; mcp and build-agent describe the tool contract an MCP client or a host runner sees, and docs/embedding.md (MCP authoring) now names canSave and canPublish.",
+      "reason": "A transaction scratch draft now carries the turn opening graph and accepts it unchecked, which only the script builder revertTurn relies on. The build agent draft is private and inlined into core; no tool answer, MCP contract or host option changes.",
       "evidence": [
-        "64b8d45e feat(skills): add a wfgraph-core/mcp skill",
-        "4f1d4fec docs(embedding): document mcp.authorization and validate_workflow's answer",
-        "@wfgraph/agent is private and inlined into core; no published entry exports its modules"
+        "git diff origin/main -- packages/agent/src/document.ts",
+        "packages/agent/src/document.test.ts and toolkit.test.ts pass",
+        "pnpm run test passes at HEAD (557 files, 7218 tests)"
       ]
     },
     "source:packages/client/src/components/agent/agent-panel.test.tsx": {
@@ -845,53 +846,57 @@
       ]
     },
     "source:packages/core/src/backend/agent/chat.test.ts": {
-      "fingerprint": "a59246c3e1f5b3b85eba5ba130f943eeb6ec74268bcfe3a2b6bc28831bb627e1",
+      "fingerprint": "da935215848243d288fcc332501dada706eca3ba4d87805818fe2a1a744c7316",
       "snapshot": {
-        "packages/core/src/backend/agent/chat.test.ts": "358012d895a943146269c30f440ef73ba1540628bb1350e3fb84aaf6e893e4df"
+        "packages/core/src/backend/agent/chat.test.ts": "1d310ec33520fe513c9cc0df6017764afe80aec8674ff536bedad7942f31fd80"
       },
-      "head": "e6da1f9454820fc38aa4a40a043b0a51b839b660",
-      "outcome": "no-change",
-      "reason": "Tests for the retry; no published guidance cites them.",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "Test, fixture or packaging check for the executor change. It holds the behaviour the build-agent skill states and teaches nothing an adopter reads, so no skill takes it as a source.",
       "evidence": [
-        "git diff origin/main -- packages/core/src/backend/agent/chat.test.ts"
+        "git diff 2cd92e5d..HEAD -- packages/core/src/backend/agent/chat.test.ts",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
       ]
     },
     "source:packages/core/src/backend/agent/chat.ts": {
-      "fingerprint": "506c722506de44ba5ca793616620f8e830895f6de4381ae14cbf5d5ee26f5ab5",
+      "fingerprint": "1ced1bdd42bac2eaf9c73546ef9db758c108b4cb38d1b8e81c0490ae138e0954",
       "snapshot": {
-        "packages/core/src/backend/agent/chat.ts": "bb9d277707d42651cb92820be19fcece71ea764a103aca041b67689547de76a4"
+        "packages/core/src/backend/agent/chat.ts": "b683b217ca2abf4451a7583f9c127751bc88dd8ec50492d885a2dc74abf272bc"
       },
-      "head": "e6da1f9454820fc38aa4a40a043b0a51b839b660",
-      "outcome": "no-change",
-      "reason": "agenticSteps retries a step once after a provider tool-argument JSON parse failure. No skill teaches the loop's failure handling, and the changeset states the behavior.",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "Across the branch the built-in runner runs the script toolset, which build-agent teaches. Since 2cd92e5d the sandbox it ran scripts on is renamed to the executor and comes from the provider settings, which is the executor option the skill now names. No other behaviour changed.",
       "evidence": [
-        "git diff origin/main -- packages/core/src/backend/agent/chat.ts"
+        "git diff 2cd92e5d..HEAD -- packages/core/src/backend/agent/chat.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
       ]
     },
     "source:packages/core/src/backend/agent/tool-session.test.ts": {
-      "fingerprint": "fad16e034f3e01547ae6ed728a883226f060eaf0335b2d1cf015f2d4bac47906",
+      "fingerprint": "00e689d705a0fc78691de39e5ae674ba53807739e9d2b60fb0d5bac2fbd31101",
       "snapshot": {
-        "packages/core/src/backend/agent/tool-session.test.ts": "8b2c173d4977f7eb32878d01b2ef3ace1d2d7178570d63b41942d083524dd3b1"
+        "packages/core/src/backend/agent/tool-session.test.ts": "23afe4ec6fb3d12d3eedb5af5341e181197f2057a67774a1462e82197d96b570"
       },
-      "head": "519887a2b9e8233fb6f7b141fe70912165f8e52b",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "Test, editor, eval or CI code that no published skill teaches.",
+      "reason": "Test, fixture or packaging check for the executor change. It holds the behaviour the build-agent skill states and teaches nothing an adopter reads, so no skill takes it as a source.",
       "evidence": [
-        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations and the Worker only (_artifacts/skill_tree.yaml)."
+        "git diff 2cd92e5d..HEAD -- packages/core/src/backend/agent/tool-session.test.ts",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
       ]
     },
     "source:packages/core/src/backend/agent/tool-session.ts": {
-      "fingerprint": "06ad968c0f3192975f7e54391a68a67954c38e84629db61573b5b33ab9a5ca48",
+      "fingerprint": "62c253a5039a53fdfb007ee2b0099c93801b72af27b1932d795b2429cb4f391e",
       "snapshot": {
-        "packages/core/src/backend/agent/tool-session.ts": "f339fb01aeb4cb524dd9359a2ade3ffc072c47c5c0076946b3e9be55ee4f1093"
+        "packages/core/src/backend/agent/tool-session.ts": "bebd45a795eb98bb1767111f8bed4639b69ceae9cfa4d8472e9aec7981170b47"
       },
-      "head": "55e6fcd6979bdd7ce68bac866d2bc7a1ed284757",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "updated",
-      "reason": "The build agent and MCP server internals behind the new skills: providers and the runner seam, per-tool grants shared by chat and MCP, prompt caching, usage parts, the smaller MCP tool list and the publish and run tools. build-agent and mcp state the host-visible contract; the schema compaction, trace and session plumbing change no instruction.",
+      "reason": "Across the branch the built-in runner runs the script toolset, which build-agent teaches. Since 2cd92e5d the sandbox it ran scripts on is renamed to the executor and comes from the provider settings, which is the executor option the skill now names. No other behaviour changed.",
       "evidence": [
-        "64b8d45e feat(skills): add a wfgraph-core/mcp skill",
-        "9bec1944 feat(skills): add a wfgraph-core/build-agent skill",
-        "pnpm run skills:validate passed for ten skills; pnpm exec vitest run packages/evals/src/skills passed (31 passed, 3 skipped without WFGRAPH_TEST_DATABASE_URL); fresh-consumer and discovery checks unverified, no isolated agent session was available"
+        "git diff 2cd92e5d..HEAD -- packages/core/src/backend/agent/tool-session.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
       ]
     },
     "source:packages/core/src/backend/engine/core-cancel.sqlite.test.ts": {
@@ -1378,51 +1383,53 @@
       ]
     },
     "source:packages/evals/src/eval/describe-eval.test.ts": {
-      "fingerprint": "b2e4b244b27af20780bc7e091489e7eab6f43254e200475c72982e11ed0d4a94",
+      "fingerprint": "78408035bbd9d28e9bf2bb8c4c36e5a3ece9e08ee46be0994e2db5eb22027ee3",
       "snapshot": {
-        "packages/evals/src/eval/describe-eval.test.ts": "3169352c41a6a52e6158da1f69adfe1b75b4941d6ff1569043ba97a4c11b7e73"
+        "packages/evals/src/eval/describe-eval.test.ts": "1faab3869611685a61fd9d308164e747e62332acb4f632e15f233c6de5a82e2b"
       },
-      "head": "519887a2b9e8233fb6f7b141fe70912165f8e52b",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "Test, editor, eval or CI code that no published skill teaches.",
+      "reason": "The private eval harness, judges and their tests: the WFGRAPH_EVAL_TOOLSET switch, the QuickJS sandbox, not-applicable judge results and the reporter line. @wfgraph/evals is neither built nor published, and no skill describes it.",
       "evidence": [
-        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations and the Worker only (_artifacts/skill_tree.yaml)."
+        "packages/evals/package.json is private",
+        "pnpm run test passes at HEAD (557 files, 7218 tests)"
       ]
     },
     "source:packages/evals/src/eval/describe-eval.ts": {
-      "fingerprint": "b29be98242e51507f3924deead7e47e43fbe403113b310b389fa105cddaee050",
+      "fingerprint": "d151a1644b488249dd0d7af7008bc683fd51e1e1c472318e2f3cfbb40fc4438d",
       "snapshot": {
-        "packages/evals/src/eval/describe-eval.ts": "e35cd9858b954e6e2394c4baf7fc63276720749045be2c578dd91518d3d7cca6"
+        "packages/evals/src/eval/describe-eval.ts": "b3856bc2b145d24c979c8a068ad5809ca40b06d25357db2e0b9c4e4cb831ec92"
       },
-      "head": "519887a2b9e8233fb6f7b141fe70912165f8e52b",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "Test, editor, eval or CI code that no published skill teaches.",
+      "reason": "The private eval harness, judges and their tests: the WFGRAPH_EVAL_TOOLSET switch, the QuickJS sandbox, not-applicable judge results and the reporter line. @wfgraph/evals is neither built nor published, and no skill describes it.",
       "evidence": [
-        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations and the Worker only (_artifacts/skill_tree.yaml)."
+        "packages/evals/package.json is private",
+        "pnpm run test passes at HEAD (557 files, 7218 tests)"
       ]
     },
     "source:packages/evals/src/eval/reporter.test.ts": {
-      "fingerprint": "aeac7d0c4fe2422e75f3aafe2b95bb8d0f2ca70f87345e47e05140636a4d59be",
+      "fingerprint": "d25c4ef82ebe996db84616340c00235df892e9826fcbecfd7071bf8af8e95315",
       "snapshot": {
-        "packages/evals/src/eval/reporter.test.ts": "db7f1fee09c57e4eb53ccfd3237bff244f0f365ce4b93d442279738a376080a4"
+        "packages/evals/src/eval/reporter.test.ts": "f14ee0022a546c746a2c67807640cfb7bc4a40dbda799e337d25c3a3c60dde26"
       },
-      "head": "519887a2b9e8233fb6f7b141fe70912165f8e52b",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "Test, editor, eval or CI code that no published skill teaches.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations and the Worker only (_artifacts/skill_tree.yaml)."
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/evals/src/eval/reporter.test.ts is none of their sources."
       ]
     },
     "source:packages/evals/src/eval/reporter.ts": {
-      "fingerprint": "550a1b21030801aaa2c2bd4e50c82110cf154a725f8e42144666117a81134d0f",
+      "fingerprint": "1189621b0bad13d13a69c783b9533af1e0766ea7e65ae1575fdb77533bef7b7c",
       "snapshot": {
-        "packages/evals/src/eval/reporter.ts": "914f35de688e951b8bed88e65f16b6ac1cf6141e97531e05c68a618cd89fe12e"
+        "packages/evals/src/eval/reporter.ts": "09b984c581534c8af8d4797b7a09fe6a2107a7e8fe922a7efce30e4bbf23cb4d"
       },
-      "head": "519887a2b9e8233fb6f7b141fe70912165f8e52b",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "Test, editor, eval or CI code that no published skill teaches.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations and the Worker only (_artifacts/skill_tree.yaml)."
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/evals/src/eval/reporter.ts is none of their sources."
       ]
     },
     "source:packages/plugins/src/resend/events.ts": {
@@ -2910,16 +2917,15 @@
       ]
     },
     "source:CONTEXT.md": {
-      "fingerprint": "d2c35f9e156157c5bd1e63c71c227e0f157d72346c010dfed0410e3a8d2f540e",
+      "fingerprint": "4c58d7e0085054756c230ddece2f147fbcd29e28aa79eb09370d8770b1ad4f8b",
       "snapshot": {
-        "CONTEXT.md": "7485e863391cc99211df9e6c23a6633fa7f0357a3a83d1ef171cdabdef4fe12f"
+        "CONTEXT.md": "f3ec053115f3a6100f0e23e88241b8821b80fbb95c0c3baa73caab77cc51f3a8"
       },
-      "head": "d879bfbdc43a1f75b24027f920a54336db7cecfb",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "Reviewed the editor fixes after the redesign (readable opening zoom on automatic fits, fixed prompt line placement, step picker highlight, rename from the Inspector title with the Label form field removed, Start filter row wrapping, refusal timing and wording, shared filter seed). No published skill describes these editor controls or quotes the refusal text; the node label property and the prompt line the skills name are unchanged.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "CONTEXT.md",
-        "skills grep for Label, rename, prompt line, refusal wording at d879bfbd"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; CONTEXT.md is none of their sources."
       ]
     },
     "source:packages/agent/src/prompt.ts": {
@@ -3082,43 +3088,49 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/build-agent/SKILL.md": {
-      "fingerprint": "8a220d585339031ddea00a2b04da5ad26e09788ff5edb757246b97b909fbd5ef",
+      "fingerprint": "77eb30d524840aa87e8013523d016e9cfdb775415615dff47bcc245266c036ae",
       "snapshot": {
-        "docs/embedding.md": "c1c6ea5128827fa9bf05375a7ad87cc9fd624880399276b00e1d78e2cbc73e98",
+        "docs/embedding.md": "1d8198641a292c6cf3f263a2c1edf6ef5c58cd825808658eed9aeeba040f2993",
         "packages/agent/src/tools/test-run-behavior.ts": "d9b1b69db202391c5d5447895bf30b9fc2c33fd0e6b1dc2553baf12db486eeb6",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "6825393a8f2ab3d083ce946756fdaf0bbc51550d562fd36409783be4f9750ec0",
-        "packages/core/src/backend/agent/config.ts": "b7d7412566fe7badef45b1a40dcd8d501b6d15a1286137f24b2282b1ed7427fd",
-        "packages/core/src/backend/agent/providers/anthropic.ts": "0777874840d9941635f529b793b66cbadab709d58df3e6200f59139cd1bb359a",
-        "packages/core/src/backend/agent/providers/openai-compatible.ts": "15fec14a0e2e692e16e6fbc814b0278cd179e6b5db5db91d6e4e93c568a3785b",
-        "packages/core/src/backend/agent/providers/openai.ts": "a81be4a201cb788578a1a48ed544caa7b00184673c3f4176172b644b495eab09",
-        "packages/core/src/backend/agent/providers/openrouter.ts": "8bfd2d9ccc3080d27507854358d41814bdbe1e6485ee57a47b47a608f046ab33",
-        "packages/core/src/backend/agent/runner.ts": "e68d5e0bd18a6c3e5f02952af3421a734face7288da4eefc188a0005e456e439"
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "37bc9d1d02e38c05575e53b07eaaf57bb00f6ea77ecbe0960b15353f7c7364ef",
+        "packages/core/src/backend/agent/config.ts": "7d3ca108e272651fa588b46a355b90741c149ebebdaf832bdef24ea68126768c",
+        "packages/core/src/backend/agent/providers/anthropic.ts": "4c7413db93735592f14fcdf1a489c16f92f112eb5d65b66e136b560e6a082a8a",
+        "packages/core/src/backend/agent/providers/openai-compatible.ts": "af044dbc4cd8ec336ad64dd55102e393e22be474d371729546007f2fc126fa1b",
+        "packages/core/src/backend/agent/providers/openai.ts": "ba361b9932d03d1a248d5c30880186ef2fa034359eef4b7bdf099f9522499630",
+        "packages/core/src/backend/agent/providers/openrouter.ts": "dc8dde0dd556aba2390595999ebe4ac02b7a3a3c8be0979939a5f243ca7e5f78",
+        "packages/core/src/backend/agent/runner.ts": "013bfd4d1d0c30df1e97cdee68cc392f04739ae823dfe2aaad1c0f4897e78cca",
+        "packages/core/src/backend/agent/tool-permissions.ts": "7c80e78c59404efef2d58432ff757c2c34a251fe37069839f72db94a67414a5d"
       },
-      "head": "d4b84535445900a3306327eda3f3e28a13769163",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "updated",
-      "reason": "The skill's overview said the editor shows the prompt line whenever agent is configured, which its troubleshooting triggers rely on. A person can now hide that line with Cmd+J, leaving a Show agent control remembered in that browser, so the overview names that state.",
+      "reason": "Each provider function gained an optional executor (AgentScriptOptions in config.ts, read as options.executor ?? defaultExecutor in the four provider modules). The skill's section \"What a built-in turn calls\" now says a program runs in a QuickJS interpreter by default, and that the executor option takes any object with Code Mode's Executor shape, such as DynamicWorkerExecutor, whose time and memory limits then apply. The rest of the snapshot changes rename the sandbox to the executor and add the same option to docs/embedding.md. The frontmatter, provider table and procedure stay accurate. The provider table also names gpt-6-luna as wfOpenAi's default model, which DEFAULT_AGENT_MODEL in packages/core/src/backend/agent/providers/openai.ts now holds.",
       "evidence": [
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md \"The build agent\" now says a person can hide the line with Cmd+J (Ctrl+J), which leaves a small Show agent control and is remembered in that browser",
-        "packages/client/src/components/agent/workflow-agent.tsx renders ShowAgentControl in place of the agent-composer slot while agentHiddenAtom is true",
-        "packages/client/src/components/agent/workflow-agent.test.tsx \"keeps the box hidden across a remount, as a preference this browser stores\"",
-        "pnpm run skills:validate passed: 10 skill files"
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "git diff 2cd92e5d..HEAD -- packages/core/src/backend/agent/config.ts packages/core/src/backend/agent/providers",
+        "git diff 2cd92e5d..HEAD -- docs/embedding.md",
+        "provider-functions.test.ts: runs scripts on the host's executor, and on QuickJS when it passes none (passes for all four provider functions)",
+        "dynamic-worker-executor-workerd.test.ts: 16 tests pass in the local Workers runtime",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass",
+        "pnpm run skills:validate passes",
+        "Discovery and a fresh consumer session are unverified",
+        "packages/core/src/backend/agent/providers/openai.ts"
       ]
     },
     "skill:packages/core/skills/wfgraph-core/mcp/SKILL.md": {
-      "fingerprint": "4ffd7b3ef00db750f468da58b0aea4f12b4d055600216fbc59a8b5a6bf0a2895",
+      "fingerprint": "07913bf099451bf78170341e0dab0cdb5ecd8e0ce7b5aa5b71e83c77b256941c",
       "snapshot": {
-        "docs/embedding.md": "c1c6ea5128827fa9bf05375a7ad87cc9fd624880399276b00e1d78e2cbc73e98",
-        "packages/core/skills/wfgraph-core/mcp/SKILL.md": "3aa43342b0e7311ff74eb620c6db0c439d6b54bc08e3814e2f169f80f23ed99e",
+        "docs/embedding.md": "1d8198641a292c6cf3f263a2c1edf6ef5c58cd825808658eed9aeeba040f2993",
+        "packages/core/skills/wfgraph-core/mcp/SKILL.md": "9ef9cc1122f4e8154b0b70b02674e5546c00869765498423f3921ad7e08df1c6",
         "packages/core/src/backend/agent/mcp-http.ts": "eb64621d16127a927adbfaca3d011cd02f6918f8ca3f3acac702e412e8d84dd4",
-        "packages/core/src/backend/agent/mcp-server.ts": "3f293721d68459abaeeb103ac2dcaee540f1b825e14f3c7454ac97fc7f91b652",
+        "packages/core/src/backend/agent/mcp-server.ts": "14e4d54e4dd9841cbedf878a364335ace257d7de754dc392af494bb4015b0d09",
         "packages/core/src/mcp.ts": "d333f50179ef656eb25ddde62d59f9548c8ee2c12a8f59c4157b2adb2a74d416"
       },
-      "head": "32942500b3cab62694b00fd4c5b60d229aacf839",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "no-change",
-      "reason": "The skill cites no part of docs/embedding.md that changed; the branch changed only the Action Link sentence and the editor workspace section, which describe the editor for its users.",
+      "reason": "Reopened only because docs/embedding.md changed. The change concerns where the built-in agent's run_script programs run. The MCP endpoint and a host runner run no scripts (commit 83c6ea26), so the skill's statement that the endpoint serves the authoring tools a host runner receives still holds.",
       "evidence": [
-        "docs/embedding.md changed only the Action Link sentence (details column to Inspector) and the section \"Workspaces and columns\", renamed \"Workspaces and the canvas\"",
-        "grep for details column, side column and Inspector in packages/core/skills/wfgraph-core/mcp/SKILL.md finds nothing"
+        "git diff 2cd92e5d..HEAD -- docs/embedding.md",
+        "packages/core/skills/wfgraph-core/mcp/SKILL.md"
       ]
     },
     "source:.agents/behaviors/workflow-authoring/BEHAVIOR.md": {
@@ -3191,15 +3203,15 @@
       ]
     },
     "source:docs/adr/0018-stateless-mcp-authoring-uses-persisted-draft-revisions.md": {
-      "fingerprint": "9c44ac4a8f2d3f7c685102609ed1ca15150ff8800eca6f25652dee8e6e6601c2",
+      "fingerprint": "d2f51f936cebd6e988c33c10ecd043e9650d96d3b2c9d772b02f49aa13d5d9c6",
       "snapshot": {
-        "docs/adr/0018-stateless-mcp-authoring-uses-persisted-draft-revisions.md": "35b86ab1b4306a6e3f1fbfd7b7a62ff7edabba1515716079010e1ec3571e8bd3"
+        "docs/adr/0018-stateless-mcp-authoring-uses-persisted-draft-revisions.md": "1080e5f9242a8ae6eee5306b5b3cebcfe39b8f8765f32cd9efa1349295e6f4ed"
       },
-      "head": "513383f3a478a01e7ed953a66ed0f665b4d62abd",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "Two dated amendments recording why each model provider and the MCP server moved to their own entries, with the startup measurements. An ADR records a past decision for maintainers; the skills teach the resulting API from docs/embedding.md and source.",
+      "reason": "Decision record. The amendment written on this branch is corrected to say QuickJS is the default, Dynamic Workers were rejected as the default only, and the port took Code Mode's Executor shape. No published skill teaches an ADR.",
       "evidence": [
-        "git diff origin/main...513383f3 -- docs/adr/0018-stateless-mcp-authoring-uses-persisted-draft-revisions.md"
+        "git diff 2cd92e5d..HEAD -- docs/adr/0018-stateless-mcp-authoring-uses-persisted-draft-revisions.md"
       ]
     },
     "source:docs/adr/0020-host-resolved-entity-eligibility-controls-execution-admission.md": {
@@ -3229,14 +3241,14 @@
       ]
     },
     "source:examples/app.ts": {
-      "fingerprint": "bac6c20fba956bb06d7f55e8e2707423fc72ba9b288f052505dd306b6cee771b",
+      "fingerprint": "1ef42f4697151c183224c3ddab19184dcb6ffdb72268545d5951dabfdf90f429",
       "snapshot": {
-        "examples/app.ts": "cedeca1b10e4e5363f03d5ca3fcf2c1ed054bb81cbd597c589b57dc972f4f5a3"
+        "examples/app.ts": "0e69dc459fb322a0219dea287441bfe4b081f9495e95b377514a8e72959ae586"
       },
-      "head": "0e28c68d7e2a767dfd41d2efe9ac71cf6d600490",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "no-change",
-      "reason": "The example app's Send Patient Message description now says how the patient is reached and that a test run skips it. No skill teaches the example's wording, and the host-actions skill already teaches the runMode check that description refers to.",
-      "evidence": ["git diff 3b99bc72..0e28c68d -- examples/app.ts"]
+      "reason": "The example app's agent no longer names a model, because gpt-6-luna is now wfOpenAi's default; the Send Patient Message description says how the patient is reached. Neither changes what a published skill teaches.",
+      "evidence": ["examples/app.ts"]
     },
     "source:examples/demo-auth.ts": {
       "fingerprint": "746d9495f81ff2d0b6749ad826ae0882469b17055ba3a02f28c01de36adffd01",
@@ -4036,16 +4048,15 @@
       ]
     },
     "source:packages/core/src/app.test.ts": {
-      "fingerprint": "d338451f12b2e7b5ab577e7a25f21af54d46c2078a609c26711d1bb74032325a",
+      "fingerprint": "f176957496c3eb2e6d99c18f50770ca04135a2fc5e0c6d2d9d49d9bc056c1edc",
       "snapshot": {
-        "packages/core/src/app.test.ts": "da93ca0d06f64046c580393a1ebbd0a7f57a80823e78b40a0c2dea46d457ea0c"
+        "packages/core/src/app.test.ts": "144c88cb15e3028db93c2591bb538ef81f2eee9550a2b7b9497608df3582f566"
       },
-      "head": "513383f3a478a01e7ed953a66ed0f665b4d62abd",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "Tests createWfGraphApp refusing mcp: true and a plain object of hostnames with the message naming wfMcp, and builds its app with wfMcp() and wfOpenAi. Tests are no source of skill guidance.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "git diff origin/main...513383f3 -- packages/core/src/app.test.ts",
-        "At 513383f3: pnpm exec vitest run over packages/core/src/backend/agent, app.test.ts, backend/api-app.test.ts, backend/worker.test.ts, mcp-authoring.test.ts, backend/services/agent/chat.test.ts, packages/evals/src/agent/harness.test.ts, both skill task checks and scripts/plugins/worker-bundle.test.ts passed (26 files, 323 tests)"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/core/src/app.test.ts is none of their sources."
       ]
     },
     "source:packages/core/src/app.ts": {
@@ -4062,29 +4073,27 @@
       ]
     },
     "source:packages/core/src/backend/agent/config.test.ts": {
-      "fingerprint": "4529aebac4d06755f683f064ea6e0fb41c45b8dbf50f459397c4c1a0ab5412d6",
+      "fingerprint": "760afde55de1a254562b336fba9b40244422a5f65603fe9cee2c1e9a091e7d69",
       "snapshot": {
-        "packages/core/src/backend/agent/config.test.ts": "ce421ea08743ee6236523b54de18902aeeb662dc001ff71c37ecd2983227267f"
+        "packages/core/src/backend/agent/config.test.ts": "8d07b38413594227b9b51368c14fc40b62b5d8833efc34a8eb07cb66648aca71"
       },
-      "head": "513383f3a478a01e7ed953a66ed0f665b4d62abd",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "Tests readAgentSettings reading a provider function's value, a runner's turn limit, and refusing every other value. Tests are no source of skill guidance.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "git diff origin/main...513383f3 -- packages/core/src/backend/agent/config.test.ts",
-        "At 513383f3: pnpm exec vitest run over packages/core/src/backend/agent, app.test.ts, backend/api-app.test.ts, backend/worker.test.ts, mcp-authoring.test.ts, backend/services/agent/chat.test.ts, packages/evals/src/agent/harness.test.ts, both skill task checks and scripts/plugins/worker-bundle.test.ts passed (26 files, 323 tests)"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/core/src/backend/agent/config.test.ts is none of their sources."
       ]
     },
     "source:packages/core/src/backend/agent/mcp-conformance.test.ts": {
-      "fingerprint": "500ac4dc6be2a0db1808cf21942605de6dd3429079e4ac5f97ade6186136eaa1",
+      "fingerprint": "ce91f6033b954668458befeb3c8e6c539f4958ad74542d11318705eb886c9985",
       "snapshot": {
-        "packages/core/src/backend/agent/mcp-conformance.test.ts": "413dfe893a5dad285cba27ece947f881dcd10bb8b20293e0882d89148118080d"
+        "packages/core/src/backend/agent/mcp-conformance.test.ts": "4327da2995f08f93f7e0d24179cf5d49afb2b76e5cfc08683b091a54061b64e2"
       },
-      "head": "513383f3a478a01e7ed953a66ed0f665b4d62abd",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "Only its imports changed: DraftToolExecutor now comes from mcp-option.ts. Tests are no source of skill guidance.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "git diff origin/main...513383f3 -- packages/core/src/backend/agent/mcp-conformance.test.ts",
-        "At 513383f3: pnpm exec vitest run over packages/core/src/backend/agent, app.test.ts, backend/api-app.test.ts, backend/worker.test.ts, mcp-authoring.test.ts, backend/services/agent/chat.test.ts, packages/evals/src/agent/harness.test.ts, both skill task checks and scripts/plugins/worker-bundle.test.ts passed (26 files, 323 tests)"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/core/src/backend/agent/mcp-conformance.test.ts is none of their sources."
       ]
     },
     "source:packages/core/src/backend/agent/mcp-schema-compaction.test.ts": {
@@ -4101,17 +4110,17 @@
       ]
     },
     "source:packages/core/src/backend/agent/mcp-schema-compaction.ts": {
-      "fingerprint": "9b8f6abd3fe1db18237577d8f06ca9e3c4ac902aec2ef41408efe3e182c4b3e0",
+      "fingerprint": "4f3fe8ce518c26de199fc5cff2a3479e3963fa77f22765720c65387b99d202b2",
       "snapshot": {
-        "packages/core/src/backend/agent/mcp-schema-compaction.ts": "abf93c84393c2f1e92ecc7cceb118643328e31f74cf99c0e95a42e1d3a3b5adf"
+        "packages/core/src/backend/agent/mcp-schema-compaction.ts": "3b6720fa049c7802fdaff756b5db069400ebc0d50db0664b3e643ab8af4b0fa3"
       },
-      "head": "55e6fcd6979bdd7ce68bac866d2bc7a1ed284757",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "updated",
-      "reason": "The build agent and MCP server internals behind the new skills: providers and the runner seam, per-tool grants shared by chat and MCP, prompt caching, usage parts, the smaller MCP tool list and the publish and run tools. build-agent and mcp state the host-visible contract; the schema compaction, trace and session plumbing change no instruction.",
+      "reason": "Part of the built-in agent moving to the script toolset. The adopter-visible behaviour (the tools a built-in turn calls, the grants inside a program, the Worker upload, the unchanged runner and MCP paths) is taught in the updated build-agent and mcp skills and in docs/embedding.md.",
       "evidence": [
-        "64b8d45e feat(skills): add a wfgraph-core/mcp skill",
-        "9bec1944 feat(skills): add a wfgraph-core/build-agent skill",
-        "pnpm run skills:validate passed for ten skills; pnpm exec vitest run packages/evals/src/skills passed (31 passed, 3 skipped without WFGRAPH_TEST_DATABASE_URL); fresh-consumer and discovery checks unverified, no isolated agent session was available"
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "packages/core/skills/wfgraph-core/mcp/SKILL.md",
+        "docs/embedding.md"
       ]
     },
     "source:packages/core/src/backend/agent/mcp-server.test.ts": {
@@ -4153,16 +4162,15 @@
       ]
     },
     "source:packages/core/src/backend/agent/runner.test.ts": {
-      "fingerprint": "870c5154fdc2cafeedb43bbc94d7407d02372578293a4a710c960f96fae360b3",
+      "fingerprint": "6c2a3d2ac0acf487e21148adf3f857edd4aa9e3ff34a20e64950f03b5d3a5ac7",
       "snapshot": {
-        "packages/core/src/backend/agent/runner.test.ts": "1ef59819947d5a334e3020075355d4f7e78dbd98d659887bfe040e87df3faf6f"
+        "packages/core/src/backend/agent/runner.test.ts": "ab94edcb46cb1fce727d118dee12d16449944f8db3638500b6b1ce97714ede09"
       },
-      "head": "55e6fcd6979bdd7ce68bac866d2bc7a1ed284757",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "Tests of the agent, the MCP server, the HTTP boundary, the RPC router and the extension set. They assert the contracts the updated auth, mcp, build-agent and host-actions skills state, and add no guidance of their own.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "Source range 270446ee..777cdf25 with its 107 changesets; skills reviewed at 55e6fcd6",
-        "pnpm run test passed: 510 files, 6590 tests"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/core/src/backend/agent/runner.test.ts is none of their sources."
       ]
     },
     "source:packages/core/src/backend/agent/tool-permissions.ts": {
@@ -4193,17 +4201,16 @@
       ]
     },
     "source:packages/core/src/backend/agent/trace.ts": {
-      "fingerprint": "ad4bc9d0bf1e4c6bee3f93a343b9432adb8fd94331b635d0440883cf3d4bfa45",
+      "fingerprint": "8e02b9ed36cb9ff6de8caedf03dbb51a566e178f84e4a79f1088921c3fbf60a0",
       "snapshot": {
-        "packages/core/src/backend/agent/trace.ts": "b1b8b32509942e2999434cdb3ccc83a59e1fc062c1c3597020e3eb77cde1737d"
+        "packages/core/src/backend/agent/trace.ts": "297ecf581925dbcecf8ec5ef7f8d1da41ada0c01b0a6c05273b6f2443a7ff799"
       },
-      "head": "55e6fcd6979bdd7ce68bac866d2bc7a1ed284757",
-      "outcome": "updated",
-      "reason": "The build agent and MCP server internals behind the new skills: providers and the runner seam, per-tool grants shared by chat and MCP, prompt caching, usage parts, the smaller MCP tool list and the publish and run tools. build-agent and mcp state the host-visible contract; the schema compaction, trace and session plumbing change no instruction.",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "no-change",
+      "reason": "The response-part type this mapping reads is widened from the built-in toolkit to any toolkit. The mapping and the parts it emits are unchanged, and no skill names it.",
       "evidence": [
-        "64b8d45e feat(skills): add a wfgraph-core/mcp skill",
-        "9bec1944 feat(skills): add a wfgraph-core/build-agent skill",
-        "pnpm run skills:validate passed for ten skills; pnpm exec vitest run packages/evals/src/skills passed (31 passed, 3 skipped without WFGRAPH_TEST_DATABASE_URL); fresh-consumer and discovery checks unverified, no isolated agent session was available"
+        "git diff origin/main -- packages/core/src/backend/agent/trace.ts",
+        "stream.test.ts and trace.test.ts pass unchanged"
       ]
     },
     "source:packages/core/src/backend/api-app.cross-site.test.ts": {
@@ -5158,29 +5165,30 @@
       ]
     },
     "source:packages/core/src/backend/services/agent/chat.test.ts": {
-      "fingerprint": "d1cf2cc2161230a880bc43b6d5b9cce56397ee9dd38fa93c173494f371e851c5",
+      "fingerprint": "563ca77c11ea155bb2e186594b1ebe81841e1b103c80899dd42b0f0904364cd1",
       "snapshot": {
-        "packages/core/src/backend/services/agent/chat.test.ts": "a715dc1e4abc0007a854720378c378aeda13ba77f628f2ce199d18a05280aa4c"
+        "packages/core/src/backend/services/agent/chat.test.ts": "46b652091b36beadc310d5a1b854cf3eac8e1b071a7a1d953986d77ccf93f251"
       },
-      "head": "0e28c68d7e2a767dfd41d2efe9ac71cf6d600490",
-      "outcome": "no-change",
-      "reason": "Test changes beside the app and Worker entry for the new procedure. No skill guidance depends on them.",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "Test, fixture or packaging check for the executor change. It holds the behaviour the build-agent skill states and teaches nothing an adopter reads, so no skill takes it as a source.",
       "evidence": [
-        "git diff 3b99bc72..0e28c68d -- packages/core/src/backend/services/agent/chat.test.ts"
+        "git diff 2cd92e5d..HEAD -- packages/core/src/backend/services/agent/chat.test.ts",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
       ]
     },
     "source:packages/core/src/backend/services/agent/chat.ts": {
-      "fingerprint": "8528c2952bc630492e563d65b1bcae0e28544646f6c7b63970d22eb8ce577f45",
+      "fingerprint": "544a4fa3babf580e7b68e2b36a12e2702a4c1f48360bf25bc1fbada8dc58a077",
       "snapshot": {
-        "packages/core/src/backend/services/agent/chat.ts": "94e9bca68ec151bbcf26181ddbd9183da6238dff9bd03d8f46ceed3ae669ead2"
+        "packages/core/src/backend/services/agent/chat.ts": "f98e8e2eaddd70e0178d86314c7afeb4ffb5b66ed3c082f16d715c19dc2d6df6"
       },
-      "head": "0e28c68d7e2a767dfd41d2efe9ac71cf6d600490",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "updated",
-      "reason": "The chat service builds turn.selectedNodes from the attached step ids and adds each step's stepNumber. The build-agent skill states the new meaning and field.",
+      "reason": "Part of the built-in agent moving to the script toolset. The adopter-visible behaviour (the tools a built-in turn calls, the grants inside a program, the Worker upload, the unchanged runner and MCP paths) is taught in the updated build-agent and mcp skills and in docs/embedding.md.",
       "evidence": [
-        "git diff 3b99bc72..0e28c68d -- packages/core/src/backend/services/agent/chat.ts",
-        "skill guidance commit 0e28c68d (docs(skills): teach the skipped test-run status and the agent's prompt line)",
-        "packages/core/src/backend/services/agent/chat.test.ts"
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "packages/core/skills/wfgraph-core/mcp/SKILL.md",
+        "docs/embedding.md"
       ]
     },
     "source:packages/core/src/backend/services/agent/draft-tool.test.ts": {
@@ -5198,17 +5206,17 @@
       ]
     },
     "source:packages/core/src/backend/services/agent/draft-tool.ts": {
-      "fingerprint": "0986a059c4a73f91a7cd445f79914a75a5e1beb52ae670583330ac852abf9cc6",
+      "fingerprint": "7828d2b01e39d3a0918c907d495d05b92440b423f9c82b225d0f21a4b6f8c8e2",
       "snapshot": {
-        "packages/core/src/backend/services/agent/draft-tool.ts": "b1bb116f1768a47f1db145833a8a870f8cf38dfa79777b8d3cd32830f9abfbb7"
+        "packages/core/src/backend/services/agent/draft-tool.ts": "3f0e5d830c3c69a2468677c19bf7b2216403bc8036c02720e462d9ef936ac24b"
       },
-      "head": "55e6fcd6979bdd7ce68bac866d2bc7a1ed284757",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "updated",
-      "reason": "The build agent and MCP server internals behind the new skills: providers and the runner seam, per-tool grants shared by chat and MCP, prompt caching, usage parts, the smaller MCP tool list and the publish and run tools. build-agent and mcp state the host-visible contract; the schema compaction, trace and session plumbing change no instruction.",
+      "reason": "Part of the built-in agent moving to the script toolset. The adopter-visible behaviour (the tools a built-in turn calls, the grants inside a program, the Worker upload, the unchanged runner and MCP paths) is taught in the updated build-agent and mcp skills and in docs/embedding.md.",
       "evidence": [
-        "64b8d45e feat(skills): add a wfgraph-core/mcp skill",
-        "9bec1944 feat(skills): add a wfgraph-core/build-agent skill",
-        "pnpm run skills:validate passed for ten skills; pnpm exec vitest run packages/evals/src/skills passed (31 passed, 3 skipped without WFGRAPH_TEST_DATABASE_URL); fresh-consumer and discovery checks unverified, no isolated agent session was available"
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "packages/core/skills/wfgraph-core/mcp/SKILL.md",
+        "docs/embedding.md"
       ]
     },
     "source:packages/core/src/backend/services/agent/publication-tools.test.ts": {
@@ -5825,16 +5833,15 @@
       ]
     },
     "source:packages/evals/src/agent/harness.ts": {
-      "fingerprint": "b7fe3521d5aae54978ce9524cfc9eda3da95b834200ddbe6566118cee616c8ed",
+      "fingerprint": "efbdec4ac1a00e6a6332a8e3d3b64b0308aaf0e8d757fd0aac9c5a72ed40660a",
       "snapshot": {
-        "packages/evals/src/agent/harness.ts": "f3db8406daf2db71c06ea7e20fa520bd491f3bb7eb0f3541d0892b1e3a8579cb"
+        "packages/evals/src/agent/harness.ts": "4abbe7c62293d79401309892332ab838f55f15ffda371af24bbc486e95db7030"
       },
-      "head": "513383f3a478a01e7ed953a66ed0f665b4d62abd",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "The private eval harness now builds its model settings with wfOpenAi, wfAnthropic and wfOpenRouter. @wfgraph/evals is never published, and no skill describes the harness.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "git diff origin/main...513383f3 -- packages/evals/src/agent/harness.ts",
-        "At 513383f3: pnpm exec vitest run over packages/core/src/backend/agent, app.test.ts, backend/api-app.test.ts, backend/worker.test.ts, mcp-authoring.test.ts, backend/services/agent/chat.test.ts, packages/evals/src/agent/harness.test.ts, both skill task checks and scripts/plugins/worker-bundle.test.ts passed (26 files, 323 tests)"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/evals/src/agent/harness.ts is none of their sources."
       ]
     },
     "source:packages/evals/src/agent/judges/completion.test.ts": {
@@ -5901,27 +5908,27 @@
       ]
     },
     "source:packages/evals/src/agent/judges/validation.test.ts": {
-      "fingerprint": "ad669fd752b30cc14bf4afa28b2b5a6d321955ca9487c5de020997b1025a21d7",
+      "fingerprint": "41aab7b4be1cd574ad484ae9b1304c1415b7d9da87d65b6242193a75316fd2e4",
       "snapshot": {
-        "packages/evals/src/agent/judges/validation.test.ts": "3a58a4042dc347cf84749de0397b0b70a1a2906c2b234083ddb9b33838a3c158"
+        "packages/evals/src/agent/judges/validation.test.ts": "1094f08de8b9c2a926f932f6e9904725b98dd3a3e81c25c8953084de099587d2"
       },
-      "head": "55e6fcd6979bdd7ce68bac866d2bc7a1ed284757",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "The private eval harness, judges and scenarios for the build agent. @wfgraph/evals is neither built nor published, and no adopter task touches it.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "packages/evals/package.json is private and in the changesets ignore list"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/evals/src/agent/judges/validation.test.ts is none of their sources."
       ]
     },
     "source:packages/evals/src/agent/judges/validation.ts": {
-      "fingerprint": "b741abd83736148ca8ed93c90249c2ea8289d7cceaac3a6016df47a4a260b0e2",
+      "fingerprint": "4afe37c03d29b654b1df38a0001879170e9f5dc949a169e55bb75d586b7d30a7",
       "snapshot": {
-        "packages/evals/src/agent/judges/validation.ts": "c50ff1122dd68de86d20ada345eecb8ad7ead33f338392978cdabd80dc4c863b"
+        "packages/evals/src/agent/judges/validation.ts": "7dd608160354e75f0d67a9c800f10e538b353a083ce59c33dc2ffff6b6b79477"
       },
-      "head": "55e6fcd6979bdd7ce68bac866d2bc7a1ed284757",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "The private eval harness, judges and scenarios for the build agent. @wfgraph/evals is neither built nor published, and no adopter task touches it.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "packages/evals/package.json is private and in the changesets ignore list"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/evals/src/agent/judges/validation.ts is none of their sources."
       ]
     },
     "source:packages/evals/src/agent/scenario-fixtures.ts": {
@@ -5949,29 +5956,27 @@
       ]
     },
     "source:packages/evals/src/agent/types.ts": {
-      "fingerprint": "69775830e647c3666d6606ef0adc9550af64ba8140e83d0c1285c1e09a0135f2",
+      "fingerprint": "be833bf6aaf71d86f34cda4ece4188b16e050add8aad9731ca68d531f1864f2f",
       "snapshot": {
-        "packages/evals/src/agent/types.ts": "e2909b7cb230d2d55f77ad8c480a6ff76c2d35088eabae016a18bc4ae9fc3df6"
+        "packages/evals/src/agent/types.ts": "596d7b963167092041e2631bf1ea39fcd34788050b63e6e8e45c94797e6c3533"
       },
-      "head": "c85dd0c67c6d59de810e196d319b04361849524d",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "Repository internals of the Condition Source change: the node-qualified rule form and its compile in packages/shared, the engine's node root, the shared-path warning and the not-upstream blocker, the editor's field picker and issues list, the build agent's set_condition and reference diagnosis, and the evals that grade them. The adopter-visible contract they implement is taught by docs/embedding.md and the mcp skill, recorded on those items; CONTEXT.md and ADR-0020 are the repository's own vocabulary and decision record, which no published skill reads.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "a56e9507..c85dd0c6 on branch t3/qualified-condition-fields",
-        "_artifacts/skill_tree.yaml"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/evals/src/agent/types.ts is none of their sources."
       ]
     },
     "source:packages/evals/src/agent/workflows.eval.ts": {
-      "fingerprint": "f22e17b81f8ae46f427311b2d4a4f92d6b47c9a2ff3477c0f4d6d760a8806ff3",
+      "fingerprint": "8afe51724808fb5ef1263edb627692571e7089b4463d278a14a08989e2776428",
       "snapshot": {
-        "packages/evals/src/agent/workflows.eval.ts": "c8b071a20c5a0b85002ccc4a9383e56fe8908d6aed6d0df544bec533638784ce"
+        "packages/evals/src/agent/workflows.eval.ts": "69482a3aaf6e4af488764aa0612ae245665dd9aa6d799eb5709a8e1194450381"
       },
-      "head": "01a51ae54c3b1dd839208cc7c7beca672eb5de63",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "The private eval harness, judges and scenarios, including the provider setting. It is neither built nor published.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "git log bc8a556e..HEAD for the path",
-        "pnpm run test passes at HEAD"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/evals/src/agent/workflows.eval.ts is none of their sources."
       ]
     },
     "source:packages/evals/src/skills/build-agent/agent-config.test.ts": {
@@ -7199,55 +7204,53 @@
       ]
     },
     "source:packages/evals/AGENTS.md": {
-      "fingerprint": "345adb90aadeb6dfb4e11f99b9b3c1102b7284ccefcf725bd97e8babdc70c882",
+      "fingerprint": "0088e2854dde1d49e70a4de994deff11ed38d048d7cb70917eaee13a65eeacf0",
       "snapshot": {
-        "packages/evals/AGENTS.md": "1ddd6a8af2c9f153698d96799a15ec4e2b617aa7aeb9a548818d49cc173f55e1"
+        "packages/evals/AGENTS.md": "0694702822d1b77437ef763c00b043f42614f3b2b14bc5e3bdbae6431b7f61ec"
       },
-      "head": "01a51ae54c3b1dd839208cc7c7beca672eb5de63",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "The private eval harness, judges and scenarios, including the provider setting. It is neither built nor published.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "git log bc8a556e..HEAD for the path",
-        "pnpm run test passes at HEAD"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/evals/AGENTS.md is none of their sources."
       ]
     },
     "source:packages/evals/src/agent/harness.test.ts": {
-      "fingerprint": "a43a86972b3ace92882c97620557174054be941762c088a7649d3413821539f2",
+      "fingerprint": "031d46c9908e88e2799851acde2a43f3c6edf27a239f24dea0476609a93f236d",
       "snapshot": {
-        "packages/evals/src/agent/harness.test.ts": "304734e6a6f427087bb3047d1ff35087d53b9de913a72f82a537a115431a6d3c"
+        "packages/evals/src/agent/harness.test.ts": "0b66bb4f95fda349524c9c0a642241cd1a360cd210dd693210a71d969ee10607"
       },
-      "head": "513383f3a478a01e7ed953a66ed0f665b4d62abd",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "Adds a case that WFGRAPH_EVAL_REASONING_EFFORT reaches the provider through one stubbed turn. A test of the private eval harness.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "git diff origin/main...513383f3 -- packages/evals/src/agent/harness.test.ts",
-        "At 513383f3: pnpm exec vitest run over packages/core/src/backend/agent, app.test.ts, backend/api-app.test.ts, backend/worker.test.ts, mcp-authoring.test.ts, backend/services/agent/chat.test.ts, packages/evals/src/agent/harness.test.ts, both skill task checks and scripts/plugins/worker-bundle.test.ts passed (26 files, 323 tests)"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/evals/src/agent/harness.test.ts is none of their sources."
       ]
     },
     "source:packages/evals/src/agent/judges/recovery.test.ts": {
-      "fingerprint": "7c814b7a054f67a62429ed5246be6d90d04c1d57b2c5baefa22b1619406ed3be",
+      "fingerprint": "adde16b7d6cf70939f0a52050a6d981f77c935ca2a150930334f4c11c9c5fc5d",
       "snapshot": {
-        "packages/evals/src/agent/judges/recovery.test.ts": "85442936e34ef5be961b00faf55bbc0624d209c4d0889eeaac4fd4ba495717a9"
+        "packages/evals/src/agent/judges/recovery.test.ts": "5ffd89bf1e27c70e77e9d46a09b3d1059412b1f597c08e0d7b3bf344472309d3"
       },
-      "head": "01a51ae54c3b1dd839208cc7c7beca672eb5de63",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "The private eval harness, judges and scenarios, including the provider setting. It is neither built nor published.",
+      "reason": "The private eval harness: RecoveryJudge runs in script mode without its fresh-read check, the trajectory pairs revisions through the graph-write predicate, and the QuickJS sandbox stops on an interrupt-check budget. @wfgraph/evals is neither built nor published, and no skill describes it.",
       "evidence": [
-        "git log bc8a556e..HEAD for the path",
-        "pnpm run test passes at HEAD"
+        "packages/evals/package.json is private",
+        "pnpm run test passes at HEAD (557 files, 7222 tests)"
       ]
     },
     "source:packages/evals/src/agent/judges/recovery.ts": {
-      "fingerprint": "9f20cc33b58a2734eaaa262ba9aaf8d737f0eb3eed9ac85673317fd9fc173873",
+      "fingerprint": "70988d4baeb4b5029b895497970377e6614b47070bcc23ccf807f56fad9cddad",
       "snapshot": {
-        "packages/evals/src/agent/judges/recovery.ts": "dc8896c1dea94f15e9fb555e4885d54e748175415ddc506e606427f7209a9e02"
+        "packages/evals/src/agent/judges/recovery.ts": "9c548d00b27b5354170fdd2dc58d7e8de168f15e4b3a192a48f4241238e1bf70"
       },
-      "head": "01a51ae54c3b1dd839208cc7c7beca672eb5de63",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "The private eval harness, judges and scenarios, including the provider setting. It is neither built nor published.",
+      "reason": "The private eval harness: RecoveryJudge runs in script mode without its fresh-read check, the trajectory pairs revisions through the graph-write predicate, and the QuickJS sandbox stops on an interrupt-check budget. @wfgraph/evals is neither built nor published, and no skill describes it.",
       "evidence": [
-        "git log bc8a556e..HEAD for the path",
-        "pnpm run test passes at HEAD"
+        "packages/evals/package.json is private",
+        "pnpm run test passes at HEAD (557 files, 7222 tests)"
       ]
     },
     "source:packages/evals/vitest.evals.config.ts": {
@@ -8313,15 +8316,15 @@
       ]
     },
     "source:knip.ts": {
-      "fingerprint": "62b102ab24754b4e83e85bc18f49d6f5d033cbaa0c7c82c0c0d920979dd470aa",
+      "fingerprint": "b4ec4a6cb81b1a739a7d0188413575fe1cef013341dd66a62d7df0e789ca518c",
       "snapshot": {
-        "knip.ts": "39b7622eb486bf3cf67dc4a6ee6b5aa0aadabaebfc0f7812b7769d79b99287a8"
+        "knip.ts": "5be0d9ec320f351a26921b23ae083f664ba9cebfba92ce422d8421c2d8606cab"
       },
-      "head": "7c7a4a518ec43a2fe72ce233cc5895446e86efb3",
-      "outcome": "no-change",
-      "reason": "knip.ts now passes the derived core entry list directly instead of spreading it into a one-element array literal (oxlint). Repository lint configuration, no published skill's source.",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "Changed: knip.ts at 7c7a4a518ec43a2fe72ce233cc5895446e86efb3"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; knip.ts is none of their sources."
       ]
     },
     "source:packages/core/src/backend/extensions/config-options-wiring.test.ts": {
@@ -8894,16 +8897,16 @@
       ]
     },
     "source:scripts/plugins/worker-bundle.test.ts": {
-      "fingerprint": "a5769b0168ac6cd38a76cc5c933df6a1f7939dbce6bff9f83b340f00ff986236",
+      "fingerprint": "7bd3ef35921195fe76962e208d660f2c3a04ed80a21dc963ea7ac849de104a00",
       "snapshot": {
-        "scripts/plugins/worker-bundle.test.ts": "b54af68fb7bee15574779fbce371154276c7f3b78eea029835fd552ce250adf4"
+        "scripts/plugins/worker-bundle.test.ts": "410665e395686cff8627e4f72ba628af56cace60fca75c3893026037306946be"
       },
-      "head": "513383f3a478a01e7ed953a66ed0f665b4d62abd",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "A repository test that bundles every core entry and fails when a provider package, @modelcontextprotocol/ or zod reaches an entry other than the one that owns it. A repository script an adopter never runs.",
+      "reason": "Test, fixture or packaging check for the executor change. It holds the behaviour the build-agent skill states and teaches nothing an adopter reads, so no skill takes it as a source.",
       "evidence": [
-        "git diff origin/main...513383f3 -- scripts/plugins/worker-bundle.test.ts",
-        "At 513383f3: pnpm exec vitest run over packages/core/src/backend/agent, app.test.ts, backend/api-app.test.ts, backend/worker.test.ts, mcp-authoring.test.ts, backend/services/agent/chat.test.ts, packages/evals/src/agent/harness.test.ts, both skill task checks and scripts/plugins/worker-bundle.test.ts passed (26 files, 323 tests)"
+        "git diff 2cd92e5d..HEAD -- scripts/plugins/worker-bundle.test.ts",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
       ]
     },
     "source:scripts/plugins/workspace-source-aliases.ts": {
@@ -8930,16 +8933,17 @@
       "evidence": ["git diff origin/main...718ca8a4 -- tsconfig.build.json"]
     },
     "source:packages/core/src/anthropic.ts": {
-      "fingerprint": "73b8ac9dc75d7c4f102a8289d6ffbf3a15c3fe6edbccf3b74c4e2e31b486833f",
+      "fingerprint": "d1522b37292749c3e61acbe6334ce1025e2d791e37179677c880a4f8d559484c",
       "snapshot": {
-        "packages/core/src/anthropic.ts": "3262283222d4177db709a94c91aa9645dc32b8d331ad8148aaab75e0386b7bdb"
+        "packages/core/src/anthropic.ts": "361f6a866aa8fb8c22bf42d51ce4530ddeec160765d57fb0a6c05652ec4efafa"
       },
-      "head": "513383f3a478a01e7ed953a66ed0f665b4d62abd",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "updated",
-      "reason": "The @wfgraph/core/anthropic entry, exporting wfAnthropic and AnthropicAgentOptions. build-agent's provider table and no-model mistake were updated to name it.",
+      "reason": "Across the branch the provider entry hands the built-in agent its runtime's QuickJS build. Since 2cd92e5d it passes that QuickJS executor as the default, the provider function's options include the optional executor, and the Node entry also exports the ScriptExecutor type. The build-agent skill teaches the option and QuickJS as the default.",
       "evidence": [
-        "git diff origin/main...513383f3 -- packages/core/src/anthropic.ts",
-        "At 513383f3: pnpm exec vitest run over packages/core/src/backend/agent, app.test.ts, backend/api-app.test.ts, backend/worker.test.ts, mcp-authoring.test.ts, backend/services/agent/chat.test.ts, packages/evals/src/agent/harness.test.ts, both skill task checks and scripts/plugins/worker-bundle.test.ts passed (26 files, 323 tests)"
+        "git diff origin/main..HEAD -- packages/core/src/anthropic.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "provider-functions.test.ts passes"
       ]
     },
     "source:packages/core/src/backend/agent/mcp-option.test.ts": {
@@ -8969,68 +8973,64 @@
       ]
     },
     "source:packages/core/src/backend/agent/providers/anthropic.test.ts": {
-      "fingerprint": "a4164bd54c2080dc52d8adfaadf386385c574457f54628ec9ecc7f48f3c32b79",
+      "fingerprint": "db7269101f0023a5b5f3621c9c1d78b8b310e007987b592f51f849ec6ee518df",
       "snapshot": {
-        "packages/core/src/backend/agent/providers/anthropic.test.ts": "97eace452e4c77d5ffa5d8eb9378b505723c9f39e5b108ed695569438967b869"
+        "packages/core/src/backend/agent/providers/anthropic.test.ts": "4cf3495ec577b86104957ca963ca5aeb3ca3dca26975eaa6fbe944931ad0ac56"
       },
-      "head": "513383f3a478a01e7ed953a66ed0f665b4d62abd",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "Wire tests for wfAnthropic: a blank key leaves the agent off, a blank model is refused, and the request carries adaptive thinking and the effort. Tests are no source of skill guidance.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "git diff origin/main...513383f3 -- packages/core/src/backend/agent/providers/anthropic.test.ts",
-        "At 513383f3: pnpm exec vitest run over packages/core/src/backend/agent, app.test.ts, backend/api-app.test.ts, backend/worker.test.ts, mcp-authoring.test.ts, backend/services/agent/chat.test.ts, packages/evals/src/agent/harness.test.ts, both skill task checks and scripts/plugins/worker-bundle.test.ts passed (26 files, 323 tests)"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/core/src/backend/agent/providers/anthropic.test.ts is none of their sources."
       ]
     },
     "source:packages/core/src/backend/agent/providers/openai-compatible.test.ts": {
-      "fingerprint": "e8ae4ae64a3462b45fb47ec0df050bc325eccebb6952b247b466e1a12c8c58f4",
+      "fingerprint": "7044e9841ffcf408a48731b1be0060d85ae5bfa88d43da99f1a1e643068a4739",
       "snapshot": {
-        "packages/core/src/backend/agent/providers/openai-compatible.test.ts": "585eb5fa108dfe3408f9fe46bd223f3dc89be02f0de58b332f4f54078d63e8ac"
+        "packages/core/src/backend/agent/providers/openai-compatible.test.ts": "ee6430aa434c77d1ecaf5bb072bb4f3573682b01dfa6fc33c799e500ec45cbdd"
       },
-      "head": "513383f3a478a01e7ed953a66ed0f665b4d62abd",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "Wire tests for wfOpenAiCompatible: a blank base URL leaves the agent off even with a key, and a blank model is refused. Tests are no source of skill guidance.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "git diff origin/main...513383f3 -- packages/core/src/backend/agent/providers/openai-compatible.test.ts",
-        "At 513383f3: pnpm exec vitest run over packages/core/src/backend/agent, app.test.ts, backend/api-app.test.ts, backend/worker.test.ts, mcp-authoring.test.ts, backend/services/agent/chat.test.ts, packages/evals/src/agent/harness.test.ts, both skill task checks and scripts/plugins/worker-bundle.test.ts passed (26 files, 323 tests)"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/core/src/backend/agent/providers/openai-compatible.test.ts is none of their sources."
       ]
     },
     "source:packages/core/src/backend/agent/providers/openai.test.ts": {
-      "fingerprint": "eaae15e0f00a465071b4d6492b0e762dbfa70514260faf9f79800d51778af964",
+      "fingerprint": "ed0885d6d089b2226a889533fe62ec1e8fe650522ecc5b4f8e5e5879a1b48e74",
       "snapshot": {
-        "packages/core/src/backend/agent/providers/openai.test.ts": "2ccd60ddb65555759a8b6b33852e467ec4d89387f88820a0ac85ec91ed11db1f"
+        "packages/core/src/backend/agent/providers/openai.test.ts": "af9d852049597bfff355d9f44c9b7b98c21363df04d02b723bee767924c67880"
       },
-      "head": "513383f3a478a01e7ed953a66ed0f665b4d62abd",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "Wire tests for wfOpenAi, including a half-filled environment read as off. Tests are no source of skill guidance.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "git diff origin/main...513383f3 -- packages/core/src/backend/agent/providers/openai.test.ts",
-        "At 513383f3: pnpm exec vitest run over packages/core/src/backend/agent, app.test.ts, backend/api-app.test.ts, backend/worker.test.ts, mcp-authoring.test.ts, backend/services/agent/chat.test.ts, packages/evals/src/agent/harness.test.ts, both skill task checks and scripts/plugins/worker-bundle.test.ts passed (26 files, 323 tests)"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/core/src/backend/agent/providers/openai.test.ts is none of their sources."
       ]
     },
     "source:packages/core/src/backend/agent/providers/openrouter.test.ts": {
-      "fingerprint": "36adc43658a848737fb75cb6ae30a6e7a8ac4a957b16a2cb2f721642c39d1f71",
+      "fingerprint": "91b88c80f36bb97dda7f3c030eeb0e6634b1d3d14856fdaf8b726f24cfd8b6d3",
       "snapshot": {
-        "packages/core/src/backend/agent/providers/openrouter.test.ts": "b6909a5113ef39ded385454460b83e4f0a0f54933562f3e03e09a3677a2b62d4"
+        "packages/core/src/backend/agent/providers/openrouter.test.ts": "ac6f741067fc06653016ad3b02bcf06371fd926279f0af0bbccf55e91db4704a"
       },
-      "head": "513383f3a478a01e7ed953a66ed0f665b4d62abd",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "Wire tests for wfOpenRouter: a blank key leaves the agent off and a blank model is refused. Tests are no source of skill guidance.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "git diff origin/main...513383f3 -- packages/core/src/backend/agent/providers/openrouter.test.ts",
-        "At 513383f3: pnpm exec vitest run over packages/core/src/backend/agent, app.test.ts, backend/api-app.test.ts, backend/worker.test.ts, mcp-authoring.test.ts, backend/services/agent/chat.test.ts, packages/evals/src/agent/harness.test.ts, both skill task checks and scripts/plugins/worker-bundle.test.ts passed (26 files, 323 tests)"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/core/src/backend/agent/providers/openrouter.test.ts is none of their sources."
       ]
     },
     "source:packages/core/src/backend/agent/providers/provider-functions.test.ts": {
-      "fingerprint": "11652be7b513ec045f2f4c5747c57ec90465466f9cf219cef14dae6c02c20483",
+      "fingerprint": "04dd49a249e3caa28aff61116c65c6b42c5fc3080004b1222a17533f686471e2",
       "snapshot": {
-        "packages/core/src/backend/agent/providers/provider-functions.test.ts": "921c734bbc33887980d3ac93dd7faea518408eecec9efce9e2ef5318ab4722af"
+        "packages/core/src/backend/agent/providers/provider-functions.test.ts": "6c97d6da85a2318c4b0d9e44a3f242baad74e06e90a65a9c9c4dca906148911f"
       },
-      "head": "513383f3a478a01e7ed953a66ed0f665b4d62abd",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "New describe.each over the four provider functions: blank options leave the agent off, a valid turn limit is kept and an absent one defaults, and invalid limits throw naming the function. Tests are no source of skill guidance.",
+      "reason": "Test, fixture or packaging check for the executor change. It holds the behaviour the build-agent skill states and teaches nothing an adopter reads, so no skill takes it as a source.",
       "evidence": [
-        "git diff origin/main...513383f3 -- packages/core/src/backend/agent/providers/provider-functions.test.ts",
-        "At 513383f3: pnpm exec vitest run over packages/core/src/backend/agent, app.test.ts, backend/api-app.test.ts, backend/worker.test.ts, mcp-authoring.test.ts, backend/services/agent/chat.test.ts, packages/evals/src/agent/harness.test.ts, both skill task checks and scripts/plugins/worker-bundle.test.ts passed (26 files, 323 tests)"
+        "git diff 2cd92e5d..HEAD -- packages/core/src/backend/agent/providers/provider-functions.test.ts",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
       ]
     },
     "source:packages/core/src/backend/agent/providers/wire-test-support.ts": {
@@ -9059,54 +9059,57 @@
       ]
     },
     "source:packages/core/src/openai-compatible.ts": {
-      "fingerprint": "cec0d2169dca75834345365f2be8e4fa63ab17bbb8e20098dc3ff6bdea3cb3a9",
+      "fingerprint": "c901613af174911d9466ebc2a19e154c7c4e37c0c5e633bbc571f2b30fcafd5d",
       "snapshot": {
-        "packages/core/src/openai-compatible.ts": "4cf47e014e8c29aaa0e0fbd4d9558386ccbe23648656f7121ac54a230823f91a"
+        "packages/core/src/openai-compatible.ts": "a7b24617ba1addd2631fdfe51833e827f7c14ed4c7502b0b76ce51bd5a26b956"
       },
-      "head": "513383f3a478a01e7ed953a66ed0f665b4d62abd",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "updated",
-      "reason": "The @wfgraph/core/openai-compatible entry, exporting wfOpenAiCompatible and its options type. build-agent's provider table and gateway mistake were updated to name it.",
+      "reason": "Across the branch the provider entry hands the built-in agent its runtime's QuickJS build. Since 2cd92e5d it passes that QuickJS executor as the default, the provider function's options include the optional executor, and the Node entry also exports the ScriptExecutor type. The build-agent skill teaches the option and QuickJS as the default.",
       "evidence": [
-        "git diff origin/main...513383f3 -- packages/core/src/openai-compatible.ts",
-        "At 513383f3: pnpm exec vitest run over packages/core/src/backend/agent, app.test.ts, backend/api-app.test.ts, backend/worker.test.ts, mcp-authoring.test.ts, backend/services/agent/chat.test.ts, packages/evals/src/agent/harness.test.ts, both skill task checks and scripts/plugins/worker-bundle.test.ts passed (26 files, 323 tests)"
+        "git diff origin/main..HEAD -- packages/core/src/openai-compatible.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "provider-functions.test.ts passes"
       ]
     },
     "source:packages/core/src/openai.ts": {
-      "fingerprint": "d4cf1b72415dcb5460f9753d95fce662411f791e42fb551929c567f2ad2a0ec8",
+      "fingerprint": "3c462a2028677c1eb7846696ce309ed5cde4ec0ac21492fecf55d2020cdff0f1",
       "snapshot": {
-        "packages/core/src/openai.ts": "ab1ff6969e54b889c37149d45a8349d04431c0797b0b3e7fa58a490bc99e7a25"
+        "packages/core/src/openai.ts": "17a7f2cfc5454c6e42fc4453f18eb851796426cd9bf8e26e0e283ce0407532cc"
       },
-      "head": "513383f3a478a01e7ed953a66ed0f665b4d62abd",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "updated",
-      "reason": "The @wfgraph/core/openai entry, exporting wfOpenAi and OpenAiAgentOptions. build-agent's provider table, gateway mistake and plain-object mistake, and wfgraph-core's routing bullet, were updated to name it.",
+      "reason": "Across the branch the provider entry hands the built-in agent its runtime's QuickJS build. Since 2cd92e5d it passes that QuickJS executor as the default, the provider function's options include the optional executor, and the Node entry also exports the ScriptExecutor type. The build-agent skill teaches the option and QuickJS as the default.",
       "evidence": [
-        "git diff origin/main...513383f3 -- packages/core/src/openai.ts",
-        "At 513383f3: pnpm exec vitest run over packages/core/src/backend/agent, app.test.ts, backend/api-app.test.ts, backend/worker.test.ts, mcp-authoring.test.ts, backend/services/agent/chat.test.ts, packages/evals/src/agent/harness.test.ts, both skill task checks and scripts/plugins/worker-bundle.test.ts passed (26 files, 323 tests)"
+        "git diff origin/main..HEAD -- packages/core/src/openai.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "provider-functions.test.ts passes"
       ]
     },
     "source:packages/core/src/openrouter.ts": {
-      "fingerprint": "30c68bc8c2104d78567a2b6b6a18efda10cc32d7185ca1f0450889dd01067787",
+      "fingerprint": "ca6aed197321c98a173523cbbd21bd4e5a24b8a940ae748cf68e876265e36f40",
       "snapshot": {
-        "packages/core/src/openrouter.ts": "b99198f7d2bf81469574722a5fb3cbbf7ba0adbf31d084cf61f1ba3596ee6d40"
+        "packages/core/src/openrouter.ts": "e578384e4244a00407405e993f68d1863f660075b60d32c0ef32785f29c9141a"
       },
-      "head": "513383f3a478a01e7ed953a66ed0f665b4d62abd",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "updated",
-      "reason": "The @wfgraph/core/openrouter entry, exporting wfOpenRouter and its options type. build-agent's provider table and reasoning-effort section were updated to name it.",
+      "reason": "Across the branch the provider entry hands the built-in agent its runtime's QuickJS build. Since 2cd92e5d it passes that QuickJS executor as the default, the provider function's options include the optional executor, and the Node entry also exports the ScriptExecutor type. The build-agent skill teaches the option and QuickJS as the default.",
       "evidence": [
-        "git diff origin/main...513383f3 -- packages/core/src/openrouter.ts",
-        "At 513383f3: pnpm exec vitest run over packages/core/src/backend/agent, app.test.ts, backend/api-app.test.ts, backend/worker.test.ts, mcp-authoring.test.ts, backend/services/agent/chat.test.ts, packages/evals/src/agent/harness.test.ts, both skill task checks and scripts/plugins/worker-bundle.test.ts passed (26 files, 323 tests)"
+        "git diff origin/main..HEAD -- packages/core/src/openrouter.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "provider-functions.test.ts passes"
       ]
     },
     "source:packages/core/tsdown.config.ts": {
-      "fingerprint": "33d52303f08581f01291139af7fc6040aefd0f77fdefa29c708e9fcb7b9df083",
+      "fingerprint": "bfcaa11be82a67f1168fb72698d0f61e4e15e41848b1d73b00192803683cd111",
       "snapshot": {
-        "packages/core/tsdown.config.ts": "f548949a59605e9345444ae1e113d681821957bfdb1d18f5fcdf25f44c5e6dcc"
+        "packages/core/tsdown.config.ts": "faa6c11b72896215fc77c3afc2097d9f0f8ff4051ba9b6573f2ff8da68d7e863"
       },
-      "head": "513383f3a478a01e7ed953a66ed0f665b4d62abd",
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "out-of-scope",
-      "reason": "The build now derives one entry per subpath of core's exports map. Build configuration an adopter never runs; the entries it builds are named in docs/embedding.md ('Package exports') and in build-agent and mcp.",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
       "evidence": [
-        "git diff origin/main...513383f3 -- packages/core/tsdown.config.ts"
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/core/tsdown.config.ts is none of their sources."
       ]
     },
     "source:packages/client/DESIGN.md": {
@@ -14655,6 +14658,501 @@
       "reason": "ExternalTransport is now FetchHttpClient.layer as is: effect 4.1.6+ reads globalThis.fetch per request without resolving the Fetch reference's cached default, so the explicit per-call provider was redundant. Same type and per-request behaviour from @wfgraph/core/plugin; skills grep for ExternalTransport, FetchHttpClient and fetch stubbing finds none in packages/core/skills or packages/plugins/skills.",
       "evidence": [
         "Changed: packages/core/src/backend/extensions/steps/external-transport.ts at 17dd12471097ae1ebc6fe2eb1e0b0ddd9428fa83"
+      ]
+    },
+    "source:.gitignore": {
+      "fingerprint": "8b833e04bc6f6154bb2e380c2617590808111282669b222249e3848b1c993d4d",
+      "snapshot": {
+        ".gitignore": "654afb12696b93028bd3783024d4133b53766e096eb06d6344def09db9234be0"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
+      "evidence": [
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; .gitignore is none of their sources."
+      ]
+    },
+    "source:packages/agent/src/script/builder-functions.ts": {
+      "fingerprint": "8640aeba48672091f2313aa528dbef5e380f3af02a7a77ba8cfa2bc9c45ef887",
+      "snapshot": {
+        "packages/agent/src/script/builder-functions.ts": "3737ec555b62c8f7f465cfa873b7bdcd4e54dd00362cc5bbfb539284effc140a"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "Across the branch this module is part of the built-in agent's move to run_script, which build-agent and docs/embedding.md teach. Since 2cd92e5d it follows the ScriptExecutor port: builder calls answer promises a script awaits, ref stays synchronous because the prelude makes references, and run_script refuses unawaited, late and oversized calls and bounds the returned value. That script language is written for the model in the script system prompt, and no skill describes it, so the build-agent text on limits and on a failed program changing nothing still holds.",
+      "evidence": [
+        "git diff origin/main..HEAD -- packages/agent/src/script/builder-functions.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
+      ]
+    },
+    "source:packages/agent/src/script/builder-prelude.ts": {
+      "fingerprint": "fa1615440f5d988fb8ef589678d04ee85530519eb0e3613484a4f75610cf2591",
+      "snapshot": {
+        "packages/agent/src/script/builder-prelude.ts": "eec6466990e52b309b4ce18e01a50c9290e372317d35fc2e5d0b79b9425b8cae"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "Across the branch this module is part of the built-in agent's move to run_script, which build-agent and docs/embedding.md teach. Since 2cd92e5d it follows the ScriptExecutor port: builder calls answer promises a script awaits, ref stays synchronous because the prelude makes references, and run_script refuses unawaited, late and oversized calls and bounds the returned value. That script language is written for the model in the script system prompt, and no skill describes it, so the build-agent text on limits and on a failed program changing nothing still holds.",
+      "evidence": [
+        "git diff origin/main..HEAD -- packages/agent/src/script/builder-prelude.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
+      ]
+    },
+    "source:packages/agent/src/script/builder.test.ts": {
+      "fingerprint": "fdcdcb340209c5cc009315414e84265c1db1533a5e9564d55392fdce2ce47611",
+      "snapshot": {
+        "packages/agent/src/script/builder.test.ts": "22f1158aeb49292c5dd201f38539fa8beba3be250d16800d03677930e75b220e"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "Test, fixture or packaging check for the executor change. It holds the behaviour the build-agent skill states and teaches nothing an adopter reads, so no skill takes it as a source.",
+      "evidence": [
+        "git diff 2cd92e5d..HEAD -- packages/agent/src/script/builder.test.ts",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
+      ]
+    },
+    "source:packages/agent/src/script/builder.ts": {
+      "fingerprint": "3046a630204b5fb4e8568a630dd54067d3012f705dac03da4d3715103e461779",
+      "snapshot": {
+        "packages/agent/src/script/builder.ts": "8d2e7c0bc48399f13a6b6ce5dbd81b10a8743922d24394ecb84914f235b8fcb8"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "Across the branch this module is part of the built-in agent's move to run_script, which build-agent and docs/embedding.md teach. Since 2cd92e5d it follows the ScriptExecutor port: builder calls answer promises a script awaits, ref stays synchronous because the prelude makes references, and run_script refuses unawaited, late and oversized calls and bounds the returned value. That script language is written for the model in the script system prompt, and no skill describes it, so the build-agent text on limits and on a failed program changing nothing still holds.",
+      "evidence": [
+        "git diff origin/main..HEAD -- packages/agent/src/script/builder.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
+      ]
+    },
+    "source:packages/agent/src/script/executor.ts": {
+      "fingerprint": "f4863e64a6def477ec3999f6166eef06e44b1ccf45a5fb90d633c32e84da5625",
+      "snapshot": {
+        "packages/agent/src/script/executor.ts": "e4bae3d2e0da42578d0c52cbe3f58e5a25e1705d5a59989b5074d93d762da66d"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "New module: the ScriptExecutor port with Cloudflare Code Mode's Executor shape, execute(code, providers) answering { result, error?, logs? }, which the provider functions' executor option takes. The build-agent skill now teaches that option and that the executor owns each program's time and memory limits, as the type's comment states.",
+      "evidence": [
+        "packages/agent/src/script/executor.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "dynamic-worker-executor-workerd.test.ts: DynamicWorkerExecutor is a ScriptExecutor with no adapter"
+      ]
+    },
+    "source:packages/agent/src/script/run-script.test.ts": {
+      "fingerprint": "2d56c34e6e0e2b38ec335958424bfc2b2850a39ae3d0add7a1518fac20a2b479",
+      "snapshot": {
+        "packages/agent/src/script/run-script.test.ts": "9dc7c9d693538157db8ddc202b1090eb1d1ce4e1698f38f6d61c7dd528913949"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "Test, fixture or packaging check for the executor change. It holds the behaviour the build-agent skill states and teaches nothing an adopter reads, so no skill takes it as a source.",
+      "evidence": [
+        "git diff 2cd92e5d..HEAD -- packages/agent/src/script/run-script.test.ts",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
+      ]
+    },
+    "source:packages/agent/src/script/run-script.ts": {
+      "fingerprint": "3d6dc727027ff24a52a712a1f1f054e9ec9489e512b73c2af58c90829a242530",
+      "snapshot": {
+        "packages/agent/src/script/run-script.ts": "3f8aed67f9157d5689b4f082d185e26acbd740e94cc56067b53a28b4b933cb16"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "Across the branch this module is part of the built-in agent's move to run_script, which build-agent and docs/embedding.md teach. Since 2cd92e5d it follows the ScriptExecutor port: builder calls answer promises a script awaits, ref stays synchronous because the prelude makes references, and run_script refuses unawaited, late and oversized calls and bounds the returned value. That script language is written for the model in the script system prompt, and no skill describes it, so the build-agent text on limits and on a failed program changing nothing still holds.",
+      "evidence": [
+        "git diff origin/main..HEAD -- packages/agent/src/script/run-script.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
+      ]
+    },
+    "source:packages/agent/src/script/script-json.ts": {
+      "fingerprint": "9cdc60465d98bb6141a053ed97a73de0758023c67a40f192ecd74c75fc51a421",
+      "snapshot": {
+        "packages/agent/src/script/script-json.ts": "355abaa55b7b4595bda6958234f758067db0ebb803955e082cde17d1589b83c3"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "Across the branch this module is part of the built-in agent's move to run_script, which build-agent and docs/embedding.md teach. Since 2cd92e5d it follows the ScriptExecutor port: builder calls answer promises a script awaits, ref stays synchronous because the prelude makes references, and run_script refuses unawaited, late and oversized calls and bounds the returned value. That script language is written for the model in the script system prompt, and no skill describes it, so the build-agent text on limits and on a failed program changing nothing still holds.",
+      "evidence": [
+        "git diff origin/main..HEAD -- packages/agent/src/script/script-json.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
+      ]
+    },
+    "source:packages/agent/src/script/script-prompt.test.ts": {
+      "fingerprint": "d1e96a068000f402da5aba3ea3d7ce7c9cbc00faa5ac863d0035ef3e2f0feecc",
+      "snapshot": {
+        "packages/agent/src/script/script-prompt.test.ts": "4ebe379f4fa1d7acdfff292ce6efd944ec0950b1f7aa202f565cdb205e6a0e26"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "Test, fixture or packaging check for the executor change. It holds the behaviour the build-agent skill states and teaches nothing an adopter reads, so no skill takes it as a source.",
+      "evidence": [
+        "git diff 2cd92e5d..HEAD -- packages/agent/src/script/script-prompt.test.ts",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
+      ]
+    },
+    "source:packages/agent/src/script/script-prompt.ts": {
+      "fingerprint": "41e89fc6b05db3ceae194a041722462c87966b535ebc7ee2786f07efee9f6db3",
+      "snapshot": {
+        "packages/agent/src/script/script-prompt.ts": "3c48d8eb714c37b037efbc964480e732644d748eca777d32750490b46a5f89db"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "Across the branch this module is part of the built-in agent's move to run_script, which build-agent and docs/embedding.md teach. Since 2cd92e5d it follows the ScriptExecutor port: builder calls answer promises a script awaits, ref stays synchronous because the prelude makes references, and run_script refuses unawaited, late and oversized calls and bounds the returned value. That script language is written for the model in the script system prompt, and no skill describes it, so the build-agent text on limits and on a failed program changing nothing still holds.",
+      "evidence": [
+        "git diff origin/main..HEAD -- packages/agent/src/script/script-prompt.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
+      ]
+    },
+    "source:packages/agent/src/script/script-references.ts": {
+      "fingerprint": "bd400c391ee3264eb89a8110a3c9571fff4786541494f2cefd7d04429dce873a",
+      "snapshot": {
+        "packages/agent/src/script/script-references.ts": "161f9c153a750e48795b1bccb52bc992f9695d4c44166bfbade10822781dc7d9"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "Across the branch this module is part of the built-in agent's move to run_script, which build-agent and docs/embedding.md teach. Since 2cd92e5d it follows the ScriptExecutor port: builder calls answer promises a script awaits, ref stays synchronous because the prelude makes references, and run_script refuses unawaited, late and oversized calls and bounds the returned value. That script language is written for the model in the script system prompt, and no skill describes it, so the build-agent text on limits and on a failed program changing nothing still holds.",
+      "evidence": [
+        "git diff origin/main..HEAD -- packages/agent/src/script/script-references.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
+      ]
+    },
+    "source:packages/agent/src/script/script-specs.ts": {
+      "fingerprint": "7697e35e6a75c8022cb850705b491021b8b4d794e26b5027f4e99e8179fc43b1",
+      "snapshot": {
+        "packages/agent/src/script/script-specs.ts": "59ac42caa6ff5e9650d03872747bf4392d972723f25a95cd66341341aec498cb"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "Across the branch this module is part of the built-in agent's move to run_script, which build-agent and docs/embedding.md teach. Since 2cd92e5d it follows the ScriptExecutor port: builder calls answer promises a script awaits, ref stays synchronous because the prelude makes references, and run_script refuses unawaited, late and oversized calls and bounds the returned value. That script language is written for the model in the script system prompt, and no skill describes it, so the build-agent text on limits and on a failed program changing nothing still holds.",
+      "evidence": [
+        "git diff origin/main..HEAD -- packages/agent/src/script/script-specs.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
+      ]
+    },
+    "source:packages/agent/src/script/script-views.ts": {
+      "fingerprint": "e1426efd30c0da975234e8799885ff4ea9654ad51ad5670776ab968a03848430",
+      "snapshot": {
+        "packages/agent/src/script/script-views.ts": "28bdfe3dbdf3206cd4d928e3351d28ca07d3751fc8be9e81e75107c9480fa353"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "Part of the built-in agent moving to the script toolset. The adopter-visible behaviour (the tools a built-in turn calls, the grants inside a program, the Worker upload, the unchanged runner and MCP paths) is taught in the updated build-agent and mcp skills and in docs/embedding.md.",
+      "evidence": [
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "packages/core/skills/wfgraph-core/mcp/SKILL.md",
+        "docs/embedding.md"
+      ]
+    },
+    "source:packages/core/src/anthropic.workerd.ts": {
+      "fingerprint": "774e562991b2da5e3ab18342ae055a670313f5e00f3f3b66533ff8deb0fedcd9",
+      "snapshot": {
+        "packages/core/src/anthropic.workerd.ts": "c6ac6d13e7f9c938d993217b15dc1250af9ef727019948ae71f2d8ca7a3bbbc3"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "Across the branch the provider entry hands the built-in agent its runtime's QuickJS build. Since 2cd92e5d it passes that QuickJS executor as the default, the provider function's options include the optional executor, and the Node entry also exports the ScriptExecutor type. The build-agent skill teaches the option and QuickJS as the default.",
+      "evidence": [
+        "git diff origin/main..HEAD -- packages/core/src/anthropic.workerd.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "provider-functions.test.ts passes"
+      ]
+    },
+    "source:packages/core/src/backend/agent/dynamic-worker-executor-workerd-fixture.ts": {
+      "fingerprint": "779df668b377ba2c6b8f983eafa555afeac3fc499b63ac952f990391c52ef080",
+      "snapshot": {
+        "packages/core/src/backend/agent/dynamic-worker-executor-workerd-fixture.ts": "a621f4daa2c0165d53f29f806bb76d685ed6d68b62dcb08541d0caa5ee32bd79"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "Test, fixture or packaging check for the executor change. It holds the behaviour the build-agent skill states and teaches nothing an adopter reads, so no skill takes it as a source.",
+      "evidence": [
+        "git diff 2cd92e5d..HEAD -- packages/core/src/backend/agent/dynamic-worker-executor-workerd-fixture.ts",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
+      ]
+    },
+    "source:packages/core/src/backend/agent/dynamic-worker-executor-workerd.test.ts": {
+      "fingerprint": "01f87a74aa89e5ab3e460d6b30f4b4ccf8962ada1b961039a72adbb2642e21cc",
+      "snapshot": {
+        "packages/core/src/backend/agent/dynamic-worker-executor-workerd.test.ts": "ea923b12935b67de7b95606c72a66cb137e83f625a3e7688c80a7d67b82f1775"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "Test, fixture or packaging check for the executor change. It holds the behaviour the build-agent skill states and teaches nothing an adopter reads, so no skill takes it as a source.",
+      "evidence": [
+        "git diff 2cd92e5d..HEAD -- packages/core/src/backend/agent/dynamic-worker-executor-workerd.test.ts",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
+      ]
+    },
+    "source:packages/core/src/backend/agent/quickjs-executor-node.ts": {
+      "fingerprint": "ac0a5c5c925576b6992577539c74964f8ef9ab70e7417666c089a3e4dbb769f2",
+      "snapshot": {
+        "packages/core/src/backend/agent/quickjs-executor-node.ts": "524e8d1413bda3bae5ef2d6186cca8c7071eddfb5f4fffb032b26bd539cdb200"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "The QuickJS implementation of ScriptExecutor, the default a provider entry uses when the host passes no executor, with its 5-second clock, interrupt-check budget and 32 MB memory limit as construction defaults. The build-agent skill says programs run in a QuickJS interpreter by default under a memory and time limit, and that the Worker upload is unchanged.",
+      "evidence": [
+        "packages/core/src/backend/agent/quickjs-executor-node.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "quickjs-executor.test.ts and quickjs-executor-workerd.test.ts pass"
+      ]
+    },
+    "source:packages/core/src/backend/agent/quickjs-executor-workerd-fixture.ts": {
+      "fingerprint": "d7fa4450a60b9bb4a05265f580c3fec15e475d5985c598c6390341b7fbfb0246",
+      "snapshot": {
+        "packages/core/src/backend/agent/quickjs-executor-workerd-fixture.ts": "639f03249089a81d286873e19da4a2acd73aaef156cc36e273690db8e9d953a2"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "Test, fixture or packaging check for the executor change. It holds the behaviour the build-agent skill states and teaches nothing an adopter reads, so no skill takes it as a source.",
+      "evidence": [
+        "git diff 2cd92e5d..HEAD -- packages/core/src/backend/agent/quickjs-executor-workerd-fixture.ts",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
+      ]
+    },
+    "source:packages/core/src/backend/agent/quickjs-executor-workerd.test.ts": {
+      "fingerprint": "6849b952104a881edabfdf37c1f11884ef660a761872eb94bf06542219c03e17",
+      "snapshot": {
+        "packages/core/src/backend/agent/quickjs-executor-workerd.test.ts": "06b381f75f24eb98db6f5e6bdb3eb02681188de530fa0bfcee35c9c836cc9afc"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "Test, fixture or packaging check for the executor change. It holds the behaviour the build-agent skill states and teaches nothing an adopter reads, so no skill takes it as a source.",
+      "evidence": [
+        "git diff 2cd92e5d..HEAD -- packages/core/src/backend/agent/quickjs-executor-workerd.test.ts",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
+      ]
+    },
+    "source:packages/core/src/backend/agent/quickjs-executor-workerd.ts": {
+      "fingerprint": "8fbc311f70547a68944037ff56c64d5c3fc73e53845d0efa043554e6ee47cc45",
+      "snapshot": {
+        "packages/core/src/backend/agent/quickjs-executor-workerd.ts": "455b1f402ae1d9c314a42d84e89068eae521c7d03c7877978d6287a447d5c0e2"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "The QuickJS implementation of ScriptExecutor, the default a provider entry uses when the host passes no executor, with its 5-second clock, interrupt-check budget and 32 MB memory limit as construction defaults. The build-agent skill says programs run in a QuickJS interpreter by default under a memory and time limit, and that the Worker upload is unchanged.",
+      "evidence": [
+        "packages/core/src/backend/agent/quickjs-executor-workerd.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "quickjs-executor.test.ts and quickjs-executor-workerd.test.ts pass"
+      ]
+    },
+    "source:packages/core/src/backend/agent/quickjs-executor.test.ts": {
+      "fingerprint": "5a827ae63184f9a025ea62d1212107a807c00cc0b71afd97a21de04e6b0aeb64",
+      "snapshot": {
+        "packages/core/src/backend/agent/quickjs-executor.test.ts": "ae6ae8fa6bea420bdb88912b6949796a4313d8acb73ec2eb81ee76e1c14d0116"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "Test, fixture or packaging check for the executor change. It holds the behaviour the build-agent skill states and teaches nothing an adopter reads, so no skill takes it as a source.",
+      "evidence": [
+        "git diff 2cd92e5d..HEAD -- packages/core/src/backend/agent/quickjs-executor.test.ts",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
+      ]
+    },
+    "source:packages/core/src/backend/agent/quickjs-executor.ts": {
+      "fingerprint": "98540f15af914916fd0139b852db86e51a6832344c155dfa5eae4adc5cd6b5ab",
+      "snapshot": {
+        "packages/core/src/backend/agent/quickjs-executor.ts": "f922c5cf58cda2aefd5c8cce53fb19d3d7207536e2ee92d2f7c5af47de92d2e9"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "The QuickJS implementation of ScriptExecutor, the default a provider entry uses when the host passes no executor, with its 5-second clock, interrupt-check budget and 32 MB memory limit as construction defaults. The build-agent skill says programs run in a QuickJS interpreter by default under a memory and time limit, and that the Worker upload is unchanged.",
+      "evidence": [
+        "packages/core/src/backend/agent/quickjs-executor.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "quickjs-executor.test.ts and quickjs-executor-workerd.test.ts pass"
+      ]
+    },
+    "source:packages/core/src/backend/agent/quickjs-wasm.d.ts": {
+      "fingerprint": "b5fd00f806fd31a5c47c1b140c2f393d82c60f84f73168e8015a01954e318b7a",
+      "snapshot": {
+        "packages/core/src/backend/agent/quickjs-wasm.d.ts": "40fab823381edebc2a602585426541ecba9543363b9158a062556d8909461050"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "Type declaration for the wasm import. Only its comment changed, to name quickjs-executor-workerd.ts as the one importer. No skill describes it.",
+      "evidence": [
+        "git diff 2cd92e5d..HEAD -- packages/core/src/backend/agent/quickjs-wasm.d.ts"
+      ]
+    },
+    "source:packages/core/src/backend/agent/stream.ts": {
+      "fingerprint": "e218eb8ac02eb3e3fd99d85ead1015fcc22e0683394b9294ed2f2e2ca2f50d78",
+      "snapshot": {
+        "packages/core/src/backend/agent/stream.ts": "02df2f5b2aaaa6022eba86c4f125812a8286f12a073920f8ea9fd33dae4f1389"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "no-change",
+      "reason": "The response-part type this mapping reads is widened from the built-in toolkit to any toolkit. The mapping and the parts it emits are unchanged, and no skill names it.",
+      "evidence": [
+        "git diff origin/main -- packages/core/src/backend/agent/stream.ts",
+        "stream.test.ts and trace.test.ts pass unchanged"
+      ]
+    },
+    "source:packages/core/src/backend/agent/tool-permissions.test.ts": {
+      "fingerprint": "832ef60faa530a9daf56cd1471470e8a49b43b71d9ed44588b68ea155420d0b0",
+      "snapshot": {
+        "packages/core/src/backend/agent/tool-permissions.test.ts": "36a0fb4678baf366163b364ad89b9f67fddf882aab30045e1ad46191847b9ffa"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "Test, fixture or packaging check for the executor change. It holds the behaviour the build-agent skill states and teaches nothing an adopter reads, so no skill takes it as a source.",
+      "evidence": [
+        "git diff 2cd92e5d..HEAD -- packages/core/src/backend/agent/tool-permissions.test.ts",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
+      ]
+    },
+    "source:packages/core/src/openai-compatible.workerd.ts": {
+      "fingerprint": "38f57d7f5798ba7f81ef019b49f3fba88b8173633d93bd3cb232d04a7f0da8c5",
+      "snapshot": {
+        "packages/core/src/openai-compatible.workerd.ts": "81268a346bfd4461bcffdb09ba503cb9a6a3eda20e4e33a62f4d08eb5b53b0a9"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "Across the branch the provider entry hands the built-in agent its runtime's QuickJS build. Since 2cd92e5d it passes that QuickJS executor as the default, the provider function's options include the optional executor, and the Node entry also exports the ScriptExecutor type. The build-agent skill teaches the option and QuickJS as the default.",
+      "evidence": [
+        "git diff origin/main..HEAD -- packages/core/src/openai-compatible.workerd.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "provider-functions.test.ts passes"
+      ]
+    },
+    "source:packages/core/src/openai.workerd.ts": {
+      "fingerprint": "7090a5bc301525d379fb0f9c8cfa0369983d3e699649b39242e4fba05d92c76f",
+      "snapshot": {
+        "packages/core/src/openai.workerd.ts": "b9702b64695a14f1618b375e74e2f10e2179de84ec25108001dd9f9d152ccd43"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "Across the branch the provider entry hands the built-in agent its runtime's QuickJS build. Since 2cd92e5d it passes that QuickJS executor as the default, the provider function's options include the optional executor, and the Node entry also exports the ScriptExecutor type. The build-agent skill teaches the option and QuickJS as the default.",
+      "evidence": [
+        "git diff origin/main..HEAD -- packages/core/src/openai.workerd.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "provider-functions.test.ts passes"
+      ]
+    },
+    "source:packages/core/src/openrouter.workerd.ts": {
+      "fingerprint": "2fc1e49060b0a96f720521427578fb7dce697a67db87c9b8753191359a31f8cb",
+      "snapshot": {
+        "packages/core/src/openrouter.workerd.ts": "c36116bfcab8d3958768179dc2022ede8e3e99dd31286d53e8fc172dcce85987"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "updated",
+      "reason": "Across the branch the provider entry hands the built-in agent its runtime's QuickJS build. Since 2cd92e5d it passes that QuickJS executor as the default, the provider function's options include the optional executor, and the Node entry also exports the ScriptExecutor type. The build-agent skill teaches the option and QuickJS as the default.",
+      "evidence": [
+        "git diff origin/main..HEAD -- packages/core/src/openrouter.workerd.ts",
+        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "provider-functions.test.ts passes"
+      ]
+    },
+    "source:packages/evals/src/agent/judges/edit-safety.test.ts": {
+      "fingerprint": "8a6fe8a2d3124ad4cc34452f01d4ef842381c936fda4da8ecb6e1d724f57320a",
+      "snapshot": {
+        "packages/evals/src/agent/judges/edit-safety.test.ts": "9d0637788a51b08f45716df242794a3cc717caa69534cd1c4750f3245f7d5344"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "The private eval harness's tests, rewritten for scripts that await each builder call and for the renamed QuickJS executor. @wfgraph/evals is neither built nor published, and no skill describes it.",
+      "evidence": [
+        "git diff 2cd92e5d..HEAD -- packages/evals/src/agent/judges/edit-safety.test.ts",
+        "packages/evals/package.json is private"
+      ]
+    },
+    "source:packages/evals/src/agent/judges/edit-safety.ts": {
+      "fingerprint": "d9ec0e2aaccd6aa0f631c2e027b33f916c3050db51b6926802cc1db8816b4f98",
+      "snapshot": {
+        "packages/evals/src/agent/judges/edit-safety.ts": "646a2a4dccdd9caf242de8a99ea1b45793ab068052568944c02296281c6bf21e"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
+      "evidence": [
+        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/evals/src/agent/judges/edit-safety.ts is none of their sources."
+      ]
+    },
+    "source:packages/evals/src/agent/judges/index.ts": {
+      "fingerprint": "24cad45f41ce88cf0f1970db4640cddb259d0b03e09fe5acd4c67491cf5889a5",
+      "snapshot": {
+        "packages/evals/src/agent/judges/index.ts": "6d4efcf5818a1572d2b4eae88069f224d72c3630fb41a1cb1955ae240385c9c2"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "The private eval harness: RecoveryJudge runs in script mode without its fresh-read check, the trajectory pairs revisions through the graph-write predicate, and the QuickJS sandbox stops on an interrupt-check budget. @wfgraph/evals is neither built nor published, and no skill describes it.",
+      "evidence": [
+        "packages/evals/package.json is private",
+        "pnpm run test passes at HEAD (557 files, 7222 tests)"
+      ]
+    },
+    "source:packages/evals/src/agent/run-script.test.ts": {
+      "fingerprint": "47339e16c6f8b27d8ef65fb32a3ceac6fee440b0c7d6668e2c85e9d9b3a08171",
+      "snapshot": {
+        "packages/evals/src/agent/run-script.test.ts": "fe0179c1434c1bc540b3adb1708b1d9fc2a132a87cc2794fca7fb9949530ac10"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "The private eval harness's tests, rewritten for scripts that await each builder call and for the renamed QuickJS executor. @wfgraph/evals is neither built nor published, and no skill describes it.",
+      "evidence": [
+        "git diff 2cd92e5d..HEAD -- packages/evals/src/agent/run-script.test.ts",
+        "packages/evals/package.json is private"
+      ]
+    },
+    "source:packages/evals/src/agent/script-toolset.test.ts": {
+      "fingerprint": "e361f55f52e10d9d3691b033be2b8f8d6c4c0362cbe96001d704bdf58ab997cd",
+      "snapshot": {
+        "packages/evals/src/agent/script-toolset.test.ts": "3766232315f34045ba5ee8de9c50b09dca916b95173731ff864dcc0acc81fdb6"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "The private eval harness's tests, rewritten for scripts that await each builder call and for the renamed QuickJS executor. @wfgraph/evals is neither built nor published, and no skill describes it.",
+      "evidence": [
+        "git diff 2cd92e5d..HEAD -- packages/evals/src/agent/script-toolset.test.ts",
+        "packages/evals/package.json is private"
+      ]
+    },
+    "source:packages/evals/src/agent/trajectory.ts": {
+      "fingerprint": "5847d9e3bfba3b154e35c5195255e014fa6e5195c162a31adf33c70edb3de24c",
+      "snapshot": {
+        "packages/evals/src/agent/trajectory.ts": "2b35d575091e2f166fe621a7c7f819a091b9d791c98cff69bffeaca12bfef557"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "The private eval harness: RecoveryJudge runs in script mode without its fresh-read check, the trajectory pairs revisions through the graph-write predicate, and the QuickJS sandbox stops on an interrupt-check budget. @wfgraph/evals is neither built nor published, and no skill describes it.",
+      "evidence": [
+        "packages/evals/package.json is private",
+        "pnpm run test passes at HEAD (557 files, 7222 tests)"
+      ]
+    },
+    "source:packages/evals/src/eval/types.ts": {
+      "fingerprint": "70b7b6ba68fe626242fbffacac5ef53cf092fbd0dbbc7bebd57eef418c00785e",
+      "snapshot": {
+        "packages/evals/src/eval/types.ts": "663523da1fe1c171a7e2df4368eb741be711b322d3828241f4eb337a0e0fee8b"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "The private eval harness, judges and their tests: the WFGRAPH_EVAL_TOOLSET switch, the QuickJS sandbox, not-applicable judge results and the reporter line. @wfgraph/evals is neither built nor published, and no skill describes it.",
+      "evidence": [
+        "packages/evals/package.json is private",
+        "pnpm run test passes at HEAD (557 files, 7218 tests)"
+      ]
+    },
+    "source:scripts/smoke-core-package.ts": {
+      "fingerprint": "2305ce8c2bca42ee76cf392e08566597d055ab65cf42241275fb51c13aac72d3",
+      "snapshot": {
+        "scripts/smoke-core-package.ts": "0dec31f751cd722bad981fa9b2a65b9769f17f80db8186c05c9b8e6790c928fb"
+      },
+      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "outcome": "out-of-scope",
+      "reason": "Test, fixture or packaging check for the executor change. It holds the behaviour the build-agent skill states and teaches nothing an adopter reads, so no skill takes it as a source.",
+      "evidence": [
+        "git diff 2cd92e5d..HEAD -- scripts/smoke-core-package.ts",
+        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
       ]
     }
   }
