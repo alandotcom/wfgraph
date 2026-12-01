@@ -450,7 +450,9 @@ placement keep cards clear of the column and of the zoom controls past it. A
 resize moves no camera while it goes on; once the pointer lets go or the key
 comes up, the camera moves once, the least it must, to bring out any card the
 column or the zoom controls newly cover, and does not move when the column
-narrowed.
+narrowed. When the review sheet closes and the column widens back to its
+chosen width, the camera moves the same way, once, for the cards the wider
+column or the zoom controls newly cover.
 
 A workflow that holds only its Lifecycle Node draws nothing more on the canvas: choosing what starts it is the Inspector's, adding a step is the outline's **Add a step** row and the start card's +, and the agent's prompt line sits at the foot of the agent's column. The build agent's empty conversation offers **Explain this workflow** and **Why did the last run fail?**, and each sends at once.
 
