@@ -9,7 +9,12 @@ import {
 import { createStore, Provider as JotaiProvider } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setViewportWidth } from "#src/lib/viewport-test-support";
-import { editorStore, mountCanvasBox } from "./usable-canvas.test-support";
+import { CANVAS_SLOTS } from "./usable-canvas";
+import {
+  canvasDomRect,
+  editorStore,
+  mountCanvasBox,
+} from "./usable-canvas.test-support";
 import { useFitView } from "./use-fit-view";
 import { fitViewport } from "./workflow-viewport";
 
@@ -29,13 +34,14 @@ function card(id: string, x: number, hidden = false): Node {
 }
 
 /**
- * The hook inside a real React Flow store holding `nodes` and the editor's
- * Jotai `store`. Answers the fit function and each `setViewport` the React
+ * The hook inside a real React Flow store `canvas` in size holding `nodes`
+ * and the editor's Jotai `store`. Answers the fit function and each `setViewport` the React
  * Flow pan and zoom received, with its duration.
  */
 function renderFitView(
   nodes: Node[],
-  store: ReturnType<typeof createStore> = createStore()
+  store: ReturnType<typeof createStore> = createStore(),
+  canvas: { width: number; height: number } = CANVAS
 ) {
   const mounted: {
     fit?: (duration: number) => void;
@@ -51,9 +57,9 @@ function renderFitView(
   render(
     <JotaiProvider store={store}>
       <ReactFlowProvider
-        initialHeight={CANVAS.height}
+        initialHeight={canvas.height}
         initialNodes={nodes}
-        initialWidth={CANVAS.width}
+        initialWidth={canvas.width}
       >
         <Harness />
       </ReactFlowProvider>
@@ -130,6 +136,65 @@ describe("useFitView", () => {
         },
       ]);
     } finally {
+      unmount();
+    }
+  });
+
+  it("fits the nodes above a phone's summary sheet", () => {
+    setViewportWidth(390);
+    const phone = { width: 390, height: 800 };
+    const shown = [card("a", 0), card("b", 400)];
+    const unmount = mountCanvasBox({ canvas: phone });
+    const sheet = document.createElement("section");
+    sheet.dataset.slot = CANVAS_SLOTS.mobileSheet;
+    sheet.getBoundingClientRect = () =>
+      canvasDomRect({ x: 0, y: 420, width: phone.width, height: 380 });
+    document.body.append(sheet);
+    try {
+      const camera = renderFitView(shown, createStore(), phone);
+
+      camera.fit(0);
+
+      expect(camera.moves).toEqual([
+        {
+          viewport: fitViewport({
+            usable: { x: 0, y: 0, width: 390, height: 420 },
+            graphBounds: getNodesBounds(shown),
+          }),
+          duration: 0,
+        },
+      ]);
+    } finally {
+      sheet.remove();
+      unmount();
+    }
+  });
+
+  it("fits the nodes in the whole canvas when a phone's sheet leaves too little room above it", () => {
+    setViewportWidth(390);
+    const phone = { width: 390, height: 800 };
+    const shown = [card("a", 0), card("b", 400)];
+    const unmount = mountCanvasBox({ canvas: phone });
+    const sheet = document.createElement("section");
+    sheet.dataset.slot = CANVAS_SLOTS.mobileSheet;
+    sheet.getBoundingClientRect = () => canvasDomRect({ x: 0, y: 0, ...phone });
+    document.body.append(sheet);
+    try {
+      const camera = renderFitView(shown, createStore(), phone);
+
+      camera.fit(0);
+
+      expect(camera.moves).toEqual([
+        {
+          viewport: fitViewport({
+            usable: { x: 0, y: 0, ...phone },
+            graphBounds: getNodesBounds(shown),
+          }),
+          duration: 0,
+        },
+      ]);
+    } finally {
+      sheet.remove();
       unmount();
     }
   });

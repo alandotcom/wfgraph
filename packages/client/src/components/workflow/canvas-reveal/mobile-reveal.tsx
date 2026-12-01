@@ -41,6 +41,7 @@ import {
 import type { RevealHeaderModel } from "./reveal-header";
 import { revealKind, type RevealKind } from "./reveal-kinds";
 import { revealFieldRequestAtom } from "./reveal-requests";
+import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
 import { useMobileSheetCamera } from "./use-mobile-sheet-camera";
 import { useMobileSheetFocus } from "./use-mobile-sheet-focus";
 import { useMobileSheetScroll } from "./use-mobile-sheet-scroll";
@@ -309,7 +310,7 @@ export function MobileReveal() {
             : "inset-x-0 bottom-0 max-h-[min(60%,28rem)] rounded-t-xl border-t shadow-lg"
         )}
         data-level={state.level}
-        data-slot="mobile-reveal"
+        data-slot={CANVAS_SLOTS.mobileSheet}
         onClickCapture={onClickCapture}
         ref={(element) => {
           sheetRef.current = element;
