@@ -31,8 +31,10 @@ import {
   MIN_USABLE_SIZE,
 } from "#src/components/workflow/usable-canvas";
 import { requestRevealPlacementAtom } from "#src/components/workflow/canvas-reveal/reveal-requests";
+import { REVIEW_SHEET_DESKTOP_FOOTPRINT } from "#src/components/workflow/review/review-sheet";
 import { useAfterCommit } from "#src/hooks/effects";
 import { useIsMobile } from "#src/hooks/use-mobile";
+import { isReviewSheetShownAtom } from "#src/lib/workflow-review-store";
 import { agentConversationOpenAtom } from "#src/lib/workflow-ui-store";
 import {
   AGENT_COLUMN_WIDTH_PX,
@@ -122,10 +124,20 @@ function InspectorCard({
 const AGENT_COLUMN_NARROW_CANVAS_PX = 240;
 
 /**
- * The canvas width the agent's column leaves free at the least: the Inspector
- * card's clearance and the smallest rectangle a placement can use.
+ * The canvas width the agent's column leaves free at the least while the
+ * review sheet is closed: the Inspector card's clearance and the smallest
+ * rectangle a placement can use.
  */
 const CANVAS_KEPT_FREE_PX = INSPECTOR_CLEARANCE_PX + MIN_USABLE_SIZE.width;
+
+/**
+ * The canvas width the agent's column leaves free at the least while the
+ * review sheet is open: the sheet's footprint at its widest, the smallest
+ * rectangle a placement can use, and the zoom controls' reach past the
+ * column. The column narrows to keep that rectangle for the graph between the
+ * controls and the sheet before the sheet narrows.
+ */
+const CANVAS_KEPT_FREE_BESIDE_REVIEW_SHEET = `calc(${REVIEW_SHEET_DESKTOP_FOOTPRINT} + ${MIN_USABLE_SIZE.width + DESKTOP_CONTROLS_REACH_PX}px)`;
 
 /** The pixels one arrow key press moves the column's edge, and with Shift. */
 const RESIZE_STEP_PX = { plain: 16, shift: 64 } as const;
@@ -133,28 +145,41 @@ const RESIZE_STEP_PX = { plain: 16, shift: 64 } as const;
 /**
  * The CSS width of the agent's column for a chosen `width`: that width,
  * narrowed where the canvas box could not otherwise keep
- * `CANVAS_KEPT_FREE_PX` free, and never below `AGENT_COLUMN_NARROW_CANVAS_PX`.
- * Percentages resolve where the value is read: against the canvas box for the
- * column, the canvas for the zoom controls, and the editor layout for the
- * review sheet, which all have the same width.
+ * `--agent-column-kept-free` free, and never below
+ * `AGENT_COLUMN_NARROW_CANVAS_PX`. Percentages resolve where the value is
+ * read: against the canvas box for the column, the canvas for the zoom
+ * controls, and the editor layout for the review sheet, which all have the
+ * same width.
  */
 function agentColumnCssWidth(width: number): string {
-  return `min(${width}px, max(${AGENT_COLUMN_NARROW_CANVAS_PX}px, calc(100% - ${CANVAS_KEPT_FREE_PX}px)))`;
+  return `min(${width}px, max(${AGENT_COLUMN_NARROW_CANVAS_PX}px, calc(100% - var(--agent-column-kept-free))))`;
 }
 
 /**
  * The editor layout's style while the agent's column shows. It publishes the
- * column's CSS width as `--agent-column-width`, which the column and the zoom
- * controls read, and the width the column and the zoom controls past it cover
- * from the canvas's left edge as `--agent-column-covered-width`, which the
- * review sheet reads to stay clear of both.
+ * canvas width the column leaves free as `--agent-column-kept-free`, which
+ * grows while the review sheet is open; the column's CSS width as
+ * `--agent-column-width`, which the column and the zoom controls read; and the
+ * width the column and the zoom controls past it cover from the canvas's left
+ * edge as `--agent-column-covered-width`, which the review sheet reads to keep
+ * the graph's room beside them. The chosen `width` stays as it is, so the
+ * column returns to it when the sheet closes.
  */
-function agentColumnWidthStyle(
-  width: number
-): CSSProperties &
-  Record<"--agent-column-width" | "--agent-column-covered-width", string> {
+function agentColumnWidthStyle(input: {
+  width: number;
+  reviewSheetShown: boolean;
+}): CSSProperties &
+  Record<
+    | "--agent-column-kept-free"
+    | "--agent-column-width"
+    | "--agent-column-covered-width",
+    string
+  > {
   return {
-    "--agent-column-width": agentColumnCssWidth(width),
+    "--agent-column-kept-free": input.reviewSheetShown
+      ? CANVAS_KEPT_FREE_BESIDE_REVIEW_SHEET
+      : `${CANVAS_KEPT_FREE_PX}px`,
+    "--agent-column-width": agentColumnCssWidth(input.width),
     "--agent-column-covered-width": `calc(var(--agent-column-width) + ${DESKTOP_CONTROLS_REACH_PX}px)`,
   };
 }
@@ -499,6 +524,7 @@ export function EditorLayout({
   useOutlineShortcut(controls);
   useFindStepShortcut(controls);
   const inspectorOpen = useAtomValue(inspectorOpenAtom);
+  const reviewSheetShown = useAtomValue(isReviewSheetShownAtom);
   useInspectorPlacement({ enabled: !isMobile });
   const column = useRef<HTMLDivElement | null>(null);
   const canvasBox = useRef<HTMLDivElement | null>(null);
@@ -535,7 +561,11 @@ export function EditorLayout({
         resize.dragging && "cursor-col-resize select-none"
       )}
       data-slot="editor-layout"
-      style={hasColumn ? agentColumnWidthStyle(resize.width) : undefined}
+      style={
+        hasColumn
+          ? agentColumnWidthStyle({ width: resize.width, reviewSheetShown })
+          : undefined
+      }
     >
       <div
         className="relative min-h-[min(20rem,40dvh)] min-w-0 flex-1 overflow-clip"
