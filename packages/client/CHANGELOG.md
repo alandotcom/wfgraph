@@ -1,5 +1,9 @@
 # @wfgraph/client
 
+## 4.2.1
+
+No changes in this release.
+
 ## 4.2.0
 
 ### Minor Changes

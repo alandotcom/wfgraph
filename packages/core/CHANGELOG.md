@@ -1,5 +1,11 @@
 # @wfgraph/core
 
+## 4.2.1
+
+### Patch Changes
+
+- [#365](https://github.com/alandotcom/wfgraph/pull/365) [`a63fe61`](https://github.com/alandotcom/wfgraph/commit/a63fe612f1a5733b7e36e08274917cc99e1a5ea0) Thanks [@alandotcom](https://github.com/alandotcom)! - Update dependencies: `effect` and the `@effect/*` packages to 4.1.7, the `@orpc/*` packages to 2.0.0-beta.53, and `croner` to 11.0.1. A cron schedule's late-claim slot no longer lands one day late around a daylight-saving change, which croner 11.0.1's millisecond-exact `previousRuns` exposed.
+
 ## 4.2.0
 
 ### Minor Changes
