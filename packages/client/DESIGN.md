@@ -719,8 +719,9 @@ moves for a request alone: the command palette finding a step, an issue's
 **Edit**, a jump to another scope, the review sheet pointing at an edit, and a
 selection that the Inspector would cover. A request never runs
 layout, moves a node, or marks the draft changed. The camera keeps its zoom
-when the nodes fit the usable canvas, the canvas less its controls, the
-MiniMap, and the part the review sheet or the Inspector covers, and zooms
+when the nodes fit the usable canvas, the canvas less the agent's column or
+the floating outline, its controls, the MiniMap, and the part the review sheet
+or the Inspector covers, and zooms
 out only as far as
 fitting them needs. Nodes already inside the usable canvas, 24px clear of its
 edges, move nothing, the start anchored where the workflow opened included.

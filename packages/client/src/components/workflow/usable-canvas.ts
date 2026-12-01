@@ -9,12 +9,7 @@ import { maxBy } from "es-toolkit/array";
 import type { useStore } from "jotai";
 import { isMobileViewport } from "#src/hooks/use-mobile";
 import { inspectorCoveredWidthAtom } from "./canvas-reveal/canvas-reveal-state";
-import {
-  type Rect,
-  WORKFLOW_CANVAS_MIN_ZOOM,
-  WORKFLOW_FIT_VIEW_MAX_ZOOM,
-  WORKFLOW_FIT_VIEW_PADDING,
-} from "./workflow-viewport";
+import type { Rect } from "./workflow-viewport";
 
 /**
  * Each `data-slot` value this module reads. The components that draw those
@@ -195,58 +190,6 @@ export function measureAgentColumnCovers(canvasArea: Element): ScreenBox[] {
     CANVAS_OVERLAYS.agentColumn,
     CANVAS_OVERLAYS.controls,
   ]).map((element) => element.getBoundingClientRect());
-}
-
-/** Screen pixels a fit keeps between the graph and the agent's column. */
-const AGENT_COLUMN_FIT_GAP_PX = 24;
-
-/**
- * The screen pixels the agent's column and the zoom controls past its right
- * edge cover at the left of the canvas box, measured, or 0 where the editor
- * has no agent column.
- */
-export function agentColumnCoveredWidth(): number {
-  const column = document.querySelector<HTMLElement>(
-    CANVAS_OVERLAYS.agentColumn
-  );
-  const box = column?.closest(slotSelector("canvasBox"));
-  if (!column || !box || column.getClientRects().length === 0) {
-    return 0;
-  }
-  const right = Math.max(
-    ...measureAgentColumnCovers(box).map((cover) => cover.right)
-  );
-  return Math.max(0, right - box.getBoundingClientRect().left);
-}
-
-/**
- * The limits Fit view uses, so the control cannot strand a large workflow.
- * Where the agent's column covers the left of the canvas, the fit keeps the
- * graph to the right of the column and of the zoom controls past it.
- */
-export function workflowFitViewOptions(duration: number): {
-  padding:
-    | number
-    | { top: number; left: `${number}px`; right: number; bottom: number };
-  minZoom: number;
-  maxZoom: number;
-  duration: number;
-} {
-  const covered = agentColumnCoveredWidth();
-  return {
-    padding:
-      covered > 0
-        ? {
-            top: WORKFLOW_FIT_VIEW_PADDING,
-            left: `${Math.round(covered + AGENT_COLUMN_FIT_GAP_PX)}px`,
-            right: WORKFLOW_FIT_VIEW_PADDING,
-            bottom: WORKFLOW_FIT_VIEW_PADDING,
-          }
-        : WORKFLOW_FIT_VIEW_PADDING,
-    minZoom: WORKFLOW_CANVAS_MIN_ZOOM,
-    maxZoom: WORKFLOW_FIT_VIEW_MAX_ZOOM,
-    duration,
-  };
 }
 
 /**
