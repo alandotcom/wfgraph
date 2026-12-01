@@ -441,7 +441,11 @@ reloads. The edge is an 8px target straddling the column's border that shows a
 focusable separator: Left and Right move it by 16px, by 64px with Shift, and
 Home and End take it to its narrowest and widest. On a canvas too narrow to
 keep 600px free for the Inspector card and a placement beside the column, the
-column draws narrower, down to 240px. Opening a workflow, Fit view, and every
+column draws narrower, down to 240px. While the review sheet is open the column
+keeps free the sheet's 640px with its two 8px gaps, 240px for the graph, and
+the 43px the zoom controls reach past it, and draws narrower for that, down to
+240px; the chosen width is kept, and the column returns to it when the sheet
+closes. Opening a workflow, Fit view, and every
 placement keep cards clear of the column and of the zoom controls past it. A
 resize moves no camera while it goes on; once the pointer lets go or the key
 comes up, the camera moves once, the least it must, to bring out any card the
@@ -929,9 +933,12 @@ lands ends the redo branch, so an edit undone before the publish cannot come
 back after it; Undo still steps back through the edits made before it.
 
 The sheet covers the Inspector and reaches over the canvas from the
-editor's right edge, 8px inside it, up to 640px wide. Where the agent's column
-shows, the sheet narrows as far as it must to keep 8px clear of the zoom
-controls beside the column, so it never covers the column or the controls. The Inspector keeps
+editor's right edge, 8px inside it, up to 640px wide. It leaves 240px of
+canvas for the graph and 8px more between its left edge and the zoom controls
+past the agent's column, or the editor's left edge where no column shows. The
+column narrows first, and once the column is at 240px the sheet narrows, down
+to 320px, the width of a small phone, which the narrowest desktop window never
+reaches. The sheet never covers the column or the controls. The Inspector keeps
 its subject beneath it and returns as it was when the sheet closes. The sheet's header holds its title, one line of counts,
 **Version history** on the draft's review, and **Close**; a page opened over
 another leads with **Back**. Its footer holds the decision. The body between

@@ -34,6 +34,10 @@ import {
 } from "./editor-layout-store";
 import { useOutlineControls } from "./use-outline-controls";
 import { agentConversationOpenAtom } from "#src/lib/workflow-ui-store";
+import {
+  clearReviewPagesAtom,
+  openReviewPageAtom,
+} from "#src/lib/workflow-review-store";
 import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
 
 /**
@@ -210,6 +214,37 @@ describe("EditorLayout", () => {
     expect(
       editorLayout().style.getPropertyValue("--agent-column-covered-width")
     ).toBe("calc(var(--agent-column-width) + 43px)");
+  });
+
+  it("leaves the review sheet's footprint and the graph's room free while the sheet is open, and the chosen width returns when it closes", () => {
+    setViewportWidth(1440);
+    const store = renderLayout();
+    const property = (name: string) =>
+      editorLayout().style.getPropertyValue(name);
+    // The Inspector card's 360px clearance and the 240px a placement needs.
+    expect(property("--agent-column-kept-free")).toBe("600px");
+    expect(property("--agent-column-width")).toBe(
+      "min(360px, max(240px, calc(100% - var(--agent-column-kept-free))))"
+    );
+
+    act(() =>
+      store.set(openReviewPageAtom, {
+        workflowId: "wf_1",
+        page: { kind: "history" },
+      })
+    );
+    // The sheet's 40rem and its two 8px gaps, the 240px a placement needs,
+    // and the 43px the zoom controls reach past the column.
+    expect(property("--agent-column-kept-free")).toBe(
+      "calc(calc(40rem + 1rem) + 283px)"
+    );
+    expect(property("--agent-column-width")).toBe(
+      "min(360px, max(240px, calc(100% - var(--agent-column-kept-free))))"
+    );
+    expect(resizeHandle().getAttribute("aria-valuenow")).toBe("360");
+
+    act(() => store.set(clearReviewPagesAtom, "wf_1"));
+    expect(property("--agent-column-kept-free")).toBe("600px");
   });
 
   it("opens the Inspector while a step is selected and closes it when the selection clears", () => {

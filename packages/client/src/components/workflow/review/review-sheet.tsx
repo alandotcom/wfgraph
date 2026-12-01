@@ -66,21 +66,54 @@ import type {
 import { cn } from "@wfgraph/shared/utils";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 import { formatExactTime } from "@wfgraph/shared/utils/time";
-import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
+import {
+  CANVAS_SLOTS,
+  MIN_USABLE_SIZE,
+} from "#src/components/workflow/usable-canvas";
 import { ReviewDocument, reviewEditElementId } from "./review-document";
 import { usePublishReview } from "./use-publish-review";
 import { type ReviewActions, useReviewActions } from "./use-review-actions";
 
+/** The review sheet's width at `md` and wider where the canvas has room for it. */
+const REVIEW_SHEET_MAX_WIDTH = "40rem";
+
 /**
- * The sheet's CSS width at `md` and wider: 40rem, which fits its one column of
- * differences, or less where the agent's column shows, so the sheet ends 8px
- * short of the zoom controls past the column as it ends 8px inside the
- * editor's right edge. `--agent-column-covered-width` is the width the
- * column and the controls cover, published by the editor layout while the
- * column shows; without it the sheet keeps 8px from the editor's left edge.
+ * The 8px the sheet keeps inside the editor's right edge, and the 8px it keeps
+ * from the zoom controls past the agent's column, together.
  */
-const REVIEW_SHEET_DESKTOP_WIDTH =
-  "min(40rem, calc(100% - var(--agent-column-covered-width, 0px) - 1rem))";
+const REVIEW_SHEET_GAPS = "1rem";
+
+/**
+ * The width the sheet takes from the editor's right edge at its widest, its
+ * gaps included. The editor layout narrows the agent's column first to leave
+ * this beside the graph's room.
+ */
+export const REVIEW_SHEET_DESKTOP_FOOTPRINT = `calc(${REVIEW_SHEET_MAX_WIDTH} + ${REVIEW_SHEET_GAPS})`;
+
+/**
+ * The narrowest the sheet draws to keep the graph's room: 20rem, the width of
+ * a small phone, where the same sheet covers the screen. Its header truncates
+ * the title beside its buttons, and its footer wraps the decision's line above
+ * the buttons at that width. The editor at the narrowest desktop window,
+ * 900px, still draws the sheet wider than this.
+ */
+const REVIEW_SHEET_MIN_WIDTH = "20rem";
+
+/**
+ * The width the agent's column and the zoom controls past it cover from the
+ * canvas's left edge, which the editor layout publishes while the column
+ * shows, and 0 without a column.
+ */
+const COVERED_WIDTH = "var(--agent-column-covered-width, 0px)";
+
+/**
+ * The sheet's CSS width at `md` and wider. It is 40rem where the canvas left
+ * of it keeps `MIN_USABLE_SIZE.width` for the graph past the column and the
+ * zoom controls, and narrower where it does not, down to
+ * `REVIEW_SHEET_MIN_WIDTH`. It never reaches closer than 8px to the zoom
+ * controls, which the outer `min` holds over the floor.
+ */
+const REVIEW_SHEET_DESKTOP_WIDTH = `min(calc(100% - ${COVERED_WIDTH} - ${REVIEW_SHEET_GAPS}), max(${REVIEW_SHEET_MIN_WIDTH}, min(${REVIEW_SHEET_MAX_WIDTH}, calc(100% - ${COVERED_WIDTH} - ${MIN_USABLE_SIZE.width}px - ${REVIEW_SHEET_GAPS}))))`;
 
 /** A page's identity, which moves focus to its title when it changes. */
 function contentKey(content: ReviewSheetContent | null): string {
