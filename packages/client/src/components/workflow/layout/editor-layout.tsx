@@ -8,7 +8,10 @@ import {
   useState,
 } from "react";
 import { cn } from "@wfgraph/shared/utils";
-import { DESKTOP_CONTROLS_CLEARANCE_HEIGHT_PX } from "#src/components/flow-elements/controls";
+import {
+  DESKTOP_CONTROLS_CLEARANCE_HEIGHT_PX,
+  DESKTOP_CONTROLS_REACH_PX,
+} from "#src/components/flow-elements/controls";
 import {
   canvasRevealAtom,
   INSPECTOR_CLEARANCE_PX,
@@ -131,21 +134,29 @@ const RESIZE_STEP_PX = { plain: 16, shift: 64 } as const;
  * The CSS width of the agent's column for a chosen `width`: that width,
  * narrowed where the canvas box could not otherwise keep
  * `CANVAS_KEPT_FREE_PX` free, and never below `AGENT_COLUMN_NARROW_CANVAS_PX`.
- * Percentages resolve against the canvas box, or against the canvas where the
- * zoom controls read the same value, which has the same width.
+ * Percentages resolve where the value is read: against the canvas box for the
+ * column, the canvas for the zoom controls, and the editor layout for the
+ * review sheet, which all have the same width.
  */
 function agentColumnCssWidth(width: number): string {
   return `min(${width}px, max(${AGENT_COLUMN_NARROW_CANVAS_PX}px, calc(100% - ${CANVAS_KEPT_FREE_PX}px)))`;
 }
 
 /**
- * The canvas box's style that publishes the agent column's CSS width as
- * `--agent-column-width`, which the column and the zoom controls read.
+ * The editor layout's style while the agent's column shows. It publishes the
+ * column's CSS width as `--agent-column-width`, which the column and the zoom
+ * controls read, and the width the column and the zoom controls past it cover
+ * from the canvas's left edge as `--agent-column-covered-width`, which the
+ * review sheet reads to stay clear of both.
  */
 function agentColumnWidthStyle(
   width: number
-): CSSProperties & Record<"--agent-column-width", string> {
-  return { "--agent-column-width": agentColumnCssWidth(width) };
+): CSSProperties &
+  Record<"--agent-column-width" | "--agent-column-covered-width", string> {
+  return {
+    "--agent-column-width": agentColumnCssWidth(width),
+    "--agent-column-covered-width": `calc(var(--agent-column-width) + ${DESKTOP_CONTROLS_REACH_PX}px)`,
+  };
 }
 
 /**
@@ -155,7 +166,7 @@ function agentColumnWidthStyle(
  * and the prompt line, and the outline then takes at most 40% of the column's
  * height and scrolls inside itself; while the conversation is closed the
  * outline takes the room it needs. The column takes its width from
- * `--agent-column-width` on the canvas box. `[` hides the outline and the
+ * `--agent-column-width` on the editor layout. `[` hides the outline and the
  * agent keeps the column. `resizeHandle` sits on the column's right edge.
  */
 function AgentColumn({
@@ -524,12 +535,12 @@ export function EditorLayout({
         resize.dragging && "cursor-col-resize select-none"
       )}
       data-slot="editor-layout"
+      style={hasColumn ? agentColumnWidthStyle(resize.width) : undefined}
     >
       <div
         className="relative min-h-[min(20rem,40dvh)] min-w-0 flex-1 overflow-clip"
         data-slot={CANVAS_SLOTS.canvasBox}
         ref={canvasBox}
-        style={hasColumn ? agentColumnWidthStyle(resize.width) : undefined}
       >
         {hasColumn ? (
           <AgentColumn
