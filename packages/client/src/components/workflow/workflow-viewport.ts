@@ -45,6 +45,27 @@ type CanvasSize = { width: number; height: number };
  */
 const WORKFLOW_AUTOMATIC_FIT_MIN_ZOOM = WORKFLOW_NUMBER_CARD_ZOOM;
 
+/**
+ * The viewport Fit view moves to: the whole graph, `graphBounds` in flow
+ * coordinates, fitted inside `usable` (canvas pixels) with Fit view's padding,
+ * at any zoom from the canvas's lowest up to 100%.
+ */
+export function fitViewport(input: {
+  usable: Rect;
+  graphBounds: Rect;
+}): Viewport {
+  const { usable } = input;
+  const fitted = getViewportForBounds(
+    input.graphBounds,
+    usable.width,
+    usable.height,
+    WORKFLOW_CANVAS_MIN_ZOOM,
+    WORKFLOW_FIT_VIEW_MAX_ZOOM,
+    WORKFLOW_FIT_VIEW_PADDING
+  );
+  return { x: fitted.x + usable.x, y: fitted.y + usable.y, zoom: fitted.zoom };
+}
+
 export function lifecycleAnchorViewport(input: {
   canvasWidth: number;
   nodePosition: { x: number; y: number };
@@ -112,17 +133,12 @@ export function openingViewport(input: {
     nodePosition: { x: graphBounds.x, y: graphBounds.y },
     nodeWidth: graphBounds.width,
   };
-  const fitted = getViewportForBounds(
-    graphBounds,
-    usable.width,
-    usable.height,
-    WORKFLOW_CANVAS_MIN_ZOOM,
-    WORKFLOW_FIT_VIEW_MAX_ZOOM,
-    WORKFLOW_FIT_VIEW_PADDING
-  );
   const zoom = Math.min(
     input.zoomLimit,
-    Math.max(fitted.zoom, WORKFLOW_AUTOMATIC_FIT_MIN_ZOOM)
+    Math.max(
+      fitViewport({ usable, graphBounds }).zoom,
+      WORKFLOW_AUTOMATIC_FIT_MIN_ZOOM
+    )
   );
   const anchored = lifecycleAnchorViewport({
     canvasWidth: usable.width,

@@ -1,4 +1,3 @@
-import { useReactFlow } from "@xyflow/react";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useMemo } from "react";
 import { useReflowLayout } from "#src/components/workflow/use-reflow-layout";
@@ -7,7 +6,7 @@ import type { WorkflowToolbarActions } from "#src/components/workflow/workflow-t
 import type { WorkflowToolbarState } from "#src/components/workflow/workflow-toolbar-state";
 import { useWorkflowWorkspaceNavigation } from "#src/hooks/use-workflow-workspace-navigation";
 import { viewportAnimationDuration } from "#src/lib/motion";
-import { workflowFitViewOptions } from "./usable-canvas";
+import { useFitView } from "./use-fit-view";
 import { useTopologyAuthoring } from "./canvas-interaction";
 import {
   currentPlatform,
@@ -47,7 +46,7 @@ export function useWorkflowCommands({
   const pasteSelection = useSetAtom(pasteCopiedSelectionAtom);
   const duplicateSelection = useSetAtom(duplicateSelectionAtom);
   const groupSelection = useSetAtom(groupSelectionAtom);
-  const { fitView } = useReactFlow();
+  const fitView = useFitView();
   const { canReflow, reflow } = useReflowLayout();
   const workspaceNavigation = useWorkflowWorkspaceNavigation();
   const reviewActions = useReviewActions();
@@ -133,8 +132,7 @@ export function useWorkflowCommands({
       showRuns: workspaceNavigation.showRuns,
       showVersionHistory: reviewActions.openHistory,
       publish: actions.handlePublish,
-      fitView: () =>
-        void fitView(workflowFitViewOptions(viewportAnimationDuration())),
+      fitView: () => fitView(viewportAnimationDuration()),
       copySelection: () => void copySelection(),
       pasteSelection: () => showGraphEditRefusal(pasteSelection()),
       duplicateSelection: () => showGraphEditRefusal(duplicateSelection()),

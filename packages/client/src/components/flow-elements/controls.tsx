@@ -17,7 +17,7 @@ import {
   editorShortcutLabels,
   isApplePlatform,
 } from "#src/lib/shortcut-label";
-import { workflowFitViewOptions } from "#src/components/workflow/usable-canvas";
+import { useFitView } from "#src/components/workflow/use-fit-view";
 import { viewportAnimationDuration } from "#src/lib/motion";
 import { showMinimapAtom } from "#src/lib/workflow-ui-store";
 
@@ -50,7 +50,8 @@ type ControlsProps = {
 };
 
 export const Controls = ({ onReflow, canReflow = true }: ControlsProps) => {
-  const { zoomIn, zoomOut, fitView } = useReactFlow();
+  const { zoomIn, zoomOut } = useReactFlow();
+  const fitView = useFitView();
   const isMobile = useIsMobile();
   const [showMinimap, setShowMinimap] = useAtom(showMinimapAtom);
 
@@ -63,7 +64,7 @@ export const Controls = ({ onReflow, canReflow = true }: ControlsProps) => {
   };
 
   const handleFitView = () => {
-    void fitView(workflowFitViewOptions(viewportAnimationDuration()));
+    fitView(viewportAnimationDuration());
   };
 
   const handleToggleMinimap = () => {

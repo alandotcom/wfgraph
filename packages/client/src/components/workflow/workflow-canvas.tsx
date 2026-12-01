@@ -91,7 +91,8 @@ import {
   stepBeforeRemoved,
 } from "#src/components/workflow/step-focus-landing";
 import { useRevealCamera } from "./canvas-reveal/use-reveal-camera";
-import { CANVAS_SLOTS, workflowFitViewOptions } from "./usable-canvas";
+import { CANVAS_SLOTS } from "./usable-canvas";
+import { useFitView } from "./use-fit-view";
 import { INSPECTOR_CLEARANCE_PX } from "./canvas-reveal/canvas-reveal-state";
 import { useIsMobile } from "#src/hooks/use-mobile";
 import { useCollectWorkflowIssues } from "#src/hooks/use-workflow-issues";
@@ -189,8 +190,8 @@ export function WorkflowCanvas() {
   const undo = useSetAtom(undoAtom);
   const redo = useSetAtom(redoAtom);
   const inspectNode = useWorkflowNodeInspection();
-  const { screenToFlowPosition, fitView, getViewport, setViewport } =
-    useReactFlow();
+  const { screenToFlowPosition, getViewport, setViewport } = useReactFlow();
+  const fitView = useFitView();
   const fittedWorkflowIdRef = useRef<string | null>(null);
   // The workflow the canvas has placed only on the Draft that Runs
   // paints while its own graph loads. That placement is no camera anyone
@@ -479,7 +480,7 @@ export function WorkflowCanvas() {
         editorChordAllowed(event, { inTextFields: false })
       ) {
         event.preventDefault();
-        void fitView(workflowFitViewOptions(0));
+        fitView(0);
       }
     },
     [fitView]
