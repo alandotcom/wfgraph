@@ -21,6 +21,20 @@ const CONTROLS_PAST_COLUMN: Rect = { x: 376, y: 650, width: 28, height: 140 };
 /** A review sheet 388px wide at the canvas's right edge. */
 const NARROW_REVIEW_SHEET: Rect = { x: 812, y: 8, width: 388, height: 784 };
 
+/** The agent's column at its widest, 560px. */
+const WIDE_COLUMN: Rect = { x: 0, y: 0, width: 560, height: 800 };
+
+/** The zoom controls past the widest column, whose right edge is at 604. */
+const CONTROLS_PAST_WIDE_COLUMN: Rect = {
+  x: 576,
+  y: 650,
+  width: 28,
+  height: 140,
+};
+
+/** A review sheet 640px wide at the canvas's right edge. */
+const WIDE_REVIEW_SHEET: Rect = { x: 560, y: 8, width: 640, height: 784 };
+
 // The viewport is shared by every test file in this worker, and the Inspector
 // card counts only at desktop widths.
 afterEach(() => {
@@ -105,9 +119,38 @@ describe("measureUsableCanvas", () => {
       expected: { x: 0, y: 0, width: 393, height: 585 },
     },
     {
-      name: "the whole canvas when the review sheet leaves less than the minimum",
+      name: "the whole canvas when the review sheet leaves less than the minimum and no agent's column shows",
       reviewSheet: { x: 0, y: 8, width: 1200, height: 784 },
       expected: { x: 0, y: 0, ...DESKTOP },
+    },
+    {
+      name: "the canvas between the agent's column and a review sheet that leaves more than the minimum beside it",
+      agentColumn: COLUMN,
+      controls: CONTROLS_PAST_COLUMN,
+      reviewSheet: NARROW_REVIEW_SHEET,
+      expected: { x: 404, y: 0, width: 812 - 404, height: 800 },
+    },
+    {
+      name: "the minimum width right of the agent's column, under the near edge of a review sheet that leaves less beside it",
+      agentColumn: WIDE_COLUMN,
+      controls: CONTROLS_PAST_WIDE_COLUMN,
+      reviewSheet: WIDE_REVIEW_SHEET,
+      expected: { x: 604, y: 0, width: 240, height: 800 },
+    },
+    {
+      name: "the minimum width right of the agent's column under a review sheet wider than everything right of it",
+      agentColumn: COLUMN,
+      controls: CONTROLS_PAST_COLUMN,
+      reviewSheet: { x: 0, y: 8, width: 1200, height: 784 },
+      expected: { x: 404, y: 0, width: 240, height: 800 },
+    },
+    {
+      name: "the minimum width right of a narrowed agent's column, under the near edge of the open Inspector card",
+      canvas: { width: 1100, height: 800 },
+      agentColumn: { x: 0, y: 0, width: 512, height: 800 },
+      controls: { x: 527, y: 650, width: 28, height: 140 },
+      inspectorOpen: true,
+      expected: { x: 555, y: 0, width: 240, height: 800 },
     },
   ])("answers $name", (row) => {
     const canvas = row.canvas ?? DESKTOP;
