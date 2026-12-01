@@ -1,8 +1,9 @@
 /**
  * The usable canvas: the part of the workflow canvas a camera placement may put
- * cards in. It is the canvas less the overlays floating over it and less the
- * width the Inspector card or the review sheet covers at its right edge. Every
- * rectangle is in CSS pixels measured from the canvas's top left.
+ * cards in. It starts right of the agent's column and the zoom controls past
+ * it, and is the rest of the canvas less the overlays floating over it and
+ * less the width the Inspector card or the review sheet covers at its right
+ * edge. Every rectangle is in CSS pixels measured from the canvas's top left.
  */
 
 import { maxBy } from "es-toolkit/array";
@@ -37,10 +38,11 @@ function slotSelector(slot: keyof typeof CANVAS_SLOTS): string {
 }
 
 /**
- * Every element over the canvas that a placed card must not sit under, in the
- * order the usable rectangle is trimmed by them: the agent's column at the
- * canvas's left edge, or the outline floating at its top left where the editor
- * has no agent, then the zoom controls and the minimap.
+ * Every element over the canvas that a placed card must not sit under: the
+ * agent's column at the canvas's left edge, or the outline floating at its top
+ * left where the editor has no agent, then the zoom controls and the minimap.
+ * The column and the controls past it bound the usable rectangle's left edge;
+ * the others trim it in this order.
  */
 const CANVAS_OVERLAYS = {
   agentColumn: slotSelector("agentColumn"),
@@ -99,22 +101,39 @@ function trims(rect: Rect, obstacle: Rect): Rect[] {
 }
 
 /**
- * The canvas less `rightOccupiedWidth`, the width covered at its right edge,
- * less each obstacle that overlaps it. An obstacle trims the side that keeps
- * the most area, and is ignored when every trim would leave less than
- * `minSize`. Null when the covered right edge leaves less than `minSize`.
+ * The canvas right of `leftInset`, less `rightOccupiedWidth`, the width
+ * covered at its right edge, less each obstacle that overlaps it. An obstacle
+ * trims the side that keeps the most area, and is ignored when every trim
+ * would leave less than `minSize`.
+ *
+ * `leftInset` is the agent column's covered right edge, 0 where no column
+ * shows, and is never given up. Beside a column the right-edge cover yields
+ * as much as it must to leave `minSize.width`, so the rectangle then runs under
+ * the cover's near edge. Null when what is left is still less than `minSize`.
  */
 function usableCanvasRect(input: {
   canvas: Size;
+  leftInset: number;
   rightOccupiedWidth: number;
   obstacles: readonly Rect[];
   minSize: Size;
 }): Rect | null {
   const { minSize } = input;
+  const left = Math.min(Math.max(0, input.leftInset), input.canvas.width);
+  const rightCover =
+    left > 0
+      ? Math.max(
+          0,
+          Math.min(
+            input.rightOccupiedWidth,
+            input.canvas.width - left - minSize.width
+          )
+        )
+      : input.rightOccupiedWidth;
   let usable: Rect = {
-    x: 0,
+    x: left,
     y: 0,
-    width: input.canvas.width - input.rightOccupiedWidth,
+    width: Math.max(0, input.canvas.width - left - rightCover),
     height: input.canvas.height,
   };
   if (!fits(usable, minSize)) {
@@ -165,20 +184,45 @@ function shownOverlays(
   );
 }
 
-/** Where each overlay sits, relative to the canvas element's top left. */
-function measureObstacles(canvas: HTMLElement): Rect[] {
+/** `box`, a viewport box, relative to the canvas element's top left. */
+function relativeToCanvas(box: DOMRect, origin: DOMRect): Rect {
+  return {
+    x: box.left - origin.left,
+    y: box.top - origin.top,
+    width: box.width,
+    height: box.height,
+  };
+}
+
+/**
+ * Where the agent's column and the zoom controls past it cover the canvas,
+ * as `leftInset`, the covered right edge relative to the canvas element's
+ * left, and where every other overlay sits as `obstacles`. With no column
+ * shown, `leftInset` is 0 and the zoom controls are an obstacle.
+ */
+function measureOverlays(canvas: HTMLElement): {
+  leftInset: number;
+  obstacles: Rect[];
+} {
   const origin = canvas.getBoundingClientRect();
-  return shownOverlays(overlayArea(canvas), Object.values(CANVAS_OVERLAYS)).map(
-    (element) => {
-      const rect = element.getBoundingClientRect();
-      return {
-        x: rect.left - origin.left,
-        y: rect.top - origin.top,
-        width: rect.width,
-        height: rect.height,
-      };
-    }
+  const canvasArea = overlayArea(canvas);
+  const hasColumn =
+    shownOverlays(canvasArea, [CANVAS_OVERLAYS.agentColumn]).length > 0;
+  const obstacleSelectors = hasColumn
+    ? [CANVAS_OVERLAYS.floatingOutline, CANVAS_OVERLAYS.minimap]
+    : Object.values(CANVAS_OVERLAYS);
+  const obstacles = shownOverlays(canvasArea, obstacleSelectors).map(
+    (element) => relativeToCanvas(element.getBoundingClientRect(), origin)
   );
+  const leftInset = hasColumn
+    ? Math.max(
+        0,
+        ...measureAgentColumnCovers(canvasArea).map(
+          (cover) => cover.right - origin.left
+        )
+      )
+    : 0;
+  return { leftInset, obstacles };
 }
 
 /**
@@ -213,8 +257,9 @@ function reviewSheetOverlap(canvas: HTMLElement): number {
  * the Inspector card's covered width, which is read from state because the
  * card may still be sliding in, and which counts as 0 on a phone, where no
  * card shows. The review sheet is measured where it overlaps the canvas, and
- * the wider of the two is taken off the right edge. The answer is the whole
- * canvas when the overlays leave less than `MIN_USABLE_SIZE`.
+ * the wider of the two is taken off the right edge, as far as the agent's
+ * column leaves `MIN_USABLE_SIZE` beside it. The answer is the whole canvas
+ * when the overlays leave less than `MIN_USABLE_SIZE`.
  */
 export function measureUsableCanvas(input: {
   store: JotaiStore;
@@ -224,14 +269,18 @@ export function measureUsableCanvas(input: {
   const inspectorWidth = isMobileViewport()
     ? 0
     : input.store.get(inspectorCoveredWidthAtom);
+  const overlays = element
+    ? measureOverlays(element)
+    : { leftInset: 0, obstacles: [] };
   return (
     usableCanvasRect({
       canvas: input.canvas,
+      leftInset: overlays.leftInset,
       rightOccupiedWidth: Math.max(
         inspectorWidth,
         element ? reviewSheetOverlap(element) : 0
       ),
-      obstacles: element ? measureObstacles(element) : [],
+      obstacles: overlays.obstacles,
       minSize: MIN_USABLE_SIZE,
     }) ?? { x: 0, y: 0, ...input.canvas }
   );
@@ -264,10 +313,12 @@ export function measureUsableAboveSheet(input: {
     width: input.canvas.width,
     height: Math.max(0, input.canvas.height - sheetTop),
   };
+  const overlays = measureOverlays(element);
   return usableCanvasRect({
     canvas: input.canvas,
+    leftInset: overlays.leftInset,
     rightOccupiedWidth: 0,
-    obstacles: [covered, ...measureObstacles(element)],
+    obstacles: [covered, ...overlays.obstacles],
     minSize: MOBILE_MIN_USABLE_SIZE,
   });
 }
