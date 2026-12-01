@@ -1,5 +1,6 @@
 import { act, render } from "@testing-library/react";
 import {
+  getNodesBounds,
   ReactFlowProvider,
   type ReactFlowState,
   useStoreApi,
@@ -11,11 +12,15 @@ import {
   canvasNodesAtom,
   loadWorkflowGraphAtom,
   nodesAtom,
+  selectOnlyNodeAtom,
 } from "#src/lib/workflow-graph-store";
 import type { WorkflowEdge, WorkflowNode } from "#src/lib/workflow-graph-types";
 import type { WorkflowRouteSearch } from "#src/lib/workflow-navigation-state";
 import { currentWorkflowIdAtom } from "#src/lib/workflow-save-store";
 import { showWorkspaceRoute } from "#src/lib/workflow-workspace-navigation.test-support";
+import { inspectorCoveredWidthAtom } from "./canvas-reveal/canvas-reveal-state";
+import { setViewportWidth } from "#src/lib/viewport-test-support";
+import { mountCanvasBox } from "./usable-canvas.test-support";
 import { useWorkspaceCamera } from "./use-workspace-camera";
 
 const CANVAS = { width: 1200, height: 800 };
@@ -46,14 +51,6 @@ const NODES: WorkflowNode[] = [
 
 type Viewport = { x: number; y: number; zoom: number };
 type CanvasSize = { width: number; height: number };
-
-function setViewportWidth(width: number): void {
-  (
-    window as unknown as {
-      happyDOM: { setViewport: (viewport: { width: number }) => void };
-    }
-  ).happyDOM.setViewport({ width });
-}
 
 /**
  * The hook inside a real React Flow store whose `panZoom` records each
@@ -289,6 +286,56 @@ describe("useWorkspaceCamera across a form factor change", () => {
     await camera.resize(393);
     await camera.measureCanvas(PHONE_CANVAS);
     expectViewport(camera.viewport(), phone);
+  });
+
+  it("fits the graph clear of the agent's column and the Inspector card when a phone widens with a step selected", async () => {
+    // Two cards side by side, wide enough that a fit beside the column alone
+    // reaches under the Inspector card.
+    const cards: WorkflowNode[] = [
+      {
+        id: "left",
+        type: "action",
+        position: { x: 0, y: 0 },
+        width: 192,
+        height: 112,
+        data: { label: "left", type: "action" },
+      },
+      {
+        id: "right",
+        type: "action",
+        position: { x: 300, y: 0 },
+        width: 192,
+        height: 112,
+        data: { label: "right", type: "action" },
+      },
+    ];
+    setViewportWidth(390);
+    const camera = renderCamera({ nodes: cards, edges: [] });
+    await camera.measureCanvas(PHONE_CANVAS);
+    await act(async () => {
+      camera.store.set(selectOnlyNodeAtom, "right");
+    });
+    const inspectorWidth = camera.store.get(inspectorCoveredWidthAtom);
+    expect(inspectorWidth).toBeGreaterThan(0);
+    const column = 360;
+    const unmount = mountCanvasBox({
+      canvas: CANVAS,
+      agentColumn: { x: 0, y: 0, width: column, height: CANVAS.height },
+    });
+    try {
+      const movesBefore = camera.moves.length;
+      await camera.resizeAndMeasure(1440, CANVAS);
+
+      expect(camera.moves).toHaveLength(movesBefore + 1);
+      const viewport = camera.viewport();
+      const bounds = getNodesBounds(cards);
+      const left = viewport.x + bounds.x * viewport.zoom;
+      const right = viewport.x + (bounds.x + bounds.width) * viewport.zoom;
+      expect(left).toBeGreaterThanOrEqual(column);
+      expect(right).toBeLessThanOrEqual(CANVAS.width - inspectorWidth);
+    } finally {
+      unmount();
+    }
   });
 
   it("restores each form factor's camera when the new canvas size arrives with the form factor", async () => {
