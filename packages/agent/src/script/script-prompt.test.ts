@@ -1,52 +1,85 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Effect } from "effect";
 import { Tool } from "effect/ai";
-import { makeWorkflowDraft } from "#src/document";
 import { buildSystemPrompt } from "#src/prompt";
 import { agentToolkit } from "#src/toolkit";
-import { fixtureCatalog } from "#src/tools/catalog-fixture";
-import { makeBuilderHost } from "#src/script/builder";
-import { ALL_BUILDER_FUNCTIONS_ALLOWED } from "#src/script/builder-functions";
+import {
+  BUILDER_FUNCTION_NAMES,
+  BUILDER_FUNCTIONS,
+} from "#src/script/builder-functions";
 import {
   buildScriptSystemPrompt,
   SCRIPT_BUILDER_DECLARATION,
 } from "#src/script/script-prompt";
-import { referenceMarkers } from "#src/script/script-references";
 import { scriptToolkit } from "#src/script/run-script";
 
-/** The names the builder's host functions answer to, which the prelude defines for the script. */
-function builderFunctionNames(): string[] {
-  const draft = Effect.runSync(
-    makeWorkflowDraft({
-      document: { nodes: [], edges: [] },
-      catalog: fixtureCatalog,
-      integrations: [],
-      validateUpdate: () => null,
-      validateDraft: () => ({
-        draftValid: true,
-        structuralIssues: [],
-        publishBlockers: [],
-        warnings: [],
-      }),
-    })
-  );
-  return Object.keys(
-    makeBuilderHost({
-      scratch: draft,
-      opening: { nodes: [], edges: [] },
-      markers: referenceMarkers("prompt"),
-      refused: ALL_BUILDER_FUNCTIONS_ALLOWED,
-    })
-  );
+const OPENING_BRACKETS = "([{<";
+const CLOSING_BRACKETS = ")]}>";
+
+/**
+ * The declaration of `name` in `SCRIPT_BUILDER_DECLARATION`: each parameter's
+ * name, and the rest of the line after the parameter list's closing
+ * parenthesis, which begins with the return type. The parameter list is split
+ * at the commas no bracket encloses, since a parameter's type can hold commas
+ * of its own. The scanner counts `<` as an opening bracket and `>` as a closing
+ * one, so a parameter type holding `=>` would close a bracket it never opened;
+ * declaring a function-typed parameter needs the scanner to skip `=>` first.
+ * Answers `undefined` when the declaration has no `function name(`.
+ */
+function declaredSignature(
+  name: string
+): { parameters: string[]; afterParameters: string } | undefined {
+  const opening = `function ${name}(`;
+  const start = SCRIPT_BUILDER_DECLARATION.indexOf(opening);
+  if (start === -1) return undefined;
+  const rest = SCRIPT_BUILDER_DECLARATION.slice(start + opening.length);
+  const parameters: string[] = [];
+  let depth = 0;
+  let current = "";
+  for (const [index, char] of rest.split("").entries()) {
+    if (depth === 0 && char === ")") {
+      if (current.trim() !== "") parameters.push(current);
+      return {
+        parameters: parameters.map(
+          (parameter) => parameter.split(/[?:]/u)[0]?.trim() ?? ""
+        ),
+        afterParameters: rest.slice(index + 1).split("\n")[0] ?? "",
+      };
+    }
+    if (depth === 0 && char === ",") {
+      parameters.push(current);
+      current = "";
+      continue;
+    }
+    if (OPENING_BRACKETS.includes(char)) depth += 1;
+    if (CLOSING_BRACKETS.includes(char)) depth -= 1;
+    current += char;
+  }
+  return undefined;
 }
 
 describe("the script-mode system prompt", () => {
-  it("declares every builder function a script can call", () => {
-    for (const name of builderFunctionNames()) {
-      expect(SCRIPT_BUILDER_DECLARATION, name).toMatch(
-        new RegExp(`function ${name}\\(`, "u")
-      );
+  it.each(BUILDER_FUNCTION_NAMES)(
+    "declares %s with the parameter names and answer kind of its BUILDER_FUNCTIONS entry",
+    (name) => {
+      const { parameters, answer } = BUILDER_FUNCTIONS[name];
+      const declared = declaredSignature(name);
+
+      expect(declared, `function ${name}( is declared`).toBeDefined();
+      expect(declared?.parameters).toEqual(parameters);
+      if (answer === "step") {
+        expect(declared?.afterParameters).toMatch(/^: Promise<Step>;/u);
+      }
+      if (answer === "nothing") {
+        expect(declared?.afterParameters).toMatch(/^: Promise<void>;/u);
+      }
+      if (answer === "value" || answer === "workflow") {
+        expect(declared?.afterParameters).not.toMatch(/^: Promise<Step>;/u);
+        expect(declared?.afterParameters).not.toMatch(/^: Promise<void>;/u);
+      }
     }
+  );
+
+  it("declares the ref every reference source answers", () => {
     expect(SCRIPT_BUILDER_DECLARATION).toContain("ref(path: string): Ref");
   });
 

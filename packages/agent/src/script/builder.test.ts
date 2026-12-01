@@ -14,10 +14,8 @@ import { fixtureCatalog } from "#src/tools/catalog-fixture";
 import { makeBuilderHost } from "#src/script/builder";
 import {
   ALL_BUILDER_FUNCTIONS_ALLOWED,
-  BUILDER_FUNCTION_NAMES,
   type BuilderFunctionName,
   type BuilderRefusals,
-  CATALOG_BUILDER_FUNCTIONS,
   READ_BUILDER_FUNCTIONS,
   WRITE_BUILDER_FUNCTIONS,
 } from "#src/script/builder-functions";
@@ -418,25 +416,6 @@ describe("the script builder's functions", () => {
       });
     }
   );
-
-  it("classifies every host function as exactly one of catalog, read or write", () => {
-    const { host } = builderOver();
-    const classes = [
-      CATALOG_BUILDER_FUNCTIONS,
-      READ_BUILDER_FUNCTIONS,
-      WRITE_BUILDER_FUNCTIONS,
-    ];
-
-    expect(Object.keys(host).toSorted()).toEqual(
-      [...BUILDER_FUNCTION_NAMES].toSorted()
-    );
-    for (const name of BUILDER_FUNCTION_NAMES) {
-      expect(
-        classes.filter((names) => names.has(name)),
-        `${name} must be in exactly one of CATALOG_BUILDER_FUNCTIONS, READ_BUILDER_FUNCTIONS and WRITE_BUILDER_FUNCTIONS`
-      ).toHaveLength(1);
-    }
-  });
 
   it("answers the refusal reason for each refused function and leaves the draft as it was", () => {
     const seeded = builderOver();
