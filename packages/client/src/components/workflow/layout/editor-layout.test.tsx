@@ -422,6 +422,104 @@ describe("EditorLayout", () => {
       expect(store.get(revealPlacementRequestAtom)).toBe(before);
     });
 
+    describe("when the review sheet closes", () => {
+      /** A card on the canvas whose left edge sits `left` pixels into the box. */
+      function placeCard(id: string, left: number) {
+        const card = document.createElement("div");
+        card.className = "react-flow__node";
+        card.dataset.id = id;
+        card.getBoundingClientRect = () =>
+          ({
+            left,
+            right: left + 60,
+            width: 60,
+            top: 100,
+            bottom: 180,
+            height: 80,
+            x: left,
+            y: 100,
+            toJSON: () => ({}),
+          }) as DOMRect;
+        canvasBox().append(card);
+      }
+
+      /**
+       * Lays the column out at `besideSheet` while the layout keeps the
+       * review sheet's room free and at `chosen` once it does not, read from
+       * the style the layout publishes at the moment the column is measured.
+       */
+      function layOutFollowingTheSheet(input: {
+        box: number;
+        chosen: number;
+        besideSheet: number;
+      }) {
+        layOut({ column: input.chosen, box: input.box });
+        agentColumn().getBoundingClientRect = () => {
+          const width =
+            editorLayout().style.getPropertyValue(
+              "--agent-column-kept-free"
+            ) === "600px"
+              ? input.chosen
+              : input.besideSheet;
+          return {
+            left: 0,
+            right: width,
+            width,
+            top: 0,
+            bottom: 800,
+            height: 800,
+            x: 0,
+            y: 0,
+            toJSON: () => ({}),
+          } as DOMRect;
+        };
+      }
+
+      function openSheet(store: ReturnType<typeof renderLayout>) {
+        act(() =>
+          store.set(openReviewPageAtom, {
+            workflowId: "wf_1",
+            page: { kind: "history" },
+          })
+        );
+      }
+
+      it("moves the camera once for the cards the widened column newly covers", () => {
+        localStorage.setItem("wfgraph:agent-column-width", "560");
+        setViewportWidth(1200);
+        const store = renderLayout();
+        // At a 1200px box the sheet's room leaves the column 261px.
+        layOutFollowingTheSheet({ box: 1200, chosen: 560, besideSheet: 261 });
+        placeCard("send", 100);
+        placeCard("wait", 380);
+        openSheet(store);
+        const before = store.get(revealPlacementRequestAtom)?.sequence ?? 0;
+
+        act(() => store.set(clearReviewPagesAtom, "wf_1"));
+
+        // "send" was already under the narrow column, so only "wait" is new.
+        expect(store.get(revealPlacementRequestAtom)).toMatchObject({
+          nodeIds: ["wait"],
+          sequence: before + 1,
+        });
+      });
+
+      it("moves no camera when the column kept its width and nothing new is covered", () => {
+        setViewportWidth(1440);
+        const store = renderLayout();
+        // At a 1440px box the column keeps its 360px beside the sheet.
+        layOutFollowingTheSheet({ box: 1440, chosen: 360, besideSheet: 360 });
+        placeCard("send", 100);
+        placeCard("wait", 380);
+        openSheet(store);
+        const before = store.get(revealPlacementRequestAtom);
+
+        act(() => store.set(clearReviewPagesAtom, "wf_1"));
+
+        expect(store.get(revealPlacementRequestAtom)).toBe(before);
+      });
+    });
+
     it("holds a drag to the width the canvas can give beside the open Inspector", () => {
       setViewportWidth(1024);
       renderLayout();

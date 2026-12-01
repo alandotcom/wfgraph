@@ -32,7 +32,7 @@ import {
 } from "#src/components/workflow/usable-canvas";
 import { requestRevealPlacementAtom } from "#src/components/workflow/canvas-reveal/reveal-requests";
 import { REVIEW_SHEET_DESKTOP_FOOTPRINT } from "#src/components/workflow/review/review-sheet";
-import { useAfterCommit } from "#src/hooks/effects";
+import { useAfterCommit, useRegistrationBeforePaint } from "#src/hooks/effects";
 import { useIsMobile } from "#src/hooks/use-mobile";
 import { isReviewSheetShownAtom } from "#src/lib/workflow-review-store";
 import { agentConversationOpenAtom } from "#src/lib/workflow-ui-store";
@@ -246,6 +246,64 @@ function AgentColumn({
 const AGENT_COLUMN_ID = "agent-column";
 
 /**
+ * The cards the agent's column and the zoom controls past its edge cover, at
+ * the workspace address `addressId` that was showing when they were measured.
+ */
+type AgentColumnCoveredCards = {
+  addressId: string;
+  nodeIds: ReadonlySet<string>;
+};
+
+type AgentColumnCovers = {
+  measure: () => AgentColumnCoveredCards;
+  bringOutNewlyCovered: (before: AgentColumnCoveredCards) => void;
+};
+
+/**
+ * Measures the cards the agent's column and the zoom controls past its edge
+ * cover in the canvas box, and brings out the ones a wider column newly
+ * covers. `bringOutNewlyCovered` asks the camera to move once, the least it
+ * must, to show the cards covered now that were not covered in `before`. It
+ * asks nothing when no card is newly covered, which is the case when the
+ * column narrowed or kept its width, or when the workspace address changed
+ * since `before` was measured.
+ */
+function useAgentColumnCovers(
+  canvasBox: () => HTMLDivElement | null
+): AgentColumnCovers {
+  const store = useStore();
+  const requestPlacement = useSetAtom(requestRevealPlacementAtom);
+
+  const coveredNow = (): string[] => {
+    const box = canvasBox();
+    return box === null
+      ? []
+      : coveredNodeIds({
+          canvasArea: box,
+          covers: measureAgentColumnCovers(box),
+        });
+  };
+
+  const measure = () => ({
+    addressId: store.get(canvasRevealAtom).addressId,
+    nodeIds: new Set(coveredNow()),
+  });
+
+  const bringOutNewlyCovered = (before: AgentColumnCoveredCards) => {
+    const { addressId } = store.get(canvasRevealAtom);
+    if (addressId !== before.addressId) {
+      return;
+    }
+    const nodeIds = coveredNow().filter((id) => !before.nodeIds.has(id));
+    if (nodeIds.length > 0) {
+      requestPlacement({ addressId, nodeIds });
+    }
+  };
+
+  return { measure, bringOutNewlyCovered };
+}
+
+/**
  * The agent column's width as the person resizes it, and what ends a resize.
  * `width` is the chosen width: the stored one, or the one a drag or a key is
  * setting before it is stored. A resize is stored when the pointer lets go or
@@ -256,13 +314,12 @@ const AGENT_COLUMN_ID = "agent-column";
 function useAgentColumnResize(input: {
   column: () => HTMLDivElement | null;
   canvasBox: () => HTMLDivElement | null;
+  covers: AgentColumnCovers;
 }): {
   width: number;
   dragging: boolean;
   handle: ReactNode;
 } {
-  const store = useStore();
-  const requestPlacement = useSetAtom(requestRevealPlacementAtom);
   const [storedWidth, setStoredWidth] = useAtom(agentColumnWidthAtom);
   const [draftWidth, setDraftWidth] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
@@ -271,7 +328,7 @@ function useAgentColumnResize(input: {
   const start = useRef<{
     pointerX: number;
     width: number;
-    covered: ReadonlySet<string>;
+    covered: AgentColumnCoveredCards;
   }>(null);
   const width = draftWidth ?? storedWidth;
 
@@ -287,22 +344,11 @@ function useAgentColumnResize(input: {
     };
   };
 
-  // The cards the column and the zoom controls past its edge cover now.
-  const coveredNow = (): string[] => {
-    const box = input.canvasBox();
-    return box === null
-      ? []
-      : coveredNodeIds({
-          canvasArea: box,
-          covers: measureAgentColumnCovers(box),
-        });
-  };
-
   const begin = (pointerX: number) => {
     start.current = {
       pointerX,
       width: limits().width,
-      covered: new Set(coveredNow()),
+      covered: input.covers.measure(),
     };
   };
 
@@ -314,15 +360,8 @@ function useAgentColumnResize(input: {
       setStoredWidth(draftWidth);
       setDraftWidth(null);
     }
-    if (begun === null) {
-      return;
-    }
-    const nodeIds = coveredNow().filter((id) => !begun.covered.has(id));
-    if (nodeIds.length > 0) {
-      requestPlacement({
-        addressId: store.get(canvasRevealAtom).addressId,
-        nodeIds,
-      });
+    if (begun !== null) {
+      input.covers.bringOutNewlyCovered(begun.covered);
     }
   };
 
@@ -412,6 +451,44 @@ function useAgentColumnResize(input: {
   );
 
   return { width, dragging, handle };
+}
+
+/**
+ * While the review sheet is open the agent's column draws narrower, and when
+ * the sheet closes the column widens back to its chosen width. Once the wider
+ * column is laid out, the camera moves once, the least it must, to bring out
+ * any card the column or the zoom controls past its edge newly cover, as it
+ * does after a resize. The cards covered before are measured inside the store
+ * write that closes the sheet: a subscription held while the sheet shows runs
+ * there, before React renders the wider column, so the DOM still holds the
+ * narrow one. A phone has no column.
+ */
+function useReviewSheetClosePlacement(input: {
+  enabled: boolean;
+  covers: AgentColumnCovers;
+}): void {
+  const store = useStore();
+  const shown = useAtomValue(isReviewSheetShownAtom);
+  const watching = input.enabled && shown;
+  const coveredBeforeClose = useRef<AgentColumnCoveredCards | null>(null);
+
+  useRegistrationBeforePaint(watching, () =>
+    watching
+      ? store.sub(isReviewSheetShownAtom, () => {
+          if (!store.get(isReviewSheetShownAtom)) {
+            coveredBeforeClose.current = input.covers.measure();
+          }
+        })
+      : () => {}
+  );
+
+  useAfterCommit(shown, () => {
+    const before = coveredBeforeClose.current;
+    coveredBeforeClose.current = null;
+    if (!shown && before !== null) {
+      input.covers.bringOutNewlyCovered(before);
+    }
+  });
 }
 
 /**
@@ -526,12 +603,16 @@ export function EditorLayout({
   const inspectorOpen = useAtomValue(inspectorOpenAtom);
   const reviewSheetShown = useAtomValue(isReviewSheetShownAtom);
   useInspectorPlacement({ enabled: !isMobile });
+  const hasColumn = composer !== undefined && composer !== null;
   const column = useRef<HTMLDivElement | null>(null);
   const canvasBox = useRef<HTMLDivElement | null>(null);
+  const covers = useAgentColumnCovers(() => canvasBox.current);
   const resize = useAgentColumnResize({
     column: () => column.current,
     canvasBox: () => canvasBox.current,
+    covers,
   });
+  useReviewSheetClosePlacement({ enabled: !isMobile && hasColumn, covers });
   if (isMobile) {
     return (
       <div
@@ -550,7 +631,6 @@ export function EditorLayout({
       </div>
     );
   }
-  const hasColumn = composer !== undefined && composer !== null;
   // `overflow-clip` keeps the closed Inspector out of sight past the canvas
   // box's right edge, and leaves the box no scroll container for a focused
   // control to scroll.
