@@ -492,7 +492,7 @@ _Avoid_: outline column, step list, sidebar
 ### Build Agent
 
 **Build Agent**:
-The chat on the canvas, a prompt line with its conversation above it, that
+The chat in the column at the left of the canvas, a prompt line with its conversation above it, that
 reads the extension catalog and the open workflow, then edits the canvas on the Workflow Builder's behalf. It writes
 through the same tools a person's clicks write through, so what it produces is
 a workflow like any other. The built-in Build Agent makes its edits in

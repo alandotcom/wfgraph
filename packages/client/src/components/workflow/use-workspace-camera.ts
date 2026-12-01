@@ -26,7 +26,7 @@ import {
 } from "#src/lib/workflow-workspace-navigation";
 import type { WorkflowNode } from "#src/lib/workflow-graph-types";
 import {
-  agentComposerReservedHeight,
+  agentColumnCoveredWidth,
   openingViewport,
   viewportFromWorldCamera,
   WORKFLOW_FIT_VIEW_MAX_ZOOM,
@@ -128,13 +128,14 @@ export function useWorkspaceCamera(input: {
       (node) => node.data.type === "lifecycle"
     );
     const lifecycleBox = lifecycle ? getNodesBounds([lifecycle]) : null;
+    const columnWidth = Math.min(agentColumnCoveredWidth(), size.width - 1);
     void setViewport(
       openingViewport({
         usable: {
-          x: 0,
+          x: columnWidth,
           y: 0,
-          width: size.width,
-          height: Math.max(1, size.height - agentComposerReservedHeight()),
+          width: size.width - columnWidth,
+          height: size.height,
         },
         graphBounds: getNodesBounds([...input.paintedNodes]),
         lifecycle: lifecycleBox && {

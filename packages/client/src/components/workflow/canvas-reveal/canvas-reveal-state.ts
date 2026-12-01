@@ -108,8 +108,8 @@ export const INSPECTOR_INSET_PX = 8;
 /**
  * How far from the canvas's right edge a layer floating over the canvas ends,
  * whether or not the Inspector card is open: past the card's width and inset,
- * and a 12px gap. The agent's box and the minimap keep it, so each holds one
- * position as the card opens and closes and the open card never covers it.
+ * and a 12px gap. The minimap keeps it, so it holds one position as the card
+ * opens and closes and the open card never covers it.
  */
 export const INSPECTOR_CLEARANCE_PX =
   INSPECTOR_WIDTH_PX + INSPECTOR_INSET_PX + 12;

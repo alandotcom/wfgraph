@@ -10,7 +10,10 @@ import { RunStatusProjection } from "#src/components/workflow/run-status-project
 import { EditorLayout } from "#src/components/workflow/layout/editor-layout";
 import { EditorShell } from "#src/components/workflow/layout/editor-shell";
 import { InspectorContents } from "#src/components/workflow/inspector/inspector-contents";
-import { WorkflowAgent } from "#src/components/agent/workflow-agent";
+import {
+  useWorkflowAgentOffered,
+  WorkflowAgent,
+} from "#src/components/agent/workflow-agent";
 import { EditorOutline } from "#src/components/workflow/outline/editor-outline";
 import { RunStoppedStepSelection } from "#src/components/workflow/run-stopped-step";
 import { ReviewSheet } from "#src/components/workflow/review/review-sheet";
@@ -108,6 +111,7 @@ const WorkflowEditor = () => {
   const [currentWorkflowId] = useAtom(currentWorkflowIdAtom);
   const workflowNotFound = useAtomValue(workflowNotFoundAtom);
   const workflowLoadError = useAtomValue(workflowLoadErrorAtom);
+  const agentOffered = useWorkflowAgentOffered();
   // Opening a workflow unmounts the control that opened it, which leaves
   // focus on the page body; it lands on the outline's first row instead, so
   // the first Tab or arrow key continues in the step list. Nothing is selected
@@ -148,7 +152,7 @@ const WorkflowEditor = () => {
       )}
 
       <WorkflowToolbar workflowId={currentWorkflowId ?? undefined} />
-      {/* The canvas with what floats over it, and the status strip below. The
+      {/* The canvas with what sits over it, and the status strip below. The
           toolbar is above this column so its centred search control measures
           the editor shell. */}
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
@@ -158,7 +162,7 @@ const WorkflowEditor = () => {
               <WorkflowCanvas />
             </MobileRevealCovered>
           }
-          composer={<WorkflowAgent />}
+          composer={agentOffered ? <WorkflowAgent /> : undefined}
           inspector={<InspectorContents />}
           outline={<EditorOutline />}
           phone={

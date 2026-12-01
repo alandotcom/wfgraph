@@ -172,7 +172,16 @@ function turnResult(
       };
 }
 
-export function useAgentRuntime(workflowId: string) {
+/**
+ * The assistant-ui runtime for the agent on `workflowId`. With
+ * `collapsesOnEdit`, the turn's first edit closes the open conversation, for a
+ * layout where the conversation covers the steps the edit changes.
+ */
+export function useAgentRuntime(
+  workflowId: string,
+  options: { collapsesOnEdit: boolean }
+) {
+  const { collapsesOnEdit } = options;
   const catalog = useExtensionCatalog();
   const applyGraph = useSetAtom(applyAgentGraphAtom);
 
@@ -283,11 +292,12 @@ export function useAgentRuntime(workflowId: string) {
                   catalog,
                 });
                 if (applied && !hasAppliedGraph) {
-                  // The conversation floats over the canvas where the change
-                  // lands, so the turn's first edit collapses it to the line,
-                  // which marks the turn as working until the person reopens
-                  // it.
-                  appStore.set(agentConversationOpenAtom, false);
+                  // Where the conversation covers the steps the change lands
+                  // on, the turn's first edit collapses it to the line, which
+                  // marks the turn as working until the person reopens it.
+                  if (collapsesOnEdit) {
+                    appStore.set(agentConversationOpenAtom, false);
+                  }
                   // The first edit pushed the turn's one history entry, which
                   // the panel's "Undo changes" reverts to.
                   const undoKey = generateId();
@@ -342,7 +352,7 @@ export function useAgentRuntime(workflowId: string) {
         }
       },
     }),
-    [applyGraph, catalog, workflowId]
+    [applyGraph, catalog, collapsesOnEdit, workflowId]
   );
 
   // The thread is kept per workflow in this browser and loaded back when the

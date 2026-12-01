@@ -19,20 +19,12 @@ export const REVEAL_PADDING_PX = 24;
 export const REVEAL_CONTEXT_PX = 64;
 
 /**
- * The screen pixels the agent's prompt line grows by when a step is selected,
- * for the row naming that step above the text box. Every fit and every
- * placement reserves it, so selecting a step after a fit never covers the
- * cards the fit placed at the bottom of the canvas. While the row already
- * shows, the reserve leaves that much more room.
- */
-export const AGENT_CONTEXT_ROW_PX = 24;
-
-/**
  * The `data-slot` values of the elements floating over the canvas that a placed
  * step must stay clear of. The elements carry them and the camera measures them.
  */
 export const CANVAS_OBSTACLE_SLOTS = {
   controls: "workflow-canvas-controls",
+  agentColumn: "agent-column",
 } as const;
 
 /** The smallest rectangle worth placing a selected step in. */
@@ -142,25 +134,18 @@ export function usableAboveSheet(input: {
 }
 
 /**
- * Elements floating over the canvas that a placed step must not sit under:
- * the agent's prompt line at the bottom of the canvas, or the Show agent
- * control in its place while the person hid it, the outline floating at its
- * top left, the zoom controls and the minimap.
+ * Elements over the canvas that a placed step must not sit under: the agent's
+ * column at its left edge, or the outline floating at its top left where the
+ * editor has no agent, the zoom controls and the minimap.
  */
-const AGENT_COMPOSER_SELECTOR = '[data-slot="agent-composer"]';
 const OBSTACLE_SELECTORS = [
-  AGENT_COMPOSER_SELECTOR,
-  '[data-slot="agent-show-control"]',
+  `[data-slot="${CANVAS_OBSTACLE_SLOTS.agentColumn}"]`,
   '[data-slot="floating-outline"]',
   `[data-slot="${CANVAS_OBSTACLE_SLOTS.controls}"]`,
   ".react-flow__minimap",
 ];
 
-/**
- * Where each obstacle sits, relative to the canvas element's top left. The
- * agent's prompt line also covers `AGENT_CONTEXT_ROW_PX` above itself, the row
- * a selection adds to it.
- */
+/** Where each obstacle sits, relative to the canvas element's top left. */
 export function measureObstacles(canvas: HTMLElement): Rect[] {
   const origin = canvas.getBoundingClientRect();
   const canvasArea =
@@ -173,16 +158,62 @@ export function measureObstacles(canvas: HTMLElement): Rect[] {
       .filter((element) => element.closest("[hidden]") === null)
       .map((element) => {
         const rect = element.getBoundingClientRect();
-        const above =
-          selector === AGENT_COMPOSER_SELECTOR ? AGENT_CONTEXT_ROW_PX : 0;
         return {
           x: rect.left - origin.left,
-          y: rect.top - origin.top - above,
+          y: rect.top - origin.top,
           width: rect.width,
-          height: rect.height + above,
+          height: rect.height,
         };
       })
   );
+}
+
+/** A box in viewport pixels, as `getBoundingClientRect` answers. */
+type ScreenBox = { left: number; right: number; top: number; bottom: number };
+
+/**
+ * Where the agent's column and the zoom controls, which sit past its right
+ * edge, cover the canvas box, in viewport pixels.
+ */
+export function measureAgentColumnCovers(canvasArea: Element): ScreenBox[] {
+  return [
+    ...canvasArea.querySelectorAll(
+      `[data-slot="${CANVAS_OBSTACLE_SLOTS.agentColumn}"], [data-slot="${CANVAS_OBSTACLE_SLOTS.controls}"]`
+    ),
+  ].map((element) => element.getBoundingClientRect());
+}
+
+/**
+ * The ids of the canvas cards wholly inside `canvasArea` on screen that
+ * overlap any of `covers`, in the order the canvas draws them. A card's id is
+ * React Flow's `data-id` on its element.
+ */
+export function coveredNodeIds(input: {
+  canvasArea: Element;
+  covers: readonly ScreenBox[];
+}): string[] {
+  const screen = input.canvasArea.getBoundingClientRect();
+  return [
+    ...input.canvasArea.querySelectorAll<HTMLElement>(".react-flow__node"),
+  ]
+    .filter((element) => {
+      const rect = element.getBoundingClientRect();
+      return (
+        rect.width > 0 &&
+        rect.left >= screen.left &&
+        rect.right <= screen.right &&
+        rect.top >= screen.top &&
+        rect.bottom <= screen.bottom &&
+        input.covers.some(
+          (cover) =>
+            rect.left < cover.right &&
+            cover.left < rect.right &&
+            rect.top < cover.bottom &&
+            cover.top < rect.bottom
+        )
+      );
+    })
+    .flatMap((element) => (element.dataset.id ? [element.dataset.id] : []));
 }
 
 /**

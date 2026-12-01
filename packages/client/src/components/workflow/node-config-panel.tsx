@@ -83,7 +83,7 @@ export function useNodeConfigTitle(): string {
 
 /**
  * Refresh and Delete all runs for the Runs surface, above the run list in the
- * floating outline and in the mobile run list sheet. The confirm callback is the
+ * desktop outline and in the mobile run list sheet. The confirm callback is the
  * frame's, so each frame asks in its own way.
  */
 export function RunsListActions({
