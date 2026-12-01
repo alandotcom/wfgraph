@@ -450,15 +450,15 @@
       ]
     },
     "source:packages/client/src/components/workflow/workflow-canvas.tsx": {
-      "fingerprint": "3817b96652ba0475182e7c0a794a13eca4e1c5f4ecaa35d4b086b3dfd62201c1",
+      "fingerprint": "6969c12f13495dcdaa4160d05f14ba7a4ee6ad9102c4a41f39dffc76d9c15050",
       "snapshot": {
-        "packages/client/src/components/workflow/workflow-canvas.tsx": "90ceacd2aa06cfb092b562a47d9cc5b90d2dbdedf0a05208bb643a287c202be9"
+        "packages/client/src/components/workflow/workflow-canvas.tsx": "6504da1aa4ca675325b380320bd0c226ac5ea75516755115c3a48ddea2362dfb"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "c5242c2afd8849796a902a30c7258f890e564d1b",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
       ]
     },
     "source:packages/client/src/components/workflow/workflow-draft-sync.test.tsx": {
@@ -9104,15 +9104,15 @@
       ]
     },
     "source:packages/client/DESIGN.md": {
-      "fingerprint": "699e265b5196f81594ad2c610ff47536d010b9f83c549b4817f3237141e47731",
+      "fingerprint": "fa2d4ddc3b98a590ce94fb96d99c18aa195db829d57ce68f3e2408e9f7cdcb11",
       "snapshot": {
-        "packages/client/DESIGN.md": "01bf6237a1f193c2eaa65b59dd32d5c361941c774b015e3926febb377992f337"
+        "packages/client/DESIGN.md": "020d27bba9ec250ba52b475fe136e51436da2d0fb5ead5722761aeb417597c49"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "1cee0701f5334ca836f99ee6c692e4603b27c0c9",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
       ]
     },
     "source:packages/client/PRODUCT.md": {
@@ -9277,15 +9277,15 @@
       ]
     },
     "source:packages/client/src/components/flow-elements/controls.tsx": {
-      "fingerprint": "62c0cea5cb78724481b86043adc9561956b9e39bba44ac025e7075317d2b8b76",
+      "fingerprint": "6666e52db1ac8cd703b77719a8eb693f53b856fff0aa60faa539ee9b981c3ef9",
       "snapshot": {
-        "packages/client/src/components/flow-elements/controls.tsx": "d22ba6cc6fbfd3fcc88fb700b0d679e30f27b5b9524546ef1496e29101aabeb9"
+        "packages/client/src/components/flow-elements/controls.tsx": "3139fd27ddda4682cb4b2a1328841ba374351eff91cd998363f2fbfc7d3ff8cf"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "c5242c2afd8849796a902a30c7258f890e564d1b",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
       ]
     },
     "source:packages/client/src/components/flow-elements/edge-label.test.ts": {
@@ -10059,16 +10059,15 @@
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/mobile-reveal.tsx": {
-      "fingerprint": "ea24a7dd58ad294255f1c8f99add1207aa0665d52d93dea1e65ffc1d70647334",
+      "fingerprint": "3c6ab6b8157b64e9eec7a2fe86a8d89bb3133b874c75164f219c44c5ebc754af",
       "snapshot": {
-        "packages/client/src/components/workflow/canvas-reveal/mobile-reveal.tsx": "33e87c0d9e40d5b393b824b78249ffc4b4c79fd6cbdad98c58c18cae62cc68d7"
+        "packages/client/src/components/workflow/canvas-reveal/mobile-reveal.tsx": "08493a66c78c0c85888696869d39d97b0b4f8b829808ad38d82363dd2a6d9236"
       },
-      "head": "d879bfbdc43a1f75b24027f920a54336db7cecfb",
+      "head": "c5242c2afd8849796a902a30c7258f890e564d1b",
       "outcome": "out-of-scope",
-      "reason": "Reviewed the editor fixes after the redesign (readable opening zoom on automatic fits, fixed prompt line placement, step picker highlight, rename from the Inspector title with the Label form field removed, Start filter row wrapping, refusal timing and wording, shared filter seed). No published skill describes these editor controls or quotes the refusal text; the node label property and the prompt line the skills name are unchanged.",
+      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "packages/client/src/components/workflow/canvas-reveal/mobile-reveal.tsx",
-        "skills grep for Label, rename, prompt line, refusal wording at d879bfbd"
+        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/mobile-runs.test.tsx": {
@@ -11436,15 +11435,15 @@
       ]
     },
     "source:packages/client/src/components/workflow/review/review-sheet.tsx": {
-      "fingerprint": "805870df6db913f45508e81d73bdb319e37a3cf02d38e086ad2802b3511e2a07",
+      "fingerprint": "8bd5f78ae4416a6dca47c8e69c43ce50a23ed6c629a4a96a698faf50ead5e972",
       "snapshot": {
-        "packages/client/src/components/workflow/review/review-sheet.tsx": "3f28a0818f0ce5bbc854f68887334f2907656848a2a25a7def1aca52d199327b"
+        "packages/client/src/components/workflow/review/review-sheet.tsx": "6b19a559487b0c686f46e2b1520b48f67363f1eba1b06c325425db9d33294cd8"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "95c924e080f9537b1f78670d4284ad7301a407ee",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
       ]
     },
     "source:packages/client/src/components/workflow/review/use-publish-review.ts": {
@@ -14218,27 +14217,27 @@
       ]
     },
     "source:packages/client/src/components/workflow/layout/editor-layout.test.tsx": {
-      "fingerprint": "be7be964bd70e7838512311368b730e1dd708beba52b1d1c36abae99279ebc1b",
+      "fingerprint": "d103465e36a6b8c3af8cf57ecd915b6c7eaa3861c939e2c4442c6e2f3bd00535",
       "snapshot": {
-        "packages/client/src/components/workflow/layout/editor-layout.test.tsx": "50ceb06cd4f37369c0132584ca47c7b2bf5f53c9a90bfb83d520fb8df912500c"
+        "packages/client/src/components/workflow/layout/editor-layout.test.tsx": "947b2e8594ac86a13a3744ae1b967d9f1e8207e1e89944212269260ee9e572bc"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "1cee0701f5334ca836f99ee6c692e4603b27c0c9",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
       ]
     },
     "source:packages/client/src/components/workflow/layout/editor-layout.tsx": {
-      "fingerprint": "71cc3a76a8d7b087e1af2ebc06b578f989adbc51d9d12f862aa0ca0cd5ce2488",
+      "fingerprint": "d5b7ad14783fe70a5a09a35c25c9eaa80e5c2a0db9d1745785550aa71bcdf84b",
       "snapshot": {
-        "packages/client/src/components/workflow/layout/editor-layout.tsx": "05610d3464741c890cd8157bacf0ae389f316dfecf55d9846fc125840cf2c00b"
+        "packages/client/src/components/workflow/layout/editor-layout.tsx": "ad137735caf897bcbeb6c1e603331f709bcd3656fd90be638d6a0bcafa608316"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "1cee0701f5334ca836f99ee6c692e4603b27c0c9",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
       ]
     },
     "source:packages/client/src/components/workflow/layout/editor-shell.tsx": {
@@ -15160,51 +15159,51 @@
       ]
     },
     "source:packages/client/src/components/workflow/usable-canvas.test.ts": {
-      "fingerprint": "2d6c20574ec14db8bee81503fc6554181bd7434f15734515ce3c7859fbebccd5",
+      "fingerprint": "ebe52eecd35c943914a4b113f8341714d143434a19cacb2b106ff22a97f19ece",
       "snapshot": {
-        "packages/client/src/components/workflow/usable-canvas.test.ts": "023239625cb80dd8fe9962b9ab2db1a98235ecefbb0c1c6e068f4bd3d7948eb3"
+        "packages/client/src/components/workflow/usable-canvas.test.ts": "673a62381a07067c28b014075793fbd7a24a0580ed080608075b75423fe627ba"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "c5242c2afd8849796a902a30c7258f890e564d1b",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
       ]
     },
     "source:packages/client/src/components/workflow/usable-canvas.ts": {
-      "fingerprint": "d4f8e10779fd5e71fef453b93cca61efc6ee9d424eed563da5a81253603f906d",
+      "fingerprint": "3677f9a57cae7b24c37ebe425bf86e0545a6415dd21f3e52c3e22a4ebdd538be",
       "snapshot": {
-        "packages/client/src/components/workflow/usable-canvas.ts": "23b7a781874b2734ffacb7d54628c68824b899eebc061d953b3bab2a01ed33a3"
+        "packages/client/src/components/workflow/usable-canvas.ts": "d018859d388d49fd4fb2f57ddf3f72156dcf6282d611c7cf1a9e508fdec4ec16"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "c5242c2afd8849796a902a30c7258f890e564d1b",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
       ]
     },
     "source:packages/client/src/components/workflow/use-fit-view.test.tsx": {
-      "fingerprint": "7d1ead5658d879a912bbba201cd482b65df11115821d1f84ed8772b762f8a238",
+      "fingerprint": "8c87b832e54dc1a37c2fe5a305737573f2c3d6dc216ec0bca03c255e3465bd55",
       "snapshot": {
-        "packages/client/src/components/workflow/use-fit-view.test.tsx": "c2bb87a22494da8a401dc5174f40213c86171156e99beacb1860500d621b67a2"
+        "packages/client/src/components/workflow/use-fit-view.test.tsx": "cd1fb738ba50e1e3fbb0a0fbb26d58c9f6a6189bcdd2b658f7ba01316f5905f1"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "c5242c2afd8849796a902a30c7258f890e564d1b",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
       ]
     },
     "source:packages/client/src/components/workflow/use-fit-view.ts": {
-      "fingerprint": "2c085127d4291be5feeb176c49e8ca01b0c58344f5d190dc9fe39ef5c92f46b9",
+      "fingerprint": "67e5478c38ef7f0abaa333988359b32ca0d05ca01c3ca4aec048be9ee99656eb",
       "snapshot": {
-        "packages/client/src/components/workflow/use-fit-view.ts": "67b0fcfa6da829781d1a836a0a8c05c20b0978fbed453a267edca0b22767ee0d"
+        "packages/client/src/components/workflow/use-fit-view.ts": "d1d24ab6f4cdf1e2f2440c325c50e5b920474b790983469e01d3c66ff9913ab1"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "c5242c2afd8849796a902a30c7258f890e564d1b",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
       ]
     }
   }
