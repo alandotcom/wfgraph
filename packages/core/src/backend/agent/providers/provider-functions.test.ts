@@ -51,7 +51,7 @@ const PROVIDER_FUNCTIONS: readonly {
     build: (switchSet, maxConcurrentTurns, executor) =>
       wfOpenRouter({
         apiKey: switchSet ? "sk-or-test" : "",
-        model: "openai/gpt-6.1-terra",
+        model: "openai/gpt-6-luna",
         maxConcurrentTurns,
         executor,
       }),

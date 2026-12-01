@@ -22,7 +22,7 @@ function responsesAnswer(): Response {
   const response = {
     id: "resp_1",
     object: "response",
-    model: "gpt-6.1-terra",
+    model: "gpt-6-luna",
     created_at: 1_700_000_000,
     output: [],
   };

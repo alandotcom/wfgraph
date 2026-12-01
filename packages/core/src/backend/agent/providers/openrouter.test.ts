@@ -64,7 +64,7 @@ describe("wfOpenRouter", () => {
     Effect.gen(function* () {
       const { request } = yield* streamOnce(
         enabled(
-          wfOpenRouter({ apiKey: "sk-or-test", model: "openai/gpt-6.1-terra" })
+          wfOpenRouter({ apiKey: "sk-or-test", model: "openai/gpt-6-luna" })
         ),
         chatCompletionsAnswer
       );
