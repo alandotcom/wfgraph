@@ -411,13 +411,19 @@ and below, never wider than half the canvas, and never smaller than 320px
 either way. While the Inspector card is open the panel
 ends 8px left of the card, and while the review sheet is open 8px left of the
 sheet, so neither covers the other; in the bottom-right corner it sits beside
-that card, and in the bottom-left corner it narrows to keep clear of it. Where
-the Inspector card leaves less than 320px, the panel keeps 320px and its left
-edge stays where its corner puts it, over the card's near edge. Where the
-review sheet leaves less than 320px, the panel hides for as long as the sheet
-is open and comes back as it closes, still open; meanwhile the **Agent**
-button stays in the status strip, dimmed and announced as "Close the review to
-show the agent", and it, Cmd+J and the palette's agent commands do nothing.
+that card, and in the bottom-left corner it narrows to keep clear of it. It
+also draws no wider than leaves the graph 240px, the usable canvas's smallest
+width, beside it: in the bottom-right corner between the panel and the
+floating outline, or the zoom controls while the outline is hidden, and in the
+bottom-left between the panel and the card or sheet. Only the drawn width
+narrows; the width the person chose comes back as the card or sheet closes,
+and the camera's placement for the card sees the narrowed panel. Where even
+320px leaves the graph less beside the Inspector card, the panel keeps 320px.
+Where it does beside the review sheet, as it does at a 1440px window with
+the outline shown, the panel hides for as long as the sheet is open and comes
+back as it closes, still open; meanwhile the **Agent** button stays in the
+status strip, dimmed and announced as "Close the review to show the agent",
+and it, Cmd+J and the palette's agent commands do nothing.
 
 The panel's header reads **Agent**, says Working while a turn runs, and holds
 **New conversation**, **Expand** and **Minimize**. The conversation fills the panel below

@@ -16,6 +16,8 @@ import {
 import type { AttachedStep } from "#src/components/agent/attached-steps";
 import { Dialog, DialogContent } from "#src/components/ui/dialog";
 import { inspectorCoveredWidthAtom } from "#src/components/workflow/canvas-reveal/canvas-reveal-state";
+import { FLOATING_OUTLINE_REACH_PX } from "#src/components/workflow/layout/editor-layout";
+import { useOutlineControls } from "#src/components/workflow/layout/use-outline-controls";
 import { reviewSheetCoveredWidth } from "#src/components/workflow/review/review-sheet";
 import {
   CANVAS_SLOTS,
@@ -81,9 +83,14 @@ function rightCovered(
   );
 }
 
+/** How far the floating outline reaches from the canvas's left edge, 0 while hidden. */
+function useOutlineReach(): number {
+  return useOutlineControls().shown ? FLOATING_OUTLINE_REACH_PX : 0;
+}
+
 /**
  * Whether the review sheet leaves too little room beside it for the panel at
- * its minimum width, in which case the panel hides for as long as the sheet
+ * its minimum width and the graph's room past it, in which case the panel hides for as long as the sheet
  * shows and comes back as it closes. The stored open state is untouched, and
  * the Agent button, Cmd+J and the palette leave the panel alone meanwhile.
  * Always false on a phone, where the agent has no panel.
@@ -94,6 +101,7 @@ export function useAgentPanelHiddenByReview(): boolean {
   const height = useFlowStore((state) => state.height);
   const corner = useAtomValue(agentPanelCornerAtom);
   const reviewSheetShown = useAtomValue(isReviewSheetShownAtom);
+  const outlineReach = useOutlineReach();
   if (isMobile || !reviewSheetShown) {
     return false;
   }
@@ -101,6 +109,7 @@ export function useAgentPanelHiddenByReview(): boolean {
     canvas: { width, height },
     corner,
     rightCovered: reviewSheetCoveredWidth(width),
+    outlineReach,
     size: AGENT_PANEL_SIZE_PX.min,
   }).fits;
 }
@@ -154,6 +163,7 @@ export function AgentPanelFrame({
   };
   const inspectorCovered = useAtomValue(inspectorCoveredWidthAtom);
   const reviewSheetShown = useAtomValue(isReviewSheetShownAtom);
+  const outlineReach = useOutlineReach();
   const panel = useRef<HTMLElement | null>(null);
 
   // The panel's layout as of now rather than as of the last render, which a
@@ -168,6 +178,7 @@ export function AgentPanelFrame({
         store.get(inspectorCoveredWidthAtom),
         store.get(isReviewSheetShownAtom)
       ),
+      outlineReach,
       size: resize.currentSize(),
     });
   };
@@ -221,6 +232,7 @@ export function AgentPanelFrame({
       inspectorCovered,
       reviewSheetShown
     ),
+    outlineReach,
     size: resize.size,
   });
   const hiddenByReview = useAgentPanelHiddenByReview();

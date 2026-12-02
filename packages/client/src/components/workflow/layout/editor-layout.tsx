@@ -21,6 +21,19 @@ import {
   useOutlineShortcut,
 } from "./use-outline-controls";
 
+/** The floating outline's inset from the canvas's top and left edges, in pixels. */
+const FLOATING_OUTLINE_INSET_PX = 12;
+
+/** The floating outline's width, in pixels. */
+const FLOATING_OUTLINE_WIDTH_PX = 288;
+
+/**
+ * How far the floating outline reaches from the canvas's left edge while it
+ * shows, in pixels. The agent's panel keeps room for the graph past it.
+ */
+export const FLOATING_OUTLINE_REACH_PX =
+  FLOATING_OUTLINE_INSET_PX + FLOATING_OUTLINE_WIDTH_PX;
+
 /**
  * The outline floating at the top left of the canvas: plain rows over the
  * canvas, with no box, capped at the canvas height less the zoom controls'
@@ -40,12 +53,15 @@ function FloatingOutline({
   return (
     <section
       aria-label="Outline"
-      className="pointer-events-none absolute top-3 left-3 z-10 flex w-72 flex-col [text-shadow:0_0_2px_var(--background),0_0_6px_var(--background)]"
+      className="pointer-events-none absolute z-10 flex flex-col [text-shadow:0_0_2px_var(--background),0_0_6px_var(--background)]"
       data-slot={CANVAS_SLOTS.floatingOutline}
       hidden={hidden}
       inert={hidden}
       style={{
-        maxHeight: `calc(100% - 12px - ${DESKTOP_CONTROLS_CLEARANCE_HEIGHT_PX}px)`,
+        top: FLOATING_OUTLINE_INSET_PX,
+        left: FLOATING_OUTLINE_INSET_PX,
+        width: FLOATING_OUTLINE_WIDTH_PX,
+        maxHeight: `calc(100% - ${FLOATING_OUTLINE_INSET_PX}px - ${DESKTOP_CONTROLS_CLEARANCE_HEIGHT_PX}px)`,
       }}
     >
       <div className="pointer-events-auto flex min-h-0 flex-col">

@@ -10,6 +10,7 @@ import { worldCameraFromViewport } from "#src/components/workflow/workflow-viewp
 import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
 import { editorStore } from "#src/components/workflow/usable-canvas.test-support";
 import { selectOnlyNodeAtom } from "#src/lib/workflow-graph-store";
+import { dismissInspectorAtom } from "#src/components/workflow/canvas-reveal/canvas-reveal-state";
 import {
   closeReviewPageAtom,
   openReviewPageAtom,
@@ -94,7 +95,7 @@ describe("AgentPanelFrame", () => {
     localStorage.clear();
   });
 
-  it("sits 8px inside the canvas's right edge, and 8px left of the open Inspector card or review sheet", () => {
+  it("sits 8px inside the canvas's right edge, and 8px left of the open Inspector card", () => {
     const store = editorStore({ inspectorOpen: false });
     const { panel } = renderPanel({
       store,
@@ -107,29 +108,52 @@ describe("AgentPanelFrame", () => {
     expect(panel.style.width).toBe("400px");
     expect(panel.style.height).toBe("560px");
 
-    // The card is 340px wide, 8px inside the canvas's right edge.
+    // The card is 340px wide, 8px inside the canvas's right edge. Beside it
+    // the panel keeps its 320px minimum, though that leaves the graph less
+    // than 240px past the outline.
     act(() => store.set(selectOnlyNodeAtom, "a"));
-    expect(panel.style.left).toBe("444px");
+    expect(panel.style.left).toBe("524px");
+    expect(panel.style.width).toBe("320px");
+  });
 
-    // The 640px review sheet covers the card and reaches further.
-    act(() =>
-      store.set(openReviewPageAtom, {
-        workflowId: "wf_1",
-        page: { kind: "history" },
-      })
+  it("narrows beside the opening Inspector card to keep room for the graph, and widens again as it closes", () => {
+    localStorage.setItem(
+      "wfgraph:agent-panel",
+      JSON.stringify({ open: true, width: 599, height: 560 })
     );
-    expect(panel.style.left).toBe("144px");
+    const store = editorStore({ inspectorOpen: false });
+    // The canvas box of a 1440 by 900 window.
+    const { panel } = renderPanel({
+      store,
+      shown: true,
+      card: box({ left: 0, top: 0, right: 10, bottom: 10 }),
+      canvasWidth: 1414,
+    });
+    expect(panel.style.width).toBe("599px");
+
+    // 1414 less the 348px card, two 8px gaps, the 300px outline and 240px
+    // for the graph leaves 510px.
+    act(() => store.set(selectOnlyNodeAtom, "a"));
+    expect(panel.style.left).toBe("548px");
+    expect(panel.style.width).toBe("510px");
+    // Only the drawn width narrows; the stored one stays the person's.
+    expect(
+      JSON.parse(localStorage.getItem("wfgraph:agent-panel") ?? "{}")
+    ).toMatchObject({ width: 599 });
+
+    act(() => store.set(dismissInspectorAtom));
+    expect(panel.style.width).toBe("599px");
   });
 
   it("hides while the review sheet leaves it no room, and comes back as the sheet closes", () => {
     const store = editorStore({ inspectorOpen: false });
-    // 950 less the 648px review sheet and two 8px gaps leaves 286px, short of
-    // the panel's 320px.
+    // At a 1440 window, 1414 less the 648px review sheet, two 8px gaps, the
+    // 300px outline and 240px for the graph leaves 210px, short of 320px.
     const narrow = renderPanel({
       store,
       shown: true,
       card: box({ left: 0, top: 0, right: 10, bottom: 10 }),
-      canvasWidth: 950,
+      canvasWidth: 1414,
     });
     act(() =>
       store.set(openReviewPageAtom, {
@@ -150,7 +174,7 @@ describe("AgentPanelFrame", () => {
       store,
       shown: true,
       card: box({ left: 0, top: 0, right: 10, bottom: 10 }),
-      canvasWidth: 1000,
+      canvasWidth: 1600,
     });
     act(() =>
       store.set(openReviewPageAtom, {
@@ -159,9 +183,10 @@ describe("AgentPanelFrame", () => {
       })
     );
     expect(panel.hidden).toBe(false);
-    // 1000 less the 648px sheet and two 8px gaps leaves 336px.
-    expect(panel.style.left).toBe("8px");
-    expect(panel.style.width).toBe("336px");
+    // 1600 less the 648px sheet, two 8px gaps, the outline and 240px leaves
+    // 396px.
+    expect(panel.style.left).toBe("548px");
+    expect(panel.style.width).toBe("396px");
   });
 
   it("stays mounted, hidden and inert, while tucked", () => {
