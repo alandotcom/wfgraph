@@ -7,9 +7,21 @@
  * measures it as an obstacle while it shows.
  */
 
-import { useAtomValue, useStore } from "jotai";
-import { type CSSProperties, type ReactNode, useRef } from "react";
+import { useAtom, useAtomValue, useSetAtom, useStore } from "jotai";
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type ReactNode,
+  useRef,
+  useState,
+} from "react";
 import { cn } from "@wfgraph/shared/utils";
+import {
+  AgentConversation,
+  type AgentRuntime,
+} from "#src/components/agent/agent-conversation";
+import type { AttachedStep } from "#src/components/agent/attached-steps";
+import { Dialog, DialogContent } from "#src/components/ui/dialog";
 import {
   INSPECTOR_INSET_PX,
   INSPECTOR_WIDTH_PX,
@@ -20,14 +32,26 @@ import {
   CANVAS_SLOTS,
   measureRightCoveredWidth,
 } from "#src/components/workflow/usable-canvas";
-import { useAfterCommit } from "#src/hooks/effects";
+import { useAfterCommit, useDomEvent } from "#src/hooks/effects";
 import { DESKTOP_CONTROLS_REACH_PX } from "#src/components/flow-elements/controls";
 import {
   AGENT_PANEL_SIZE_PX,
   type AgentPanelCorner,
   type AgentPanelSize,
 } from "#src/lib/agent-panel-store";
-import { isReviewSheetShownAtom } from "#src/lib/workflow-review-store";
+import {
+  editorChordAllowed,
+  isAgentToggleChord,
+} from "#src/lib/editor-shortcuts";
+import {
+  isReviewOpenAtom,
+  isReviewSheetShownAtom,
+} from "#src/lib/workflow-review-store";
+import {
+  agentOpenAtom,
+  toggleAgentPanelAtom,
+  workflowWorkspaceViewAtom,
+} from "#src/lib/workflow-ui-store";
 import { type PanelCovers, usePanelCovers } from "./agent-panel-covers";
 import { usePanelMove } from "./agent-panel-move";
 import { type PanelLimits, usePanelResize } from "./agent-panel-resize";
@@ -258,5 +282,164 @@ export function AgentPanelFrame({
       </div>
       {resize.handles}
     </section>
+  );
+}
+
+/**
+ * Whether `element` sits inside the panel's frame, its resize edges included,
+ * which lie outside the conversation.
+ */
+function panelFrameHolds(element: Element | null): boolean {
+  return document.getElementById(AGENT_PANEL_ID)?.contains(element) ?? false;
+}
+
+/**
+ * The agent from `md` up: its conversation in the floating panel, which the
+ * person opens and tucks into the status strip's Agent button with that button
+ * or Cmd+J (Ctrl+J), and which Expand grows into a dialog centred over the
+ * dimmed editor. The panel stays open while the agent's edits land.
+ */
+export function AgentPanel({
+  runtime,
+  workflowId,
+}: {
+  runtime: AgentRuntime;
+  workflowId: string;
+}) {
+  // The person's choice, kept in this browser across workflows and reloads.
+  const [open, setOpen] = useAtom(agentOpenAtom);
+  const togglePanel = useSetAtom(toggleAgentPanelAtom);
+  // Whether the panel is grown into a dialog centred over the editor. It is
+  // this page's alone: the panel opens floating after a reload or a tuck.
+  const [expanded, setExpanded] = useState(false);
+  const [attached, setAttached] = useState<AttachedStep | null>(null);
+  const store = useStore();
+  const reviewOpen = useAtomValue(isReviewOpenAtom);
+  const workspace = useAtomValue(workflowWorkspaceViewAtom);
+  // The draft refuses edits while the review is open. The review belongs to
+  // Draft, so Runs leaves the composer as it is even while a review waits.
+  const sendRefused = reviewOpen && workspace === "draft";
+  const input = useRef<HTMLTextAreaElement>(null);
+  const surface = useRef<HTMLDivElement>(null);
+  const wasOpenRef = useRef(open);
+
+  useAfterCommit(open, () => {
+    const wasOpen = wasOpenRef.current;
+    wasOpenRef.current = open;
+    if (open) {
+      return;
+    }
+    // The panel opens floating, however it was tucked: from here, from the
+    // Agent button, or from another tab.
+    setExpanded(false);
+    // Tucked from elsewhere, such as the palette's Minimize agent, the panel
+    // turns inert under focus, which falls to the page: it goes to the Agent
+    // button, which brings the panel back.
+    if (
+      wasOpen &&
+      (document.activeElement === document.body ||
+        panelFrameHolds(document.activeElement))
+    ) {
+      focusAgentButton();
+    }
+  });
+
+  // Tucks the panel into the status strip's Agent button. Focus inside the
+  // panel would fall to the page as the panel hides, so it moves to the
+  // button, which brings the panel back. The expanded dialog closes with the
+  // panel and gives focus back to the same button.
+  const tuckPanel = () => {
+    if (
+      surface.current?.contains(document.activeElement) ||
+      panelFrameHolds(document.activeElement)
+    ) {
+      focusAgentButton();
+    }
+    setExpanded(false);
+    setOpen(false);
+  };
+
+  // Cmd+J or Ctrl+J opens and tucks the panel from anywhere in the editor,
+  // the agent's own field included, but not past an open dialog or menu
+  // other than the panel's own expanded dialog.
+  useDomEvent(document, "keydown", (event) => {
+    if (
+      !isAgentToggleChord(event) ||
+      event.defaultPrevented ||
+      !(expanded || editorChordAllowed(event, { inTextFields: true }))
+    ) {
+      return;
+    }
+    event.preventDefault();
+    if (open) {
+      tuckPanel();
+    } else {
+      togglePanel();
+    }
+  });
+
+  // Escape tucks the panel and keeps the conversation. The expanded dialog
+  // answers its own Escape, which returns it to the floating panel.
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key !== "Escape" || event.defaultPrevented || !open || expanded) {
+      return;
+    }
+    event.preventDefault();
+    tuckPanel();
+  };
+
+  const agent = (
+    <div
+      className="flex min-h-0 flex-1 flex-col"
+      data-slot="workflow-agent"
+      onKeyDown={onKeyDown}
+      ref={surface}
+    >
+      <AgentConversation
+        attached={attached}
+        close="minimize"
+        expansion={{ expanded, onToggle: () => setExpanded(!expanded) }}
+        input={input}
+        onAttachedChange={setAttached}
+        onClose={tuckPanel}
+        onOpen={() => setOpen(true)}
+        runtime={runtime}
+        sendRefused={sendRefused}
+        showsConversation
+        workflowId={workflowId}
+      />
+    </div>
+  );
+  // Expanded, the same conversation and composer move into a dialog centred
+  // over the dimmed editor, and the floating frame hides. Their state lives
+  // in the runtime and in this component, so both survive the move.
+  return (
+    <>
+      <AgentPanelFrame open={open} shown={open && !expanded}>
+        {expanded ? null : agent}
+      </AgentPanelFrame>
+      <Dialog
+        onOpenChange={(next) => {
+          if (!next) {
+            setExpanded(false);
+          }
+        }}
+        open={open && expanded}
+      >
+        <DialogContent
+          aria-label="Agent"
+          className="flex h-[80vh] w-[min(720px,calc(100%-2rem))] max-w-none flex-col gap-0 overflow-clip p-0 sm:max-w-none"
+          // Back to the composer in the floating panel, or to the Agent
+          // button when the panel tucked from the dialog.
+          finalFocus={() =>
+            store.get(agentOpenAtom) ? input.current : agentButton()
+          }
+          initialFocus={input}
+          showCloseButton={false}
+        >
+          {expanded ? agent : null}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
