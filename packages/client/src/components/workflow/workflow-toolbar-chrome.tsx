@@ -70,6 +70,7 @@ import {
   focusAgentComposerAtom,
   toggleAgentPanelAtom,
 } from "#src/lib/workflow-ui-store";
+import { useAgentPanelHiddenByReview } from "#src/components/agent/agent-panel";
 import { useIsMobile } from "#src/hooks/use-mobile";
 import { isAgentEnabled } from "#src/lib/extensions";
 import { orpcQuery } from "#src/lib/rpc-query";
@@ -608,6 +609,8 @@ function useWorkflowMenuCommands(
   const focusAgentComposer = useSetAtom(focusAgentComposerAtom);
   const agentOpen = useAtomValue(agentOpenAtom);
   const toggleAgentPanel = useSetAtom(toggleAgentPanelAtom);
+  // The agent's panel hides beside a review sheet that leaves it no room.
+  const agentHiddenByReview = useAgentPanelHiddenByReview();
   const isMobile = useIsMobile();
   const commands: PaletteMenuCommand[] = [];
   if (offers.rename) {
@@ -656,7 +659,7 @@ function useWorkflowMenuCommands(
       id: "show-agent",
       label: "Agent",
       keywords: "Agent build assistant chat describe AI",
-      disabled: false,
+      disabled: agentHiddenByReview,
       Icon: Sparkles,
       execute: () => focusAgentComposer(),
     });
@@ -667,7 +670,7 @@ function useWorkflowMenuCommands(
         label: agentOpen ? "Minimize agent" : "Show agent",
         keywords: "Agent minimize show hide panel assistant chat prompt",
         hint: editorShortcutLabels(isApplePlatform(currentPlatform())).agent,
-        disabled: false,
+        disabled: agentHiddenByReview,
         Icon: agentOpen ? PanelBottomClose : PanelBottomOpen,
         execute: toggleAgentPanel,
       });

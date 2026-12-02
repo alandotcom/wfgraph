@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { ReactFlowProvider } from "@xyflow/react";
 import { createStore, Provider as JotaiProvider } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WfGraphOperationIds } from "@wfgraph/shared/authorization/operations";
@@ -7,6 +8,8 @@ import { agentPanelOpenAtom } from "#src/lib/agent-panel-store";
 import { hydrateExtensionsFromApi } from "#src/lib/extensions";
 import { setViewportWidth } from "#src/lib/viewport-test-support";
 import { currentWorkflowIdAtom } from "#src/lib/workflow-save-store";
+import { openReviewPageAtom } from "#src/lib/workflow-review-store";
+import { showWorkspaceRoute } from "#src/lib/workflow-workspace-navigation.test-support";
 import {
   activeAgentTurnIdAtom,
   agentComposerFocusRequestAtom,
@@ -37,12 +40,16 @@ async function serveExtensions(agent: boolean) {
   vi.unstubAllGlobals();
 }
 
-function renderButton() {
+/** The button in an editor whose canvas is `canvasWidth` pixels wide. */
+function renderButton(canvasWidth = 1200) {
   const store = createStore();
   store.set(currentWorkflowIdAtom, "wf_1");
+  showWorkspaceRoute(store, {});
   render(
     <JotaiProvider store={store}>
-      <AgentButton />
+      <ReactFlowProvider initialHeight={800} initialWidth={canvasWidth}>
+        <AgentButton />
+      </ReactFlowProvider>
     </JotaiProvider>
   );
   const button = () => screen.queryByRole("button", { name: /^Agent/ });
@@ -106,6 +113,30 @@ describe("AgentButton", () => {
     // The mark holds for the workflow it was set in.
     act(() => store.set(currentWorkflowIdAtom, "wf_2"));
     expect(document.querySelector('[data-slot="agent-reply-mark"]')).toBeNull();
+  });
+
+  it("does nothing, and says why, while the review sheet leaves the panel no room", () => {
+    setViewportWidth(1440);
+    // 950 less the 648px review sheet and two 8px gaps leaves 286px, short of
+    // the panel's 320px.
+    const { store, button } = renderButton(950);
+    act(() => store.set(agentPanelOpenAtom, true));
+    act(() =>
+      store.set(openReviewPageAtom, {
+        workflowId: "wf_1",
+        page: { kind: "history" },
+      })
+    );
+
+    expect(button()?.getAttribute("aria-disabled")).toBe("true");
+    expect(button()?.getAttribute("aria-expanded")).toBe("false");
+    expect(
+      screen.getByRole("button", {
+        description: "Close the review to show the agent",
+      })
+    ).toBe(button());
+    fireEvent.click(button() as HTMLElement);
+    expect(store.get(agentPanelOpenAtom)).toBe(true);
   });
 
   it("shows nothing on a phone", () => {

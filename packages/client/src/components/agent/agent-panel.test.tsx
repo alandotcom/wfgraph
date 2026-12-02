@@ -10,7 +10,10 @@ import { worldCameraFromViewport } from "#src/components/workflow/workflow-viewp
 import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
 import { editorStore } from "#src/components/workflow/usable-canvas.test-support";
 import { selectOnlyNodeAtom } from "#src/lib/workflow-graph-store";
-import { openReviewPageAtom } from "#src/lib/workflow-review-store";
+import {
+  closeReviewPageAtom,
+  openReviewPageAtom,
+} from "#src/lib/workflow-review-store";
 import { AgentPanelFrame } from "./agent-panel";
 import { AGENT_PANEL_HEADER_SLOT } from "./agent-panel-move";
 
@@ -40,10 +43,18 @@ const CANVAS_BOX = box({ left: 0, top: 0, right: 1200, bottom: 800 });
  * `show` takes whether the panel is open and, while it is, whether it shows
  * over the canvas, which it does not while grown into the expanded dialog.
  */
-function renderPanel(input: { store: Store; shown: boolean; card: DOMRect }) {
+function renderPanel(input: {
+  store: Store;
+  shown: boolean;
+  card: DOMRect;
+  canvasWidth?: number;
+}) {
   const view = (open: boolean, shown = open) => (
     <JotaiProvider store={input.store}>
-      <ReactFlowProvider initialHeight={800} initialWidth={1200}>
+      <ReactFlowProvider
+        initialHeight={800}
+        initialWidth={input.canvasWidth ?? 1200}
+      >
         <div data-slot={CANVAS_SLOTS.canvasBox}>
           <div className="react-flow__node" data-id="a" />
           <AgentPanelFrame open={open} shown={shown}>
@@ -108,6 +119,49 @@ describe("AgentPanelFrame", () => {
       })
     );
     expect(panel.style.left).toBe("144px");
+  });
+
+  it("hides while the review sheet leaves it no room, and comes back as the sheet closes", () => {
+    const store = editorStore({ inspectorOpen: false });
+    // 950 less the 648px review sheet and two 8px gaps leaves 286px, short of
+    // the panel's 320px.
+    const narrow = renderPanel({
+      store,
+      shown: true,
+      card: box({ left: 0, top: 0, right: 10, bottom: 10 }),
+      canvasWidth: 950,
+    });
+    act(() =>
+      store.set(openReviewPageAtom, {
+        workflowId: "wf_1",
+        page: { kind: "history" },
+      })
+    );
+    expect(narrow.panel.hidden).toBe(true);
+    expect(narrow.panel.inert).toBe(true);
+
+    act(() => store.set(closeReviewPageAtom, "wf_1"));
+    expect(narrow.panel.hidden).toBe(false);
+  });
+
+  it("stays beside a review sheet that leaves it room", () => {
+    const store = editorStore({ inspectorOpen: false });
+    const { panel } = renderPanel({
+      store,
+      shown: true,
+      card: box({ left: 0, top: 0, right: 10, bottom: 10 }),
+      canvasWidth: 1000,
+    });
+    act(() =>
+      store.set(openReviewPageAtom, {
+        workflowId: "wf_1",
+        page: { kind: "history" },
+      })
+    );
+    expect(panel.hidden).toBe(false);
+    // 1000 less the 648px sheet and two 8px gaps leaves 336px.
+    expect(panel.style.left).toBe("8px");
+    expect(panel.style.width).toBe("336px");
   });
 
   it("stays mounted, hidden and inert, while tucked", () => {

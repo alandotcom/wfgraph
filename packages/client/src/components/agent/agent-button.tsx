@@ -10,6 +10,7 @@ import { Loader2, Sparkles } from "lucide-react";
 import {
   AGENT_BUTTON_SLOT,
   AGENT_PANEL_ID,
+  useAgentPanelHiddenByReview,
 } from "#src/components/agent/agent-panel";
 import { useWorkflowAgentOffered } from "#src/components/agent/workflow-agent";
 import { Button } from "#src/components/ui/button";
@@ -45,12 +46,22 @@ function agentChord(): { label: string; aria: string } {
 export function AgentButton() {
   const offered = useWorkflowAgentOffered();
   const isMobile = useIsMobile();
+  return offered && !isMobile ? <AgentButtonControl /> : null;
+}
+
+/** The id of the words that say why the button does nothing for now. */
+const HIDDEN_BY_REVIEW_DESCRIPTION_ID = "agent-button-hidden-by-review";
+
+/**
+ * The button itself, and its status. While the review sheet leaves the panel
+ * no room the panel hides, and the button stays focusable but does nothing,
+ * saying why: the panel comes back as the sheet closes.
+ */
+function AgentButtonControl() {
   const open = useAtomValue(agentOpenAtom);
   const mark = useAtomValue(agentMarkAtom);
   const toggle = useSetAtom(toggleAgentPanelAtom);
-  if (!offered || isMobile) {
-    return null;
-  }
+  const hiddenByReview = useAgentPanelHiddenByReview();
   const chord = agentChord();
   // The open panel shows its own working state and its reply, so the mark is
   // empty while it is open.
@@ -61,13 +72,22 @@ export function AgentButton() {
       <span className="sr-only" role="status">
         {working ? "Agent is working" : replied ? "The agent replied" : ""}
       </span>
+      {hiddenByReview ? (
+        <span className="sr-only" id={HIDDEN_BY_REVIEW_DESCRIPTION_ID}>
+          Close the review to show the agent
+        </span>
+      ) : null}
       <Button
         aria-controls={AGENT_PANEL_ID}
-        aria-expanded={open}
+        aria-describedby={
+          hiddenByReview ? HIDDEN_BY_REVIEW_DESCRIPTION_ID : undefined
+        }
+        aria-disabled={hiddenByReview || undefined}
+        aria-expanded={open && !hiddenByReview}
         aria-keyshortcuts={chord.aria}
-        className="h-6 shrink-0 whitespace-nowrap"
+        className="h-6 shrink-0 whitespace-nowrap aria-disabled:opacity-50"
         data-slot={AGENT_BUTTON_SLOT}
-        onClick={toggle}
+        onClick={hiddenByReview ? undefined : toggle}
         size="sm"
         type="button"
         variant="ghost"
