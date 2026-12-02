@@ -9,6 +9,24 @@ import { cleanup } from "@testing-library/react";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
+// The suite runs with `isolate: false`, so the files a worker runs share one
+// happy-dom window, and a viewport one file sets is the next file's viewport.
+// A file that ends at a phone width would make every later file render the
+// phone editor, where the canvas has no context menu or topology edits. This
+// file runs before each test file, so each one starts at happy-dom's default
+// 1024 by 768, which is above the `md` breakpoint `useIsMobile` reads.
+(
+  window as unknown as {
+    happyDOM: {
+      setViewport: (viewport: {
+        width: number;
+        height: number;
+        devicePixelRatio: number;
+      }) => void;
+    };
+  }
+).happyDOM.setViewport({ width: 1024, height: 768, devicePixelRatio: 1 });
+
 if (!window.matchMedia) {
   Object.defineProperty(window, "matchMedia", {
     writable: true,
