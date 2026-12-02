@@ -403,9 +403,10 @@ The build agent works on the whole workflow, so it sits with the canvas
 rather than in the Inspector. In Draft and Runs, for a viewer who may use it on
 a server that offers one, it lives in a panel that floats over the canvas's
 bottom-right corner, 8px inside the canvas's right and bottom edges, on the
-Popover fill with a hairline border, a 14px radius and shadow-lg. It is 400px
-wide and 560px tall, never taller than the canvas less 8px above and below and
-never wider than half the canvas. While the Inspector card is open the panel
+Popover fill with a hairline border, a 14px radius and shadow-lg. It starts
+400px wide and 560px tall, and is never taller than the canvas less 8px above
+and below, never wider than half the canvas, and never smaller than 320px
+either way. While the Inspector card is open the panel
 sits 8px left of the card, and while the review sheet is open 8px left of the
 sheet, so neither covers the other. Where that leaves less than 320px beside
 the card, the panel keeps 320px and its left edge stays 8px inside the canvas,
@@ -444,6 +445,19 @@ must, to bring out the cards the panel now covers, and does not move it when
 the panel covers none or when a workflow opens with the panel already open.
 Tucking it moves nothing. Where the host offers no agent there is no panel and
 no Agent button.
+
+The person resizes the panel from its inner edge, the left one in the
+bottom-right corner, from its top edge, and from the inner top corner where
+they meet. Each edge is a 12px target straddling the panel's border that shows
+the matching resize cursor, and a short 4px Ring grip in its middle under the
+pointer, while dragging and on keyboard focus. Each edge is a focusable
+separator: Left and Right on the inner edge, and Up and Down on the top edge,
+move it by 16px, by 64px with Shift, and Home and End take that length to its
+least and most. The corner answers the pointer only. This browser keeps the
+size across workflows and reloads. A resize moves no camera while it goes on;
+once the pointer lets go, the key comes up or focus leaves the edge, the
+camera moves once, the least it must, to bring out any card the panel newly
+covers, and does not move when the panel shrank.
 
 A workflow that holds only its Lifecycle Node draws nothing more on the canvas: choosing what starts it is the Inspector's, adding a step is the outline's **Add a step** row and the start card's +, and the agent's prompt line sits at the foot of its panel. The build agent's empty conversation offers **Explain this workflow** and **Why did the last run fail?**, and each sends at once.
 
