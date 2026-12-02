@@ -45,11 +45,12 @@ gateway or model").
 # The build agent
 
 The editor's build agent is a chat that reads the host's catalog and edits the
-open workflow's draft. A person types to it in a prompt line at the foot of a
-column along the canvas's left edge, below the outline, and its conversation
-opens above that line in the same column. The agent is off until `agent` turns
-it on, and until then the editor shows no line and no column: the outline
-floats over the canvas instead. A turn runs on the
+open workflow's draft. A person types to it in a panel floating over the
+canvas's bottom-right corner, with the conversation above the prompt line. The
+status strip's Agent button and Cmd+J (Ctrl+J) open the panel and tuck it
+away, and the browser remembers whether it is open. The agent is off until
+`agent` turns it on, and until then the editor shows no panel and no Agent
+button. A turn runs on the
 server, in the process that serves the request, and the server stores nothing
 about a conversation: the browser sends the history with each message and
 keeps the thread in its own storage.
@@ -68,7 +69,8 @@ keeps the thread in its own storage.
    | `wfOpenAiCompatible`, `@wfgraph/core/openai-compatible` | `baseUrl`    | Required                 | `apiKey` is optional and sent as a bearer token when set             |
 
    Result: `GET {basePath}/api/extensions` answers `agent: { enabled: true }`
-   for a signed-in session, and the editor shows the prompt line.
+   for a signed-in session, and the editor's status strip shows the Agent
+   button.
 
 2. **Read the key from the environment.** A blank or absent `apiKey` leaves
    the agent off without an error, and so does a blank `baseUrl` for
@@ -230,7 +232,7 @@ Correct: check the variable in the host's own startup, or assert
 `agent.enabled` in `GET /api/extensions` after a deploy.
 
 A blank key turns the agent off without an error, so the editor simply loses
-its prompt line.
+its Agent button and panel.
 
 Source: alandotcom/wfgraph:docs/embedding.md (The build agent)
 
@@ -251,7 +253,8 @@ Source: alandotcom/wfgraph:docs/embedding.md (Run turns on your own gateway or m
 The agent is configured when these hold:
 
 - `GET /api/extensions` for an editor's session answers
-  `agent: { enabled: true }`, and the editor shows the agent's prompt line.
+  `agent: { enabled: true }`, and the editor's status strip shows the Agent
+  button.
 - A turn that asks for one step adds it to the canvas, and the conversation
   prints a usage line under the turn.
 - A session without `agent.use` is refused `agent.chat` with `403`.

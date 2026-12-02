@@ -112,24 +112,23 @@ describe("useFitView", () => {
     ]);
   });
 
-  it("fits the nodes right of the agent's column and the zoom controls past it, and left of the open Inspector card", () => {
+  it("fits the nodes left of the agent's open panel beside the open Inspector card", () => {
     const shown = [card("a", 0), card("b", 400)];
     const unmount = mountCanvasBox({
       canvas: CANVAS,
-      agentColumn: { x: 0, y: 0, width: 360, height: CANVAS.height },
-      controls: { x: 376, y: 650, width: 28, height: 140 },
+      agentPanel: { x: 444, y: 232, width: 400, height: 560 },
     });
     try {
       const camera = renderFitView(shown, editorStore({ inspectorOpen: true }));
 
       camera.fit(0);
 
-      // The column ends at 360 and the controls past it at 404; the Inspector
-      // card covers the right 348 of the 1200.
+      // The Inspector card covers the right 348 of the 1200, and the panel
+      // 8px left of it starts at 444.
       expect(camera.moves).toEqual([
         {
           viewport: fitViewport({
-            usable: { x: 404, y: 0, width: 1200 - 348 - 404, height: 800 },
+            usable: { x: 0, y: 0, width: 444, height: 800 },
             graphBounds: getNodesBounds(shown),
           }),
           duration: 0,

@@ -162,7 +162,7 @@ const WorkflowEditor = () => {
               <WorkflowCanvas />
             </MobileRevealCovered>
           }
-          composer={agentOffered ? <WorkflowAgent /> : undefined}
+          agent={agentOffered ? <WorkflowAgent /> : undefined}
           inspector={<InspectorContents />}
           outline={<EditorOutline />}
           phone={

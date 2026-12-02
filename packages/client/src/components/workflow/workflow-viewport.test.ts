@@ -452,8 +452,8 @@ describe("fitViewport", () => {
 
   it.each([
     {
-      name: "the canvas right of the agent's column and the zoom controls past it",
-      usable: { x: 404, y: 0, width: 796, height: 800 },
+      name: "the canvas left of the agent's open panel",
+      usable: { x: 0, y: 0, width: 792, height: 800 },
     },
     {
       name: "the canvas left of the open Inspector card",

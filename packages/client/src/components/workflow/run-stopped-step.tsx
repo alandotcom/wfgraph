@@ -12,7 +12,8 @@ import {
 
 /**
  * Opens a failed or waiting run on the step it stopped at. The editor mounts
- * it once, so it answers whether or not the outline shows. It reads the open run only in Runs, so Draft asks for no run.
+ * it once, so it answers whether or not the outline floating over the canvas
+ * shows. It reads the open run only in Runs, so Draft asks for no run.
  */
 export function RunStoppedStepSelection() {
   const view = useAtomValue(workflowWorkspaceViewAtom);

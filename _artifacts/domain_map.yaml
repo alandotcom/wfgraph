@@ -971,7 +971,7 @@ skills:
       - Turn on the editor's build agent against a chosen provider or gateway, or run its turns on the host's own model, and size its turn limit and grants.
       - Choose wfOpenAiCompatible for a gateway that serves Chat Completions alone.
       - Run the built-in agent's run_script programs on the host's own executor, such as DynamicWorkerExecutor on Cloudflare.
-      - Explain a missing prompt line, a refusal of the agent option, or a refused tool call.
+      - Explain a missing Agent button, a refusal of the agent option, or a refused tool call.
     failure_modes:
       - mistake: Anthropic or OpenRouter with no model
         mechanism: Only wfOpenAi has a default model, so wfAnthropic or wfOpenRouter given a key and a blank model throws where the host calls it.
@@ -1002,7 +1002,7 @@ skills:
         priority: HIGH
         status: active
       - mistake: An unset variable read as a startup check
-        mechanism: A blank key turns the agent off without an error, so a deployment missing the variable loses the agent's prompt line silently.
+        mechanism: A blank key turns the agent off without an error, so a deployment missing the variable loses the agent's button and panel silently.
         wrong_pattern: |
           Rely on apiKey: process.env.ANTHROPIC_API_KEY to stop a deployment that forgot the variable
         correct_pattern: |

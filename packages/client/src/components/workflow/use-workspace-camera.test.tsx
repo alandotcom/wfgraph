@@ -288,9 +288,9 @@ describe("useWorkspaceCamera across a form factor change", () => {
     expectViewport(camera.viewport(), phone);
   });
 
-  it("fits the graph clear of the agent's column and the Inspector card when a phone widens with a step selected", async () => {
-    // Two cards side by side, wide enough that a fit beside the column alone
-    // reaches under the Inspector card.
+  it("fits the graph clear of the agent's panel and the Inspector card when a phone widens with a step selected", async () => {
+    // Two cards side by side, wide enough that a fit over the whole canvas
+    // reaches under the panel and the Inspector card.
     const cards: WorkflowNode[] = [
       {
         id: "left",
@@ -317,10 +317,11 @@ describe("useWorkspaceCamera across a form factor change", () => {
     });
     const inspectorWidth = camera.store.get(inspectorCoveredWidthAtom);
     expect(inspectorWidth).toBeGreaterThan(0);
-    const column = 360;
+    // The panel sits 8px left of the card, 400px wide.
+    const panelLeft = CANVAS.width - inspectorWidth - 8 - 400;
     const unmount = mountCanvasBox({
       canvas: CANVAS,
-      agentColumn: { x: 0, y: 0, width: column, height: CANVAS.height },
+      agentPanel: { x: panelLeft, y: 232, width: 400, height: 560 },
     });
     try {
       const movesBefore = camera.moves.length;
@@ -331,8 +332,8 @@ describe("useWorkspaceCamera across a form factor change", () => {
       const bounds = getNodesBounds(cards);
       const left = viewport.x + bounds.x * viewport.zoom;
       const right = viewport.x + (bounds.x + bounds.width) * viewport.zoom;
-      expect(left).toBeGreaterThanOrEqual(column);
-      expect(right).toBeLessThanOrEqual(CANVAS.width - inspectorWidth);
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(right).toBeLessThanOrEqual(panelLeft);
     } finally {
       unmount();
     }

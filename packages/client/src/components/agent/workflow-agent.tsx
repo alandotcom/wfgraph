@@ -1,15 +1,18 @@
 /**
- * The build agent: a prompt line, and the conversation, which opens directly
- * above it. From `md` up it sits in the column at the left of the canvas,
- * below the outline, with the prompt line at the column's foot. The agent
- * works on the whole workflow, so it sits with the workflow rather than in the
- * Inspector, which is about one step. A step the person selected is offered
- * as a chip they may attach to the message; nothing is attached unless they
- * attach it.
+ * The build agent: its conversation, and the prompt line at the conversation's
+ * foot. From `md` up both sit in a panel floating over the canvas's bottom-right
+ * corner, which the person opens and tucks into the status strip's Agent
+ * button with that button or Cmd+J (Ctrl+J). On a phone the prompt line sits
+ * below the main view and the conversation opens over the whole screen. The
+ * agent works on the whole workflow, so it sits with the workflow rather than
+ * in the Inspector, which is about one step. A step the person selected is
+ * offered as a chip they may attach to the message; nothing is attached unless
+ * they attach it.
  *
- * The runtime stays mounted while the conversation is closed and while the
- * review sheet hides the agent, so a turn in progress keeps going. The thread
- * is kept in this browser per workflow until "New conversation" clears it.
+ * The runtime stays mounted while the panel is tucked, while a phone's
+ * conversation is closed, and while the review sheet hides a phone's agent, so
+ * a turn in progress keeps going. The thread is kept in this browser per
+ * workflow until "New conversation" clears it.
  *
  * Absent entirely when the host configured no model, or for a person who may
  * not use the agent: a disabled control the user cannot enable is worse than
@@ -25,19 +28,23 @@ import {
 import {
   ArrowLeft,
   ArrowUpIcon,
+  Minus,
   Plus,
   SquareIcon,
   SquarePenIcon,
   X,
 } from "lucide-react";
-import { useAtom, useAtomValue } from "jotai";
+import { useAtom, useAtomValue, useSetAtom } from "jotai";
 import { motion, type Transition, useReducedMotion } from "motion/react";
 import { type KeyboardEvent, type RefObject, useRef, useState } from "react";
 import { cn } from "@wfgraph/shared/utils";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 import { isBlank } from "@wfgraph/shared/types/string";
 import { AgentThread } from "#src/components/agent/agent-thread";
-import { focusStepWhenFocusIsLost } from "#src/components/workflow/step-focus-landing";
+import {
+  AgentPanelFrame,
+  focusAgentButton,
+} from "#src/components/agent/agent-panel";
 import { useSelectedStep } from "#src/components/workflow/use-selected-step";
 import {
   ATTACHED_STEPS_KEY,
@@ -50,17 +57,29 @@ import { Button } from "#src/components/ui/button";
 import {
   useAfterCommit,
   useAfterPaint,
+  useDomEvent,
   useElementSize,
 } from "#src/hooks/effects";
 import { useIsMobile } from "#src/hooks/use-mobile";
+import { agentPanelOpenAtom } from "#src/lib/agent-panel-store";
 import { canUseBuildAgent } from "#src/lib/authorization";
+import {
+  editorChordAllowed,
+  isAgentToggleChord,
+} from "#src/lib/editor-shortcuts";
 import { isAgentEnabled } from "#src/lib/extensions";
-import { isReviewSheetShownAtom } from "#src/lib/workflow-review-store";
+import {
+  isReviewOpenAtom,
+  isReviewSheetShownAtom,
+} from "#src/lib/workflow-review-store";
 import { currentWorkflowIdAtom } from "#src/lib/workflow-save-store";
 import {
   agentComposerFocusRequestAtom,
   agentConversationOpenAtom,
+  agentReplyUnseenAtom,
   isGeneratingAtom,
+  toggleAgentPanelAtom,
+  workflowWorkspaceViewAtom,
 } from "#src/lib/workflow-ui-store";
 
 type AgentRuntime = ReturnType<typeof useAgentRuntime>;
@@ -70,10 +89,17 @@ export const AGENT_COMPOSER_PLACEHOLDER =
   "Ask about this workflow or describe a change";
 
 /**
- * Where the agent shows: `column` from `md` up, `phone` below it.
+ * The words in the panel's composer while the review is open, when the draft
+ * refuses edits and a message cannot be sent.
+ */
+const AGENT_COMPOSER_REVIEW_PLACEHOLDER =
+  "Close the review to message the agent";
+
+/**
+ * Where the agent shows: `panel` from `md` up, `phone` below it.
  * `VARIANT_LAYOUTS` holds what each one changes.
  */
-export type WorkflowAgentVariant = "column" | "phone";
+export type WorkflowAgentVariant = "panel" | "phone";
 
 /**
  * The line's grow and shrink as its chip row opens and closes, in the 150 to
@@ -120,22 +146,22 @@ type AgentMark = "working" | "replied" | null;
 /** The rules and the layout one variant of the agent follows. */
 interface VariantLayout {
   /**
-   * Whether focusing or clicking the line opens a conversation whose thread
-   * holds no messages. Enter or Down in an empty line opens it in every
-   * variant, and focus opens a thread that holds messages in every variant.
+   * Whether the conversation shows whenever the agent does. The panel holds it
+   * above the prompt line while the panel is open, and a phone opens it from
+   * the line.
+   */
+  conversationAlwaysShown: boolean;
+  /**
+   * Whether focusing or clicking a phone's line opens a conversation whose
+   * thread holds no messages. Enter or Down in an empty line opens it either
+   * way, and focus opens a thread that holds messages either way.
    */
   focusOpensEmptyThread: boolean;
-  /**
-   * Whether Escape in an empty line, with the conversation closed, hands focus
-   * to the selected step's outline row or card, or to the page when nothing is
-   * selected.
-   */
-  escapeReturnsToCanvas: boolean;
-  /** The header control that collapses the conversation back to the line. */
-  closeControl: "close" | "back";
+  /** The header control that puts the conversation out of sight. */
+  closeControl: "minimize" | "back";
   /** Classes on the agent's outer box, given whether the conversation is open. */
   surfaceClass: (open: boolean) => string;
-  /** Classes on the open conversation's panel. */
+  /** Classes on the conversation's box. */
   conversationClass: string;
   /** Classes on the box around the prompt line. */
   composerClass: string;
@@ -145,26 +171,33 @@ interface VariantLayout {
    * conversation covers the steps the edit changes.
    */
   collapsesOnEdit: boolean;
+  /**
+   * Whether the agent stays on screen while the review sheet is open. The
+   * panel sits beside the sheet and refuses to send, since the draft refuses
+   * edits then; a phone's sheet covers the screen and its agent hides.
+   */
+  showsDuringReview: boolean;
 }
 
 const VARIANT_LAYOUTS: Record<WorkflowAgentVariant, VariantLayout> = {
-  // The line sits at the foot of the column beside the canvas, and the open
-  // conversation fills the column above it, so neither covers a step. An
-  // empty thread has nothing to show, so focus alone leaves it closed.
-  column: {
+  // The panel floats over a bottom corner of the canvas beside the Inspector
+  // card. It stays open while the agent's edits land; the person tucks it away
+  // when it covers what they want to see.
+  panel: {
+    conversationAlwaysShown: true,
     focusOpensEmptyThread: false,
-    escapeReturnsToCanvas: true,
-    closeControl: "close",
-    surfaceClass: (open) => (open ? "flex-1" : ""),
-    conversationClass: "flex-1 border-t",
+    closeControl: "minimize",
+    surfaceClass: () => "flex-1",
+    conversationClass: "flex-1",
     composerClass: "w-full p-2",
     collapsesOnEdit: false,
+    showsDuringReview: true,
   },
   // The line sits at full height below the main view in the page's flow, and
   // the open conversation covers the whole screen under a Back control.
   phone: {
+    conversationAlwaysShown: false,
     focusOpensEmptyThread: true,
-    escapeReturnsToCanvas: false,
     closeControl: "back",
     surfaceClass: (open) =>
       open
@@ -173,6 +206,7 @@ const VARIANT_LAYOUTS: Record<WorkflowAgentVariant, VariantLayout> = {
     conversationClass: "flex-1",
     composerClass: "w-full p-2",
     collapsesOnEdit: true,
+    showsDuringReview: false,
   },
 };
 
@@ -207,8 +241,9 @@ function useOfferedStep(): AttachedStep | null {
 
 /**
  * The conversation's header: what it is, whether the agent is working, a new
- * conversation, and the control that collapses it back to the line: Back at
- * the start, or Close conversation at the end.
+ * conversation, and the control that puts it out of sight: a phone's Back at
+ * the start, or the panel's Minimize at the end, which tucks the panel into
+ * the status strip's Agent button and keeps the conversation.
  */
 function ConversationHeader({
   closeControl,
@@ -253,15 +288,15 @@ function ConversationHeader({
         <SquarePenIcon />
         New conversation
       </Button>
-      {closeControl === "close" ? (
+      {closeControl === "minimize" ? (
         <Button
-          aria-label="Close conversation"
+          aria-label="Minimize"
           onClick={onClose}
           size="icon-sm"
           type="button"
           variant="ghost"
         >
-          <X />
+          <Minus />
         </Button>
       ) : null}
     </div>
@@ -274,7 +309,8 @@ function ConversationHeader({
  * quiet dot, named for what it means, while the agent is working or has
  * replied since the conversation was collapsed. `layoutKey` changes whenever
  * the line changes shape, which is when Motion measures it and animates the
- * change.
+ * change. `sendRefused` disables the field and Send while the review is open,
+ * and says why in the field's placeholder.
  */
 function PromptLine({
   input,
@@ -282,6 +318,7 @@ function PromptLine({
   attached,
   offered,
   mark,
+  sendRefused,
   onAttach,
   onDetach,
   onSend,
@@ -293,6 +330,7 @@ function PromptLine({
   attached: AttachedStep | null;
   offered: AttachedStep | null;
   mark: AgentMark;
+  sendRefused: boolean;
   onAttach: (step: AttachedStep) => void;
   onDetach: () => void;
   onSend: () => void;
@@ -308,7 +346,7 @@ function PromptLine({
   // moves from where it was to where the new shape puts it.
   const part = usePromptLayout("position", layoutKey);
   // The text field sizes its rows to its text, or to its placeholder while it
-  // is empty, whenever it renders. Resizing the agent's column changes the
+  // is empty, whenever it renders. Resizing the agent's panel changes the
   // line's width without rendering the field, so the field takes the line's
   // measured width as a prop and renders again, wrapping at the new width.
   const { ref: lineRef, size: lineSize } = useElementSize(true);
@@ -418,8 +456,13 @@ function PromptLine({
                 onSend();
               }
             }}
-            placeholder={AGENT_COMPOSER_PLACEHOLDER}
+            placeholder={
+              sendRefused
+                ? AGENT_COMPOSER_REVIEW_PLACEHOLDER
+                : AGENT_COMPOSER_PLACEHOLDER
+            }
             data-line-width={lineSize?.width}
+            disabled={sendRefused}
             ref={input}
             rows={1}
             submitMode="none"
@@ -427,7 +470,12 @@ function PromptLine({
         </motion.div>
         <motion.div {...part} className="mb-1 flex shrink-0">
           <AuiIf condition={(state) => !state.thread.isRunning}>
-            <Button aria-label="Send" size="icon-sm" type="submit">
+            <Button
+              aria-label="Send"
+              disabled={sendRefused}
+              size="icon-sm"
+              type="submit"
+            >
               <ArrowUpIcon />
             </Button>
           </AuiIf>
@@ -453,23 +501,35 @@ function AgentSurface({
   runtime: AgentRuntime;
   workflowId: string;
 }) {
-  const [open, setOpen] = useAtom(agentConversationOpenAtom);
+  const layout = VARIANT_LAYOUTS[variant];
+  const [conversationOpen, setConversationOpen] = useAtom(
+    agentConversationOpenAtom
+  );
+  const [panelOpen, setPanelOpen] = useAtom(agentPanelOpenAtom);
+  // The panel's open state is the person's, kept in this browser; a phone's
+  // full-screen conversation opens from its line and is kept in memory.
+  const open = variant === "panel" ? panelOpen : conversationOpen;
+  const setOpen = variant === "panel" ? setPanelOpen : setConversationOpen;
+  const togglePanel = useSetAtom(toggleAgentPanelAtom);
   const [focusRequest, setFocusRequest] = useAtom(
     agentComposerFocusRequestAtom
   );
   const reviewShown = useAtomValue(isReviewSheetShownAtom);
+  const reviewOpen = useAtomValue(isReviewOpenAtom);
+  const workspace = useAtomValue(workflowWorkspaceViewAtom);
+  // The review belongs to Draft, so Runs leaves the composer as it is even
+  // while a review waits in Draft.
+  const sendRefused =
+    layout.showsDuringReview && reviewOpen && workspace === "draft";
   const running = useAuiState((state) => state.thread.isRunning);
   const threadEmpty = useAuiState(
     (state) => state.thread.messages.length === 0
   );
-  const promptBlank = useAuiState((state) =>
-    isBlank(state.thread.composer.text)
-  );
-  const layout = VARIANT_LAYOUTS[variant];
   const offered = useOfferedStep();
   const [attached, setAttached] = useState<AttachedStep | null>(null);
-  const [unseen, setUnseen] = useState(false);
+  const [unseen, setUnseen] = useAtom(agentReplyUnseenAtom);
   const input = useRef<HTMLTextAreaElement>(null);
+  const surface = useRef<HTMLDivElement>(null);
   const wasRunning = useRef(running);
   const wasOpenRef = useRef(open);
   // True only inside `focusLineKeepingClosed`. The browser runs the line's
@@ -484,8 +544,8 @@ function AgentSurface({
     keepClosedOnFocus.current = false;
   };
 
-  // A reply that finishes while the conversation is collapsed leaves the mark
-  // on the line until the conversation is opened.
+  // A reply that finishes while the conversation is out of sight marks the
+  // phone's line and the status strip's Agent button until it is opened.
   useAfterCommit(running, () => {
     if (wasRunning.current && !running && !open) {
       setUnseen(true);
@@ -501,12 +561,17 @@ function AgentSurface({
     }
     // On a phone the conversation also collapses when the agent's edit lands,
     // and focus inside it would fall to the page: it goes to the line instead.
-    if (wasOpen && document.activeElement === document.body) {
+    if (
+      variant === "phone" &&
+      wasOpen &&
+      document.activeElement === document.body
+    ) {
       focusLineKeepingClosed();
     }
   });
 
-  // The palette's Agent command asks for the line with the cursor in it.
+  // The palette's Agent command and opening the panel ask for the line with
+  // the cursor in it.
   useAfterPaint(focusRequest?.sequence ?? 0, () => {
     if (focusRequest === null) {
       return;
@@ -518,7 +583,44 @@ function AgentSurface({
     input.current?.focus({ preventScroll: true });
   });
 
+  // Tucks the panel into the status strip's Agent button. Focus inside the
+  // panel would fall to the page as the panel hides, so it moves to the
+  // button, which brings the panel back.
+  const tuckPanel = () => {
+    if (surface.current?.contains(document.activeElement)) {
+      focusAgentButton();
+    }
+    setPanelOpen(false);
+  };
+
+  // Cmd+J or Ctrl+J opens and tucks the panel from anywhere in the editor,
+  // the agent's own field included, but not past an open dialog or menu.
+  useDomEvent(
+    document,
+    "keydown",
+    (event) => {
+      if (
+        !isAgentToggleChord(event) ||
+        event.defaultPrevented ||
+        !editorChordAllowed(event, { inTextFields: true })
+      ) {
+        return;
+      }
+      event.preventDefault();
+      if (panelOpen) {
+        tuckPanel();
+      } else {
+        togglePanel();
+      }
+    },
+    { enabled: variant === "panel" }
+  );
+
   const close = () => {
+    if (variant === "panel") {
+      tuckPanel();
+      return;
+    }
     setOpen(false);
     focusLineKeepingClosed();
   };
@@ -527,18 +629,9 @@ function AgentSurface({
     input.current?.focus({ preventScroll: true });
   };
 
-  // Escape's hand-off from an empty line: focus goes to the selected step's
-  // outline row or card, or to the page when nothing is selected.
-  const returnFocusToCanvas = () => {
-    input.current?.blur();
-    if (offered !== null) {
-      focusStepWhenFocusIsLost(offered.id);
-    }
-  };
-
   const send = () => {
     const { text } = runtime.thread.composer.getState();
-    if (isBlank(text) || running) {
+    if (isBlank(text) || running || sendRefused) {
       return;
     }
     runtime.thread.append(
@@ -563,23 +656,14 @@ function AgentSurface({
     runtime.thread.reset();
   };
 
+  // Escape puts the conversation out of sight and keeps it: the panel tucks,
+  // and a phone's conversation collapses to its line.
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key !== "Escape" || event.defaultPrevented) {
+    if (event.key !== "Escape" || event.defaultPrevented || !open) {
       return;
     }
-    if (open) {
-      event.preventDefault();
-      close();
-      return;
-    }
-    if (
-      layout.escapeReturnsToCanvas &&
-      event.target === input.current &&
-      promptBlank
-    ) {
-      event.preventDefault();
-      returnFocusToCanvas();
-    }
+    event.preventDefault();
+    close();
   };
 
   const mark: AgentMark = running ? "working" : unseen ? "replied" : null;
@@ -615,46 +699,54 @@ function AgentSurface({
       }}
       onOpen={() => setOpen(true)}
       onSend={send}
+      sendRefused={sendRefused}
     />
   );
-  const conversation = open ? (
-    // The conversation stands on the line, so it rides the line's top edge
-    // when a chip row opens or closes under it.
-    <motion.section
-      aria-label="Agent conversation"
-      className={cn(
-        "flex min-h-0 flex-col overflow-hidden bg-popover text-popover-foreground",
-        layout.conversationClass
-      )}
-      data-slot="agent-conversation"
-      {...conversationLayout}
-    >
-      <ConversationHeader
-        closeControl={layout.closeControl}
-        onClose={close}
-        onNewConversation={newConversation}
-      />
-      <AgentThread />
-    </motion.section>
-  ) : null;
+  const conversation =
+    open || layout.conversationAlwaysShown ? (
+      // The conversation stands on the line, so it rides the line's top edge
+      // when a chip row opens or closes under it.
+      <motion.section
+        aria-label="Agent conversation"
+        className={cn(
+          "flex min-h-0 flex-col overflow-hidden bg-popover text-popover-foreground",
+          layout.conversationClass
+        )}
+        data-slot="agent-conversation"
+        {...conversationLayout}
+      >
+        <ConversationHeader
+          closeControl={layout.closeControl}
+          onClose={close}
+          onNewConversation={newConversation}
+        />
+        <AgentThread />
+      </motion.section>
+    ) : null;
 
-  return (
+  const agent = (
     <div
       className={cn(
         "flex min-h-0 flex-col",
         layout.surfaceClass(open),
-        // The canvas is read-only under the review sheet, so the agent hides
-        // and keeps its conversation.
-        reviewShown && "hidden"
+        // A phone's review sheet covers the screen, so its agent hides and
+        // keeps its conversation.
+        !layout.showsDuringReview && reviewShown && "hidden"
       )}
       data-slot="workflow-agent"
       onKeyDown={onKeyDown}
+      ref={surface}
     >
       {conversation}
       <div className={layout.composerClass} data-slot="agent-composer">
         {line}
       </div>
     </div>
+  );
+  return variant === "panel" ? (
+    <AgentPanelFrame shown={open}>{agent}</AgentPanelFrame>
+  ) : (
+    agent
   );
 }
 
@@ -686,7 +778,7 @@ export function WorkflowAgentView({
 /**
  * Whether the editor offers the agent: a workflow is open, the server offers
  * an agent, and the viewer may use it. `WorkflowAgent` renders nothing
- * otherwise, and the editor then keeps no room for it.
+ * otherwise, and the status strip shows no Agent button.
  */
 export function useWorkflowAgentOffered(): boolean {
   const workflowId = useAtomValue(currentWorkflowIdAtom);
@@ -695,13 +787,13 @@ export function useWorkflowAgentOffered(): boolean {
 
 /**
  * The agent for the open workflow, where `useWorkflowAgentOffered` answers
- * true. The element it renders fills the box its parent gives it, laid out for
- * the column beside the canvas from `md` up and for a phone below it.
+ * true: its floating panel over the canvas box from `md` up, and on a phone
+ * the prompt line that fills the box its parent gives it.
  */
 export function WorkflowAgent() {
   const workflowId = useAtomValue(currentWorkflowIdAtom);
   const offered = useWorkflowAgentOffered();
-  const variant: WorkflowAgentVariant = useIsMobile() ? "phone" : "column";
+  const variant: WorkflowAgentVariant = useIsMobile() ? "phone" : "panel";
   if (workflowId === null || !offered) {
     return null;
   }

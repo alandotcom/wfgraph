@@ -43,12 +43,14 @@ function slotElement(input: {
  * Mounts the editor's canvas box, holding the canvas element `canvas` in size
  * at `CANVAS_ORIGIN` and each overlay given, every box measured from the
  * canvas's top left. `outlineHidden` hides the floating outline the way `[`
+ * does, and `agentPanelHidden` hides the agent's panel the way tucking it
  * does. The review sheet floats in the document outside the canvas box, where
  * the editor draws it. Answers a function that removes all of it.
  */
 export function mountCanvasBox(input: {
   canvas: { width: number; height: number };
-  agentColumn?: Rect | undefined;
+  agentPanel?: Rect | undefined;
+  agentPanelHidden?: boolean | undefined;
   controls?: Rect | undefined;
   outline?: Rect | undefined;
   outlineHidden?: boolean | undefined;
@@ -64,14 +66,14 @@ export function mountCanvasBox(input: {
   box.append(
     slotElement({ tag: "div", slot: CANVAS_SLOTS.canvas, box: whole })
   );
-  if (input.agentColumn) {
-    box.append(
-      slotElement({
-        tag: "section",
-        slot: CANVAS_SLOTS.agentColumn,
-        box: input.agentColumn,
-      })
-    );
+  if (input.agentPanel) {
+    const panel = slotElement({
+      tag: "section",
+      slot: CANVAS_SLOTS.agentPanel,
+      box: input.agentPanel,
+    });
+    panel.hidden = input.agentPanelHidden ?? false;
+    box.append(panel);
   }
   if (input.outline) {
     const outline = slotElement({
