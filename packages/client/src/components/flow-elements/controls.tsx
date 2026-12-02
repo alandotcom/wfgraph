@@ -37,6 +37,13 @@ const PANEL_MARGIN_PX = 15;
 const CLEARANCE_GAP_PX = 20;
 
 /**
+ * The width the controls cover from the canvas's left edge at `md` and wider,
+ * React Flow's panel margin included, in pixels. The agent's panel in the
+ * bottom-left corner starts past it.
+ */
+export const DESKTOP_CONTROLS_REACH_PX = PANEL_MARGIN_PX + DESKTOP_BUTTON_PX;
+
+/**
  * The room the controls take above the canvas's bottom edge at `md` and wider,
  * with the gap an element floating over the canvas keeps from them, in pixels.
  * The outline floating at the top left ends this far short of the bottom edge.

@@ -7,6 +7,7 @@ import { editorStore } from "#src/components/workflow/usable-canvas.test-support
 import { selectOnlyNodeAtom } from "#src/lib/workflow-graph-store";
 import { openReviewPageAtom } from "#src/lib/workflow-review-store";
 import { AgentPanelFrame } from "./agent-panel";
+import { AGENT_PANEL_HEADER_SLOT } from "./agent-panel-move";
 
 type Store = ReturnType<typeof editorStore>;
 
@@ -29,8 +30,10 @@ function box(input: {
 const CANVAS_BOX = box({ left: 0, top: 0, right: 1200, bottom: 800 });
 
 /**
- * Where `panel` is laid out: 8px inside the canvas box's bottom-right corner,
- * at the size its style publishes, which happy-dom does not lay out itself.
+ * Where `panel` is laid out: 8px above the canvas box's bottom edge, 8px
+ * inside its right edge in the bottom-right corner or 51px past its left edge,
+ * clear of the zoom controls, in the bottom-left, at the size its style
+ * publishes, which happy-dom does not lay out itself.
  */
 function panelBox(panel: HTMLElement): DOMRect {
   const width = Number.parseFloat(
@@ -39,10 +42,11 @@ function panelBox(panel: HTMLElement): DOMRect {
   const height = Number.parseFloat(
     panel.style.getPropertyValue("--agent-panel-height")
   );
+  const left = panel.dataset.corner === "left" ? 51 : 1192 - width;
   return box({
-    left: 1192 - width,
+    left,
     top: 792 - height,
-    right: 1192,
+    right: left + width,
     bottom: 792,
   });
 }
@@ -59,6 +63,10 @@ function renderPanel(input: { store: Store; shown: boolean; card: DOMRect }) {
       <div data-slot={CANVAS_SLOTS.canvasBox}>
         <div className="react-flow__node" data-id="a" />
         <AgentPanelFrame open={open} shown={shown}>
+          <div data-slot={AGENT_PANEL_HEADER_SLOT}>
+            <h2>Agent</h2>
+            <button type="button">Minimize</button>
+          </div>
           <span>Conversation</span>
         </AgentPanelFrame>
       </div>
@@ -78,6 +86,7 @@ function renderPanel(input: { store: Store; shown: boolean; card: DOMRect }) {
   canvasBox.getBoundingClientRect = () => CANVAS_BOX;
   card.getBoundingClientRect = () => input.card;
   panel.getBoundingClientRect = () => panelBox(panel);
+  panel.setPointerCapture = () => {};
   return {
     panel,
     show: (open: boolean, shown = open) =>
@@ -124,7 +133,7 @@ describe("AgentPanelFrame", () => {
     });
     expect(panel.hidden).toBe(true);
     expect(panel.inert).toBe(true);
-    expect(panel.textContent).toBe("Conversation");
+    expect(panel.textContent).toContain("Conversation");
 
     show(true);
     expect(panel.hidden).toBe(false);
@@ -351,5 +360,161 @@ describe("resizing the agent's panel", () => {
     const { width, height } = renderOpenPanel();
     expect(width()).toBe("320px");
     expect(height()).toBe("560px");
+  });
+});
+
+describe("moving the agent's panel between corners", () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  function renderOpenPanel(
+    card = box({ left: 0, top: 0, right: 10, bottom: 10 })
+  ) {
+    const store = editorStore({ inspectorOpen: false });
+    const view = renderPanel({ store, shown: true, card });
+    const title = screen.getByRole("heading", { name: "Agent" });
+    return { store, title, ...view };
+  }
+
+  function storedCorner(): unknown {
+    return JSON.parse(localStorage.getItem("wfgraph:agent-panel") ?? "{}")
+      .corner;
+  }
+
+  it("follows a drag on its header and snaps to the nearer bottom-left corner, past the zoom controls", () => {
+    const { store, panel, title } = renderOpenPanel();
+    expect(panel.dataset.corner).toBe("right");
+    const before = store.get(revealPlacementRequestAtom);
+
+    fireEvent.pointerDown(title, {
+      button: 0,
+      clientX: 1000,
+      clientY: 250,
+      pointerId: 1,
+    });
+    fireEvent.pointerMove(title, { clientX: 700, clientY: 240, pointerId: 1 });
+    fireEvent.pointerMove(title, { clientX: 400, clientY: 230, pointerId: 1 });
+    // The panel rides a transform while the drag goes on; nothing is stored
+    // and the camera holds still.
+    expect(panel.style.transform).toBe("translate(-600px, -20px)");
+    expect(localStorage.getItem("wfgraph:agent-panel")).toBeNull();
+    expect(store.get(revealPlacementRequestAtom)).toBe(before);
+
+    fireEvent.lostPointerCapture(title, { pointerId: 1 });
+
+    expect(panel.dataset.corner).toBe("left");
+    expect(panel.style.transform).toBe("");
+    // React Flow's 15px margin, the 28px zoom controls, and the gap.
+    expect(panel.style.left).toBe("51px");
+    expect(storedCorner()).toBe("left");
+    // The width edge is now the right one, so Right widens the panel.
+    const widthEdge = screen.getByRole("separator", {
+      name: "Resize the agent panel's width",
+    });
+    act(() => widthEdge.focus());
+    fireEvent.keyDown(widthEdge, { key: "ArrowRight" });
+    fireEvent.keyUp(widthEdge, { key: "ArrowRight" });
+    expect(panel.style.getPropertyValue("--agent-panel-width")).toBe("416px");
+  });
+
+  it("stays in its corner when dropped nearer it, and a press that does not travel moves nothing", () => {
+    const { panel, title } = renderOpenPanel();
+
+    fireEvent.pointerDown(title, {
+      button: 0,
+      clientX: 1000,
+      clientY: 250,
+      pointerId: 1,
+    });
+    fireEvent.pointerMove(title, { clientX: 1002, clientY: 251, pointerId: 1 });
+    expect(panel.style.transform).toBe("");
+    fireEvent.lostPointerCapture(title, { pointerId: 1 });
+
+    fireEvent.pointerDown(title, {
+      button: 0,
+      clientX: 1000,
+      clientY: 250,
+      pointerId: 1,
+    });
+    fireEvent.pointerMove(title, { clientX: 850, clientY: 250, pointerId: 1 });
+    fireEvent.lostPointerCapture(title, { pointerId: 1 });
+
+    expect(panel.dataset.corner).toBe("right");
+    expect(panel.style.transform).toBe("");
+    expect(storedCorner()).toBeUndefined();
+  });
+
+  it("snaps a move released before the panel draws it", () => {
+    const { panel, title } = renderOpenPanel();
+
+    fireEvent.pointerDown(title, {
+      button: 0,
+      clientX: 1000,
+      clientY: 250,
+      pointerId: 1,
+    });
+    // One batch: the release reads what the move set, with no render between.
+    act(() => {
+      fireEvent.pointerMove(title, {
+        clientX: 300,
+        clientY: 250,
+        pointerId: 1,
+      });
+      fireEvent.lostPointerCapture(title, { pointerId: 1 });
+    });
+
+    expect(panel.dataset.corner).toBe("left");
+    expect(storedCorner()).toBe("left");
+  });
+
+  it("leaves a press on a header control to the control", () => {
+    const { panel } = renderOpenPanel();
+    const minimize = screen.getByRole("button", { name: "Minimize" });
+
+    fireEvent.pointerDown(minimize, {
+      button: 0,
+      clientX: 1180,
+      clientY: 250,
+      pointerId: 1,
+    });
+    fireEvent.pointerMove(minimize, {
+      clientX: 300,
+      clientY: 250,
+      pointerId: 1,
+    });
+
+    expect(panel.style.transform).toBe("");
+  });
+
+  it("moves the camera once, after the move, for the cards it covers in its new corner", () => {
+    const { store, title } = renderOpenPanel(
+      box({ left: 100, top: 300, right: 200, bottom: 380 })
+    );
+    const before = store.get(revealPlacementRequestAtom)?.sequence ?? 0;
+
+    fireEvent.pointerDown(title, {
+      button: 0,
+      clientX: 1000,
+      clientY: 250,
+      pointerId: 1,
+    });
+    fireEvent.pointerMove(title, { clientX: 300, clientY: 250, pointerId: 1 });
+    expect(store.get(revealPlacementRequestAtom)?.sequence ?? 0).toBe(before);
+    fireEvent.lostPointerCapture(title, { pointerId: 1 });
+
+    expect(store.get(revealPlacementRequestAtom)).toMatchObject({
+      nodeIds: ["a"],
+      sequence: before + 1,
+    });
+  });
+
+  it("opens in the corner this browser stored", () => {
+    localStorage.setItem(
+      "wfgraph:agent-panel",
+      JSON.stringify({ open: true, corner: "left" })
+    );
+    const { panel } = renderOpenPanel();
+    expect(panel.dataset.corner).toBe("left");
   });
 });

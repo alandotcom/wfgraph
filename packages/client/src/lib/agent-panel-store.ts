@@ -1,9 +1,9 @@
 /**
  * The build agent's floating panel at `md` and wider: whether it is open over
- * the canvas or tucked into the status strip's Agent button, and the size the
- * person gave it. It is this browser's preference, kept across workflows and
- * reloads. A phone ignores it:
- * its conversation opens full screen from the prompt line under
+ * the canvas or tucked into the status strip's Agent button, the size the
+ * person gave it, and the bottom corner it sits in. It is this browser's
+ * preference, kept across workflows and reloads. A phone ignores it: its
+ * conversation opens full screen from the prompt line under
  * `agentConversationOpenAtom`.
  */
 
@@ -29,12 +29,18 @@ type AgentPanelLayout = {
   open: boolean;
   /** The size the person chose, held to the panel's minimum. */
   size: AgentPanelSize;
+  /** The bottom corner of the canvas the panel sits in. */
+  corner: AgentPanelCorner;
 };
+
+/** A bottom corner of the canvas: the bottom-right or the bottom-left. */
+export type AgentPanelCorner = "right" | "left";
 
 /** The panel before this browser has stored anything: tucked, at its starting size. */
 const INITIAL_LAYOUT: AgentPanelLayout = {
   open: false,
   size: AGENT_PANEL_SIZE_PX.initial,
+  corner: "right",
 };
 
 /**
@@ -89,6 +95,10 @@ function storedLayout(value: string | null | undefined): AgentPanelLayout {
         INITIAL_LAYOUT.size.height
       ),
     },
+    corner:
+      record.corner === "left" || record.corner === "right"
+        ? record.corner
+        : INITIAL_LAYOUT.corner,
   };
 }
 
@@ -115,6 +125,7 @@ const agentPanelStorage = {
           open: value.open,
           width: value.size.width,
           height: value.size.height,
+          corner: value.corner,
         })
       );
     } catch {
@@ -171,5 +182,16 @@ export const agentPanelSizeAtom = atom(
   (get) => get(agentPanelLayoutAtom).size,
   (get, set, size: AgentPanelSize) => {
     set(agentPanelLayoutAtom, { ...get(agentPanelLayoutAtom), size });
+  }
+);
+
+/**
+ * The bottom corner the person moved the panel to by dragging its header. It
+ * starts in the bottom-right corner.
+ */
+export const agentPanelCornerAtom = atom(
+  (get) => get(agentPanelLayoutAtom).corner,
+  (get, set, corner: AgentPanelCorner) => {
+    set(agentPanelLayoutAtom, { ...get(agentPanelLayoutAtom), corner });
   }
 );

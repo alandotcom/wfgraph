@@ -401,16 +401,19 @@ header stays put.
 
 The build agent works on the whole workflow, so it sits with the canvas
 rather than in the Inspector. In Draft and Runs, for a viewer who may use it on
-a server that offers one, it lives in a panel that floats over the canvas's
-bottom-right corner, 8px inside the canvas's right and bottom edges, on the
+a server that offers one, it lives in a panel that floats over one of the
+canvas's bottom corners, 8px above its bottom edge: in the bottom-right corner
+8px inside the right edge, where it starts, or in the bottom-left corner 8px
+past the zoom controls. It sits on the
 Popover fill with a hairline border, a 14px radius and shadow-lg. It starts
 400px wide and 560px tall, and is never taller than the canvas less 8px above
 and below, never wider than half the canvas, and never smaller than 320px
 either way. While the Inspector card is open the panel
-sits 8px left of the card, and while the review sheet is open 8px left of the
-sheet, so neither covers the other. Where that leaves less than 320px beside
-the card, the panel keeps 320px and its left edge stays 8px inside the canvas,
-over the card's near edge.
+ends 8px left of the card, and while the review sheet is open 8px left of the
+sheet, so neither covers the other; in the bottom-right corner it sits beside
+that card, and in the bottom-left corner it narrows to keep clear of it. Where
+that leaves less than 320px, the panel keeps 320px and its left edge stays
+where its corner puts it, over the card's near edge.
 
 The panel's header reads **Agent**, says Working while a turn runs, and holds
 **New conversation**, **Expand** and **Minimize**. The conversation fills the panel below
@@ -446,8 +449,9 @@ the panel covers none or when a workflow opens with the panel already open.
 Tucking it moves nothing. Where the host offers no agent there is no panel and
 no Agent button.
 
-The person resizes the panel from its inner edge, the left one in the
-bottom-right corner, from its top edge, and from the inner top corner where
+The person resizes the panel from its inner edge, the one facing the canvas:
+the left edge in the bottom-right corner and the right edge in the
+bottom-left. It also resizes from its top edge, and from the inner top corner where
 they meet. Each edge is a 12px target straddling the panel's border that shows
 the matching resize cursor, and a short 4px Ring grip in its middle under the
 pointer, while dragging and on keyboard focus. Each edge is a focusable
@@ -459,6 +463,14 @@ once the pointer lets go, the key comes up or focus leaves the edge, the
 camera moves once, the least it must, to bring out any card the panel newly
 covers, and does not move when the panel shrank.
 
+Dragging the panel's header, anywhere but on its controls, moves the panel;
+the header shows the grab cursor. A press becomes a move once the pointer
+travels 4px. While it goes on the panel follows the pointer without changing
+any layout or moving the camera. On release it snaps to whichever bottom
+corner is nearer its centre, and this browser keeps the corner across
+workflows and reloads. Once it sits in a new corner, the camera moves once,
+the least it must, to bring out any card it now covers.
+
 **Expand** grows the panel into a dialog centred in the window, 720px wide
 or the window less 16px each side, and 80% of the window tall, over the
 dialog scrim, which dims the whole editor, the Inspector card and the review
@@ -466,8 +478,8 @@ sheet included, with the cursor in its prompt line. Its header holds
 **Collapse** in Expand's place. Escape and **Collapse** return it to the
 floating panel at its size and in its place, with the cursor in the prompt
 line, and move no camera; **Minimize** and Cmd+J (Ctrl+J) tuck it from either
-form. The conversation, its unsent text and an attached step carry across. The panel
-always opens floating, after a tuck or a reload.
+form. The conversation, its unsent text and an attached step carry across.
+The panel always opens floating, after a tuck or a reload.
 
 A workflow that holds only its Lifecycle Node draws nothing more on the canvas: choosing what starts it is the Inspector's, adding a step is the outline's **Add a step** row and the start card's +, and the agent's prompt line sits at the foot of its panel. The build agent's empty conversation offers **Explain this workflow** and **Why did the last run fail?**, and each sends at once.
 

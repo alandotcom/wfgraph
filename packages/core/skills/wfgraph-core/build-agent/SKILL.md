@@ -45,8 +45,8 @@ gateway or model").
 # The build agent
 
 The editor's build agent is a chat that reads the host's catalog and edits the
-open workflow's draft. A person types to it in a panel floating over the
-canvas's bottom-right corner, with the conversation above the prompt line. The
+open workflow's draft. A person types to it in a panel floating over a
+bottom corner of the canvas, with the conversation above the prompt line. The
 status strip's Agent button and Cmd+J (Ctrl+J) open the panel and tuck it
 away, and the browser remembers whether it is open. The agent is off until
 `agent` turns it on, and until then the editor shows no panel and no Agent
