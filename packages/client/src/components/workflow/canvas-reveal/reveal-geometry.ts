@@ -8,26 +8,60 @@ import type { ReactFlowInstance } from "@xyflow/react";
 import type { WorkflowEdge, WorkflowNode } from "#src/lib/workflow-graph-types";
 import type { ScreenBox } from "#src/components/workflow/usable-canvas";
 import type { Rect } from "#src/components/workflow/workflow-viewport";
+import type { Viewport } from "@xyflow/react";
 import { outletPlacement } from "./reveal-outlets";
 import type { RevealPlacement } from "./reveal-subject";
 
 /**
+ * Where a box drawn on screen at `box` through the viewport `drawn` sits once
+ * the camera rests at `settled`. Both viewports place the flow from `origin`,
+ * the top left of the element React Flow draws in. Every box is in viewport
+ * pixels.
+ */
+export function boxAtViewport(
+  box: ScreenBox,
+  input: {
+    origin: { left: number; top: number };
+    drawn: Viewport;
+    settled: Viewport;
+  }
+): ScreenBox {
+  const { origin, drawn, settled } = input;
+  const scale = settled.zoom / drawn.zoom;
+  const x = (screenX: number) =>
+    origin.left + settled.x + (screenX - origin.left - drawn.x) * scale;
+  const y = (screenY: number) =>
+    origin.top + settled.y + (screenY - origin.top - drawn.y) * scale;
+  return {
+    left: x(box.left),
+    right: x(box.right),
+    top: y(box.top),
+    bottom: y(box.bottom),
+  };
+}
+
+/**
  * The ids of the canvas cards wholly inside `canvasArea` on screen that
  * overlap any of `covers`, in the order the canvas draws them. A card's id is
- * React Flow's `data-id` on its element.
+ * React Flow's `data-id` on its element. `place` answers where a card drawn at
+ * a box will sit, which is where it is drawn unless the camera is moving: then
+ * it is where the camera's move will leave it.
  */
 export function coveredNodeIds(input: {
   canvasArea: Element;
   covers: readonly ScreenBox[];
+  place?: ((box: ScreenBox) => ScreenBox) | undefined;
 }): string[] {
   const screen = input.canvasArea.getBoundingClientRect();
+  const place = input.place ?? ((box: ScreenBox) => box);
   return [
     ...input.canvasArea.querySelectorAll<HTMLElement>(".react-flow__node"),
   ]
     .filter((element) => {
-      const rect = element.getBoundingClientRect();
+      const drawn = element.getBoundingClientRect();
+      const rect = place(drawn);
       return (
-        rect.width > 0 &&
+        drawn.width > 0 &&
         rect.left >= screen.left &&
         rect.right <= screen.right &&
         rect.top >= screen.top &&

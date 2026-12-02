@@ -331,6 +331,35 @@ describe("useRevealCamera", () => {
     expect(camera.moves).toHaveLength(1);
   });
 
+  it("plans from where its move is heading after the move that move interrupted ends", async () => {
+    const camera = renderCamera({
+      nodes: [...NODES, step("farther", 1500, 300)],
+      edges: [],
+    });
+    await camera.settle();
+    const addressId = workspaceAddressId(
+      camera.store.get(activeWorkspaceAddressAtom)
+    );
+    const request = (nodeId: string) =>
+      camera.run(() =>
+        camera.store.set(requestRevealPlacementAtom, {
+          addressId,
+          nodeIds: [nodeId],
+        })
+      );
+    camera.controls.animating = true;
+
+    await request("far");
+    await request("farther");
+    expect(camera.moves).toHaveLength(2);
+    // d3 ends the first animation as the second starts, part of the way.
+    await camera.pan({ x: -100, y: 0, zoom: 1 });
+
+    // Where the second move is heading, "far" is already in view.
+    await request("far");
+    expect(camera.moves).toHaveLength(2);
+  });
+
   it("places nothing on a phone", async () => {
     setViewportWidth(500);
     const camera = renderCamera();
