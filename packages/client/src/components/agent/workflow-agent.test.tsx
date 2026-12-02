@@ -422,7 +422,10 @@ describe("WorkflowAgentView", () => {
     });
 
     it("stays on screen while the review sheet is open and refuses to send", async () => {
-      const { store, field, type } = renderAgent();
+      // A canvas wide enough to hold the panel beside the sheet.
+      const { store, field, type } = renderAgent("panel", {
+        canvasWidth: 1600,
+      });
       act(() => store.set(agentPanelOpenAtom, true));
       type("Add a Wait");
 
@@ -452,8 +455,7 @@ describe("WorkflowAgentView", () => {
     });
 
     it("hides beside a review sheet that leaves it no room, where Cmd+J leaves it as it is", () => {
-      // 950 less the 648px review sheet and two 8px gaps leaves 286px, short
-      // of the panel's 320px.
+      // 950 leaves no room beside the 648px review sheet.
       const { store } = renderAgent("panel", { canvasWidth: 950 });
       act(() => store.set(agentPanelOpenAtom, true));
       act(() => {

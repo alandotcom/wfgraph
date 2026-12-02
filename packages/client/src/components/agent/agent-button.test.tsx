@@ -117,8 +117,7 @@ describe("AgentButton", () => {
 
   it("does nothing, and says why, while the review sheet leaves the panel no room", () => {
     setViewportWidth(1440);
-    // 950 less the 648px review sheet and two 8px gaps leaves 286px, short of
-    // the panel's 320px.
+    // 950 leaves no room beside the 648px review sheet.
     const { store, button } = renderButton(950);
     act(() => store.set(agentPanelOpenAtom, true));
     act(() =>

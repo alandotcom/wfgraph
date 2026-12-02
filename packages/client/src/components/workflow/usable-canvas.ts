@@ -53,7 +53,7 @@ const CANVAS_OVERLAYS = {
 } as const;
 
 /** The smallest rectangle worth placing a card in. */
-const MIN_USABLE_SIZE = { width: 240, height: 160 } as const;
+export const MIN_USABLE_SIZE = { width: 240, height: 160 } as const;
 
 /** The smallest rectangle above a mobile summary sheet worth placing a step in. */
 const MOBILE_MIN_USABLE_SIZE = { width: 200, height: 120 } as const;
