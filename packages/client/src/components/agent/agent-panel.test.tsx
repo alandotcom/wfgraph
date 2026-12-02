@@ -35,28 +35,6 @@ function box(input: {
 const CANVAS_BOX = box({ left: 0, top: 0, right: 1200, bottom: 800 });
 
 /**
- * Where `panel` is laid out: 8px above the canvas box's bottom edge, 8px
- * inside its right edge in the bottom-right corner or 51px past its left edge,
- * clear of the zoom controls, in the bottom-left, at the size its style
- * publishes, which happy-dom does not lay out itself.
- */
-function panelBox(panel: HTMLElement): DOMRect {
-  const width = Number.parseFloat(
-    panel.style.getPropertyValue("--agent-panel-width")
-  );
-  const height = Number.parseFloat(
-    panel.style.getPropertyValue("--agent-panel-height")
-  );
-  const left = panel.dataset.corner === "left" ? 51 : 1192 - width;
-  return box({
-    left,
-    top: 792 - height,
-    right: left + width,
-    bottom: 792,
-  });
-}
-
-/**
  * The panel frame inside a canvas box holding one card, `a`, at `card`.
  * Answers the store, a way to show or tuck the panel, and the panel itself.
  * `show` takes whether the panel is open and, while it is, whether it shows
@@ -92,7 +70,6 @@ function renderPanel(input: { store: Store; shown: boolean; card: DOMRect }) {
   }
   canvasBox.getBoundingClientRect = () => CANVAS_BOX;
   card.getBoundingClientRect = () => input.card;
-  panel.getBoundingClientRect = () => panelBox(panel);
   panel.setPointerCapture = () => {};
   return {
     panel,
@@ -113,23 +90,24 @@ describe("AgentPanelFrame", () => {
       shown: true,
       card: box({ left: 0, top: 0, right: 10, bottom: 10 }),
     });
-    const inset = () => panel.style.getPropertyValue("--agent-panel-inset");
-    expect(inset()).toBe("8px");
-    expect(panel.style.getPropertyValue("--agent-panel-width")).toBe("400px");
-    expect(panel.style.getPropertyValue("--agent-panel-height")).toBe("560px");
+    // 400 by 560, 8px inside the 1200 by 800 canvas box's right and bottom.
+    expect(panel.style.left).toBe("792px");
+    expect(panel.style.top).toBe("232px");
+    expect(panel.style.width).toBe("400px");
+    expect(panel.style.height).toBe("560px");
 
     // The card is 340px wide, 8px inside the canvas's right edge.
     act(() => store.set(selectOnlyNodeAtom, "a"));
-    expect(inset()).toBe("356px");
+    expect(panel.style.left).toBe("444px");
 
-    // The review sheet covers the card and reaches further.
+    // The 640px review sheet covers the card and reaches further.
     act(() =>
       store.set(openReviewPageAtom, {
         workflowId: "wf_1",
         page: { kind: "history" },
       })
     );
-    expect(inset()).toBe("calc(min(40rem, 100% - 1rem) + 16px)");
+    expect(panel.style.left).toBe("144px");
   });
 
   it("stays mounted, hidden and inert, while tucked", () => {
@@ -225,10 +203,8 @@ describe("resizing the agent's panel", () => {
   ) {
     const store = editorStore({ inspectorOpen: false });
     const view = renderPanel({ store, shown: true, card });
-    const width = () =>
-      view.panel.style.getPropertyValue("--agent-panel-width");
-    const height = () =>
-      view.panel.style.getPropertyValue("--agent-panel-height");
+    const width = () => view.panel.style.width;
+    const height = () => view.panel.style.height;
     return { store, width, height, ...view };
   }
 
@@ -452,7 +428,7 @@ describe("moving the agent's panel between corners", () => {
     act(() => widthEdge.focus());
     fireEvent.keyDown(widthEdge, { key: "ArrowRight" });
     fireEvent.keyUp(widthEdge, { key: "ArrowRight" });
-    expect(panel.style.getPropertyValue("--agent-panel-width")).toBe("416px");
+    expect(panel.style.width).toBe("416px");
   });
 
   it("stays in its corner when dropped nearer it, and a press that does not travel moves nothing", () => {

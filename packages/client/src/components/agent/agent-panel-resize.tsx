@@ -5,7 +5,7 @@
  * focus leaves the edge, and only then may the camera move, once.
  */
 
-import { useAtom } from "jotai";
+import { useAtom, useStore } from "jotai";
 import {
   type KeyboardEvent,
   type PointerEvent,
@@ -21,6 +21,7 @@ import {
   agentPanelSizeAtom,
 } from "#src/lib/agent-panel-store";
 import type { CoveredCards, PanelCovers } from "./agent-panel-covers";
+import { clampLength } from "./agent-panel-geometry";
 
 /** The side of the panel that faces the canvas, which its width edge sits on. */
 export type InnerSide = "left" | "right";
@@ -33,11 +34,6 @@ const RESIZE_STEP_PX = { plain: 16, shift: 64 } as const;
 
 /** The panel's laid-out size, and the most each length may be on this canvas. */
 export type PanelLimits = { drawn: AgentPanelSize; max: AgentPanelSize };
-
-/** `length` held between the panel's minimum `min` and `max`, in whole pixels. */
-function clampLength(length: number, min: number, max: number): number {
-  return Math.round(Math.min(Math.max(min, max), Math.max(min, length)));
-}
 
 /**
  * Where a resize started, and what it measured then. `axis` is the length a
@@ -91,7 +87,14 @@ export function usePanelResize(input: {
   inner: InnerSide;
   limits: () => PanelLimits;
   covers: PanelCovers;
-}): { size: AgentPanelSize; resizing: boolean; handles: ReactNode } {
+}): {
+  size: AgentPanelSize;
+  /** The size as of the last event, which a release reads before it draws. */
+  currentSize: () => AgentPanelSize;
+  resizing: boolean;
+  handles: ReactNode;
+} {
+  const store = useStore();
   const [stored, setStored] = useAtom(agentPanelSizeAtom);
   const [draft, setDraftState] = useState<Partial<AgentPanelSize> | null>(null);
   // The draft as of the last event, which a release reads: the render that
@@ -319,5 +322,13 @@ export function usePanelResize(input: {
     </>
   );
 
-  return { size, resizing: dragging !== null, handles };
+  const currentSize = () => {
+    const saved = store.get(agentPanelSizeAtom);
+    return {
+      width: draftRef.current?.width ?? saved.width,
+      height: draftRef.current?.height ?? saved.height,
+    };
+  };
+
+  return { size, currentSize, resizing: dragging !== null, handles };
 }

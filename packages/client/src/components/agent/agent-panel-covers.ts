@@ -17,10 +17,7 @@ import {
   requestRevealPlacementAtom,
   revealCameraTargetAtom,
 } from "#src/components/workflow/canvas-reveal/reveal-requests";
-import {
-  CANVAS_SLOTS,
-  type ScreenBox,
-} from "#src/components/workflow/usable-canvas";
+import type { ScreenBox } from "#src/components/workflow/usable-canvas";
 import { viewportFromWorldCamera } from "#src/components/workflow/workflow-viewport";
 
 /**
@@ -30,7 +27,10 @@ import { viewportFromWorldCamera } from "#src/components/workflow/workflow-viewp
 export type CoveredCards = { addressId: string; nodeIds: ReadonlySet<string> };
 
 export type PanelCovers = {
-  /** The cards the panel covers now; none while it is hidden. */
+  /**
+   * The cards the panel covers now, none while it is hidden, which a resize
+   * or a move measures as its gesture starts.
+   */
   measure: () => CoveredCards;
   /**
    * Asks the camera to move once, the least it must, to show the cards the
@@ -39,10 +39,22 @@ export type PanelCovers = {
    * `before` was measured.
    */
   bringOutNewlyCovered: (before: CoveredCards) => void;
+  /**
+   * Asks the camera to move once to show every card the panel covers now, as
+   * the panel opening from tucked does, when it covered nothing before.
+   */
+  bringOutCovered: () => void;
 };
 
-/** Measures what `panel()`, the panel's frame, covers inside the canvas box. */
-export function usePanelCovers(panel: () => HTMLElement | null): PanelCovers {
+/**
+ * Measures what the panel covers inside the canvas box: `panelBox` answers
+ * where the panel sits on screen, null while it is hidden, and `canvasBox` the
+ * box it floats in, which React Flow's canvas fills.
+ */
+export function usePanelCovers(input: {
+  panelBox: () => ScreenBox | null;
+  canvasBox: () => Element | null;
+}): PanelCovers {
   const store = useStore();
   const flowStore = useStoreApi();
   const requestPlacement = useSetAtom(requestRevealPlacementAtom);
@@ -66,13 +78,13 @@ export function usePanelCovers(panel: () => HTMLElement | null): PanelCovers {
   };
 
   const coveredNow = (): string[] => {
-    const frame = panel();
-    const canvasBox = frame?.closest(`[data-slot="${CANVAS_SLOTS.canvasBox}"]`);
-    return frame === null || frame.hidden || !canvasBox
+    const panelBox = input.panelBox();
+    const canvasBox = input.canvasBox();
+    return panelBox === null || canvasBox === null
       ? []
       : coveredNodeIds({
           canvasArea: canvasBox,
-          covers: [frame.getBoundingClientRect()],
+          covers: [panelBox],
           place: placeAtTarget(canvasBox),
         });
   };
@@ -93,5 +105,12 @@ export function usePanelCovers(panel: () => HTMLElement | null): PanelCovers {
     }
   };
 
-  return { measure, bringOutNewlyCovered };
+  const bringOutCovered = () => {
+    bringOutNewlyCovered({
+      addressId: store.get(canvasRevealAtom).addressId,
+      nodeIds: new Set(),
+    });
+  };
+
+  return { measure, bringOutNewlyCovered, bringOutCovered };
 }
