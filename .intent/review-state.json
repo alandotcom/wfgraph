@@ -3,13 +3,13 @@
   "baseline": "2ec22c2376318a680e50571755501e8e612ffb42",
   "items": {
     "skill:packages/core/skills/wfgraph-core/SKILL.md": {
-      "fingerprint": "c5027cab713bcc0f62042c8f21035ef9edb7e572f83a29d9caf3fc79c8acfa3c",
+      "fingerprint": "e38193eda08fd5d0aa60bbd4a2ec125172d05fea16ff0282b71f3516acc5654b",
       "snapshot": {
         "README.md": "5f892a1af0314742b9fff202057bf97b99bf8eab5181d1dbe6243ae857da3297",
-        "docs/embedding.md": "1a84ab1382b476a795747a45a5470180eeed03026329c18852c93e1aa647ea9f",
+        "docs/embedding.md": "fcd11156e299bea1e17ca2dcc16751607d80fa6d2f918d29dacf1ba80a371801",
         "packages/core/skills/wfgraph-core/SKILL.md": "653f65cc0e19f3ebaa97caf6494c81b8d91dc4cc25be86a85230f3509829fcfe",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "fcda915296b9964a2cb9a0b1716fed20ab8ac4a1ac25adccf05fe7ff395a18c4",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "3b21cef3cd052bf13c8e3b49219858ea16234dd85b6cd8402f2b327bf3ef57ea",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
         "packages/core/skills/wfgraph-core/events/SKILL.md": "d1ec732cb258db21685a66fe35e278ddc8b71875d62f7143634fe2bfa8fd6365",
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc",
@@ -17,13 +17,11 @@
         "packages/core/skills/wfgraph-core/mcp/SKILL.md": "9ef9cc1122f4e8154b0b70b02674e5546c00869765498423f3921ad7e08df1c6",
         "packages/core/skills/wfgraph-core/observability/SKILL.md": "9e556ba2a7371800e01c9d06dd2a92c8e9f55b73e5dbc2ca8540456959dc7f0b"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "no-change",
-      "reason": "The router skill names the build-agent skill and its task, which are unchanged; the build-agent skill and docs/embedding.md changes are about where the editor draws the agent, which the router does not describe.",
+      "reason": "This skill's subject is untouched; the only shared change is docs/embedding.md's editor layout paragraph and build-agent section.",
       "evidence": [
-        "packages/core/skills/wfgraph-core/SKILL.md",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md",
-        "docs/embedding.md"
+        "docs/embedding.md changed only where it describes the outline and the build agent panel, which this skill does not teach."
       ]
     },
     "skill:packages/core/skills/wfgraph-core/events/SKILL.md": {
@@ -42,19 +40,18 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/host-actions/SKILL.md": {
-      "fingerprint": "e76b4930b5ba145b23fb77a0083ac600ece17338381ae1fe3c1f3be49b0e83e1",
+      "fingerprint": "0d84c860f671c4920cb3bef3318891ca629cb14c2191298bf027604e14de7bb1",
       "snapshot": {
-        "docs/embedding.md": "1a84ab1382b476a795747a45a5470180eeed03026329c18852c93e1aa647ea9f",
+        "docs/embedding.md": "fcd11156e299bea1e17ca2dcc16751607d80fa6d2f918d29dacf1ba80a371801",
         "docs/integrations.md": "7a00925bb0b4c7f0b15c8533e6b0416e8a7db774081c7fc98996137e54cb5657",
         "packages/client/src/lib/test-run-skip.ts": "f1fe8451622dc9eb782d1192eec96b26e89e9c27059acc32411d80e204d56e5f",
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "no-change",
-      "reason": "Reopened only by the docs/embedding.md \"Workspaces and the canvas\" paragraph, which now places the build agent in a column at the canvas's left edge. This skill does not cite that paragraph, and nothing it teaches changed.",
+      "reason": "This skill's subject is untouched; the only shared change is docs/embedding.md's editor layout paragraph and build-agent section.",
       "evidence": [
-        "packages/core/skills/wfgraph-core/host-actions/SKILL.md",
-        "docs/embedding.md"
+        "docs/embedding.md changed only where it describes the outline and the build agent panel, which this skill does not teach."
       ]
     },
     "skill:packages/core/skills/wfgraph-core/integrations/SKILL.md": {
@@ -77,35 +74,34 @@
       ]
     },
     "skill:packages/plugins/skills/wfgraph-plugins/SKILL.md": {
-      "fingerprint": "c696d040c2ae20d5e3ed9d55c19b06615672f98b05c2704cc9c36016f0da3bcd",
+      "fingerprint": "3586de723363177571de17293e3978aebc49a3238c8b4d3c54607558bf6e1467",
       "snapshot": {
-        "docs/embedding.md": "1a84ab1382b476a795747a45a5470180eeed03026329c18852c93e1aa647ea9f",
+        "docs/embedding.md": "fcd11156e299bea1e17ca2dcc16751607d80fa6d2f918d29dacf1ba80a371801",
         "packages/plugins/README.md": "30c8b45b5bd662156cf0875cbe5ddcadae94871f2993388da154383bbd2ad2de",
         "packages/plugins/skills/wfgraph-plugins/SKILL.md": "f5e1bf6047f8205bb673c5fd22711bd61b7bf1b24e37e11b68cd3f8b45e4ec7f"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "no-change",
-      "reason": "Reopened only by the docs/embedding.md \"Workspaces and the canvas\" paragraph, which now places the build agent in a column at the canvas's left edge. This skill does not cite that paragraph, and nothing it teaches changed.",
+      "reason": "This skill's subject is untouched; the only shared change is docs/embedding.md's editor layout paragraph and build-agent section.",
       "evidence": [
-        "packages/plugins/skills/wfgraph-plugins/SKILL.md",
-        "docs/embedding.md"
+        "docs/embedding.md changed only where it describes the outline and the build agent panel, which this skill does not teach."
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "ec958a10d10d8d67bf26d1669c1e9f4e9a5ab75b6109247e379f7264655ac13e",
+      "fingerprint": "185cd76cb45567d7ce7d3bf91cdd227f6a95151fd8e772723232e89a30b76f85",
       "snapshot": {
         "README.md": "5f892a1af0314742b9fff202057bf97b99bf8eab5181d1dbe6243ae857da3297",
-        "_artifacts/domain_map.yaml": "3ae954d35837361ed73c3b497bfbee0c35adba5598a5e7cb028be1325b358c3a",
-        "_artifacts/skill_spec.md": "4afebfeeb55c7a7a370997387b717be5b5f455eb33c066c39d576ce97c0d7863",
+        "_artifacts/domain_map.yaml": "49c5e866eea43dbfc59b9a78d2230ae91ca01076c7ecd927cac80ae28f17c69a",
+        "_artifacts/skill_spec.md": "f45a86c6083dae4b757ea2e3ec6755b88d61f0abda212443191650bab4bf259d",
         "_artifacts/skill_tree.yaml": "411abb25cca0fd9dd10ca7cca2f7ea16846f89f35bc0d509d4f02d226daa6da0",
-        "docs/embedding.md": "1a84ab1382b476a795747a45a5470180eeed03026329c18852c93e1aa647ea9f",
+        "docs/embedding.md": "fcd11156e299bea1e17ca2dcc16751607d80fa6d2f918d29dacf1ba80a371801",
         "docs/events.md": "ec1aba5049e0679f23bc94e4113dca694e322d645e12a57f01ff805c59d4e76c",
         "docs/integrations.md": "7a00925bb0b4c7f0b15c8533e6b0416e8a7db774081c7fc98996137e54cb5657",
         "packages/agent/src/tools/test-run-behavior.ts": "d9b1b69db202391c5d5447895bf30b9fc2c33fd0e6b1dc2553baf12db486eeb6",
         "packages/client/src/lib/test-run-skip.ts": "f1fe8451622dc9eb782d1192eec96b26e89e9c27059acc32411d80e204d56e5f",
         "packages/core/skills/wfgraph-core/SKILL.md": "653f65cc0e19f3ebaa97caf6494c81b8d91dc4cc25be86a85230f3509829fcfe",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "fcda915296b9964a2cb9a0b1716fed20ab8ac4a1ac25adccf05fe7ff395a18c4",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "3b21cef3cd052bf13c8e3b49219858ea16234dd85b6cd8402f2b327bf3ef57ea",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
         "packages/core/skills/wfgraph-core/events/SKILL.md": "d1ec732cb258db21685a66fe35e278ddc8b71875d62f7143634fe2bfa8fd6365",
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc",
@@ -132,10 +128,12 @@
         "packages/plugins/skills/wfgraph-plugins/SKILL.md": "f5e1bf6047f8205bb673c5fd22711bd61b7bf1b24e37e11b68cd3f8b45e4ec7f",
         "packages/shared/src/authorization/operations.ts": "189a61d3f9979abd4843ef0b1038ebda56ddc9823c8550369848163024e54323"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "updated",
-      "reason": "skill_spec.md records the docked agent column review: the build-agent update and the skills reopened only by docs/embedding.md. The domain map's missing prompt line task and failure mode stay accurate, since the editor still shows a prompt line only when the agent is on.",
-      "evidence": ["_artifacts/skill_spec.md", "_artifacts/domain_map.yaml"]
+      "reason": "Planning record follows the build-agent skill change.",
+      "evidence": [
+        "_artifacts/skill_spec.md gains \"The floating agent panel\" section and _artifacts/domain_map.yaml names the panel and Agent button for the build-agent task."
+      ]
     },
     "source:.changeset/skill-activation-descriptions.md": {
       "fingerprint": "29663a0b9cb91e8ef3bc2e8a3d1c1ce4408390528deec93cf2bebfc1f0dee648",
@@ -151,19 +149,18 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/auth/SKILL.md": {
-      "fingerprint": "6ffb3749452e7069fee0cba3065aff218f55e79f787e804582be93af1dd8f71e",
+      "fingerprint": "9a3b31f641993fbfa55ea5712313850c8db7837d741f92c5a5f1852039aa6cc7",
       "snapshot": {
-        "docs/embedding.md": "1a84ab1382b476a795747a45a5470180eeed03026329c18852c93e1aa647ea9f",
+        "docs/embedding.md": "fcd11156e299bea1e17ca2dcc16751607d80fa6d2f918d29dacf1ba80a371801",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
         "packages/core/src/backend/lib/http/authorize.ts": "99fb36e0b7819afbf6165cab930cdff057806adf0dd47e84c0ca0cfeb8cec656",
         "packages/shared/src/authorization/operations.ts": "189a61d3f9979abd4843ef0b1038ebda56ddc9823c8550369848163024e54323"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "no-change",
-      "reason": "Reopened only by the docs/embedding.md \"Workspaces and the canvas\" paragraph, which now places the build agent in a column at the canvas's left edge. This skill does not cite that paragraph, and nothing it teaches changed.",
+      "reason": "This skill's subject is untouched; the only shared change is docs/embedding.md's editor layout paragraph and build-agent section.",
       "evidence": [
-        "packages/core/skills/wfgraph-core/auth/SKILL.md",
-        "docs/embedding.md"
+        "docs/embedding.md changed only where it describes the outline and the build agent panel, which this skill does not teach."
       ]
     },
     "source:packages/evals/src/skills/auth/access-policy.test.ts": {
@@ -192,20 +189,19 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/observability/SKILL.md": {
-      "fingerprint": "17e06c29b53e9cd0c22004361949fb787f41c535446ac562f8f90520e109d568",
+      "fingerprint": "87cf58e4d9a5eb7ff996ef1b84218cdbaa8a1c1fd8c56bf07bd4ec3d3c856ac8",
       "snapshot": {
-        "docs/embedding.md": "1a84ab1382b476a795747a45a5470180eeed03026329c18852c93e1aa647ea9f",
+        "docs/embedding.md": "fcd11156e299bea1e17ca2dcc16751607d80fa6d2f918d29dacf1ba80a371801",
         "packages/core/skills/wfgraph-core/observability/SKILL.md": "9e556ba2a7371800e01c9d06dd2a92c8e9f55b73e5dbc2ca8540456959dc7f0b",
         "packages/core/src/backend/lib/log-config.ts": "aeb4f336e561854ea2f0f0f4da0324fd7db8fde0ba260ebd393b0c0eeed20e77",
         "packages/core/src/backend/lib/telemetry.ts": "fd42027f8e51654d9f4eead7de20e6a04d73e59b1781402ff307c215852246be",
         "packages/core/src/logging.ts": "64f9709517fa60f431ff35ed41b13f7cb945c6d47d99f399ec2de3872eaaef06"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "no-change",
-      "reason": "Reopened only by the docs/embedding.md \"Workspaces and the canvas\" paragraph, which now places the build agent in a column at the canvas's left edge. This skill does not cite that paragraph, and nothing it teaches changed.",
+      "reason": "This skill's subject is untouched; the only shared change is docs/embedding.md's editor layout paragraph and build-agent section.",
       "evidence": [
-        "packages/core/skills/wfgraph-core/observability/SKILL.md",
-        "docs/embedding.md"
+        "docs/embedding.md changed only where it describes the outline and the build agent panel, which this skill does not teach."
       ]
     },
     "source:packages/evals/src/skills/observability/logging.test.ts": {
@@ -247,19 +243,18 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": {
-      "fingerprint": "f03f92096544df4feec326f83362f5a657296134b982f7b404ebb906376bfbe4",
+      "fingerprint": "11f06fa426deaeef9acb9cecf3f9eb0535284d76540d7218ed33646010e81cef",
       "snapshot": {
-        "docs/embedding.md": "1a84ab1382b476a795747a45a5470180eeed03026329c18852c93e1aa647ea9f",
+        "docs/embedding.md": "fcd11156e299bea1e17ca2dcc16751607d80fa6d2f918d29dacf1ba80a371801",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
         "packages/core/src/backend/persistence/hyperdrive-postgres.ts": "4acc325d7987dfc59635a5a6deb2529b9bcebcc8e2f67fc7a79a5538f822173a",
         "packages/core/src/backend/worker.ts": "b8130c59d3f831e0fbf03a0f81be482206a08e46277e0ac5169d9f7586aa35d3"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "no-change",
-      "reason": "Reopened only by the docs/embedding.md \"Workspaces and the canvas\" paragraph, which now places the build agent in a column at the canvas's left edge. This skill does not cite that paragraph, and nothing it teaches changed.",
+      "reason": "This skill's subject is untouched; the only shared change is docs/embedding.md's editor layout paragraph and build-agent section.",
       "evidence": [
-        "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md",
-        "docs/embedding.md"
+        "docs/embedding.md changed only where it describes the outline and the build agent panel, which this skill does not teach."
       ]
     },
     "source:packages/evals/src/skills/cloudflare-worker/hyperdrive.pg.test.ts": {
@@ -315,41 +310,39 @@
       ]
     },
     "source:packages/client/src/components/agent/agent-panel.test.tsx": {
-      "fingerprint": "67281e13dc83a384e5e3af499db19ece1f15f8d71aaf22c37c4256bf76005387",
+      "fingerprint": "355e23aa080e1f918d0d8f5c8ec43ed95dfcfec2c8bca51cc83590709a1a43b0",
       "snapshot": {
-        "packages/client/src/components/agent/agent-panel.test.tsx": null
+        "packages/client/src/components/agent/agent-panel.test.tsx": "b4c9352585b440b5e9566c70063d848b6d7ce019b645179628eca343f81c962d"
       },
-      "head": "0e28c68d7e2a767dfd41d2efe9ac71cf6d600490",
-      "outcome": "out-of-scope",
-      "reason": "Editor internals of @wfgraph/client (outline, canvas, details column, overlays, review sheet, styles, tests and product or design notes). Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes clientBundle, which did not change. The one client contract a host action depends on, the skipped status in test-run-skip.ts, is a host-actions source.",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "updated",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
       "evidence": [
-        "git diff 3b99bc72..0e28c68d -- packages/client/src/components/agent/agent-panel.test.tsx"
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
       ]
     },
     "source:packages/client/src/components/agent/agent-panel.tsx": {
-      "fingerprint": "0595e1339634b209d3b5a4e3545bd90791eba98843e77d3594482625789bd666",
+      "fingerprint": "a091e74d40c2ebeccc3385f4bffbb9d928d7eae258732e4c7885fd57235dc11b",
       "snapshot": {
-        "packages/client/src/components/agent/agent-panel.tsx": null
+        "packages/client/src/components/agent/agent-panel.tsx": "949576dcc205171197c1f70a2ed77afbd5455046c49d635260cb5bba6efd0e11"
       },
-      "head": "0e28c68d7e2a767dfd41d2efe9ac71cf6d600490",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "updated",
-      "reason": "Editor code for the build agent's chat: the removed panel, and the prompt line on the canvas with steps attached to a message as chips. Its adopter-visible consequences, the prompt line and turn.selectedNodes as attached steps, are taught in the build-agent skill, updated in 0e28c68d.",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
       "evidence": [
-        "git diff 3b99bc72..0e28c68d -- packages/client/src/components/agent/agent-panel.tsx",
-        "skill guidance commit 0e28c68d (docs(skills): teach the skipped test-run status and the agent's prompt line)"
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
       ]
     },
     "source:packages/client/src/components/agent/use-agent-runtime.ts": {
-      "fingerprint": "8bbf375b9caace099a021d441b00e263905be35d9f97ea5bab6ed06722322869",
+      "fingerprint": "af15385d611be171a6a54fb9d08bd34fd7c1035ebb22c76e636d67f63c4348c4",
       "snapshot": {
-        "packages/client/src/components/agent/use-agent-runtime.ts": "409baf9de23d7200862ec354b3cd9436b8e00f66e0fbbf324f49fafea33b9cde"
+        "packages/client/src/components/agent/use-agent-runtime.ts": "bdd48a6c48797443e4e3654e1671ab2d8d8b0ee31c758bf47c8a84b92f21db76"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
-      "outcome": "out-of-scope",
-      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "updated",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
       "evidence": [
-        "packages/client/src/components/agent/use-agent-runtime.ts",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
       ]
     },
     "source:packages/client/src/components/overlays/add-connection-overlay.tsx": {
@@ -450,15 +443,15 @@
       ]
     },
     "source:packages/client/src/components/workflow/workflow-canvas.tsx": {
-      "fingerprint": "6969c12f13495dcdaa4160d05f14ba7a4ee6ad9102c4a41f39dffc76d9c15050",
+      "fingerprint": "1cd8f23f55ab7fd50768597d1f4639b7ebd60be0c7986e7bf9b792a905c87dd7",
       "snapshot": {
-        "packages/client/src/components/workflow/workflow-canvas.tsx": "6504da1aa4ca675325b380320bd0c226ac5ea75516755115c3a48ddea2362dfb"
+        "packages/client/src/components/workflow/workflow-canvas.tsx": "5b00867709d958aa2a175693ac9db4c0affdc7eb6a745cc685005366207b6f6e"
       },
-      "head": "c5242c2afd8849796a902a30c7258f890e564d1b",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/components/workflow/workflow-draft-sync.test.tsx": {
@@ -803,41 +796,39 @@
       ]
     },
     "source:packages/client/src/lib/workflow-ui-store.test.ts": {
-      "fingerprint": "d9006fbc5c76e63f43823ddff358d90fbd1a9a0e5e161fe47efdffb7a4e931a2",
+      "fingerprint": "1173412b8f6c55597c1a6f141ce3b4602d7945b04504028ca5c96afd511ccf31",
       "snapshot": {
-        "packages/client/src/lib/workflow-ui-store.test.ts": "381bedb419ec0bc84122bdc4f770e325801d44d223ad22740cacc72cf1895fe6"
+        "packages/client/src/lib/workflow-ui-store.test.ts": "1faad028940d4ebcadb65a99d952c64f70caeab8d9ab5b961952fa0fb6adc7e8"
       },
-      "head": "0e28c68d7e2a767dfd41d2efe9ac71cf6d600490",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor internals of @wfgraph/client (outline, canvas, details column, overlays, review sheet, styles, tests and product or design notes). Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes clientBundle, which did not change. The one client contract a host action depends on, the skipped status in test-run-skip.ts, is a host-actions source.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "git diff 3b99bc72..0e28c68d -- packages/client/src/lib/workflow-ui-store.test.ts"
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/lib/workflow-ui-store.ts": {
-      "fingerprint": "5034c560e1b9233c469bfa107e62c3e21f2569578ffe0ba768fe3ef4793f645b",
+      "fingerprint": "bff66c9d9a288918a7a9588991ddc87835adb60c4eaa4cf8ab45a7d40d620202",
       "snapshot": {
-        "packages/client/src/lib/workflow-ui-store.ts": "02c6be53ebe7f9049f28047572dc53652a47342cf32c236f2c8ab3da296f9a06"
+        "packages/client/src/lib/workflow-ui-store.ts": "a5891f3d1d043dd467610a0109975cb981ec3f8a8b0a4d167d4ca255c27e0362"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
-      "outcome": "out-of-scope",
-      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "updated",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
       "evidence": [
-        "packages/client/src/lib/workflow-ui-store.ts",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
       ]
     },
     "source:packages/client/src/routes/workflows/[workflowId]/page.tsx": {
-      "fingerprint": "c5ca39c55e35c66733a59e1fc24d4ba8200033ae42b20b5de07f7ea1e6e1dd70",
+      "fingerprint": "891fa6c2beb6fa30a397e6e10c778f357645c249461b0d452368316a26ffac7b",
       "snapshot": {
-        "packages/client/src/routes/workflows/[workflowId]/page.tsx": "376ff5961afdd8e3e02d86da1777072f8ceee918517e451984a036169fb1e552"
+        "packages/client/src/routes/workflows/[workflowId]/page.tsx": "d2d7f19f7fc51fe17eaef6a9df775d6c3f8ea085d59578df039e51556610bf09"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "packages/client/src/routes/workflows/[workflowId]/page.tsx",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/core/src/backend/agent/chat.test.ts": {
@@ -2912,16 +2903,15 @@
       ]
     },
     "source:CONTEXT.md": {
-      "fingerprint": "a5ceed59f11bd99262dc67957aa144f8ed67d0bcc5031921abd3b029517588ac",
+      "fingerprint": "9fa044bd36277d74e0c6ef62f91caf0b89b658e889ed0caf4d8ec256293150bf",
       "snapshot": {
-        "CONTEXT.md": "b47c02fabb3c3bc213bb35286a9f7676d23e03e911fcf94948a54035ecde0d29"
+        "CONTEXT.md": "3b419a814dacfc3d029487a91fdcaa535b6362de5647ee328d26ffabc40f1a9b"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "CONTEXT.md",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/agent/src/prompt.ts": {
@@ -3084,11 +3074,11 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/build-agent/SKILL.md": {
-      "fingerprint": "fd70be53211d9ec7135ec122545ecf6fe4eddffbb733aee5a7f8d7682ace6e51",
+      "fingerprint": "8cf7adda6d1b10f21523e8b1b59a266a3b461dca8fe650aedda6e0e7cb61d8d9",
       "snapshot": {
-        "docs/embedding.md": "1a84ab1382b476a795747a45a5470180eeed03026329c18852c93e1aa647ea9f",
+        "docs/embedding.md": "fcd11156e299bea1e17ca2dcc16751607d80fa6d2f918d29dacf1ba80a371801",
         "packages/agent/src/tools/test-run-behavior.ts": "d9b1b69db202391c5d5447895bf30b9fc2c33fd0e6b1dc2553baf12db486eeb6",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "fcda915296b9964a2cb9a0b1716fed20ab8ac4a1ac25adccf05fe7ff395a18c4",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "3b21cef3cd052bf13c8e3b49219858ea16234dd85b6cd8402f2b327bf3ef57ea",
         "packages/core/src/backend/agent/config.ts": "7d3ca108e272651fa588b46a355b90741c149ebebdaf832bdef24ea68126768c",
         "packages/core/src/backend/agent/providers/anthropic.ts": "4c7413db93735592f14fcdf1a489c16f92f112eb5d65b66e136b560e6a082a8a",
         "packages/core/src/backend/agent/providers/openai-compatible.ts": "af044dbc4cd8ec336ad64dd55102e393e22be474d371729546007f2fc126fa1b",
@@ -3097,31 +3087,27 @@
         "packages/core/src/backend/agent/runner.ts": "013bfd4d1d0c30df1e97cdee68cc392f04739ae823dfe2aaad1c0f4897e78cca",
         "packages/core/src/backend/agent/tool-permissions.ts": "7c80e78c59404efef2d58432ff757c2c34a251fe37069839f72db94a67414a5d"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "updated",
-      "reason": "The editor docks the build agent in a resizable column at the left of the canvas and removes the Hide agent control and Cmd+J, so the opening paragraph now places the prompt line at the foot of that column, drops the Cmd+J and Show agent sentence, and says a host with no agent sees the outline floating over the canvas.",
+      "reason": "The editor surface this skill names moved from a column prompt line to a floating panel opened from the status strip.",
       "evidence": [
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md",
-        "packages/client/src/components/workflow/layout/editor-layout.tsx",
-        "packages/client/src/components/agent/workflow-agent.tsx",
-        "packages/client/src/components/workflow/layout/editor-layout.test.tsx"
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line. Its validation checklist now checks for the Agent button."
       ]
     },
     "skill:packages/core/skills/wfgraph-core/mcp/SKILL.md": {
-      "fingerprint": "fd128567e6f8746f7547c41dbec98caf655cc4e7921df6cea9900fbead9c021e",
+      "fingerprint": "126b1b8e85caaaa4fc8db7b88518e73f97435cc085868d736d90464ded09a04e",
       "snapshot": {
-        "docs/embedding.md": "1a84ab1382b476a795747a45a5470180eeed03026329c18852c93e1aa647ea9f",
+        "docs/embedding.md": "fcd11156e299bea1e17ca2dcc16751607d80fa6d2f918d29dacf1ba80a371801",
         "packages/core/skills/wfgraph-core/mcp/SKILL.md": "9ef9cc1122f4e8154b0b70b02674e5546c00869765498423f3921ad7e08df1c6",
         "packages/core/src/backend/agent/mcp-http.ts": "eb64621d16127a927adbfaca3d011cd02f6918f8ca3f3acac702e412e8d84dd4",
         "packages/core/src/backend/agent/mcp-server.ts": "14e4d54e4dd9841cbedf878a364335ace257d7de754dc392af494bb4015b0d09",
         "packages/core/src/mcp.ts": "d333f50179ef656eb25ddde62d59f9548c8ee2c12a8f59c4157b2adb2a74d416"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "no-change",
-      "reason": "Reopened only by the docs/embedding.md \"Workspaces and the canvas\" paragraph, which now places the build agent in a column at the canvas's left edge. This skill does not cite that paragraph, and nothing it teaches changed.",
+      "reason": "This skill's subject is untouched; the only shared change is docs/embedding.md's editor layout paragraph and build-agent section.",
       "evidence": [
-        "packages/core/skills/wfgraph-core/mcp/SKILL.md",
-        "docs/embedding.md"
+        "docs/embedding.md changed only where it describes the outline and the build agent panel, which this skill does not teach."
       ]
     },
     "source:.agents/behaviors/workflow-authoring/BEHAVIOR.md": {
@@ -3597,16 +3583,15 @@
       ]
     },
     "source:packages/client/src/components/agent/thread-storage.ts": {
-      "fingerprint": "a0d6d860293956833ae97595d1c87c30881f7e1d0e49b38ccfd3c84f79cb0381",
+      "fingerprint": "b462ea1e3d9add2bb7070122dbadde023042ee8dc79d25091cb625adbb4479b1",
       "snapshot": {
-        "packages/client/src/components/agent/thread-storage.ts": "b24153249c12f1cd1eac8dbd15a2e0fcb8351c198c34d5904a31379ea66ee725"
+        "packages/client/src/components/agent/thread-storage.ts": "1496254bbbb7c11b3da57d47b501b5862b4829beae9a8d2ac7e5946b347c9e66"
       },
-      "head": "55e6fcd6979bdd7ce68bac866d2bc7a1ed284757",
-      "outcome": "out-of-scope",
-      "reason": "Editor UI: the Agent panel (thread storage, copy and retry, turn records, undo, usage line, no remote images), held save retries, draft-sync visibility, the publish conflict review, OAuth polling and the revocation notice. An adopter passes clientBundle and writes none of this; decision 2 gives @wfgraph/client no skill.",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "updated",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
       "evidence": [
-        "_artifacts/skill_spec.md decision 2",
-        "Source range 270446ee..777cdf25 with its 107 changesets; skills reviewed at 55e6fcd6"
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
       ]
     },
     "source:packages/client/src/components/agent/turn-metadata.test.ts": {
@@ -7182,16 +7167,15 @@
       ]
     },
     "source:packages/client/src/components/workflow/workflow-status-strip.tsx": {
-      "fingerprint": "ac85c9892c35aeda31ddbec679c3951492b327dbf943a191ca5a95b3b6272d8e",
+      "fingerprint": "93b6f2c2a9fa2188351c18ebb25adfd7ab2f13d05585c4fc4a10f334d08670a2",
       "snapshot": {
-        "packages/client/src/components/workflow/workflow-status-strip.tsx": "e05b4e008bad4ca3a5e75734e80a101d94a6a9d24be91271bc812d2f0163d645"
+        "packages/client/src/components/workflow/workflow-status-strip.tsx": "adeed5e7dd4ab2890d70d7ab2d0dd45b34aaeb97710a4ba4b1d918f6a35c6a54"
       },
-      "head": "32942500b3cab62694b00fd4c5b60d229aacf839",
-      "outcome": "out-of-scope",
-      "reason": "Editor internals of @wfgraph/client (floating outline, Inspector card, canvas, Start form, info-icon help, agent prompt pill, layout renames and their tests). Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes clientBundle, which did not change.",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "updated",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
       "evidence": [
-        "packages/client/src/components/workflow/workflow-status-strip.tsx is no skill's source in _artifacts/skill_tree.yaml",
-        "docs/embedding.md describes the editor layout for its users in \"Workspaces and the canvas\", which the skill spec assesses as holding no adopter code task"
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
       ]
     },
     "source:packages/evals/AGENTS.md": {
@@ -9104,28 +9088,27 @@
       ]
     },
     "source:packages/client/DESIGN.md": {
-      "fingerprint": "fa2d4ddc3b98a590ce94fb96d99c18aa195db829d57ce68f3e2408e9f7cdcb11",
+      "fingerprint": "4e0aa665c52e2a3f4c7de1f00a12054ccd0194cecaaf11af1f70046ba7db3c0f",
       "snapshot": {
-        "packages/client/DESIGN.md": "020d27bba9ec250ba52b475fe136e51436da2d0fb5ead5722761aeb417597c49"
+        "packages/client/DESIGN.md": "dd0471061dc0f891c210f9a8c58285bc66d2cc2c73c9680d88dde12c436ef023"
       },
-      "head": "1cee0701f5334ca836f99ee6c692e4603b27c0c9",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/PRODUCT.md": {
-      "fingerprint": "3699dd3f32ca4edef08adbf5f1e43c01f9339a0309d6abf777e292225b7b9fc0",
+      "fingerprint": "53d86a1d260e618817524ef6c7b92a14c22e1f75debf7cb3f02ddd4025e7c77f",
       "snapshot": {
-        "packages/client/PRODUCT.md": "9dfb5d7b6954fca17c6bf2816a7ae131ee95b360aff2e3a812fb62ba8431183e"
+        "packages/client/PRODUCT.md": "cb2f957dd629a6adac64cd9d8e64eef0566a868a2baeb5daff9928eee2be950a"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "packages/client/PRODUCT.md",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/components/agent/attached-steps.ts": {
@@ -9178,29 +9161,27 @@
       ]
     },
     "source:packages/client/src/components/agent/workflow-agent.test.tsx": {
-      "fingerprint": "035055226d3015292c88aa30b2d09f50594cc3dd5393bd7f2a1fa654cc488e08",
+      "fingerprint": "25ed38f67e2b834b61ece25c6d061f500b008a430a6d425454894f8f54e0fb4c",
       "snapshot": {
-        "packages/client/src/components/agent/workflow-agent.test.tsx": "8d4951c2de63cdca009ed2351d977e6ea1c7076606155e4594562ffcae68f38f"
+        "packages/client/src/components/agent/workflow-agent.test.tsx": "60cb12126dea22bdb0e25631340d20177909057e6961e39b54965811886ee3bf"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
-      "outcome": "out-of-scope",
-      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "updated",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
       "evidence": [
-        "packages/client/src/components/agent/workflow-agent.test.tsx",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
       ]
     },
     "source:packages/client/src/components/agent/workflow-agent.tsx": {
-      "fingerprint": "54635c3789ab3cf8377e9d4eb9cd5ae1d9d291784b13b57a9d006d6229b6c00d",
+      "fingerprint": "89936ff27762a56d38197717bd7ad0e6f8f0922554d43744b8bd49109863691f",
       "snapshot": {
-        "packages/client/src/components/agent/workflow-agent.tsx": "836ffac6365098121502cc6e5c6f2ae6df248bc46f94c1d65ecf485ad079c735"
+        "packages/client/src/components/agent/workflow-agent.tsx": "1851e626a2b431631285f7ab887f6e8737f3b90860f0003e9cde87adb6cb1fb4"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
-      "outcome": "out-of-scope",
-      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "updated",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
       "evidence": [
-        "packages/client/src/components/agent/workflow-agent.tsx",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
       ]
     },
     "source:packages/client/src/components/flow-elements/canvas.tsx": {
@@ -9277,15 +9258,15 @@
       ]
     },
     "source:packages/client/src/components/flow-elements/controls.tsx": {
-      "fingerprint": "6666e52db1ac8cd703b77719a8eb693f53b856fff0aa60faa539ee9b981c3ef9",
+      "fingerprint": "904409eceb2d5a6f0be8979bb685ade31f041ab3f155eafe8a4d408c9b17b911",
       "snapshot": {
-        "packages/client/src/components/flow-elements/controls.tsx": "3139fd27ddda4682cb4b2a1328841ba374351eff91cd998363f2fbfc7d3ff8cf"
+        "packages/client/src/components/flow-elements/controls.tsx": "73039c46c2b49d23d3c35f3174c58689e9e33bbb377cd7778d0f1f2ca1dbdb4a"
       },
-      "head": "c5242c2afd8849796a902a30c7258f890e564d1b",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/components/flow-elements/edge-label.test.ts": {
@@ -10160,15 +10141,15 @@
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/reveal-geometry.ts": {
-      "fingerprint": "7fd1612fe7192a01851f7239a7d836e2e13b0ac33803cc28cae7890fad5ebbfd",
+      "fingerprint": "557ba357234571d1ecb8aec7f6f1a14cc5eef90d09b62056ea2417fd7cee9d65",
       "snapshot": {
-        "packages/client/src/components/workflow/canvas-reveal/reveal-geometry.ts": "9a1feee7c70606d5b118ed387691dcbe0b778cbac42134a92f6e7ce72c07b052"
+        "packages/client/src/components/workflow/canvas-reveal/reveal-geometry.ts": "cae62f893c4988ac640990e9c521e2bc788c415ed8cf7e525149d475d000e339"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/reveal-header.tsx": {
@@ -10209,16 +10190,15 @@
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/reveal-requests.ts": {
-      "fingerprint": "c787bd335a6976d887eb598d6cf4ba6b54ba86dc1a7c39c93d7363e0cd5bfcf2",
+      "fingerprint": "d0a96cf86edf3569e2294754abb0db6f077c652b2166bf7c0863b4d9d81f1e76",
       "snapshot": {
-        "packages/client/src/components/workflow/canvas-reveal/reveal-requests.ts": "81836d3792dcc0fa5101c790a63b648fa564dfb01cbae50e3be5a1cfe6cbf5f6"
+        "packages/client/src/components/workflow/canvas-reveal/reveal-requests.ts": "a649d24e73159936518729aeded3404d9b783ca7029506094d3ed82748597fae"
       },
-      "head": "32942500b3cab62694b00fd4c5b60d229aacf839",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor internals of @wfgraph/client (floating outline, Inspector card, canvas, Start form, info-icon help, agent prompt pill, layout renames and their tests). Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes clientBundle, which did not change.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "packages/client/src/components/workflow/canvas-reveal/reveal-requests.ts is no skill's source in _artifacts/skill_tree.yaml",
-        "docs/embedding.md describes the editor layout for its users in \"Workspaces and the canvas\", which the skill spec assesses as holding no adopter code task"
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/reveal-resize-handle.tsx": {
@@ -10386,27 +10366,27 @@
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/use-reveal-camera.test.tsx": {
-      "fingerprint": "0e1b2ea1904cbf9134b0f072f9d7eb7ef538fd401e0a7f0c1214a32d39a94a2f",
+      "fingerprint": "838efeb5a448029bb6d4a480982d0632718293254a922421a7d7184e8076bb20",
       "snapshot": {
-        "packages/client/src/components/workflow/canvas-reveal/use-reveal-camera.test.tsx": "ee2908d8ca39b98a8b35f2577d20fee43f126da2da0264cc6d2b0171ee79b349"
+        "packages/client/src/components/workflow/canvas-reveal/use-reveal-camera.test.tsx": "6d6f5a1e82ab97d80ed3a6fe3828f52165ece0cd2f62aa7f3d246e7a21c5d502"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/use-reveal-camera.ts": {
-      "fingerprint": "a3912bc42e5f908d8a701ad6da3b115f0089409f26a4a09b3dea0426f1ca4915",
+      "fingerprint": "8eb338c4cea0b39333ef4146cf6298f1242e87ac6d8513f5ab72942a7378cce0",
       "snapshot": {
-        "packages/client/src/components/workflow/canvas-reveal/use-reveal-camera.ts": "ea907e37e6de046f096e8856afc60f48f26279e3294b34bbaaf8c6aefebb7b51"
+        "packages/client/src/components/workflow/canvas-reveal/use-reveal-camera.ts": "c2d5669b82ecbc9ad9fe01abe01a47cc1671a1f072a867deb3a9290efdab22a1"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/use-reveal-focus-return.ts": {
@@ -11435,15 +11415,15 @@
       ]
     },
     "source:packages/client/src/components/workflow/review/review-sheet.tsx": {
-      "fingerprint": "8bd5f78ae4416a6dca47c8e69c43ce50a23ed6c629a4a96a698faf50ead5e972",
+      "fingerprint": "62a11376db886678b2f75446a589f9b5c1472489c7ec5fcc83773236798c0ec2",
       "snapshot": {
-        "packages/client/src/components/workflow/review/review-sheet.tsx": "6b19a559487b0c686f46e2b1520b48f67363f1eba1b06c325425db9d33294cd8"
+        "packages/client/src/components/workflow/review/review-sheet.tsx": "f2dca1116b7e443585fcd3e939797e89c4832ebe4cc747fb32620799384d5543"
       },
-      "head": "95c924e080f9537b1f78670d4284ad7301a407ee",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/components/workflow/review/use-publish-review.ts": {
@@ -11754,15 +11734,15 @@
       ]
     },
     "source:packages/client/src/components/workflow/use-workspace-camera.test.tsx": {
-      "fingerprint": "12fb13cb011dfea616eb151c01a72dbf890c36f72c366b11ae7efb81af032253",
+      "fingerprint": "ed28da4b2d176e2157414a3c9a4f552c29f5ffa295740add0002dd8ee5e494a0",
       "snapshot": {
-        "packages/client/src/components/workflow/use-workspace-camera.test.tsx": "29416184fdb1eee3d79dcbb90b73cfea881e4361eee2a26977281960c2edc21b"
+        "packages/client/src/components/workflow/use-workspace-camera.test.tsx": "c5408a5df9fbb3c83db719073e0ff6ccd46692aed9df7046f0e98c54ad3d025b"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/components/workflow/use-workspace-camera.ts": {
@@ -12000,16 +11980,15 @@
       ]
     },
     "source:packages/client/src/components/workflow/workflow-toolbar-chrome.tsx": {
-      "fingerprint": "671b349f583d9e2ec69978190f23270706abd618e623a4af68dd05d5794493f4",
+      "fingerprint": "65ea1d7f5282a1a2b4705f06ecf8e4bb044e94519ec1695dbd9bfc07c36dde88",
       "snapshot": {
-        "packages/client/src/components/workflow/workflow-toolbar-chrome.tsx": "17d663c47a84a8f15d9a0e78c62b8992156dfb74d363ac0763958a7a61624f74"
+        "packages/client/src/components/workflow/workflow-toolbar-chrome.tsx": "cec6d4012ff07f41da2757b53b0ed4b6558b98788e76ed8f6b0a0291dd08b2e6"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "packages/client/src/components/workflow/workflow-toolbar-chrome.tsx",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/components/workflow/workflow-toolbar-state.test.ts": {
@@ -12086,15 +12065,15 @@
       ]
     },
     "source:packages/client/src/components/workflow/workflow-viewport.test.ts": {
-      "fingerprint": "705e4829c4df77305f67576634926547df0b4e89fe63b8ca9027f357fb2577ca",
+      "fingerprint": "c5d54256ef80dc135a0ee4c8b6c0e3200bbfddb3723c12c3488f5695950c14b9",
       "snapshot": {
-        "packages/client/src/components/workflow/workflow-viewport.test.ts": "d6f3f4e233fb02bd9b85f6f9c4bc9dccc591fd733c7b43f5419b3faabca3bf11"
+        "packages/client/src/components/workflow/workflow-viewport.test.ts": "c5692735a2949999d90f331b7be358ecefdd0f0d9a5e612461daf2bf01c8ed81"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/components/workflow/workflow-viewport.ts": {
@@ -12305,15 +12284,15 @@
       ]
     },
     "source:packages/client/src/hooks/use-mobile.ts": {
-      "fingerprint": "0769ad321d6ec8f732edd74e73fd81f565f7b02f3d462b1015d91a6f8e3889da",
+      "fingerprint": "c6f079d97d1d151d5507c4d339d82aa7f402a06a9374f8fb2914f9738377b23f",
       "snapshot": {
-        "packages/client/src/hooks/use-mobile.ts": "0c0b89f4e6aaccedaab1c86902b8a36477ce504b2fffafc89a2319c4c97fdba7"
+        "packages/client/src/hooks/use-mobile.ts": "167f99fac54abd38c7681b0f6764897af6bb1d2708b54fd710bbc01b52a1d765"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/hooks/use-set-workflow-paused.ts": {
@@ -12476,16 +12455,15 @@
       ]
     },
     "source:packages/client/src/lib/editor-shortcuts.ts": {
-      "fingerprint": "1efb5a9ec97e5f4aa726f0ea82016c4c3963e8b9e31846014c60ab90f7e03189",
+      "fingerprint": "c0dcaa5281db5900413104c66ddd377f68ed9a07c55634df167c1a64c7f4f3bd",
       "snapshot": {
-        "packages/client/src/lib/editor-shortcuts.ts": "6afe5b1588961bfcc2b3159168b67044ef1ca6012e76c68ec5730524715148db"
+        "packages/client/src/lib/editor-shortcuts.ts": "bcf2b68909d6fba5c858f820eb01c46bc6fa22caaec5d9450dfff2f0b59e7ad0"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
-      "outcome": "out-of-scope",
-      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "updated",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
       "evidence": [
-        "packages/client/src/lib/editor-shortcuts.ts",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
       ]
     },
     "source:packages/client/src/lib/event-split-outlets.ts": {
@@ -12879,16 +12857,15 @@
       ]
     },
     "source:packages/client/src/lib/shortcut-label.ts": {
-      "fingerprint": "790bbe222428179276d889f211e45b4f1581920ea0e1b8832a268903f3794e81",
+      "fingerprint": "38eb01caa9dcd1df5ce07cf608a11654ac2cdceda035e8b842da37e991b43583",
       "snapshot": {
-        "packages/client/src/lib/shortcut-label.ts": "f39b0fa235a9381445d2d2a0286520ca834818afddc8157f6e797bb1d680aa41"
+        "packages/client/src/lib/shortcut-label.ts": "1b4781c9f67fd9b85c5cb5e359dd96ad90a984f8cf53a52248e15567b5a30dc8"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "packages/client/src/lib/shortcut-label.ts",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/lib/shortcut-reference-store.ts": {
@@ -14204,40 +14181,39 @@
       ]
     },
     "source:packages/client/src/components/workflow/layout/editor-layout-store.ts": {
-      "fingerprint": "b7f6de0eec7a41b5a18093a2a36ca88b71862f116f45fe58deeb32cd606dc98e",
+      "fingerprint": "3da6eafd12eea53619e1b69e43964f52d3833ab0f77197f329d04051e6e24303",
       "snapshot": {
-        "packages/client/src/components/workflow/layout/editor-layout-store.ts": "55001f4f49bb9c88100b12b9cdefd01c9ef64f9600b837ac6e7399aebdc9263d"
+        "packages/client/src/components/workflow/layout/editor-layout-store.ts": "87fb85a7d722766d294760e2ddea7c547baa21c18984df8961b65e73bf8ba876"
       },
-      "head": "d17454fa686c931797cdd7a9cb81123e7e9000a7",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor layout source, tests and design records for the docked agent column. No published skill teaches the editor's layout beyond the build-agent paragraph, which is updated.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "packages/client/src/components/workflow/layout/editor-layout-store.ts",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/components/workflow/layout/editor-layout.test.tsx": {
-      "fingerprint": "d103465e36a6b8c3af8cf57ecd915b6c7eaa3861c939e2c4442c6e2f3bd00535",
+      "fingerprint": "06df27c08cc1aef503d89ab3068f1b000ae1839a6f063ed3ba3bfdcab77d8f27",
       "snapshot": {
-        "packages/client/src/components/workflow/layout/editor-layout.test.tsx": "947b2e8594ac86a13a3744ae1b967d9f1e8207e1e89944212269260ee9e572bc"
+        "packages/client/src/components/workflow/layout/editor-layout.test.tsx": "04f4b61da92c5f5416f12efbdce6eba670b909266e3367187b911cd88b5d4718"
       },
-      "head": "1cee0701f5334ca836f99ee6c692e4603b27c0c9",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/components/workflow/layout/editor-layout.tsx": {
-      "fingerprint": "d5b7ad14783fe70a5a09a35c25c9eaa80e5c2a0db9d1745785550aa71bcdf84b",
+      "fingerprint": "7b04f410306c1ffafe78c375bbd68594547008c9e12d9948e82aeaa30ae1f281",
       "snapshot": {
-        "packages/client/src/components/workflow/layout/editor-layout.tsx": "ad137735caf897bcbeb6c1e603331f709bcd3656fd90be638d6a0bcafa608316"
+        "packages/client/src/components/workflow/layout/editor-layout.tsx": "a90cb26fa7ee4dfd82f040d2d51c94b6b6f1ccb2ed44aae56fd448532639f83f"
       },
-      "head": "1cee0701f5334ca836f99ee6c692e4603b27c0c9",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/components/workflow/layout/editor-shell.tsx": {
@@ -15147,51 +15123,51 @@
       ]
     },
     "source:packages/client/src/components/workflow/usable-canvas.test-support.ts": {
-      "fingerprint": "1f54f60ee794e9fcade9c42b11a36268dbdaba3112398c99e7cfc30fdd302f7e",
+      "fingerprint": "479f9686c4a70ac1bdbddb451ff27242111e3e676cc88d01b271ead7c4bd4d0c",
       "snapshot": {
-        "packages/client/src/components/workflow/usable-canvas.test-support.ts": "ac256a7bffc8e5cc56c7ab929706aebf4d06be1315040a5ef22728df2365b409"
+        "packages/client/src/components/workflow/usable-canvas.test-support.ts": "adaa274c52c6f04e572768da8aa1cb8b4ae0afee621e095776df52deb77100af"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/components/workflow/usable-canvas.test.ts": {
-      "fingerprint": "ebe52eecd35c943914a4b113f8341714d143434a19cacb2b106ff22a97f19ece",
+      "fingerprint": "4f40dd689873c9ecd5d02318a81f58a025c142c8862e494a5f8e1a03468af6c9",
       "snapshot": {
-        "packages/client/src/components/workflow/usable-canvas.test.ts": "673a62381a07067c28b014075793fbd7a24a0580ed080608075b75423fe627ba"
+        "packages/client/src/components/workflow/usable-canvas.test.ts": "ae4cad3e4cdf78e3aa27fec5ce271577e191dbd128d9a82763f27ea26ffd5b86"
       },
-      "head": "c5242c2afd8849796a902a30c7258f890e564d1b",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/components/workflow/usable-canvas.ts": {
-      "fingerprint": "3677f9a57cae7b24c37ebe425bf86e0545a6415dd21f3e52c3e22a4ebdd538be",
+      "fingerprint": "c4b0838314e6a7020948ac735cc17063cb0d757907aa1332635b57ef4fe09052",
       "snapshot": {
-        "packages/client/src/components/workflow/usable-canvas.ts": "d018859d388d49fd4fb2f57ddf3f72156dcf6282d611c7cf1a9e508fdec4ec16"
+        "packages/client/src/components/workflow/usable-canvas.ts": "cde2dddd172348b4696787a53b70c8aab568eb357a7baeb16425b9dda80cb9d8"
       },
-      "head": "c5242c2afd8849796a902a30c7258f890e564d1b",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/components/workflow/use-fit-view.test.tsx": {
-      "fingerprint": "8c87b832e54dc1a37c2fe5a305737573f2c3d6dc216ec0bca03c255e3465bd55",
+      "fingerprint": "11e8f2fdbf9bcde075ebc09c516b272890f9e03027e5188f525ea00e8ab0e0b5",
       "snapshot": {
-        "packages/client/src/components/workflow/use-fit-view.test.tsx": "cd1fb738ba50e1e3fbb0a0fbb26d58c9f6a6189bcdd2b658f7ba01316f5905f1"
+        "packages/client/src/components/workflow/use-fit-view.test.tsx": "87a22b0591056dfdae874600b586f97a502f6f80ce02417f850e781f40dd1399"
       },
-      "head": "c5242c2afd8849796a902a30c7258f890e564d1b",
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     },
     "source:packages/client/src/components/workflow/use-fit-view.ts": {
@@ -15204,6 +15180,138 @@
       "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
       "evidence": [
         "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
+      ]
+    },
+    "source:packages/client/src/components/agent/agent-button.test.tsx": {
+      "fingerprint": "cc8dd7b11c77fe56876bbe0a8749957a24b6bd3304039d9548caef8f441e1438",
+      "snapshot": {
+        "packages/client/src/components/agent/agent-button.test.tsx": "e9887de2ca43e3bb109c18520c43af517de9a8e46b0818b9c1f705b147a69615"
+      },
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "updated",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
+      "evidence": [
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
+      ]
+    },
+    "source:packages/client/src/components/agent/agent-button.tsx": {
+      "fingerprint": "82270f77d68c84cb8083485734bdebe9cd2b6077b2d6916210cd92ac20364417",
+      "snapshot": {
+        "packages/client/src/components/agent/agent-button.tsx": "a208c0cf4444bb56795ee7ec3858d81830e4c89af7557cc34c136292fb718343"
+      },
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "updated",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
+      "evidence": [
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
+      ]
+    },
+    "source:packages/client/src/components/agent/agent-conversation.tsx": {
+      "fingerprint": "13fc44bed62ea62a5480a0276965449d9a430612197842e47f4bd48e09d9cb0a",
+      "snapshot": {
+        "packages/client/src/components/agent/agent-conversation.tsx": "def473db628b72053f1e405c443c0bc1641d1af0a76d56479497f53e549316e1"
+      },
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "updated",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
+      "evidence": [
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
+      ]
+    },
+    "source:packages/client/src/components/agent/agent-panel-covers.ts": {
+      "fingerprint": "c118bdae00b67a63dc89f5575988e576fdefeec679c077151ab12dbf31c32680",
+      "snapshot": {
+        "packages/client/src/components/agent/agent-panel-covers.ts": "821bd9b1939d88c7ec817231efff5d8d88f3d138714759422dfe11c15a0e92ed"
+      },
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "updated",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
+      "evidence": [
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
+      ]
+    },
+    "source:packages/client/src/components/agent/agent-panel-geometry.test.ts": {
+      "fingerprint": "46d5d9b4e0e48ebef1e0b7f2e4fe6beea5eb8610244f501a0b48c5012a17c3ce",
+      "snapshot": {
+        "packages/client/src/components/agent/agent-panel-geometry.test.ts": "08850e50dfcbf8f7a7132712a1b4727d74a2fde446e94ba92075face69126500"
+      },
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "updated",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
+      "evidence": [
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
+      ]
+    },
+    "source:packages/client/src/components/agent/agent-panel-geometry.ts": {
+      "fingerprint": "c7c06ccbc146fea9946c669a719ab1886d92734627aeed9afa928f9b03005586",
+      "snapshot": {
+        "packages/client/src/components/agent/agent-panel-geometry.ts": "a166bb28da7c1c4244e4391baf0db039352cd056a5fa4ec0ae497eb1f0d2e4d2"
+      },
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "updated",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
+      "evidence": [
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
+      ]
+    },
+    "source:packages/client/src/components/agent/agent-panel-move.ts": {
+      "fingerprint": "d4519fe33757e71082aa6f5342de94cb96e380a9b8a8964f3a3a3c1dc05a3c02",
+      "snapshot": {
+        "packages/client/src/components/agent/agent-panel-move.ts": "4d31ec259cd57e1e0ac089fbcc73b09b18a548c67f49073cf4d2e9d2cf4daf11"
+      },
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "updated",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
+      "evidence": [
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
+      ]
+    },
+    "source:packages/client/src/components/agent/agent-panel-resize.tsx": {
+      "fingerprint": "2b5a60ae133a098a2dfc79f785bf04e0863643f3d59aa7b4c4719379e8547a2b",
+      "snapshot": {
+        "packages/client/src/components/agent/agent-panel-resize.tsx": "88f744418913e9a23c7f1dd08eed7cb4842f6e8f14af7ac01450bf34cbd82388"
+      },
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "updated",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
+      "evidence": [
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
+      ]
+    },
+    "source:packages/client/src/components/agent/phone-agent.tsx": {
+      "fingerprint": "bc42ed4d582818ea9bfa40d74695e2c8933b1f7bf5c0cddbe559e711ab05dfba",
+      "snapshot": {
+        "packages/client/src/components/agent/phone-agent.tsx": "ab1c505a09fa3f05162d25f46b213857a7572e008e7b8ee56d72aca8d8a97202"
+      },
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "updated",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
+      "evidence": [
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
+      ]
+    },
+    "source:packages/client/src/lib/agent-panel-store.ts": {
+      "fingerprint": "d0046ce33837f774940bca45185670eda654a518afa395078e4939730350a2e3",
+      "snapshot": {
+        "packages/client/src/lib/agent-panel-store.ts": "a3a38aa000e56e7fcae97782f4f54627bc6d9ce5a75d1fd51ba6ff06595fd323"
+      },
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "updated",
+      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
+      "evidence": [
+        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
+      ]
+    },
+    "source:packages/client/src/lib/browser-storage.ts": {
+      "fingerprint": "9fec805e2cfb98ec343eba910c957cdcc6b094e21139b40d900bab3c80c753aa",
+      "snapshot": {
+        "packages/client/src/lib/browser-storage.ts": "6d34c45ef690d5c5425cd983606a158272083ad4b6f2d9f61299b1325009e514"
+      },
+      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "outcome": "out-of-scope",
+      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
+      "evidence": [
+        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
       ]
     }
   }
