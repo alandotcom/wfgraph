@@ -19,6 +19,7 @@ import type {
   ThreadMessage,
 } from "@assistant-ui/react";
 import { Option, Schema } from "effect";
+import { browserStorage } from "#src/lib/browser-storage";
 
 const STORAGE_KEY_PREFIX = "wfgraph:agent-thread:";
 
@@ -27,14 +28,6 @@ const STORAGE_VERSION = 1;
 
 function storageKey(workflowId: string): string {
   return `${STORAGE_KEY_PREFIX}${workflowId}`;
-}
-
-function storage(): Storage | undefined {
-  try {
-    return globalThis.localStorage;
-  } catch {
-    return undefined;
-  }
 }
 
 /**
@@ -69,7 +62,7 @@ const decodeStoredThread = Schema.decodeUnknownOption(
 
 function readStored(workflowId: string): StoredItem[] {
   try {
-    const raw = storage()?.getItem(storageKey(workflowId));
+    const raw = browserStorage()?.getItem(storageKey(workflowId));
     if (raw == null) {
       return [];
     }
@@ -84,7 +77,7 @@ function readStored(workflowId: string): StoredItem[] {
 
 function writeStored(workflowId: string, messages: readonly StoredItem[]) {
   try {
-    storage()?.setItem(
+    browserStorage()?.setItem(
       storageKey(workflowId),
       JSON.stringify({ version: STORAGE_VERSION, messages })
     );
@@ -161,7 +154,7 @@ export function agentThreadHistory(workflowId: string): ThreadHistoryAdapter {
 /** Forgets one workflow's stored thread, for "New conversation". */
 export function forgetAgentThread(workflowId: string): void {
   try {
-    storage()?.removeItem(storageKey(workflowId));
+    browserStorage()?.removeItem(storageKey(workflowId));
   } catch {
     // Nothing stored can be read back either, so there is nothing to undo.
   }

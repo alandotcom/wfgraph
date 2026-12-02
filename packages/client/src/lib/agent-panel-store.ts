@@ -8,6 +8,7 @@
 import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 import { readJsonObject } from "@wfgraph/shared/types/json";
+import { browserStorage } from "#src/lib/browser-storage";
 
 /**
  * The panel's size in CSS pixels: as it first opens, and the least it draws.
@@ -53,18 +54,6 @@ function storedLength(value: unknown, min: number, fallback: number): number {
 
 /** The `localStorage` key holding the panel's layout as JSON. */
 const AGENT_PANEL_STORAGE_KEY = "wfgraph:agent-panel";
-
-/**
- * This browser's `localStorage`, or undefined where reading it throws, as a
- * policy that blocks site data makes it do.
- */
-function browserStorage(): Storage | undefined {
-  try {
-    return globalThis.localStorage;
-  } catch {
-    return undefined;
-  }
-}
 
 /**
  * A stored layout read back field by field. A field that is missing or of the
