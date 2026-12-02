@@ -262,6 +262,26 @@ describe("WorkflowAgentView", () => {
       expect(document.activeElement).toBe(button);
     });
 
+    it("hands focus to the Agent button as it tucks from a resize edge, or from outside the panel", async () => {
+      const button = mountAgentButton();
+      const { store, field } = renderAgent();
+      act(() => store.set(agentPanelOpenAtom, true));
+
+      const edge = screen.getByRole("separator", {
+        name: "Resize the agent panel's width",
+      });
+      act(() => edge.focus());
+      pressAgentChord(edge);
+      expect(panelShown()).toBe(false);
+      expect(document.activeElement).toBe(button);
+
+      // The palette's Minimize agent tucks the panel from outside it.
+      pressAgentChord();
+      await waitFor(() => expect(document.activeElement).toBe(field()));
+      act(() => store.set(agentPanelOpenAtom, false));
+      expect(document.activeElement).toBe(button);
+    });
+
     it("keeps this browser's choice to leave it open across a remount", () => {
       const first = renderAgent();
       act(() => first.store.set(agentPanelOpenAtom, true));
@@ -292,6 +312,77 @@ describe("WorkflowAgentView", () => {
       fireEvent.keyDown(field(), { key: "Escape" });
       expect(panelShown()).toBe(false);
       expect(document.activeElement).toBe(button);
+    });
+
+    it("expands into a dialog and collapses on Escape and on Collapse, keeping the unsent text", async () => {
+      storeThread("Add a Slack step");
+      const { store, field, type } = renderAgent();
+      await threadLoaded();
+      act(() => store.set(agentPanelOpenAtom, true));
+      await screen.findByText("Add a Slack step");
+      type("Then a Wait");
+
+      fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+
+      const dialog = await screen.findByRole("dialog", { name: "Agent" });
+      expect(dialog.contains(field())).toBe(true);
+      expect(within(dialog).getByText("Add a Slack step")).toBeTruthy();
+      expect((field() as HTMLTextAreaElement).value).toBe("Then a Wait");
+      // The floating frame hides while the dialog holds the conversation.
+      expect(panel().hidden).toBe(true);
+      // The dialog and its scrim sit at the page's top level, over the whole
+      // editor, the Inspector card and the review sheet included.
+      expect(panel().contains(dialog)).toBe(false);
+      expect(
+        document.querySelector('body > * [data-slot="dialog-overlay"]')
+      ).not.toBeNull();
+      await waitFor(() => expect(document.activeElement).toBe(field()));
+
+      fireEvent.keyDown(field(), { key: "Escape" });
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      // Escape in the dialog collapses it and leaves the panel open.
+      expect(store.get(agentPanelOpenAtom)).toBe(true);
+      expect(panelShown()).toBe(true);
+      expect(panel().contains(field())).toBe(true);
+      expect((field() as HTMLTextAreaElement).value).toBe("Then a Wait");
+
+      fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+      await screen.findByRole("dialog", { name: "Agent" });
+      fireEvent.click(screen.getByRole("button", { name: "Collapse" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect(panelShown()).toBe(true);
+    });
+
+    it("tucks from the expanded dialog on Cmd+J, and opens floating again", async () => {
+      const button = mountAgentButton();
+      const { store, field } = renderAgent();
+      act(() => store.set(agentPanelOpenAtom, true));
+      fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+      await screen.findByRole("dialog", { name: "Agent" });
+
+      pressAgentChord(field());
+
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect(store.get(agentPanelOpenAtom)).toBe(false);
+      await waitFor(() => expect(document.activeElement).toBe(button));
+
+      pressAgentChord();
+      expect(panelShown()).toBe(true);
+    });
+
+    it("opens floating after another surface tucked it while expanded", async () => {
+      const { store } = renderAgent();
+      act(() => store.set(agentPanelOpenAtom, true));
+      fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+      await screen.findByRole("dialog", { name: "Agent" });
+
+      // Another tab, or the Agent button, tucks the panel.
+      act(() => store.set(agentPanelOpenAtom, false));
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      act(() => store.set(agentPanelOpenAtom, true));
+
+      expect(panelShown()).toBe(true);
+      expect(screen.queryByRole("dialog")).toBeNull();
     });
 
     it("marks a reply that lands while it is tucked until it opens", async () => {

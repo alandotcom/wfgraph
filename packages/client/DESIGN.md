@@ -413,7 +413,7 @@ the card, the panel keeps 320px and its left edge stays 8px inside the canvas,
 over the card's near edge.
 
 The panel's header reads **Agent**, says Working while a turn runs, and holds
-**New conversation** and **Minimize**. The conversation fills the panel below
+**New conversation**, **Expand** and **Minimize**. The conversation fills the panel below
 it: the thread, an empty thread's suggestions, tool activity and errors. The
 prompt line sits at the panel's foot on the card surface with a hairline
 border and shadow-sm, with Send inside its right end. Its placeholder reads
@@ -458,6 +458,16 @@ size across workflows and reloads. A resize moves no camera while it goes on;
 once the pointer lets go, the key comes up or focus leaves the edge, the
 camera moves once, the least it must, to bring out any card the panel newly
 covers, and does not move when the panel shrank.
+
+**Expand** grows the panel into a dialog centred in the window, 720px wide
+or the window less 16px each side, and 80% of the window tall, over the
+dialog scrim, which dims the whole editor, the Inspector card and the review
+sheet included, with the cursor in its prompt line. Its header holds
+**Collapse** in Expand's place. Escape and **Collapse** return it to the
+floating panel at its size and in its place, with the cursor in the prompt
+line, and move no camera; **Minimize** and Cmd+J (Ctrl+J) tuck it from either
+form. The conversation, its unsent text and an attached step carry across. The panel
+always opens floating, after a tuck or a reload.
 
 A workflow that holds only its Lifecycle Node draws nothing more on the canvas: choosing what starts it is the Inspector's, adding a step is the outline's **Add a step** row and the start card's +, and the agent's prompt line sits at the foot of its panel. The build agent's empty conversation offers **Explain this workflow** and **Why did the last run fail?**, and each sends at once.
 

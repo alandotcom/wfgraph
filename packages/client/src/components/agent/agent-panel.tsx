@@ -95,29 +95,35 @@ function panelStyle(input: {
   };
 }
 
+/** The status strip's Agent button, or null where none shows. */
+export function agentButton(): HTMLElement | null {
+  return document.querySelector<HTMLElement>(
+    `[data-slot="${AGENT_BUTTON_SLOT}"]`
+  );
+}
+
 /** Moves focus to the status strip's Agent button, where tucking leaves it. */
 export function focusAgentButton(): void {
-  document
-    .querySelector<HTMLElement>(`[data-slot="${AGENT_BUTTON_SLOT}"]`)
-    ?.focus({ preventScroll: true });
+  agentButton()?.focus({ preventScroll: true });
 }
 
 /**
- * Brings out the cards the panel covers once it shows over the canvas: each
- * time it opens from tucked, the camera moves once, the least it must, to
- * show the cards it now covers, and does not move when it covers none. A
- * workflow that opens with the panel already open asks nothing, since the
+ * Brings out the cards the panel covers once it opens: each time it opens from
+ * tucked, the camera moves once, the least it must, to show the cards it now
+ * covers, and does not move when it covers none. Only opening asks: the panel
+ * showing again as the expanded dialog collapses asks nothing. A workflow
+ * that opens with the panel already open asks nothing either, since the
  * opening camera keeps cards clear of the panel itself.
  */
-function useRevealWhenShown(input: {
-  shown: boolean;
+function useRevealWhenOpened(input: {
+  open: boolean;
   covers: PanelCovers;
 }): void {
-  const wasShown = useRef(input.shown);
-  useAfterCommit(input.shown, () => {
-    const was = wasShown.current;
-    wasShown.current = input.shown;
-    if (input.shown && !was) {
+  const wasOpen = useRef(input.open);
+  useAfterCommit(input.open, () => {
+    const was = wasOpen.current;
+    wasOpen.current = input.open;
+    if (input.open && !was) {
       // Nothing was covered while the panel was tucked.
       input.covers.bringOutNewlyCovered({
         addressId: input.covers.measure().addressId,
@@ -162,15 +168,18 @@ function measureLimits(input: {
 }
 
 /**
- * The panel's frame over the canvas box. `shown` is false while the panel is
- * tucked, when the frame stays mounted, hidden and inert, so the conversation
- * it holds keeps its scroll position and its composer keeps its text. The
- * handles that resize it sit on its edges, outside the clipped card.
+ * The panel's frame over the canvas box. `open` is the person's choice to have
+ * the panel out, and `shown` is false while the panel is tucked or grown into
+ * the expanded dialog, when the frame stays mounted, hidden and inert, so the
+ * conversation it holds keeps its scroll position and its composer keeps its
+ * text. The handles that resize it sit on its edges, outside the clipped card.
  */
 export function AgentPanelFrame({
+  open,
   shown,
   children,
 }: {
+  open: boolean;
   shown: boolean;
   children: ReactNode;
 }) {
@@ -179,7 +188,7 @@ export function AgentPanelFrame({
   const reviewSheetShown = useAtomValue(isReviewSheetShownAtom);
   const panel = useRef<HTMLElement | null>(null);
   const covers = usePanelCovers(() => panel.current);
-  useRevealWhenShown({ shown, covers });
+  useRevealWhenOpened({ open, covers });
   const resize = usePanelResize({
     panelId: AGENT_PANEL_ID,
     inner: "left",
