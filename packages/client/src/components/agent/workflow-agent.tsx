@@ -1,7 +1,7 @@
 /**
  * The build agent: its conversation, and the prompt line at the conversation's
- * foot. From `md` up both sit in a panel floating over the canvas's bottom-right
- * corner, which the person opens and tucks into the status strip's Agent
+ * foot. From `md` up both sit in a panel floating over a bottom corner of the
+ * canvas, which the person opens and tucks into the status strip's Agent
  * button with that button or Cmd+J (Ctrl+J). On a phone the prompt line sits
  * below the main view and the conversation opens over the whole screen. The
  * agent works on the whole workflow, so it sits with the workflow rather than
@@ -49,6 +49,7 @@ import {
   agentButton,
   focusAgentButton,
 } from "#src/components/agent/agent-panel";
+import { AGENT_PANEL_HEADER_SLOT } from "#src/components/agent/agent-panel-move";
 import { Dialog, DialogContent } from "#src/components/ui/dialog";
 import { useSelectedStep } from "#src/components/workflow/use-selected-step";
 import {
@@ -266,8 +267,16 @@ function ConversationHeader({
   expansion?: { expanded: boolean; onToggle: () => void } | undefined;
 }) {
   const isGenerating = useAtomValue(isGeneratingAtom);
+  // The floating panel's header is what a drag moves it by.
+  const movesPanel = expansion !== undefined && !expansion.expanded;
   return (
-    <div className="flex h-10 shrink-0 items-center gap-2 border-b px-2">
+    <div
+      className={cn(
+        "flex h-10 shrink-0 items-center gap-2 border-b px-2",
+        movesPanel && "cursor-grab touch-none"
+      )}
+      data-slot={movesPanel ? AGENT_PANEL_HEADER_SLOT : undefined}
+    >
       {closeControl === "back" ? (
         <Button
           aria-label="Back"

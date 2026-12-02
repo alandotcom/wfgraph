@@ -959,7 +959,7 @@ sources, apart from the source checks each later batch records.
 ### The floating agent panel (packages at 4.2.0, branch impl/floating-agent-panel, base c3859108)
 
 - On desktop the build agent moves out of the column along the canvas's left
-  edge into a panel floating over the canvas's bottom-right corner, which the
+  edge into a panel floating over a bottom corner of the canvas, which the
   status strip's Agent button and Cmd+J (Ctrl+J) open and tuck away. The
   outline floats at the top left again. The rest of the diff is under
   `packages/client/src` and teaches an adopter nothing new.

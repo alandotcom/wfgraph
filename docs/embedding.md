@@ -403,9 +403,10 @@ The editor shows a workflow in two workspaces. **Draft** edits the workflow, and
 inspects its runs. In each workspace the canvas fills the editor below the toolbar, and the
 rest floats over it. The outline, the workflow in run order, floats at the top left as plain
 rows; in Runs it is the run list or the open run's outline. The build agent is a panel
-floating over the canvas's bottom-right corner, holding its conversation above its prompt
-line, which the status strip's **Agent** button and Cmd+J (Ctrl+J) open and tuck away; the
-browser keeps whether it is open. The Inspector is a card at the right edge of the canvas that opens
+floating over a bottom corner of the canvas, holding its conversation above its prompt
+line, which the status strip's **Agent** button and Cmd+J (Ctrl+J) open and tuck away. A
+person resizes it from its edges and drags it between the two bottom corners, and the
+browser keeps whether it is open, its size and its corner. The Inspector is a card at the right edge of the canvas that opens
 while something is selected and shows that object's editor; in Runs it shows the open run or
 a run node's evidence. **Publish** opens a review sheet over the right of the
 canvas that lists each edit the draft makes to the published version, in the order a run
