@@ -67,7 +67,6 @@ import {
   useElementSize,
 } from "#src/hooks/effects";
 import { useIsMobile } from "#src/hooks/use-mobile";
-import { agentPanelOpenAtom } from "#src/lib/agent-panel-store";
 import { canUseBuildAgent } from "#src/lib/authorization";
 import {
   editorChordAllowed,
@@ -81,7 +80,9 @@ import {
 import { currentWorkflowIdAtom } from "#src/lib/workflow-save-store";
 import {
   agentComposerFocusRequestAtom,
-  agentConversationOpenAtom,
+  type AgentMark,
+  agentMarkAtom,
+  agentOpenAtom,
   agentReplyUnseenAtom,
   isGeneratingAtom,
   toggleAgentPanelAtom,
@@ -145,9 +146,6 @@ function usePromptLayout(
     transition: PROMPT_TRANSITION,
   };
 }
-
-/** What the agent is doing that the person has not seen, if anything. */
-type AgentMark = "working" | "replied" | null;
 
 /** The rules and the layout one variant of the agent follows. */
 interface VariantLayout {
@@ -541,14 +539,9 @@ function AgentSurface({
   workflowId: string;
 }) {
   const layout = VARIANT_LAYOUTS[variant];
-  const [conversationOpen, setConversationOpen] = useAtom(
-    agentConversationOpenAtom
-  );
-  const [panelOpen, setPanelOpen] = useAtom(agentPanelOpenAtom);
   // The panel's open state is the person's, kept in this browser; a phone's
   // full-screen conversation opens from its line and is kept in memory.
-  const open = variant === "panel" ? panelOpen : conversationOpen;
-  const setOpen = variant === "panel" ? setPanelOpen : setConversationOpen;
+  const [open, setOpen] = useAtom(agentOpenAtom);
   const togglePanel = useSetAtom(toggleAgentPanelAtom);
   // Whether the panel is grown into a dialog centred over the editor. It is
   // this page's alone: the panel opens floating after a reload or a tuck.
@@ -570,10 +563,12 @@ function AgentSurface({
   );
   const offered = useOfferedStep();
   const [attached, setAttached] = useState<AttachedStep | null>(null);
-  const [unseen, setUnseen] = useAtom(agentReplyUnseenAtom);
+  const setUnseen = useSetAtom(agentReplyUnseenAtom);
+  const generating = useAtomValue(isGeneratingAtom);
+  const mark = useAtomValue(agentMarkAtom);
   const input = useRef<HTMLTextAreaElement>(null);
   const surface = useRef<HTMLDivElement>(null);
-  const wasRunning = useRef(running);
+  const wasGenerating = useRef(generating);
   const wasOpenRef = useRef(open);
   // True only inside `focusLineKeepingClosed`. The browser runs the line's
   // focus handler synchronously inside `focus()`, so the handler reads it.
@@ -589,11 +584,11 @@ function AgentSurface({
 
   // A reply that finishes while the conversation is out of sight marks the
   // phone's line and the status strip's Agent button until it is opened.
-  useAfterCommit(running, () => {
-    if (wasRunning.current && !running && !open) {
+  useAfterCommit(generating, () => {
+    if (wasGenerating.current && !generating && !open) {
       setUnseen(true);
     }
-    wasRunning.current = running;
+    wasGenerating.current = generating;
   });
   useAfterCommit(open, () => {
     const wasOpen = wasOpenRef.current;
@@ -652,7 +647,7 @@ function AgentSurface({
       focusAgentButton();
     }
     setExpanded(false);
-    setPanelOpen(false);
+    setOpen(false);
   };
 
   // Cmd+J or Ctrl+J opens and tucks the panel from anywhere in the editor,
@@ -670,7 +665,7 @@ function AgentSurface({
         return;
       }
       event.preventDefault();
-      if (panelOpen) {
+      if (open) {
         tuckPanel();
       } else {
         togglePanel();
@@ -730,7 +725,6 @@ function AgentSurface({
     close();
   };
 
-  const mark: AgentMark = running ? "working" : unseen ? "replied" : null;
   // Changes exactly when the line changes shape, which is when Motion
   // measures the line and the boxes around it and animates the change.
   const layoutKey = String(chipRow(attached, offered).shows);
@@ -741,7 +735,7 @@ function AgentSurface({
       attached={attached}
       input={input}
       layoutKey={layoutKey}
-      mark={open ? null : mark}
+      mark={mark}
       offered={offered}
       // The pressed chip leaves the page with its row, so focus goes back to
       // the line, which lets the person keep typing.
@@ -837,7 +831,7 @@ function AgentSurface({
           // Back to the composer in the floating panel, or to the Agent
           // button when the panel tucked from the dialog.
           finalFocus={() =>
-            store.get(agentPanelOpenAtom) ? input.current : agentButton()
+            store.get(agentOpenAtom) ? input.current : agentButton()
           }
           initialFocus={input}
           showCloseButton={false}

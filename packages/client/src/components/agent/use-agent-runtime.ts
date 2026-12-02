@@ -16,7 +16,7 @@ import {
   type ThreadAssistantMessagePart,
   useLocalRuntime,
 } from "@assistant-ui/react";
-import { useSetAtom } from "jotai";
+import { useSetAtom, useStore } from "jotai";
 import { useMemo } from "react";
 import { toWorkflowGraphData } from "@wfgraph/shared/graph/graph";
 import type { AgentTurnRecord } from "@wfgraph/shared/rpc/agent-stream";
@@ -34,7 +34,6 @@ import {
   toAgentMessages,
 } from "#src/components/agent/turn-record";
 import { useExtensionCatalog } from "#src/components/extension-catalog-provider";
-import { appStore } from "#src/lib/app-store";
 import { rpc, toSerializedGraph } from "#src/lib/rpc-client";
 import {
   applyAgentGraphAtom,
@@ -44,7 +43,7 @@ import {
 import { toEditorEdge, toEditorNode } from "#src/lib/workflow-graph-types";
 import {
   activeAgentTurnIdAtom,
-  agentConversationOpenAtom,
+  agentOpenAtom,
 } from "#src/lib/workflow-ui-store";
 import { requestRevealPlacementAtom } from "#src/components/workflow/canvas-reveal/reveal-requests";
 import { workspaceAddressId } from "#src/lib/workflow-navigation-state";
@@ -56,14 +55,15 @@ import { currentWorkflowIdAtom } from "#src/lib/workflow-save-store";
  * address on screen.
  */
 function showChangedSteps(
+  store: ReturnType<typeof useStore>,
   before: Parameters<typeof nodeChanges>[0],
   after: Parameters<typeof nodeChanges>[1]
 ): void {
   const { added, changed } = nodeChanges(before, after);
   const nodeIds = [...added, ...changed].map((node) => node.id);
   if (nodeIds.length > 0) {
-    appStore.set(requestRevealPlacementAtom, {
-      addressId: workspaceAddressId(appStore.get(activeWorkspaceAddressAtom)),
+    store.set(requestRevealPlacementAtom, {
+      addressId: workspaceAddressId(store.get(activeWorkspaceAddressAtom)),
       nodeIds,
     });
   }
@@ -184,6 +184,9 @@ export function useAgentRuntime(
   const { collapsesOnEdit } = options;
   const catalog = useExtensionCatalog();
   const applyGraph = useSetAtom(applyAgentGraphAtom);
+  // The store the agent renders from, which is the app's store in the editor.
+  // A turn reads and writes it outside render.
+  const store = useStore();
 
   const adapter = useMemo<ChatModelAdapter>(
     () => ({
@@ -192,8 +195,8 @@ export function useAgentRuntime(
         // because this runs outside React's render, the same way the save queue
         // reads it.
         const graph = toSerializedGraph({
-          nodes: appStore.get(nodesAtom),
-          edges: appStore.get(edgesAtom),
+          nodes: store.get(nodesAtom),
+          edges: store.get(edgesAtom),
         });
 
         // The graph the turn starts on, against which its record names the
@@ -222,7 +225,7 @@ export function useAgentRuntime(
         );
 
         const turnId = Symbol("agent-turn");
-        appStore.set(activeAgentTurnIdAtom, turnId);
+        store.set(activeAgentTurnIdAtom, turnId);
         let content: TurnContent = [];
         let hasAppliedGraph = false;
         let failure: string | undefined;
@@ -296,12 +299,12 @@ export function useAgentRuntime(
                   // on, the turn's first edit collapses it to the line, which
                   // marks the turn as working until the person reopens it.
                   if (collapsesOnEdit) {
-                    appStore.set(agentConversationOpenAtom, false);
+                    store.set(agentOpenAtom, false);
                   }
                   // The first edit pushed the turn's one history entry, which
                   // the panel's "Undo changes" reverts to.
                   const undoKey = generateId();
-                  appStore.set(recordAgentTurnUndoPointAtom, undoKey);
+                  store.set(recordAgentTurnUndoPointAtom, undoKey);
                   metadata = { ...metadata, undoKey };
                 }
                 hasAppliedGraph ||= applied;
@@ -333,7 +336,7 @@ export function useAgentRuntime(
           // A turn that changed the canvas asks the camera to show the steps it
           // added or changed, which moves it only when they are out of view.
           if (hasAppliedGraph) {
-            showChangedSteps(startedOn, drawn);
+            showChangedSteps(store, startedOn, drawn);
           }
 
           // Reasoning the turn ended on is closed here, so its panel can say
@@ -344,15 +347,15 @@ export function useAgentRuntime(
           });
         } finally {
           if (
-            appStore.get(currentWorkflowIdAtom) === workflowId &&
-            appStore.get(activeAgentTurnIdAtom) === turnId
+            store.get(currentWorkflowIdAtom) === workflowId &&
+            store.get(activeAgentTurnIdAtom) === turnId
           ) {
-            appStore.set(activeAgentTurnIdAtom, null);
+            store.set(activeAgentTurnIdAtom, null);
           }
         }
       },
     }),
-    [applyGraph, catalog, collapsesOnEdit, workflowId]
+    [applyGraph, catalog, collapsesOnEdit, store, workflowId]
   );
 
   // The thread is kept per workflow in this browser and loaded back when the

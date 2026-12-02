@@ -36,10 +36,11 @@ import {
 } from "#src/lib/workflow-save-test-support";
 import {
   activeAgentTurnIdAtom,
-  agentConversationOpenAtom,
+  agentOpenAtom,
   agentReplyUnseenAtom,
   focusAgentComposerAtom,
 } from "#src/lib/workflow-ui-store";
+import { setViewportWidth } from "#src/lib/viewport-test-support";
 import { agentPanelOpenAtom } from "#src/lib/agent-panel-store";
 import { AGENT_BUTTON_SLOT } from "#src/components/agent/agent-panel";
 import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
@@ -79,7 +80,13 @@ const SEND_NODE = {
   data: { label: "Send 24-hour reminder", type: "action" as const, config: {} },
 };
 
+/** A window wide enough for `variant`: a desktop's for the panel, a phone's. */
+function sizeWindowFor(variant: WorkflowAgentVariant) {
+  setViewportWidth(variant === "panel" ? 1440 : 500);
+}
+
 function renderAgent(variant: WorkflowAgentVariant = "panel") {
+  sizeWindowFor(variant);
   const store = createStore();
   store.set(currentWorkflowIdAtom, "workflow_1");
   store.set(loadWorkflowGraphAtom, {
@@ -662,8 +669,8 @@ describe("WorkflowAgentView", () => {
     async ({ variant, collapses }) => {
       // The panel's open state is the person's; a phone's conversation opens
       // as the message is sent.
-      const openAtom =
-        variant === "panel" ? agentPanelOpenAtom : agentConversationOpenAtom;
+      sizeWindowFor(variant);
+      const openAtom = agentOpenAtom;
       const encoder = new TextEncoder();
       const event = (data: unknown, name = "message") =>
         encoder.encode(
@@ -771,7 +778,7 @@ describe("WorkflowAgentView", () => {
         );
         expect(store.get(openAtom)).toBe(!collapses);
       } finally {
-        store.set(agentConversationOpenAtom, false);
+        store.set(agentOpenAtom, false);
         store.set(agentPanelOpenAtom, false);
         store.set(activeAgentTurnIdAtom, null);
         await waitFor(() =>

@@ -1,3 +1,4 @@
+import { atom } from "jotai";
 import { useSyncExternalStore } from "react";
 
 /**
@@ -60,3 +61,24 @@ export function isMobileViewport(): boolean {
 export function useIsMobile() {
   return useSyncExternalStore(subscribe, isMobileViewport);
 }
+
+/**
+ * Counts changes of the `md` query while an atom reading it is mounted, and
+ * counts one more on mounting, since the width may have changed unwatched.
+ */
+const viewportChangeAtom = atom(0);
+viewportChangeAtom.onMount = (setChanges) => {
+  const changed = () => setChanges((changes) => changes + 1);
+  changed();
+  return subscribe(changed);
+};
+
+/**
+ * Whether the viewport is below `md`, for atoms that choose between the phone
+ * and the desktop editor. It follows the media query while anything reading
+ * it is mounted.
+ */
+export const isMobileViewportAtom = atom((get) => {
+  get(viewportChangeAtom);
+  return isMobileViewport();
+});
