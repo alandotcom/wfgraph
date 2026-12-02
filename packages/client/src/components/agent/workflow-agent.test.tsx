@@ -6,6 +6,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { ReactFlowProvider } from "@xyflow/react";
 import { createStore, Provider as JotaiProvider } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -100,7 +101,9 @@ function renderAgent(variant: WorkflowAgentVariant = "panel") {
   const { unmount } = render(
     <JotaiProvider store={store}>
       <ExtensionCatalogProvider value={emptyExtensionCatalog}>
-        <WorkflowAgentView variant={variant} workflowId="workflow_1" />
+        <ReactFlowProvider>
+          <WorkflowAgentView variant={variant} workflowId="workflow_1" />
+        </ReactFlowProvider>
       </ExtensionCatalogProvider>
     </JotaiProvider>
   );
@@ -710,7 +713,9 @@ describe("WorkflowAgentView", () => {
       render(
         <JotaiProvider store={store}>
           <ExtensionCatalogProvider value={emptyExtensionCatalog}>
-            <WorkflowAgentView variant={variant} workflowId={workflowId} />
+            <ReactFlowProvider>
+              <WorkflowAgentView variant={variant} workflowId={workflowId} />
+            </ReactFlowProvider>
           </ExtensionCatalogProvider>
         </JotaiProvider>
       );

@@ -1,7 +1,12 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { ReactFlowProvider } from "@xyflow/react";
 import { Provider as JotaiProvider } from "jotai";
 import { afterEach, describe, expect, it } from "vitest";
-import { revealPlacementRequestAtom } from "#src/components/workflow/canvas-reveal/reveal-requests";
+import {
+  revealCameraTargetAtom,
+  revealPlacementRequestAtom,
+} from "#src/components/workflow/canvas-reveal/reveal-requests";
+import { worldCameraFromViewport } from "#src/components/workflow/workflow-viewport";
 import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
 import { editorStore } from "#src/components/workflow/usable-canvas.test-support";
 import { selectOnlyNodeAtom } from "#src/lib/workflow-graph-store";
@@ -60,16 +65,18 @@ function panelBox(panel: HTMLElement): DOMRect {
 function renderPanel(input: { store: Store; shown: boolean; card: DOMRect }) {
   const view = (open: boolean, shown = open) => (
     <JotaiProvider store={input.store}>
-      <div data-slot={CANVAS_SLOTS.canvasBox}>
-        <div className="react-flow__node" data-id="a" />
-        <AgentPanelFrame open={open} shown={shown}>
-          <div data-slot={AGENT_PANEL_HEADER_SLOT}>
-            <h2>Agent</h2>
-            <button type="button">Minimize</button>
-          </div>
-          <span>Conversation</span>
-        </AgentPanelFrame>
-      </div>
+      <ReactFlowProvider initialHeight={800} initialWidth={1200}>
+        <div data-slot={CANVAS_SLOTS.canvasBox}>
+          <div className="react-flow__node" data-id="a" />
+          <AgentPanelFrame open={open} shown={shown}>
+            <div data-slot={AGENT_PANEL_HEADER_SLOT}>
+              <h2>Agent</h2>
+              <button type="button">Minimize</button>
+            </div>
+            <span>Conversation</span>
+          </AgentPanelFrame>
+        </div>
+      </ReactFlowProvider>
     </JotaiProvider>
   );
   const { container, rerender } = render(view(input.shown));
@@ -308,6 +315,36 @@ describe("resizing the agent's panel", () => {
 
     expect(width()).toBe("450px");
     expect(storedLayout()).toMatchObject({ width: 450 });
+  });
+
+  it("measures the cards it grew over where the camera's move will leave them", () => {
+    // A card above the panel, which the camera is moving 400px to the left,
+    // clear of where the taller panel will reach.
+    const { store } = renderOpenPanel(
+      box({ left: 900, top: 100, right: 1100, bottom: 200 })
+    );
+    act(() =>
+      store.set(
+        revealCameraTargetAtom,
+        worldCameraFromViewport(
+          { x: -400, y: 0, zoom: 1 },
+          { width: 1200, height: 800 }
+        )
+      )
+    );
+    const heightEdge = edge("height");
+    const before = store.get(revealPlacementRequestAtom);
+
+    fireEvent.pointerDown(heightEdge, {
+      button: 0,
+      clientY: 232,
+      pointerId: 1,
+    });
+    fireEvent.pointerMove(heightEdge, { clientY: 100, pointerId: 1 });
+    fireEvent.lostPointerCapture(heightEdge, { pointerId: 1 });
+
+    expect(storedLayout()).toMatchObject({ height: 692 });
+    expect(store.get(revealPlacementRequestAtom)).toBe(before);
   });
 
   it("moves no camera when the panel shrinks", () => {

@@ -5,14 +5,11 @@ import {
 } from "@xyflow/react";
 import { useAtomValue, useStore } from "jotai";
 import { useRef } from "react";
-import { useAfterPaint } from "#src/hooks/effects";
+import { useAfterPaint, useUnmountCleanup } from "#src/hooks/effects";
 import { useIsMobile } from "#src/hooks/use-mobile";
 import { viewportAnimationDuration } from "#src/lib/motion";
 import type { WorkflowEdge, WorkflowNode } from "#src/lib/workflow-graph-types";
-import {
-  type WorldCamera,
-  workspaceAddressId,
-} from "#src/lib/workflow-navigation-state";
+import { workspaceAddressId } from "#src/lib/workflow-navigation-state";
 import { activeWorkspaceAddressAtom } from "#src/lib/workflow-workspace-navigation";
 import {
   revealViewport,
@@ -21,7 +18,10 @@ import {
   worldCameraFromViewport,
 } from "#src/components/workflow/workflow-viewport";
 import { measureUsableCanvas } from "#src/components/workflow/usable-canvas";
-import { revealPlacementRequestAtom } from "./reveal-requests";
+import {
+  revealCameraTargetAtom,
+  revealPlacementRequestAtom,
+} from "./reveal-requests";
 
 /**
  * Answers each placement request once: the command palette, an issue, an
@@ -38,7 +38,7 @@ export function useRevealCamera(input: {
   /** Changes when the canvas shows its first placement, so the hook looks again. */
   isCanvasReady: boolean;
 }): {
-  /** React Flow `onMoveEnd`: the camera has settled on its latest target. */
+  /** React Flow `onMoveEnd`: clears the camera's target once it rests there. */
   onMoveEnd: () => void;
 } {
   const store = useStore();
@@ -55,8 +55,12 @@ export function useRevealCamera(input: {
     (request?.nodeIds ?? []).every((id) => state.nodeLookup.has(id))
   );
   const answeredSequenceRef = useRef(0);
-  /** Where an animation this hook started is heading, until the move ends. */
-  const inFlightRef = useRef<WorldCamera | null>(null);
+  // How many animations this hook started over one still running. d3 ends
+  // each interrupted animation with a move end of its own, which arrives
+  // while the newer animation still runs and must not clear its target.
+  const interruptedRef = useRef(0);
+  // The target belongs to this canvas's camera, so it goes with the canvas.
+  useUnmountCleanup(() => store.set(revealCameraTargetAtom, null));
 
   useAfterPaint(
     [
@@ -89,8 +93,8 @@ export function useRevealCamera(input: {
         return;
       }
       const size = { width, height };
-      const current =
-        inFlightRef.current ?? worldCameraFromViewport(getViewport(), size);
+      const inFlight = store.get(revealCameraTargetAtom);
+      const current = inFlight ?? worldCameraFromViewport(getViewport(), size);
       const usable = measureUsableCanvas({ store, canvas: size });
       const target = worldCameraFromViewport(
         revealViewport({
@@ -101,7 +105,10 @@ export function useRevealCamera(input: {
         size
       );
       if (!sameWorldCamera(target, current)) {
-        inFlightRef.current = target;
+        if (inFlight !== null) {
+          interruptedRef.current += 1;
+        }
+        store.set(revealCameraTargetAtom, target);
         // React Flow's default `smooth` interpolation zooms out and back in on
         // the way, so the canvas would bounce while keeping its zoom.
         void setViewport(viewportFromWorldCamera(target, size), {
@@ -114,7 +121,23 @@ export function useRevealCamera(input: {
 
   return {
     onMoveEnd: () => {
-      inFlightRef.current = null;
+      const target = store.get(revealCameraTargetAtom);
+      if (target === null) {
+        return;
+      }
+      const { width, height } = flowStore.getState();
+      const rests = sameWorldCamera(
+        worldCameraFromViewport(getViewport(), { width, height }),
+        target
+      );
+      // An end away from the target belongs to an animation this hook
+      // interrupted, or else to a move something else made, which replaced it.
+      if (!rests && interruptedRef.current > 0) {
+        interruptedRef.current -= 1;
+        return;
+      }
+      interruptedRef.current = 0;
+      store.set(revealCameraTargetAtom, null);
     },
   };
 }
