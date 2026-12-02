@@ -412,8 +412,12 @@ either way. While the Inspector card is open the panel
 ends 8px left of the card, and while the review sheet is open 8px left of the
 sheet, so neither covers the other; in the bottom-right corner it sits beside
 that card, and in the bottom-left corner it narrows to keep clear of it. Where
-that leaves less than 320px, the panel keeps 320px and its left edge stays
-where its corner puts it, over the card's near edge.
+the Inspector card leaves less than 320px, the panel keeps 320px and its left
+edge stays where its corner puts it, over the card's near edge. Where the
+review sheet leaves less than 320px, the panel hides for as long as the sheet
+is open and comes back as it closes, still open; meanwhile the **Agent**
+button stays in the status strip, dimmed and announced as "Close the review to
+show the agent", and it, Cmd+J and the palette's agent commands do nothing.
 
 The panel's header reads **Agent**, says Working while a turn runs, and holds
 **New conversation**, **Expand** and **Minimize**. The conversation fills the panel below
@@ -428,8 +432,8 @@ unless the person attaches it. A sent message shows its attached step above it
 in the thread. The panel stays open while the agent's edits land and while a
 step is open in the Inspector; when the turn ends the camera shows the steps
 it added or changed if they are out of view. While the review sheet is open
-the panel stays beside it, and its prompt line is disabled and reads "Close the
-review to message the agent", since the draft refuses edits then.
+the panel's prompt line is disabled and reads "Close the review to message the
+agent", since the draft refuses edits then.
 
 **Minimize** and Escape inside the panel tuck it away and keep the
 conversation, its unsent text and a turn in progress. Tucked, nothing of the

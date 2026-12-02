@@ -23,7 +23,9 @@ import {
   type ScreenBox,
 } from "#src/components/workflow/usable-canvas";
 import { useAfterCommit, useDomEvent } from "#src/hooks/effects";
+import { useIsMobile } from "#src/hooks/use-mobile";
 import {
+  AGENT_PANEL_SIZE_PX,
   type AgentPanelSize,
   agentPanelCornerAtom,
 } from "#src/lib/agent-panel-store";
@@ -77,6 +79,30 @@ function rightCovered(
     inspectorCovered,
     reviewSheetShown ? reviewSheetCoveredWidth(canvasWidth) : 0
   );
+}
+
+/**
+ * Whether the review sheet leaves too little room beside it for the panel at
+ * its minimum width, in which case the panel hides for as long as the sheet
+ * shows and comes back as it closes. The stored open state is untouched, and
+ * the Agent button, Cmd+J and the palette leave the panel alone meanwhile.
+ * Always false on a phone, where the agent has no panel.
+ */
+export function useAgentPanelHiddenByReview(): boolean {
+  const isMobile = useIsMobile();
+  const width = useFlowStore((state) => state.width);
+  const height = useFlowStore((state) => state.height);
+  const corner = useAtomValue(agentPanelCornerAtom);
+  const reviewSheetShown = useAtomValue(isReviewSheetShownAtom);
+  if (isMobile || !reviewSheetShown) {
+    return false;
+  }
+  return !agentPanelLayout({
+    canvas: { width, height },
+    corner,
+    rightCovered: reviewSheetCoveredWidth(width),
+    size: AGENT_PANEL_SIZE_PX.min,
+  }).fits;
 }
 
 /**
@@ -197,9 +223,10 @@ export function AgentPanelFrame({
     ),
     size: resize.size,
   });
+  const hiddenByReview = useAgentPanelHiddenByReview();
   // Before React Flow measures the canvas the panel has nowhere to sit.
   const measured = canvas.width > 0 && canvas.height > 0;
-  const visible = shown && measured;
+  const visible = shown && measured && !hiddenByReview;
   return (
     <section
       aria-label="Agent"
@@ -258,6 +285,7 @@ export function AgentPanel({
   // The person's choice, kept in this browser across workflows and reloads.
   const [open, setOpen] = useAtom(agentOpenAtom);
   const togglePanel = useSetAtom(toggleAgentPanelAtom);
+  const hiddenByReview = useAgentPanelHiddenByReview();
   // Whether the panel is grown into a dialog centred over the editor. It is
   // this page's alone: the panel opens floating after a reload or a tuck.
   const [expanded, setExpanded] = useState(false);
@@ -320,6 +348,10 @@ export function AgentPanel({
       return;
     }
     event.preventDefault();
+    // Beside a review sheet that leaves it no room the panel stays as it is.
+    if (hiddenByReview) {
+      return;
+    }
     if (open) {
       tuckPanel();
     } else {

@@ -23,7 +23,10 @@ import {
   loadWorkflowGraphAtom,
   selectOnlyNodeAtom,
 } from "#src/lib/workflow-graph-store";
-import { openReviewPageAtom } from "#src/lib/workflow-review-store";
+import {
+  closeReviewPageAtom,
+  openReviewPageAtom,
+} from "#src/lib/workflow-review-store";
 import {
   autosaveDelayAtom,
   currentWorkflowIdAtom,
@@ -85,7 +88,10 @@ function sizeWindowFor(variant: WorkflowAgentVariant) {
   setViewportWidth(variant === "panel" ? 1440 : 500);
 }
 
-function renderAgent(variant: WorkflowAgentVariant = "panel") {
+function renderAgent(
+  variant: WorkflowAgentVariant = "panel",
+  options?: { canvasWidth?: number }
+) {
   sizeWindowFor(variant);
   const store = createStore();
   store.set(currentWorkflowIdAtom, "workflow_1");
@@ -108,7 +114,10 @@ function renderAgent(variant: WorkflowAgentVariant = "panel") {
   const { unmount } = render(
     <JotaiProvider store={store}>
       <ExtensionCatalogProvider value={emptyExtensionCatalog}>
-        <ReactFlowProvider initialHeight={800} initialWidth={1200}>
+        <ReactFlowProvider
+          initialHeight={800}
+          initialWidth={options?.canvasWidth ?? 1200}
+        >
           <WorkflowAgentView variant={variant} workflowId="workflow_1" />
         </ReactFlowProvider>
       </ExtensionCatalogProvider>
@@ -440,6 +449,26 @@ describe("WorkflowAgentView", () => {
       // The review belongs to Draft, so Runs takes messages again.
       act(() => showWorkspaceRoute(store, { view: "runs" }));
       expect((field() as HTMLTextAreaElement).disabled).toBe(false);
+    });
+
+    it("hides beside a review sheet that leaves it no room, where Cmd+J leaves it as it is", () => {
+      // 950 less the 648px review sheet and two 8px gaps leaves 286px, short
+      // of the panel's 320px.
+      const { store } = renderAgent("panel", { canvasWidth: 950 });
+      act(() => store.set(agentPanelOpenAtom, true));
+      act(() => {
+        store.set(openReviewPageAtom, {
+          workflowId: "workflow_1",
+          page: { kind: "history" },
+        });
+      });
+      expect(panelShown()).toBe(false);
+
+      pressAgentChord();
+      expect(store.get(agentPanelOpenAtom)).toBe(true);
+
+      act(() => store.set(closeReviewPageAtom, "workflow_1"));
+      expect(panelShown()).toBe(true);
     });
   });
 
