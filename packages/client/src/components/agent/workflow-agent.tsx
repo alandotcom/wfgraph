@@ -28,13 +28,15 @@ import {
 import {
   ArrowLeft,
   ArrowUpIcon,
+  Maximize2,
+  Minimize2,
   Minus,
   Plus,
   SquareIcon,
   SquarePenIcon,
   X,
 } from "lucide-react";
-import { useAtom, useAtomValue, useSetAtom } from "jotai";
+import { useAtom, useAtomValue, useSetAtom, useStore } from "jotai";
 import { motion, type Transition, useReducedMotion } from "motion/react";
 import { type KeyboardEvent, type RefObject, useRef, useState } from "react";
 import { cn } from "@wfgraph/shared/utils";
@@ -42,9 +44,12 @@ import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 import { isBlank } from "@wfgraph/shared/types/string";
 import { AgentThread } from "#src/components/agent/agent-thread";
 import {
+  AGENT_PANEL_ID,
   AgentPanelFrame,
+  agentButton,
   focusAgentButton,
 } from "#src/components/agent/agent-panel";
+import { Dialog, DialogContent } from "#src/components/ui/dialog";
 import { useSelectedStep } from "#src/components/workflow/use-selected-step";
 import {
   ATTACHED_STEPS_KEY,
@@ -249,10 +254,16 @@ function ConversationHeader({
   closeControl,
   onClose,
   onNewConversation,
+  expansion,
 }: {
   closeControl: VariantLayout["closeControl"];
   onClose: () => void;
   onNewConversation: () => void;
+  /**
+   * The panel's Expand control, which grows it into a centred dialog, or its
+   * Collapse control once it is expanded. Absent on a phone.
+   */
+  expansion?: { expanded: boolean; onToggle: () => void } | undefined;
 }) {
   const isGenerating = useAtomValue(isGeneratingAtom);
   return (
@@ -288,6 +299,17 @@ function ConversationHeader({
         <SquarePenIcon />
         New conversation
       </Button>
+      {expansion ? (
+        <Button
+          aria-label={expansion.expanded ? "Collapse" : "Expand"}
+          onClick={expansion.onToggle}
+          size="icon-sm"
+          type="button"
+          variant="ghost"
+        >
+          {expansion.expanded ? <Minimize2 /> : <Maximize2 />}
+        </Button>
+      ) : null}
       {closeControl === "minimize" ? (
         <Button
           aria-label="Minimize"
@@ -492,6 +514,14 @@ function PromptLine({
   );
 }
 
+/**
+ * Whether `element` sits inside the panel's frame, its resize edges included,
+ * which lie outside the conversation.
+ */
+function panelFrameHolds(element: Element | null): boolean {
+  return document.getElementById(AGENT_PANEL_ID)?.contains(element) ?? false;
+}
+
 function AgentSurface({
   variant,
   runtime,
@@ -511,6 +541,10 @@ function AgentSurface({
   const open = variant === "panel" ? panelOpen : conversationOpen;
   const setOpen = variant === "panel" ? setPanelOpen : setConversationOpen;
   const togglePanel = useSetAtom(toggleAgentPanelAtom);
+  // Whether the panel is grown into a dialog centred over the editor. It is
+  // this page's alone: the panel opens floating after a reload or a tuck.
+  const [expanded, setExpanded] = useState(false);
+  const store = useStore();
   const [focusRequest, setFocusRequest] = useAtom(
     agentComposerFocusRequestAtom
   );
@@ -559,6 +593,20 @@ function AgentSurface({
       setUnseen(false);
       return;
     }
+    // The panel opens floating, however it was tucked: from here, from the
+    // Agent button, or from another tab.
+    setExpanded(false);
+    // Tucked from elsewhere, such as the palette's Minimize agent, the panel
+    // turns inert under focus, which falls to the page: it goes to the Agent
+    // button, which brings the panel back.
+    if (
+      variant === "panel" &&
+      wasOpen &&
+      (document.activeElement === document.body ||
+        panelFrameHolds(document.activeElement))
+    ) {
+      focusAgentButton();
+    }
     // On a phone the conversation also collapses when the agent's edit lands,
     // and focus inside it would fall to the page: it goes to the line instead.
     if (
@@ -585,16 +633,22 @@ function AgentSurface({
 
   // Tucks the panel into the status strip's Agent button. Focus inside the
   // panel would fall to the page as the panel hides, so it moves to the
-  // button, which brings the panel back.
+  // button, which brings the panel back. The expanded dialog closes with the
+  // panel and gives focus back to the same button.
   const tuckPanel = () => {
-    if (surface.current?.contains(document.activeElement)) {
+    if (
+      surface.current?.contains(document.activeElement) ||
+      panelFrameHolds(document.activeElement)
+    ) {
       focusAgentButton();
     }
+    setExpanded(false);
     setPanelOpen(false);
   };
 
   // Cmd+J or Ctrl+J opens and tucks the panel from anywhere in the editor,
-  // the agent's own field included, but not past an open dialog or menu.
+  // the agent's own field included, but not past an open dialog or menu
+  // other than the panel's own expanded dialog.
   useDomEvent(
     document,
     "keydown",
@@ -602,7 +656,7 @@ function AgentSurface({
       if (
         !isAgentToggleChord(event) ||
         event.defaultPrevented ||
-        !editorChordAllowed(event, { inTextFields: true })
+        !(expanded || editorChordAllowed(event, { inTextFields: true }))
       ) {
         return;
       }
@@ -657,9 +711,10 @@ function AgentSurface({
   };
 
   // Escape puts the conversation out of sight and keeps it: the panel tucks,
-  // and a phone's conversation collapses to its line.
+  // and a phone's conversation collapses to its line. The expanded dialog
+  // answers its own Escape, which returns it to the floating panel.
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key !== "Escape" || event.defaultPrevented || !open) {
+    if (event.key !== "Escape" || event.defaultPrevented || !open || expanded) {
       return;
     }
     event.preventDefault();
@@ -717,6 +772,11 @@ function AgentSurface({
       >
         <ConversationHeader
           closeControl={layout.closeControl}
+          expansion={
+            variant === "panel"
+              ? { expanded, onToggle: () => setExpanded(!expanded) }
+              : undefined
+          }
           onClose={close}
           onNewConversation={newConversation}
         />
@@ -743,10 +803,40 @@ function AgentSurface({
       </div>
     </div>
   );
-  return variant === "panel" ? (
-    <AgentPanelFrame shown={open}>{agent}</AgentPanelFrame>
-  ) : (
-    agent
+  if (variant === "phone") {
+    return agent;
+  }
+  // Expanded, the same conversation and composer move into a dialog centred
+  // over the dimmed editor, and the floating frame hides. Their state lives
+  // in the runtime and in this component, so both survive the move.
+  return (
+    <>
+      <AgentPanelFrame open={open} shown={open && !expanded}>
+        {expanded ? null : agent}
+      </AgentPanelFrame>
+      <Dialog
+        onOpenChange={(next) => {
+          if (!next) {
+            setExpanded(false);
+          }
+        }}
+        open={open && expanded}
+      >
+        <DialogContent
+          aria-label="Agent"
+          className="flex h-[80vh] w-[min(720px,calc(100%-2rem))] max-w-none flex-col gap-0 overflow-clip p-0 sm:max-w-none"
+          // Back to the composer in the floating panel, or to the Agent
+          // button when the panel tucked from the dialog.
+          finalFocus={() =>
+            store.get(agentPanelOpenAtom) ? input.current : agentButton()
+          }
+          initialFocus={input}
+          showCloseButton={false}
+        >
+          {expanded ? agent : null}
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 

@@ -50,13 +50,15 @@ function panelBox(panel: HTMLElement): DOMRect {
 /**
  * The panel frame inside a canvas box holding one card, `a`, at `card`.
  * Answers the store, a way to show or tuck the panel, and the panel itself.
+ * `show` takes whether the panel is open and, while it is, whether it shows
+ * over the canvas, which it does not while grown into the expanded dialog.
  */
 function renderPanel(input: { store: Store; shown: boolean; card: DOMRect }) {
-  const view = (shown: boolean) => (
+  const view = (open: boolean, shown = open) => (
     <JotaiProvider store={input.store}>
       <div data-slot={CANVAS_SLOTS.canvasBox}>
         <div className="react-flow__node" data-id="a" />
-        <AgentPanelFrame shown={shown}>
+        <AgentPanelFrame open={open} shown={shown}>
           <span>Conversation</span>
         </AgentPanelFrame>
       </div>
@@ -78,7 +80,8 @@ function renderPanel(input: { store: Store; shown: boolean; card: DOMRect }) {
   panel.getBoundingClientRect = () => panelBox(panel);
   return {
     panel,
-    show: (shown: boolean) => act(() => rerender(view(shown))),
+    show: (open: boolean, shown = open) =>
+      act(() => rerender(view(open, shown))),
   };
 }
 
@@ -143,6 +146,21 @@ describe("AgentPanelFrame", () => {
       nodeIds: ["a"],
       sequence: before + 1,
     });
+  });
+
+  it("moves no camera as the expanded dialog collapses back into it", () => {
+    const store = editorStore({ inspectorOpen: false });
+    const { show } = renderPanel({
+      store,
+      shown: true,
+      card: box({ left: 900, top: 300, right: 1100, bottom: 400 }),
+    });
+    const before = store.get(revealPlacementRequestAtom);
+
+    show(true, false);
+    show(true);
+
+    expect(store.get(revealPlacementRequestAtom)).toBe(before);
   });
 
   it("moves no camera as it opens over no card, or when the workflow opens with it open", () => {
