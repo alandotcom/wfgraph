@@ -1,4 +1,5 @@
 import { atom } from "jotai";
+import { isMobileViewport, isMobileViewportAtom } from "#src/hooks/use-mobile";
 import { agentPanelOpenAtom } from "#src/lib/agent-panel-store";
 import type { WorkspaceView } from "#src/lib/workflow-navigation-state";
 import { currentWorkflowIdAtom } from "#src/lib/workflow-save-store";
@@ -66,10 +67,28 @@ export const workflowGraphUpdateAtom = atom<WorkflowGraphUpdate | null>(null);
 /**
  * Whether a phone's build agent covers the screen with its conversation.
  * Closed, the agent is the prompt line below the main view and the
- * conversation is kept. At `md` and wider the agent's floating panel holds the
- * conversation, and `agentPanelOpenAtom` says whether it is open.
+ * conversation is kept. Read and write it through `agentOpenAtom`.
  */
-export const agentConversationOpenAtom = atom(false);
+const agentConversationOpenAtom = atom(false);
+
+/**
+ * Whether the build agent's conversation is out: at `md` and wider, the
+ * floating panel this browser keeps open or tucked (`agentPanelOpenAtom`), and
+ * on a phone the full-screen conversation, kept in memory. Each viewport has
+ * its own, so opening one never opens the other.
+ */
+export const agentOpenAtom = atom(
+  (get) =>
+    get(isMobileViewportAtom)
+      ? get(agentConversationOpenAtom)
+      : get(agentPanelOpenAtom),
+  (_get, set, open: boolean) => {
+    set(
+      isMobileViewport() ? agentConversationOpenAtom : agentPanelOpenAtom,
+      open
+    );
+  }
+);
 
 /** The workflow whose agent replied while its conversation was out of sight. */
 const agentReplyUnseenWorkflowAtom = atom<string | null>(null);
@@ -120,8 +139,7 @@ function nextFocusRequest(
  * full-screen conversation below it.
  */
 export const focusAgentComposerAtom = atom(null, (get, set, text?: string) => {
-  set(agentConversationOpenAtom, true);
-  set(agentPanelOpenAtom, true);
+  set(agentOpenAtom, true);
   set(
     agentComposerFocusRequestAtom,
     nextFocusRequest(get(agentComposerFocusRequestAtom), text)
@@ -129,20 +147,35 @@ export const focusAgentComposerAtom = atom(null, (get, set, text?: string) => {
 });
 
 /**
- * Open the agent's floating panel with the cursor in its composer, or tuck it
- * into the status strip's Agent button, as Cmd+J, the Agent button and the
- * palette do. Tucking keeps the conversation; a turn in progress keeps going.
+ * Open the agent's conversation with the cursor in its composer, or put it out
+ * of sight, as Cmd+J, the status strip's Agent button and the palette do. Out
+ * of sight it keeps the conversation, and a turn in progress keeps going.
  */
 export const toggleAgentPanelAtom = atom(null, (get, set) => {
-  if (get(agentPanelOpenAtom)) {
-    set(agentPanelOpenAtom, false);
+  if (get(agentOpenAtom)) {
+    set(agentOpenAtom, false);
     return;
   }
-  set(agentPanelOpenAtom, true);
-  set(
-    agentComposerFocusRequestAtom,
-    nextFocusRequest(get(agentComposerFocusRequestAtom), undefined)
-  );
+  set(focusAgentComposerAtom);
+});
+
+/** What the agent did that the person has not seen: working, or replied. */
+export type AgentMark = "working" | "replied" | null;
+
+/**
+ * What the agent is doing that the person cannot see, which the status
+ * strip's Agent button and a phone's prompt line mark: `working` while a turn
+ * runs with the conversation out of sight, `replied` once a turn finished
+ * there, and null while the conversation is out or nothing happened.
+ */
+export const agentMarkAtom = atom((get): AgentMark => {
+  if (get(agentOpenAtom)) {
+    return null;
+  }
+  if (get(isGeneratingAtom)) {
+    return "working";
+  }
+  return get(agentReplyUnseenAtom) ? "replied" : null;
 });
 
 /**

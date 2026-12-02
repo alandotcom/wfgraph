@@ -15,15 +15,14 @@ import { useWorkflowAgentOffered } from "#src/components/agent/workflow-agent";
 import { Button } from "#src/components/ui/button";
 import { Kbd } from "#src/components/ui/kbd";
 import { useIsMobile } from "#src/hooks/use-mobile";
-import { agentPanelOpenAtom } from "#src/lib/agent-panel-store";
 import {
   currentPlatform,
   editorShortcutLabels,
   isApplePlatform,
 } from "#src/lib/shortcut-label";
 import {
-  agentReplyUnseenAtom,
-  isGeneratingAtom,
+  agentMarkAtom,
+  agentOpenAtom,
   toggleAgentPanelAtom,
 } from "#src/lib/workflow-ui-store";
 
@@ -46,18 +45,17 @@ function agentChord(): { label: string; aria: string } {
 export function AgentButton() {
   const offered = useWorkflowAgentOffered();
   const isMobile = useIsMobile();
-  const open = useAtomValue(agentPanelOpenAtom);
-  const generating = useAtomValue(isGeneratingAtom);
-  const replyUnseen = useAtomValue(agentReplyUnseenAtom);
+  const open = useAtomValue(agentOpenAtom);
+  const mark = useAtomValue(agentMarkAtom);
   const toggle = useSetAtom(toggleAgentPanelAtom);
   if (!offered || isMobile) {
     return null;
   }
   const chord = agentChord();
-  // The open panel shows its own working state and its reply, so the button
-  // carries them only while the panel is tucked.
-  const working = !open && generating;
-  const replied = !open && !generating && replyUnseen;
+  // The open panel shows its own working state and its reply, so the mark is
+  // empty while it is open.
+  const working = mark === "working";
+  const replied = mark === "replied";
   return (
     <>
       <span className="sr-only" role="status">

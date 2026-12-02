@@ -1,10 +1,8 @@
 /**
- * The build agent's floating panel at `md` and wider: whether it is open over
- * the canvas or tucked into the status strip's Agent button, the size the
- * person gave it, and the bottom corner it sits in. It is this browser's
- * preference, kept across workflows and reloads. A phone ignores it: its
- * conversation opens full screen from the prompt line under
- * `agentConversationOpenAtom`.
+ * The build agent's floating panel at `md` and wider, as this browser keeps it
+ * across workflows and reloads: whether it is open or tucked into the status
+ * strip's Agent button, its size, and its bottom corner. A phone keeps its own
+ * open state, and `agentOpenAtom` reads whichever one the viewport uses.
  */
 
 import { atom } from "jotai";
@@ -164,7 +162,7 @@ const agentPanelLayoutAtom = atomWithStorage(
 /**
  * Whether the agent's panel is open over the canvas. Closed, it is tucked into
  * the status strip's Agent button and keeps its conversation, and a turn in
- * progress keeps going.
+ * progress keeps going. The editor reads and writes it through `agentOpenAtom`.
  */
 export const agentPanelOpenAtom = atom(
   (get) => get(agentPanelLayoutAtom).open,

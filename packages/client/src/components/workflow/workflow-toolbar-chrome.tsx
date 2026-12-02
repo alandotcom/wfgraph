@@ -66,10 +66,10 @@ import { RenameWorkflowDialog } from "#src/components/workflow/rename-workflow-d
 import { useWorkflowCommands } from "#src/components/workflow/use-workflow-commands";
 import { useOutlineControls } from "#src/components/workflow/layout/use-outline-controls";
 import {
+  agentOpenAtom,
   focusAgentComposerAtom,
   toggleAgentPanelAtom,
 } from "#src/lib/workflow-ui-store";
-import { agentPanelOpenAtom } from "#src/lib/agent-panel-store";
 import { useIsMobile } from "#src/hooks/use-mobile";
 import { isAgentEnabled } from "#src/lib/extensions";
 import { orpcQuery } from "#src/lib/rpc-query";
@@ -606,7 +606,7 @@ function useWorkflowMenuCommands(
   const openRename = useSetAtom(openRenameWorkflowDialogAtom);
   const outline = useOutlineControls();
   const focusAgentComposer = useSetAtom(focusAgentComposerAtom);
-  const agentPanelOpen = useAtomValue(agentPanelOpenAtom);
+  const agentOpen = useAtomValue(agentOpenAtom);
   const toggleAgentPanel = useSetAtom(toggleAgentPanelAtom);
   const isMobile = useIsMobile();
   const commands: PaletteMenuCommand[] = [];
@@ -664,11 +664,11 @@ function useWorkflowMenuCommands(
     if (!isMobile) {
       commands.push({
         id: "toggle-agent",
-        label: agentPanelOpen ? "Minimize agent" : "Show agent",
+        label: agentOpen ? "Minimize agent" : "Show agent",
         keywords: "Agent minimize show hide panel assistant chat prompt",
         hint: editorShortcutLabels(isApplePlatform(currentPlatform())).agent,
         disabled: false,
-        Icon: agentPanelOpen ? PanelBottomClose : PanelBottomOpen,
+        Icon: agentOpen ? PanelBottomClose : PanelBottomOpen,
         execute: toggleAgentPanel,
       });
     }
