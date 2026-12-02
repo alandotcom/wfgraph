@@ -9,8 +9,8 @@ import {
 import { ReactFlowProvider } from "@xyflow/react";
 import { createStore, Provider as JotaiProvider } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AGENT_COMPOSER_PLACEHOLDER } from "#src/components/agent/agent-conversation";
 import {
-  AGENT_COMPOSER_PLACEHOLDER,
   type WorkflowAgentVariant,
   WorkflowAgentView,
 } from "#src/components/agent/workflow-agent";
