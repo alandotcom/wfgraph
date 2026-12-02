@@ -38,7 +38,7 @@ export function stepBeforeRemoved(input: {
 
 /**
  * The outline row of `nodeId` while the outline shows it, or null. The
- * desktop outline stays mounted while `[` hides it, out of sight and inert,
+ * floating outline stays mounted while `[` hides it, out of sight and inert,
  * and a row there cannot take focus.
  */
 export function shownOutlineRow(nodeId: string): HTMLElement | null {

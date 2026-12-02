@@ -956,6 +956,27 @@ sources, apart from the source checks each later batch records.
 - Checks: `intent validate` and `intent maintainer check`, recorded in the
   review state.
 
+### The floating agent panel (packages at 4.2.0, branch impl/floating-agent-panel, base c3859108)
+
+- On desktop the build agent moves out of the column along the canvas's left
+  edge into a panel floating over the canvas's bottom-right corner, which the
+  status strip's Agent button and Cmd+J (Ctrl+J) open and tuck away. The
+  outline floats at the top left again. The rest of the diff is under
+  `packages/client/src` and teaches an adopter nothing new.
+  `docs/embedding.md` rewrites the "Workspaces and the canvas" paragraph and
+  the opening sentence of "The build agent" to match.
+- build-agent: the opening paragraph places the conversation and the prompt
+  line in the floating panel, names the Agent button and Cmd+J, and says a
+  host with no agent sees neither. The configuration result and the
+  completion check name the Agent button, the first thing a person sees of an
+  enabled agent now that the panel starts tucked. The domain map's task and
+  failure mode say the same.
+- No change: wfgraph-core, auth, cloudflare-worker, host-actions, mcp,
+  observability and wfgraph-plugins, which were reopened only by the
+  `docs/embedding.md` paragraphs, which none of them cites.
+- Checks: `intent validate` and `intent maintainer check`, recorded in the
+  review state.
+
 ### Remaining work
 
 1. Add discovery prompts for every skill, and executable task checks for

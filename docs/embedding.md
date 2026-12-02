@@ -401,11 +401,11 @@ const wfgraph = await createWfGraphApp({ client: clientBundle, ... });
 
 The editor shows a workflow in two workspaces. **Draft** edits the workflow, and **Runs**
 inspects its runs. In each workspace the canvas fills the editor below the toolbar, and the
-rest sits over it. A column along the canvas's left edge holds the outline, the workflow in
-run order, above the build agent's conversation and prompt line; in Runs the outline is the
-run list or the open run's outline. A person resizes the column from its right edge, and the
-browser keeps the width. Where the host turns no agent on, the outline floats at the top left
-as plain rows instead. The Inspector is a card at the right edge of the canvas that opens
+rest floats over it. The outline, the workflow in run order, floats at the top left as plain
+rows; in Runs it is the run list or the open run's outline. The build agent is a panel
+floating over the canvas's bottom-right corner, holding its conversation above its prompt
+line, which the status strip's **Agent** button and Cmd+J (Ctrl+J) open and tuck away; the
+browser keeps whether it is open. The Inspector is a card at the right edge of the canvas that opens
 while something is selected and shows that object's editor; in Runs it shows the open run or
 a run node's evidence. **Publish** opens a review sheet over the right of the
 canvas that lists each edit the draft makes to the published version, in the order a run
@@ -645,9 +645,9 @@ local and perform no asynchronous fanout.
 
 ## The build agent
 
-The editor's build agent is a chat on the canvas that reads the catalog and edits the
-open workflow. It is off until `agent` names a model, and the editor then shows no
-prompt line. Each model provider has its own entry, and `agent` takes what that entry's
+The editor's build agent is a chat in a panel over the canvas that reads the catalog and
+edits the open workflow. It is off until `agent` names a model, and the editor then shows
+no panel and no Agent button. Each model provider has its own entry, and `agent` takes what that entry's
 function returns. A turn runs on the server against that provider. A turn's history,
 the graph the editor holds, and the steps the person attached to the message arrive with
 each request, and

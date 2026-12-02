@@ -11,11 +11,16 @@
  * grow with a count. The one height that is not `h-8` is set in `globals.css`,
  * where a phone's bottom safe-area inset is added to both the height and the
  * padding; that is constant per device and never changes under the user.
+ * From `md` up the row ends in the Agent button, which opens the build agent's
+ * floating panel wherever the editor offers the agent.
  *
- * The whole row is one polite live region. Everything it holds is a status, the
- * save label changes while the user is looking elsewhere, and an issue count
- * arriving from nothing has to be announced, so a single region reads each
- * change once instead of several nested ones queueing the same sentence.
+ * Everything before the Agent button is one polite live region. Everything it
+ * holds is a status, the save label changes while the user is looking
+ * elsewhere, and an issue count arriving from nothing has to be announced, so a
+ * single region reads each change once instead of several nested ones queueing
+ * the same sentence. The Agent button sits beside that region in the same row
+ * and announces what the agent is doing itself, so a change to its label does
+ * not read the whole strip again.
  */
 
 import { useQuery } from "@tanstack/react-query";
@@ -23,6 +28,7 @@ import { useAtomValue, useAtomValueRawSync } from "jotai";
 import { can } from "#src/lib/authorization";
 import { WfGraphOperations } from "@wfgraph/shared/authorization/operations";
 import { ArrowLeft, Clock3, RefreshCw } from "lucide-react";
+import { AgentButton } from "#src/components/agent/agent-button";
 import { Button } from "#src/components/ui/button";
 import { Separator } from "#src/components/ui/separator";
 import { WorkflowIssuesChip } from "#src/components/workflow/workflow-issues-chip";
@@ -235,8 +241,7 @@ export function WorkflowStatusStrip({
   const readOnly = workspaceView !== "draft";
 
   return (
-    <output
-      aria-live="polite"
+    <div
       className={cn(
         // `h-8` is the contract with React Flow. Panel tone rather than card:
         // `--card` and `--background` are the same white in light mode, so a
@@ -248,14 +253,22 @@ export function WorkflowStatusStrip({
           : "bg-sidebar text-muted-foreground"
       )}
     >
-      {/* Outside the branch below, because a reload drops a pending patch
-          whether or not the label reporting it is the one on screen. */}
-      <WorkflowUnloadGuard />
-      {workspaceView === "runs" ? (
-        <PinnedRunStatus />
-      ) : (
-        <DraftStatus workflowId={workflowId} />
-      )}
-    </output>
+      <output
+        aria-live="polite"
+        className="flex h-full min-w-0 flex-1 items-center gap-2"
+      >
+        {/* Outside the branch below, because a reload drops a pending patch
+            whether or not the label reporting it is the one on screen. */}
+        <WorkflowUnloadGuard />
+        {workspaceView === "runs" ? (
+          <PinnedRunStatus />
+        ) : (
+          <DraftStatus workflowId={workflowId} />
+        )}
+      </output>
+      {/* The agent is offered in both views, so its button sits at the row's
+          right end, outside the live region and either branch. */}
+      <AgentButton />
+    </div>
   );
 }

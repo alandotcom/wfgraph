@@ -1,5 +1,7 @@
 import { atom } from "jotai";
+import { agentPanelOpenAtom } from "#src/lib/agent-panel-store";
 import type { WorkspaceView } from "#src/lib/workflow-navigation-state";
+import { currentWorkflowIdAtom } from "#src/lib/workflow-save-store";
 import { activeWorkspaceAddressAtom } from "#src/lib/workflow-workspace-navigation";
 
 /**
@@ -62,10 +64,34 @@ export type WorkflowGraphUpdate = {
 export const workflowGraphUpdateAtom = atom<WorkflowGraphUpdate | null>(null);
 
 /**
- * Whether the build agent's conversation is open above its prompt line. Closed,
- * the agent is the prompt line alone and the conversation is kept.
+ * Whether a phone's build agent covers the screen with its conversation.
+ * Closed, the agent is the prompt line below the main view and the
+ * conversation is kept. At `md` and wider the agent's floating panel holds the
+ * conversation, and `agentPanelOpenAtom` says whether it is open.
  */
 export const agentConversationOpenAtom = atom(false);
+
+/** The workflow whose agent replied while its conversation was out of sight. */
+const agentReplyUnseenWorkflowAtom = atom<string | null>(null);
+
+/**
+ * Whether the agent finished a turn in the open workflow while its
+ * conversation was out of sight: the panel tucked, or a phone's conversation
+ * closed. The status strip's Agent button and a phone's prompt line show a dot
+ * until the conversation is opened. It holds only for the workflow it was set
+ * in, so another workflow's agent shows no dot.
+ */
+export const agentReplyUnseenAtom = atom(
+  (get) =>
+    get(agentReplyUnseenWorkflowAtom) !== null &&
+    get(agentReplyUnseenWorkflowAtom) === get(currentWorkflowIdAtom),
+  (get, set, unseen: boolean) => {
+    set(
+      agentReplyUnseenWorkflowAtom,
+      unseen ? get(currentWorkflowIdAtom) : null
+    );
+  }
+);
 
 /**
  * A request to put the cursor in the agent's composer, with text to place in
@@ -90,13 +116,32 @@ function nextFocusRequest(
 
 /**
  * Focus the agent's composer and open its conversation, as the palette's
- * Agent command does.
+ * Agent command does: the floating panel at `md` and wider, and a phone's
+ * full-screen conversation below it.
  */
 export const focusAgentComposerAtom = atom(null, (get, set, text?: string) => {
   set(agentConversationOpenAtom, true);
+  set(agentPanelOpenAtom, true);
   set(
     agentComposerFocusRequestAtom,
     nextFocusRequest(get(agentComposerFocusRequestAtom), text)
+  );
+});
+
+/**
+ * Open the agent's floating panel with the cursor in its composer, or tuck it
+ * into the status strip's Agent button, as Cmd+J, the Agent button and the
+ * palette do. Tucking keeps the conversation; a turn in progress keeps going.
+ */
+export const toggleAgentPanelAtom = atom(null, (get, set) => {
+  if (get(agentPanelOpenAtom)) {
+    set(agentPanelOpenAtom, false);
+    return;
+  }
+  set(agentPanelOpenAtom, true);
+  set(
+    agentComposerFocusRequestAtom,
+    nextFocusRequest(get(agentComposerFocusRequestAtom), undefined)
   );
 });
 
