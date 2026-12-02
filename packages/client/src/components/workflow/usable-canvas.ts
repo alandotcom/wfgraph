@@ -148,9 +148,12 @@ function canvasElement(): HTMLElement | null {
  * the editor layout draws, or the canvas's parent where none encloses it.
  */
 function overlayArea(canvas: HTMLElement): Element {
-  return (
-    canvas.closest(slotSelector("canvasBox")) ?? canvas.parentElement ?? canvas
-  );
+  return canvasBoxOf(canvas) ?? canvas.parentElement ?? canvas;
+}
+
+/** The editor's canvas box holding `element`, or null outside one. */
+export function canvasBoxOf(element: Element): Element | null {
+  return element.closest(slotSelector("canvasBox"));
 }
 
 /**
@@ -190,7 +193,7 @@ function measureObstacles(canvas: HTMLElement): Rect[] {
  * The pixels the review sheet covers at the right of the canvas element. The
  * sheet overlays the canvas from the editor's right edge.
  */
-function reviewSheetOverlap(canvas: Element): number {
+function reviewSheetOverlap(canvas: HTMLElement): number {
   const sheet = document.querySelector(slotSelector("reviewSheet"));
   return sheet === null
     ? 0
@@ -229,17 +232,16 @@ export function measureUsableCanvas(input: {
 }
 
 /**
- * The width covered at the right edge of `canvas`, the canvas element or the
- * box holding it, in CSS pixels: the open Inspector card's or the review
- * sheet's, whichever reaches further, and 0 when neither shows. With no
- * `canvas` mounted the review sheet is not measured. The Inspector
- * card's width is read from `store`, because the card may still be sliding in,
- * and counts as 0 on a phone, where no card shows. The agent's panel keeps
- * this width and a gap clear on its right as it is resized.
+ * The width covered at the right edge of the canvas element `canvas`, in CSS
+ * pixels: the open Inspector card's or the review sheet's, whichever reaches
+ * further, and 0 when neither shows. With no canvas mounted the review sheet
+ * is not measured. The Inspector card's width is read from `store`, because
+ * the card may still be sliding in, and counts as 0 on a phone, where no card
+ * shows.
  */
-export function measureRightCoveredWidth(input: {
+function measureRightCoveredWidth(input: {
   store: JotaiStore;
-  canvas: Element | null;
+  canvas: HTMLElement | null;
 }): number {
   const inspectorWidth = isMobileViewport()
     ? 0

@@ -108,7 +108,7 @@ function renderAgent(variant: WorkflowAgentVariant = "panel") {
   const { unmount } = render(
     <JotaiProvider store={store}>
       <ExtensionCatalogProvider value={emptyExtensionCatalog}>
-        <ReactFlowProvider>
+        <ReactFlowProvider initialHeight={800} initialWidth={1200}>
           <WorkflowAgentView variant={variant} workflowId="workflow_1" />
         </ReactFlowProvider>
       </ExtensionCatalogProvider>
@@ -720,7 +720,7 @@ describe("WorkflowAgentView", () => {
       render(
         <JotaiProvider store={store}>
           <ExtensionCatalogProvider value={emptyExtensionCatalog}>
-            <ReactFlowProvider>
+            <ReactFlowProvider initialHeight={800} initialWidth={1200}>
               <WorkflowAgentView variant={variant} workflowId={workflowId} />
             </ReactFlowProvider>
           </ExtensionCatalogProvider>

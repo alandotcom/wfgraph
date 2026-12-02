@@ -7,7 +7,7 @@
 
 import { useAtom } from "jotai";
 import { type PointerEvent, useRef, useState } from "react";
-import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
+import type { ScreenBox } from "#src/components/workflow/usable-canvas";
 import { useAfterCommit } from "#src/hooks/effects";
 import {
   type AgentPanelCorner,
@@ -37,16 +37,21 @@ type MoveStart = {
  * The bottom corner nearer a panel centred at `centerX` across `canvasBox`,
  * both in viewport pixels.
  */
-function nearerCorner(centerX: number, canvasBox: DOMRect): AgentPanelCorner {
+function nearerCorner(
+  centerX: number,
+  canvasBox: { left: number; width: number }
+): AgentPanelCorner {
   return centerX < canvasBox.left + canvasBox.width / 2 ? "left" : "right";
 }
 
 /**
  * The panel's corner, the pointer handlers its frame takes, and the offset it
- * is drawn at while a move goes on. `panel` answers the frame element.
+ * is drawn at while a move goes on. `panelBox` answers where the panel sits on
+ * screen and `canvasBox` the box it floats in.
  */
 export function usePanelMove(input: {
-  panel: () => HTMLElement | null;
+  panelBox: () => ScreenBox | null;
+  canvasBox: () => Element | null;
   covers: PanelCovers;
 }): {
   corner: AgentPanelCorner;
@@ -83,21 +88,20 @@ export function usePanelMove(input: {
 
   const onPointerDown = (event: PointerEvent<HTMLElement>) => {
     const target = event.target instanceof Element ? event.target : null;
-    const panel = input.panel();
+    const box = input.panelBox();
     if (
       event.button !== 0 ||
-      panel === null ||
+      box === null ||
       target === null ||
       target.closest(`[data-slot="${AGENT_PANEL_HEADER_SLOT}"]`) === null ||
       target.closest(HEADER_CONTROLS) !== null
     ) {
       return;
     }
-    const box = panel.getBoundingClientRect();
     start.current = {
       pointerX: event.clientX,
       pointerY: event.clientY,
-      centerX: box.left + box.width / 2,
+      centerX: (box.left + box.right) / 2,
       covered: input.covers.measure(),
     };
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -124,11 +128,8 @@ export function usePanelMove(input: {
       return;
     }
     setOffset(null);
-    const canvasBox = input
-      .panel()
-      ?.closest(`[data-slot="${CANVAS_SLOTS.canvasBox}"]`)
-      ?.getBoundingClientRect();
-    if (!canvasBox) {
+    const canvasBox = input.canvasBox()?.getBoundingClientRect();
+    if (canvasBox === undefined) {
       return;
     }
     const next = nearerCorner(begun.centerX + moved.x, canvasBox);

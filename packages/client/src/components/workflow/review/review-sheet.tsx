@@ -71,13 +71,32 @@ import { ReviewDocument, reviewEditElementId } from "./review-document";
 import { usePublishReview } from "./use-publish-review";
 import { type ReviewActions, useReviewActions } from "./use-review-actions";
 
+/** The review sheet's widest at `md` and wider, which fits its one column of differences. */
+const REVIEW_SHEET_MAX_WIDTH_PX = 640;
+
+/** The sheet's inset from the editor's top, right and bottom edges, in pixels. */
+const REVIEW_SHEET_INSET_PX = 8;
+
 /**
- * The review sheet's CSS width at `md` and wider, which fits its one column of
- * differences: 40rem, or the editor less the sheet's 8px inset on each side
- * where the editor is narrower. A percentage resolves against the editor
- * layout. The agent's panel reads it to sit beside the sheet.
+ * The review sheet's CSS width at `md` and wider: its widest, or the editor
+ * less the sheet's inset on each side where the editor is narrower. A
+ * percentage resolves against the editor layout.
  */
-export const REVIEW_SHEET_DESKTOP_WIDTH = "min(40rem, 100% - 1rem)";
+const REVIEW_SHEET_DESKTOP_WIDTH = `min(${REVIEW_SHEET_MAX_WIDTH_PX}px, 100% - ${2 * REVIEW_SHEET_INSET_PX}px)`;
+
+/**
+ * The width the review sheet covers from the right edge of an editor
+ * `editorWidth` pixels wide at `md` and wider, its inset included: the pixel
+ * form of `REVIEW_SHEET_DESKTOP_WIDTH`.
+ */
+export function reviewSheetCoveredWidth(editorWidth: number): number {
+  return (
+    Math.min(
+      REVIEW_SHEET_MAX_WIDTH_PX,
+      editorWidth - 2 * REVIEW_SHEET_INSET_PX
+    ) + REVIEW_SHEET_INSET_PX
+  );
+}
 
 /** A page's identity, which moves focus to its title when it changes. */
 function contentKey(content: ReviewSheetContent | null): string {
