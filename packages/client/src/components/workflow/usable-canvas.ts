@@ -234,9 +234,10 @@ export function measureUsableCanvas(input: {
  * sheet's, whichever reaches further, and 0 when neither shows. With no
  * `canvas` mounted the review sheet is not measured. The Inspector
  * card's width is read from `store`, because the card may still be sliding in,
- * and counts as 0 on a phone, where no card shows.
+ * and counts as 0 on a phone, where no card shows. The agent's panel keeps
+ * this width and a gap clear on its right as it is resized.
  */
-function measureRightCoveredWidth(input: {
+export function measureRightCoveredWidth(input: {
   store: JotaiStore;
   canvas: Element | null;
 }): number {

@@ -1,38 +1,39 @@
 /**
  * The build agent's floating panel at `md` and wider: a card over the canvas in
  * its bottom-right corner, holding the conversation with the prompt line at its
- * foot. It floats inside the canvas box, so opening or moving it never changes
- * the canvas's size. Tucked, it stays mounted, hidden and inert, and the
- * status strip's Agent button stands for it. The usable canvas measures it as
- * an obstacle while it shows.
+ * foot. It floats inside the canvas box, so opening, resizing or moving it
+ * never changes the canvas's size. Tucked, it stays mounted, hidden and inert,
+ * and the status strip's Agent button stands for it. The usable canvas
+ * measures it as an obstacle while it shows.
  */
 
-import { useAtomValue, useSetAtom, useStore } from "jotai";
+import { useAtomValue, useStore } from "jotai";
 import { type CSSProperties, type ReactNode, useRef } from "react";
+import { cn } from "@wfgraph/shared/utils";
 import {
-  canvasRevealAtom,
   INSPECTOR_INSET_PX,
   INSPECTOR_WIDTH_PX,
   inspectorOpenAtom,
 } from "#src/components/workflow/canvas-reveal/canvas-reveal-state";
-import { coveredNodeIds } from "#src/components/workflow/canvas-reveal/reveal-geometry";
-import { requestRevealPlacementAtom } from "#src/components/workflow/canvas-reveal/reveal-requests";
 import { REVIEW_SHEET_DESKTOP_WIDTH } from "#src/components/workflow/review/review-sheet";
-import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
+import {
+  CANVAS_SLOTS,
+  measureRightCoveredWidth,
+} from "#src/components/workflow/usable-canvas";
 import { useAfterCommit } from "#src/hooks/effects";
+import {
+  AGENT_PANEL_SIZE_PX,
+  type AgentPanelSize,
+} from "#src/lib/agent-panel-store";
 import { isReviewSheetShownAtom } from "#src/lib/workflow-review-store";
+import { type PanelCovers, usePanelCovers } from "./agent-panel-covers";
+import { type PanelLimits, usePanelResize } from "./agent-panel-resize";
 
 /** The `id` of the panel, which the Agent button names as what it controls. */
 export const AGENT_PANEL_ID = "agent-panel";
 
 /** The `data-slot` of the status strip's Agent button. */
 export const AGENT_BUTTON_SLOT = "agent-button";
-
-/** The panel's size in CSS pixels: as it first opens, and the least it draws. */
-const AGENT_PANEL_SIZE_PX = {
-  initial: { width: 400, height: 560 },
-  min: { width: 320, height: 320 },
-} as const;
 
 /**
  * The gap the panel keeps from the canvas box's edges and from a card beside
@@ -76,7 +77,7 @@ function rightInset(input: {
  */
 function panelStyle(input: {
   inset: string;
-  size: { width: number; height: number };
+  size: AgentPanelSize;
 }): CSSProperties &
   Record<
     "--agent-panel-inset" | "--agent-panel-width" | "--agent-panel-height",
@@ -102,12 +103,6 @@ export function focusAgentButton(): void {
 }
 
 /**
- * The cards on the canvas the panel covers, at the workspace address
- * `addressId` that was showing when they were measured.
- */
-type CoveredCards = { addressId: string; nodeIds: ReadonlySet<string> };
-
-/**
  * Brings out the cards the panel covers once it shows over the canvas: each
  * time it opens from tucked, the camera moves once, the least it must, to
  * show the cards it now covers, and does not move when it covers none. A
@@ -116,40 +111,16 @@ type CoveredCards = { addressId: string; nodeIds: ReadonlySet<string> };
  */
 function useRevealWhenShown(input: {
   shown: boolean;
-  panel: () => HTMLElement | null;
+  covers: PanelCovers;
 }): void {
-  const store = useStore();
-  const requestPlacement = useSetAtom(requestRevealPlacementAtom);
   const wasShown = useRef(input.shown);
-
-  const coveredNow = (): string[] => {
-    const panel = input.panel();
-    const canvasBox = panel?.closest(`[data-slot="${CANVAS_SLOTS.canvasBox}"]`);
-    return panel === null || panel.hidden || !canvasBox
-      ? []
-      : coveredNodeIds({
-          canvasArea: canvasBox,
-          covers: [panel.getBoundingClientRect()],
-        });
-  };
-
-  const bringOutNewlyCovered = (before: CoveredCards) => {
-    const { addressId } = store.get(canvasRevealAtom);
-    if (addressId !== before.addressId) {
-      return;
-    }
-    const nodeIds = coveredNow().filter((id) => !before.nodeIds.has(id));
-    if (nodeIds.length > 0) {
-      requestPlacement({ addressId, nodeIds });
-    }
-  };
-
   useAfterCommit(input.shown, () => {
     const was = wasShown.current;
     wasShown.current = input.shown;
     if (input.shown && !was) {
-      bringOutNewlyCovered({
-        addressId: store.get(canvasRevealAtom).addressId,
+      // Nothing was covered while the panel was tucked.
+      input.covers.bringOutNewlyCovered({
+        addressId: input.covers.measure().addressId,
         nodeIds: new Set(),
       });
     }
@@ -157,9 +128,44 @@ function useRevealWhenShown(input: {
 }
 
 /**
+ * The panel's laid-out size, and the most each length may be: the canvas box
+ * less the gap above and below, and the smaller of half the canvas box and the
+ * room between the gap at the panel's left and the cover at the canvas's
+ * right with its gap, never less than the panel's minimum.
+ */
+function measureLimits(input: {
+  panel: HTMLElement | null;
+  store: ReturnType<typeof useStore>;
+}): PanelLimits {
+  const { min, initial } = AGENT_PANEL_SIZE_PX;
+  const canvasBox = input.panel?.closest(
+    `[data-slot="${CANVAS_SLOTS.canvasBox}"]`
+  );
+  const drawn = input.panel?.getBoundingClientRect();
+  const box = canvasBox?.getBoundingClientRect();
+  if (!(canvasBox && drawn && box)) {
+    return { drawn: initial, max: initial };
+  }
+  const rightCover =
+    measureRightCoveredWidth({ store: input.store, canvas: canvasBox }) +
+    PANEL_GAP_PX;
+  return {
+    drawn: { width: drawn.width, height: drawn.height },
+    max: {
+      width: Math.max(
+        min.width,
+        Math.min(box.width / 2, box.width - PANEL_GAP_PX - rightCover)
+      ),
+      height: Math.max(min.height, box.height - 2 * PANEL_GAP_PX),
+    },
+  };
+}
+
+/**
  * The panel's frame over the canvas box. `shown` is false while the panel is
  * tucked, when the frame stays mounted, hidden and inert, so the conversation
- * it holds keeps its scroll position and its composer keeps its text.
+ * it holds keeps its scroll position and its composer keeps its text. The
+ * handles that resize it sit on its edges, outside the clipped card.
  */
 export function AgentPanelFrame({
   shown,
@@ -168,14 +174,22 @@ export function AgentPanelFrame({
   shown: boolean;
   children: ReactNode;
 }) {
+  const store = useStore();
   const inspectorOpen = useAtomValue(inspectorOpenAtom);
   const reviewSheetShown = useAtomValue(isReviewSheetShownAtom);
   const panel = useRef<HTMLElement | null>(null);
-  useRevealWhenShown({ shown, panel: () => panel.current });
+  const covers = usePanelCovers(() => panel.current);
+  useRevealWhenShown({ shown, covers });
+  const resize = usePanelResize({
+    panelId: AGENT_PANEL_ID,
+    inner: "left",
+    covers,
+    limits: () => measureLimits({ panel: panel.current, store }),
+  });
   return (
     <section
       aria-label="Agent"
-      className="absolute z-20 flex flex-col overflow-clip rounded-xl border bg-popover text-popover-foreground shadow-lg"
+      className={cn("absolute z-20 flex", resize.resizing && "select-none")}
       data-slot={CANVAS_SLOTS.agentPanel}
       hidden={!shown}
       id={AGENT_PANEL_ID}
@@ -183,10 +197,13 @@ export function AgentPanelFrame({
       ref={panel}
       style={panelStyle({
         inset: rightInset({ inspectorOpen, reviewSheetShown }),
-        size: AGENT_PANEL_SIZE_PX.initial,
+        size: resize.size,
       })}
     >
-      {children}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-clip rounded-xl border bg-popover text-popover-foreground shadow-lg">
+        {children}
+      </div>
+      {resize.handles}
     </section>
   );
 }

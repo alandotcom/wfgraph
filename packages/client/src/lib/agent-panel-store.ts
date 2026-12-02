@@ -1,7 +1,8 @@
 /**
  * The build agent's floating panel at `md` and wider: whether it is open over
- * the canvas or tucked into the status strip's Agent button. It is this
- * browser's preference, kept across workflows and reloads. A phone ignores it:
+ * the canvas or tucked into the status strip's Agent button, and the size the
+ * person gave it. It is this browser's preference, kept across workflows and
+ * reloads. A phone ignores it:
  * its conversation opens full screen from the prompt line under
  * `agentConversationOpenAtom`.
  */
@@ -10,14 +11,41 @@ import { atom } from "jotai";
 import { atomWithStorage } from "jotai/utils";
 import { readJsonObject } from "@wfgraph/shared/types/json";
 
+/**
+ * The panel's size in CSS pixels: as it first opens, and the least it draws.
+ * The most it draws depends on the canvas, so the panel applies it as it draws.
+ */
+export const AGENT_PANEL_SIZE_PX = {
+  initial: { width: 400, height: 560 },
+  min: { width: 320, height: 320 },
+} as const;
+
+/** A size in CSS pixels. */
+export type AgentPanelSize = { width: number; height: number };
+
 /** What this browser remembers about the agent's panel. */
-export type AgentPanelLayout = {
+type AgentPanelLayout = {
   /** Whether the panel is open over the canvas; false while it is tucked. */
   open: boolean;
+  /** The size the person chose, held to the panel's minimum. */
+  size: AgentPanelSize;
 };
 
-/** The panel before this browser has stored anything: tucked. */
-const INITIAL_LAYOUT: AgentPanelLayout = { open: false };
+/** The panel before this browser has stored anything: tucked, at its starting size. */
+const INITIAL_LAYOUT: AgentPanelLayout = {
+  open: false,
+  size: AGENT_PANEL_SIZE_PX.initial,
+};
+
+/**
+ * A stored length held to `min` in whole pixels, or `fallback` where it is
+ * not a finite number.
+ */
+function storedLength(value: unknown, min: number, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value)
+    ? Math.round(Math.max(min, value))
+    : fallback;
+}
 
 /** The `localStorage` key holding the panel's layout as JSON. */
 const AGENT_PANEL_STORAGE_KEY = "wfgraph:agent-panel";
@@ -50,8 +78,17 @@ function storedLayout(value: string | null | undefined): AgentPanelLayout {
     return INITIAL_LAYOUT;
   }
   const record = readJsonObject(parsed) ?? {};
+  const { min } = AGENT_PANEL_SIZE_PX;
   return {
     open: typeof record.open === "boolean" ? record.open : INITIAL_LAYOUT.open,
+    size: {
+      width: storedLength(record.width, min.width, INITIAL_LAYOUT.size.width),
+      height: storedLength(
+        record.height,
+        min.height,
+        INITIAL_LAYOUT.size.height
+      ),
+    },
   };
 }
 
@@ -72,7 +109,14 @@ const agentPanelStorage = {
   },
   setItem: (key: string, value: AgentPanelLayout): void => {
     try {
-      browserStorage()?.setItem(key, JSON.stringify(value));
+      browserStorage()?.setItem(
+        key,
+        JSON.stringify({
+          open: value.open,
+          width: value.size.width,
+          height: value.size.height,
+        })
+      );
     } catch {
       // The layout stays in memory for this page.
     }
@@ -115,5 +159,17 @@ export const agentPanelOpenAtom = atom(
   (get) => get(agentPanelLayoutAtom).open,
   (get, set, open: boolean) => {
     set(agentPanelLayoutAtom, { ...get(agentPanelLayoutAtom), open });
+  }
+);
+
+/**
+ * The size the person gave the panel by dragging its edges or with the arrow
+ * keys on them, held to its minimum. The panel draws it within the room the
+ * canvas leaves.
+ */
+export const agentPanelSizeAtom = atom(
+  (get) => get(agentPanelLayoutAtom).size,
+  (get, set, size: AgentPanelSize) => {
+    set(agentPanelLayoutAtom, { ...get(agentPanelLayoutAtom), size });
   }
 );
