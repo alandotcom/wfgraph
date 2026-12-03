@@ -8,7 +8,10 @@ import { assessGraphGrounding } from "#src/agent/judges/graph";
 import { assessRecovery } from "#src/agent/judges/recovery";
 import { assessResolvableReferences } from "#src/agent/judges/resolvable-references";
 import { assessScenarioSemantics } from "#src/agent/judges/semantics";
-import { assessValidation } from "#src/agent/judges/validation";
+import {
+  assessScriptValidation,
+  assessValidation,
+} from "#src/agent/judges/validation";
 
 type AgentJudge = Judge<AgentEvalInput, AgentEvalOutput>;
 
@@ -77,9 +80,25 @@ export const ResolvableReferencesJudge = judge(
   }
 );
 
+/**
+ * The answer a judge of today's call order gives a script-mode run, whose one
+ * tool has no order of calls to check.
+ */
+function notApplicableToScripts(question: string) {
+  return {
+    notApplicable: true as const,
+    rationale: `Script mode runs one run_script tool, so ${question} does not apply.`,
+  };
+}
+
 export const EvidenceUseJudge = judge(
   "EvidenceUseJudge",
   ({ input, output }) => {
+    if (output.toolset === "script") {
+      return notApplicableToScripts(
+        "the order of discovery, reference and write calls"
+      );
+    }
     const assessment = assessEvidenceUse(output.trajectory, input.document);
     return {
       score: assessment.score,
@@ -104,6 +123,7 @@ export const RecoveryJudge = judge("RecoveryJudge", ({ output }) => {
   const assessment = assessRecovery({
     facts: output.completionFacts,
     trajectory: output.trajectory,
+    toolset: output.toolset,
   });
   return {
     score: assessment.score,
@@ -112,10 +132,14 @@ export const RecoveryJudge = judge("RecoveryJudge", ({ output }) => {
 });
 
 export const ValidationJudge = judge("ValidationJudge", ({ output }) => {
-  const assessment = assessValidation({
+  const read = {
     facts: output.completionFacts,
     trajectory: output.trajectory,
-  });
+  };
+  const assessment =
+    output.toolset === "script"
+      ? assessScriptValidation(read)
+      : assessValidation(read);
   return {
     score: assessment.score,
     rationale: assessment.rationale,

@@ -45,8 +45,8 @@ authoring").
 or a plain object of hostnames included, fails at startup with a message
 naming `wfMcp`. An MCP client reads the
 host's catalog, creates workflows, and reads and edits their drafts through the
-same tools the editor's build agent calls, and it can also publish and restore
-versions. Every request passes through the host's `auth` function, as an editor
+authoring tools, the same tools a host's own build-agent runner receives, and it
+can also publish and restore versions. Every request passes through the host's `auth` function, as an editor
 request does.
 
 ## Procedure

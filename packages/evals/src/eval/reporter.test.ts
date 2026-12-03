@@ -77,6 +77,42 @@ describe("formatEvalCase", () => {
     ]);
   });
 
+  it("names the toolset a run measured and marks a judge that does not apply", () => {
+    const lines = formatEvalCase({
+      name: "suite > builds it",
+      state: "passed",
+      record: {
+        ...record,
+        scores: [
+          {
+            judge: "RecoveryJudge",
+            gating: true,
+            notApplicable: true,
+            rationale: "Script mode.",
+          },
+        ],
+        events: [],
+        errors: [],
+        usage: {
+          provider: "openai",
+          model: "gpt-test",
+          inputTokens: 100,
+          outputTokens: 20,
+          reasoningTokens: 5,
+          totalTokens: 125,
+          toolCalls: 3,
+          metadata: { toolset: "script" },
+        },
+      },
+    }).map((line) => stripVTControlCharacters(line));
+
+    expect(lines).toEqual([
+      "✓ suite > builds it 12.3s",
+      "  openai/gpt-test (script toolset): 125 tokens (100 in, 20 out, 5 reasoning), 3 tool calls",
+      "   n/a RecoveryJudge",
+    ]);
+  });
+
   it("prints a harness failure with neither usage nor scores", () => {
     const lines = formatEvalCase({
       name: "suite > crashes",

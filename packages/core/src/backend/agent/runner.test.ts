@@ -1,6 +1,7 @@
 import { Deferred, Effect, Fiber, Semaphore, Stream } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import type { AgentStreamPart } from "@wfgraph/shared/rpc/agent-stream";
+import { ALL_AGENT_TOOLS_ALLOWED } from "#src/backend/agent/tool-permissions";
 import { makeAgentToolSession } from "#src/backend/agent/tool-session";
 import { runAgentRunner, type AgentRunner } from "#src/backend/agent/runner";
 import { limitAgentStream } from "#src/backend/services/agent/chat";
@@ -14,6 +15,7 @@ const reply: AgentStreamPart = {
 
 const makeSession = () =>
   makeAgentToolSession({
+    denied: ALL_AGENT_TOOLS_ALLOWED,
     document: { nodes: [], edges: [] },
     catalog: { actions: [], entities: [], events: [], integrations: [] },
     integrations: [],

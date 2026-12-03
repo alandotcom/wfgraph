@@ -103,6 +103,85 @@ function importEveryEntryButInngest(): void {
   );
 }
 
+/**
+ * Runs one script through the executor the packed `@wfgraph/core/openai`
+ * entry hands the built-in agent, which compiles QuickJS from the
+ * `quickjs-wasi` binary the install resolves. The executor is read under the
+ * brand `agentModel` stores a provider's settings at, since no entry exports
+ * it.
+ */
+function runScriptThroughPackedProvider(): void {
+  execFileSync(
+    process.execPath,
+    [
+      "--input-type=module",
+      "--eval",
+      `
+        const { wfOpenAi } = await import("@wfgraph/core/openai");
+        const settings = wfOpenAi({ apiKey: "smoke" })[Symbol.for("@wfgraph/core/agent-model")];
+        const outcome = await settings.executor.execute("async () => 1 + 2", []);
+        if (outcome.error !== undefined || outcome.result !== 3) {
+          throw new Error("The packed provider's executor answered " + JSON.stringify(outcome));
+        }
+      `,
+    ],
+    { cwd: temporaryDirectory, stdio: "inherit" }
+  );
+  console.log("Ran a script through the packed @wfgraph/core/openai executor");
+}
+
+/**
+ * Bundles a Worker that imports `@wfgraph/core/openai` from the packed install
+ * with wrangler, which resolves the entry's `workerd` export condition. The
+ * bundle must carry the Worker executor and import the QuickJS interpreter
+ * as a `.wasm` module wrangler writes beside it, and must not carry the Node
+ * executor, which compiles WebAssembly from bytes and cannot run on a Worker.
+ */
+function bundleWorkerFromPackedProvider(): void {
+  writeFileSync(
+    resolve(temporaryDirectory, "smoke-worker.mjs"),
+    `import { wfOpenAi } from "@wfgraph/core/openai";
+export default { fetch: () => new Response(typeof wfOpenAi) };
+`
+  );
+  const outdir = resolve(temporaryDirectory, "smoke-worker-out");
+  execFileSync(
+    resolve(core, "node_modules/.bin/wrangler"),
+    [
+      "deploy",
+      "smoke-worker.mjs",
+      "--dry-run",
+      `--outdir=${outdir}`,
+      "--name=wfgraph-smoke",
+      "--compatibility-date=2026-11-01",
+      "--compatibility-flags=nodejs_compat",
+    ],
+    {
+      cwd: temporaryDirectory,
+      stdio: "inherit",
+      env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
+    }
+  );
+  const wasm = readdirSync(outdir).filter((file) => file.endsWith(".wasm"));
+  const bundle = readFileSync(resolve(outdir, "smoke-worker.js"), "utf8");
+  if (wasm.length !== 1 || !bundle.includes(`from "./${wasm[0]}"`)) {
+    throw new Error(
+      "The packed @wfgraph/core/openai Worker bundle does not import the QuickJS interpreter as a wasm module"
+    );
+  }
+  if (
+    !bundle.includes("quickjs-executor-workerd") ||
+    bundle.includes("quickjs-executor-node")
+  ) {
+    throw new Error(
+      "The packed @wfgraph/core/openai Worker bundle must carry the Worker executor and not the Node one, which a Worker cannot run"
+    );
+  }
+  console.log(
+    "Bundled the packed @wfgraph/core/openai entry for a Worker with wrangler"
+  );
+}
+
 try {
   execFileSync("pnpm", ["pack", "--pack-destination", temporaryDirectory], {
     cwd: core,
@@ -135,6 +214,8 @@ try {
   });
 
   importEveryEntryButInngest();
+  runScriptThroughPackedProvider();
+  bundleWorkerFromPackedProvider();
 
   const packagedSqliteMigrationCount = readdirSync(
     resolve(temporaryDirectory, "node_modules/@wfgraph/core/drizzle-sqlite"),

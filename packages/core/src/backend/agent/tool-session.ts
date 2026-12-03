@@ -1,8 +1,10 @@
 /**
- * One request-scoped workflow draft with its executable authoring tools.
+ * One request-scoped workflow draft with the toolkits that act on it.
  *
  * The runner receives this session instead of constructing tool state itself.
- * The session keeps the draft and handlers under one owner and one lifetime.
+ * The session keeps the draft, the handlers and the caller's grants under one
+ * owner and one lifetime, and both toolsets are built from it: today's
+ * authoring tools, and `run_script` beside the run tools.
  */
 
 import { Effect, Layer, Stream } from "effect";
@@ -17,26 +19,61 @@ import {
   WorkflowOperations,
   type WorkflowOperationsService,
 } from "@wfgraph/agent/operations";
+import {
+  scriptToolkit,
+  scriptToolkitLayer,
+} from "@wfgraph/agent/script/run-script";
+import { ScriptExecutor } from "@wfgraph/agent/script/executor";
 import { agentToolkit, agentToolkitLayer } from "@wfgraph/agent/toolkit";
 import { serializeWorkflowGraphData } from "@wfgraph/shared/graph/graph";
+import type { AgentToolDenials } from "#src/backend/agent/tool-permissions";
 import { validateGraphSaveShape } from "#src/backend/services/workflows/graph-save";
+
+/** What a refused tool answers the model. */
+const TOOL_FORBIDDEN_REASON =
+  "The person using the editor does not have permission for this tool. Tell them what it would need, and continue without it.";
+
+/** What a refused builder function throws inside the script. */
+const BUILDER_FUNCTION_FORBIDDEN_REASON =
+  "The person using the editor does not have permission for this function. Tell them what it would need, and continue without it.";
+
+export type ScriptAgentToolkit = Toolkit.WithHandler<
+  Toolkit.Tools<typeof scriptToolkit>
+>;
 
 export type AgentToolSession = {
   /** The mutable draft shared by every tool call in this turn. */
   readonly draft: WorkflowDraftService;
-  /** The complete tool set bound to the session draft. */
+  /** Today's authoring tools, bound to the session draft. */
   readonly toolkit: Toolkit.WithHandler<Toolkit.Tools<typeof agentToolkit>>;
+  /**
+   * `run_script` and the run tools, bound to the same draft, operations and
+   * grants, with each script run on `executor`.
+   */
+  readonly scriptToolkit: (
+    executor: ScriptExecutor
+  ) => Effect.Effect<ScriptAgentToolkit>;
 };
 
-/** Creates the isolated draft and handlers used for one agent turn. */
+/**
+ * Creates the isolated draft and handlers used for one agent turn. Each tool
+ * `denied` names answers a refusal instead of running, and each builder
+ * function it names throws one inside the script.
+ */
 export const makeAgentToolSession = Effect.fn("makeAgentToolSession")(
   function* (
     input: Omit<WorkflowDraftInput, "validateUpdate"> & {
       /** Runs, test runs and field choices; absent, those tools refuse. */
       readonly operations?: WorkflowOperationsService | undefined;
+      /**
+       * What the caller may not use: `deniedAgentTools` for the caller's
+       * grants, or `ALL_AGENT_TOOLS_ALLOWED` for a caller whose every call is
+       * checked elsewhere.
+       */
+      readonly denied: AgentToolDenials;
     }
   ) {
-    const { operations, ...draftInput } = input;
+    const { operations, denied, ...draftInput } = input;
     const draft = yield* makeWorkflowDraft({
       ...draftInput,
       validateUpdate: (document) => {
@@ -46,21 +83,44 @@ export const makeAgentToolSession = Effect.fn("makeAgentToolSession")(
         return validation.valid ? null : validation.error;
       },
     });
-    const handlers = agentToolkitLayer.pipe(
-      Layer.provide(layerFromDraft(draft)),
-      Layer.provide(
-        operations === undefined
-          ? Layer.empty
-          : Layer.succeed(WorkflowOperations, operations)
-      )
+    const services = Layer.merge(
+      layerFromDraft(draft),
+      operations === undefined
+        ? Layer.empty
+        : Layer.succeed(WorkflowOperations, operations)
     );
-    const toolkit = yield* Effect.provide(agentToolkit, handlers);
+    const refusedTools: ReadonlySet<string> = denied.tools;
+    const toolkit = withRefusedTools(
+      yield* Effect.provide(
+        agentToolkit,
+        agentToolkitLayer.pipe(Layer.provide(services))
+      ),
+      refusedTools
+    );
+    const builderRefusals = {
+      functions: denied.builderFunctions,
+      reason: BUILDER_FUNCTION_FORBIDDEN_REASON,
+    };
+    const scriptToolkitOn = (executor: ScriptExecutor) =>
+      Effect.map(
+        Effect.provide(
+          scriptToolkit,
+          scriptToolkitLayer(builderRefusals).pipe(
+            Layer.provide(
+              Layer.merge(services, Layer.succeed(ScriptExecutor, executor))
+            )
+          )
+        ),
+        (handled) => withRefusedTools(handled, refusedTools)
+      );
 
-    return { draft, toolkit } satisfies AgentToolSession;
+    return {
+      draft,
+      toolkit,
+      scriptToolkit: scriptToolkitOn,
+    } satisfies AgentToolSession;
   }
 );
-
-type AgentTools = Toolkit.Tools<typeof agentToolkit>;
 
 /**
  * A refusal in the shape a handler answers, for a tool the caller may not use.
@@ -69,42 +129,34 @@ type AgentTools = Toolkit.Tools<typeof agentToolkit>;
  * not the tool's: the model reads `{ reason }` as it reads any refused call,
  * and the panel shows the reason.
  */
-function refusedToolResult<Name extends keyof AgentTools>(
-  reason: string
-): Tool.HandlerResult<AgentTools[Name]> {
-  const refusal = { reason };
-  const answer: Tool.HandlerResult<Tool.Any> = {
+function refusedToolResult(): Tool.HandlerResult<Tool.Any> {
+  const refusal = { reason: TOOL_FORBIDDEN_REASON };
+  return {
     result: refusal,
     encodedResult: refusal,
     isFailure: true,
     preliminary: false,
   };
-  return answer;
 }
 
 /**
- * The session with each named tool answering a refusal instead of running.
+ * The toolkit with each named tool answering a refusal instead of running.
  *
  * The model still sees every tool, so the system prompt's references to one
  * stay true; calling a refused one tells it why, and it can say so.
  */
-export function withRefusedTools(
-  session: AgentToolSession,
-  refused: ReadonlySet<string>,
-  reason: string
-): AgentToolSession {
+function withRefusedTools<Tools extends Record<string, Tool.Any>>(
+  toolkit: Toolkit.WithHandler<Tools>,
+  refused: ReadonlySet<string>
+): Toolkit.WithHandler<Tools> {
   if (refused.size === 0) {
-    return session;
+    return toolkit;
   }
-  const { toolkit } = session;
   return {
-    ...session,
-    toolkit: {
-      ...toolkit,
-      handle: (name, parameters, toolCallId, options) =>
-        refused.has(name)
-          ? Effect.succeed(Stream.succeed(refusedToolResult(reason)))
-          : toolkit.handle(name, parameters, toolCallId, options),
-    },
+    ...toolkit,
+    handle: (name, parameters, toolCallId, options) =>
+      refused.has(String(name))
+        ? Effect.succeed(Stream.succeed(refusedToolResult()))
+        : toolkit.handle(name, parameters, toolCallId, options),
   };
 }

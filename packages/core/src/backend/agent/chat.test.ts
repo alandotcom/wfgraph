@@ -9,18 +9,26 @@ import { layerFromDraft } from "@wfgraph/agent/document";
 import { agentToolkit, agentToolkitLayer } from "@wfgraph/agent/toolkit";
 import { createSerializedWorkflowGraph } from "@wfgraph/shared/graph/graph";
 import type { AgentStreamPart } from "@wfgraph/shared/rpc/agent-stream";
+import { buildScriptSystemPrompt } from "@wfgraph/agent/script/script-prompt";
+import {
+  heroGraph,
+  outlineTestCatalog,
+} from "@wfgraph/shared/graph/workflow-outline-test-support";
 import {
   agentPrompt,
   agenticSteps,
   hostAgentRunner,
+  makeBuiltInAgentRunner,
   streamAgentTurn,
   withGraphParts,
   withTurnRecord,
 } from "#src/backend/agent/chat";
+import { nodeScriptExecutor } from "#src/backend/agent/quickjs-executor-node";
 import {
   runAgentRunner,
   type WfGraphAgentTurn,
 } from "#src/backend/agent/runner";
+import { ALL_AGENT_TOOLS_ALLOWED } from "#src/backend/agent/tool-permissions";
 import { makeAgentToolSession } from "#src/backend/agent/tool-session";
 import {
   finishReasonFailure,
@@ -540,6 +548,7 @@ describe("withGraphParts", () => {
       Effect.gen(function* () {
         const trace: AgentTraceEvent[] = [];
         const toolSession = yield* makeAgentToolSession({
+          denied: ALL_AGENT_TOOLS_ALLOWED,
           document,
           catalog: { actions: [], entities: [], events: [], integrations: [] },
           integrations: [],
@@ -642,12 +651,107 @@ describe("withGraphParts", () => {
   );
 });
 
+describe("makeBuiltInAgentRunner", () => {
+  it.effect(
+    "offers run_script under the script prompt and draws the draft after a script edits it",
+    () =>
+      Effect.gen(function* () {
+        const session = yield* makeAgentToolSession({
+          denied: ALL_AGENT_TOOLS_ALLOWED,
+          document: heroGraph(),
+          catalog: outlineTestCatalog,
+          integrations: [],
+          validateDraft: () => ({
+            draftValid: true,
+            structuralIssues: [],
+            publishBlockers: [],
+            warnings: [],
+          }),
+        });
+        const offered: { system: string; tools: string[] }[] = [];
+        let modelCalls = 0;
+        const usage = new Response.Usage({
+          inputTokens: { total: 10 },
+          outputTokens: { total: 5 },
+        });
+        const runner = makeBuiltInAgentRunner({
+          enabled: true,
+          provider: "test",
+          model: "scripted",
+          maxConcurrentTurns: 1,
+          executor: nodeScriptExecutor,
+          modelLayer: () =>
+            Layer.effect(
+              LanguageModel.LanguageModel,
+              LanguageModel.make({
+                generateText: () => Effect.succeed([]),
+                streamText: (options) => {
+                  const system = options.prompt.content[0];
+                  offered.push({
+                    system:
+                      system?.role === "system" ? system.content : "no system",
+                    tools: options.tools.map((tool) => tool.name),
+                  });
+                  return Stream.fromIterable(
+                    modelCalls++ === 0
+                      ? [
+                          part("tool-call", {
+                            id: "edit",
+                            name: "run_script",
+                            params: { source: "await remove(1);" },
+                            providerExecuted: false,
+                          }),
+                          part("finish", { reason: "tool-calls", usage }),
+                        ]
+                      : [part("finish", { reason: "stop", usage })]
+                  );
+                },
+              })
+            ),
+        });
+
+        const parts = yield* Stream.runCollect(
+          runAgentRunner(runner, {
+            workflowId: "workflow-1",
+            selectedNodes: [],
+            messages: [{ role: "user", content: "Remove the first step" }],
+            session,
+            observeTrace: () => undefined,
+          })
+        );
+        const edited = yield* session.draft.current;
+
+        expect(offered[0]?.system).toBe(buildScriptSystemPrompt());
+        expect(offered[0]?.tools.toSorted()).toEqual(
+          [
+            "run_script",
+            "list_runs",
+            "read_run",
+            "start_test_run",
+            "list_field_options",
+          ].toSorted()
+        );
+        expect(edited.nodes.length).toBe(heroGraph().nodes.length - 1);
+        expect(Array.from(parts).filter((p) => p.type === "graph")).toEqual([
+          {
+            type: "graph",
+            graph: createSerializedWorkflowGraph({
+              nodes: [...edited.nodes],
+              edges: [...edited.edges],
+            }),
+          },
+        ]);
+      })
+  );
+});
+
 describe("hostAgentRunner", () => {
   it.effect(
     "draws the draft after a host's successful write and drops its own graph parts",
     () =>
       Effect.gen(function* () {
         const session = yield* makeAgentToolSession({
+          denied: ALL_AGENT_TOOLS_ALLOWED,
           document,
           catalog: { actions: [], entities: [], events: [], integrations: [] },
           integrations: [],
@@ -723,6 +827,7 @@ describe("streamAgentTurn", () => {
   it.effect("runs the built-in loop on a model the host supplies", () =>
     Effect.gen(function* () {
       const session = yield* makeAgentToolSession({
+        denied: ALL_AGENT_TOOLS_ALLOWED,
         document,
         catalog: { actions: [], entities: [], events: [], integrations: [] },
         integrations: [],

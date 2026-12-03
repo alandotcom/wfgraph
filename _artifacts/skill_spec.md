@@ -826,6 +826,157 @@ sources, apart from the source checks each later batch records.
 - Checks: `intent validate` and `intent maintainer check`, recorded in the
   review state.
 
+### The run_script toolset experiment (packages at 4.1.2, branch feat/agent-script-tool)
+
+- `@wfgraph/agent` gains an experimental `run_script` toolset under
+  `packages/agent/src/script/`: a `ScriptSandbox` port, a workflow builder
+  whose references are values rather than typed tokens, the tool, and its own
+  system prompt. Only the private eval harness reaches it, through
+  `WFGRAPH_EVAL_TOOLSET=script`, with a QuickJS sandbox in `@wfgraph/evals`.
+- `packages/core/src/backend/agent/chat.ts` runs a turn on a toolset through
+  `makeToolsetAgentRunner`; `makeBuiltInAgentRunner` is that runner on today's
+  prompt and tools. `streamAgentTurn`, `hostAgentRunner` and the graph part
+  after each write tool result are unchanged.
+- No change: every skill. build-agent's runner contract still holds, and no
+  published skill mentions the experiment.
+- Follow-up after the five-model run: start rules read back in setStart's
+  shape, a read-only script stores no revision, the sandbox stops on an
+  interrupt-check budget beside its deadline, RecoveryJudge runs in script
+  mode without its fresh-read check, and the script prompt regains the
+  judgement sentences it had dropped. Still no skill changes.
+- Checks: `packages/agent/src/script/builder.test.ts`,
+  `packages/evals/src/agent/run-script.test.ts`,
+  `packages/evals/src/agent/quickjs-sandbox.test.ts` and
+  `packages/evals/src/agent/script-toolset.test.ts`.
+
+### The built-in agent on run_script (packages at 4.1.2, branch feat/agent-script-tool-docs)
+
+- Supersedes the experiment entry: a host that passes a provider function's
+  value as `agent` now gets `run_script` and the four run tools under the
+  script prompt (`scriptToolset` in `packages/core/src/backend/agent/chat.ts`).
+  A host runner (`agent: { runner }`, `streamAgentTurn`, `turn.toolkit`) and
+  the MCP endpoint keep the authoring tools and their prompt.
+- Grants: `builderFunctionOperations` in
+  `packages/core/src/backend/agent/tool-permissions.ts` gives each builder
+  function its counterpart tool's operations, and a denied function throws
+  inside the program.
+- Packaging: `quickjs-wasi` ships with the four provider entries alone, and
+  each has a `workerd` build. A Worker host configures nothing more; its
+  upload gains the 623 KiB `.wasm` module and about 110 KiB of JavaScript.
+- build-agent: names what a built-in turn calls, the builder-function grants,
+  the Worker upload, the runner turn's authoring toolkit and prompt, and where
+  each turn reads a step's `testRun` sentence. The reasoning-effort sentence
+  that Anthropic below `high` skipped validation and reference reads was
+  dropped, because it was measured on the authoring tools and the built-in
+  agent no longer calls them. `tool-permissions.ts` joins its sources.
+- mcp: names the endpoint's tools as the authoring tools a host runner
+  receives.
+- Decision: the Worker upload is stated in build-agent and in
+  `docs/embedding.md` ("The build agent"), and cloudflare-worker is unchanged,
+  because the size follows from importing a provider entry and no Worker
+  setting changes.
+- No change: wfgraph-core, cloudflare-worker, auth and the other skills.
+- Checks: `intent validate`. `packages/evals/src/skills/build-agent/agent-config.test.ts`
+  still covers the refusals and `agent.enabled`; the builder-function grants
+  are covered by `packages/core/src/backend/agent/tool-permissions.test.ts`
+  and `packages/core/src/backend/services/agent/chat.test.ts`, and the Worker build by
+  `scripts/plugins/worker-bundle.test.ts` and
+  `packages/core/src/backend/agent/quickjs-sandbox-workerd.test.ts`. Discovery
+  and a fresh consumer session are unverified, as for every earlier batch.
+
+### The executor option (packages at 4.2.0, branch feat/agent-script-executor, base 2ec22c23, head 194917b0)
+
+- The port a `run_script` program runs through is `ScriptExecutor` in
+  `packages/agent/src/script/executor.ts`, declared with the shape of
+  Cloudflare Code Mode's `Executor` interface: `execute(code, providers)`
+  answering `{ result, error?, logs? }`. It replaces the `ScriptSandbox` port,
+  and the QuickJS implementation is now
+  `packages/core/src/backend/agent/quickjs-executor.ts`, with
+  `quickjs-executor-node.ts` and `quickjs-executor-workerd.ts` for the two
+  runtimes. The test files the earlier entry names as
+  `quickjs-sandbox-workerd.test.ts` are now `quickjs-executor-workerd.test.ts`
+  and `quickjs-executor.test.ts`.
+- `wfOpenAi`, `wfAnthropic`, `wfOpenRouter` and `wfOpenAiCompatible` each take
+  an optional `executor` (`AgentScriptOptions` in
+  `packages/core/src/backend/agent/config.ts`). A host can pass
+  `new DynamicWorkerExecutor({ loader: env.LOADER })` from
+  `@cloudflare/codemode`, and the programs then run there under that
+  executor's time and memory limits. Without the option the provider entry's
+  QuickJS executor runs them as before. `run_script` itself still limits the
+  builder calls a program makes and the size and depth of their arguments.
+- The script language became asynchronous to fit the interface: every builder
+  function answers a promise the program awaits, and `ref` stays synchronous
+  because the prelude makes references itself. The later fixes fail a program
+  that uses a call without awaiting it, returns while a call is still running,
+  or calls the builder after it returned, and bound the value a program
+  returns. The script language is written for the model and taught by the
+  script system prompt, so no skill describes it.
+- build-agent: "What a built-in turn calls" now says programs run in a QuickJS
+  interpreter by default, and that a provider function's `executor` option
+  takes any object with Code Mode's `Executor` shape, such as
+  `DynamicWorkerExecutor`, whose time and memory limits then apply. The
+  frontmatter, the provider table and the procedure are unchanged.
+- Decision: the import path of `DynamicWorkerExecutor`, its Worker Loader
+  binding and the full example stay in `docs/embedding.md` ("The build
+  agent"), which the skill already tells a reader to copy from.
+  `@cloudflare/codemode` is a devDependency of `@wfgraph/core` that only
+  core's tests import, and `scripts/plugins/worker-bundle.test.ts` refuses it
+  in every entry's bundle.
+- No change: mcp, because the MCP endpoint and a host runner run no scripts;
+  cloudflare-worker, because `executor` is a provider-function option and no
+  `wfWorker` option changes; wfgraph-core, auth, host-actions, observability
+  and wfgraph-plugins, which were reopened only by the `docs/embedding.md`
+  change.
+- Checks: `packages/core/src/backend/agent/providers/provider-functions.test.ts`
+  asserts that each provider function runs scripts on the host's executor and
+  on QuickJS when it passes none.
+  `packages/core/src/backend/agent/dynamic-worker-executor-workerd.test.ts`
+  runs the real `run_script` handler on `DynamicWorkerExecutor` in the local
+  Workers runtime (16 tests), and
+  `packages/core/src/backend/agent/quickjs-executor-workerd.test.ts` runs the
+  QuickJS executor there. `packages/evals/src/skills/build-agent/agent-config.test.ts`
+  still passes. Discovery and a fresh consumer session are unverified, and no
+  program has run on a deployed Worker.
+
+### The docked agent column (packages at 4.2.0, branch agent-dock, base c059201f)
+
+- On desktop the build agent moves from the bottom centre of the canvas into
+  a resizable column along the canvas's left edge, below the outline, and its
+  Hide agent control and Cmd+J (Ctrl+J) are removed. The rest of the diff is
+  under `packages/client/src` and teaches an adopter nothing new.
+  `docs/embedding.md` rewrites the "Workspaces and the canvas" paragraph to
+  match.
+- build-agent: the opening paragraph places the prompt line at the foot of
+  the column and drops the Cmd+J sentence and the Show agent control, and says
+  a host with no agent sees the outline floating over the canvas. The domain
+  map's "missing prompt line" task and failure mode stay accurate.
+- No change: wfgraph-core, auth, cloudflare-worker, host-actions, mcp,
+  observability and wfgraph-plugins, which were reopened only by the
+  `docs/embedding.md` paragraph, which none of them cites.
+- Checks: `intent validate` and `intent maintainer check`, recorded in the
+  review state.
+
+### The floating agent panel (packages at 4.2.0, branch impl/floating-agent-panel, base c3859108)
+
+- On desktop the build agent moves out of the column along the canvas's left
+  edge into a panel floating over a bottom corner of the canvas, which the
+  status strip's Agent button and Cmd+J (Ctrl+J) open and tuck away. The
+  outline floats at the top left again. The rest of the diff is under
+  `packages/client/src` and teaches an adopter nothing new.
+  `docs/embedding.md` rewrites the "Workspaces and the canvas" paragraph and
+  the opening sentence of "The build agent" to match.
+- build-agent: the opening paragraph places the conversation and the prompt
+  line in the floating panel, names the Agent button and Cmd+J, and says a
+  host with no agent sees neither. The configuration result and the
+  completion check name the Agent button, the first thing a person sees of an
+  enabled agent now that the panel starts tucked. The domain map's task and
+  failure mode say the same.
+- No change: wfgraph-core, auth, cloudflare-worker, host-actions, mcp,
+  observability and wfgraph-plugins, which were reopened only by the
+  `docs/embedding.md` paragraphs, which none of them cites.
+- Checks: `intent validate` and `intent maintainer check`, recorded in the
+  review state.
+
 ### Remaining work
 
 1. Add discovery prompts for every skill, and executable task checks for

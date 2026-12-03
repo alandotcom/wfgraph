@@ -7,10 +7,10 @@ import {
   WORKFLOW_FIT_VIEW_MAX_ZOOM,
   WORKFLOW_FIT_VIEW_PADDING,
   cardTierAtZoom,
+  fitViewport,
   openingViewport,
   revealViewport,
   viewportFromWorldCamera,
-  workflowFitViewOptions,
   worldCameraFromViewport,
 } from "#src/components/workflow/workflow-viewport";
 import { COMPACT_TITLE_MIN_PX } from "#src/components/flow-elements/compact-card";
@@ -80,13 +80,21 @@ describe("workflow viewport policy", () => {
     });
 
     for (const bounds of [narrowChain, wideWorkflow, savedWideGapChain]) {
-      const viewport = getViewportForBounds(
-        bounds,
-        canvas.width,
-        canvas.height,
-        WORKFLOW_CANVAS_MIN_ZOOM,
-        1,
-        0.2
+      const viewport = fitViewport({
+        usable: { x: 0, y: 0, ...canvas },
+        graphBounds: bounds,
+      });
+      // Fit view over the whole canvas is React Flow's own fit, at 20%
+      // padding and no higher than 100%.
+      expect(viewport).toEqual(
+        getViewportForBounds(
+          bounds,
+          canvas.width,
+          canvas.height,
+          WORKFLOW_CANVAS_MIN_ZOOM,
+          1,
+          0.2
+        )
       );
       const left = viewport.x + bounds.x * viewport.zoom;
       const top = viewport.y + bounds.y * viewport.zoom;
@@ -101,13 +109,6 @@ describe("workflow viewport policy", () => {
         Math.min(left, top, canvas.width - right, canvas.height - bottom)
       ).toBeGreaterThanOrEqual(26);
     }
-
-    expect(workflowFitViewOptions(0)).toEqual({
-      duration: 0,
-      maxZoom: 1,
-      minZoom: WORKFLOW_CANVAS_MIN_ZOOM,
-      padding: 0.2,
-    });
   });
 
   it("anchors the Lifecycle at the top center when the fitted graph shows whole", () => {
@@ -411,45 +412,74 @@ describe("revealViewport", () => {
       })
     ).toBe(viewport);
   });
+  it("places a node near the bottom of a phone's canvas above the summary sheet's top edge", () => {
+    const sheetTop = 420;
+    const bounds = { x: 100, y: 600, width: 200, height: 80 };
+    const viewport = revealViewport({
+      viewport: { x: 0, y: 0, zoom: 1 },
+      usable: { x: 0, y: 0, width: 390, height: sheetTop },
+      bounds,
+    });
+    const top = viewport.y + bounds.y * viewport.zoom;
+    const bottom = viewport.y + (bounds.y + bounds.height) * viewport.zoom;
+    expect(viewport.zoom).toBe(1);
+    expect(top).toBeGreaterThanOrEqual(0);
+    expect(bottom).toBeLessThanOrEqual(sheetTop);
+  });
 });
 
-describe("workflowFitViewOptions and the agent's prompt line", () => {
-  function rect(top: number, bottom: number): DOMRect {
-    return {
-      top,
-      bottom,
-      left: 0,
-      right: 1200,
-      width: 1200,
-      height: bottom - top,
-      x: 0,
-      y: top,
-      toJSON: () => ({}),
-    };
+describe("fitViewport", () => {
+  const canvas = { width: 1200, height: 800 };
+  const graphBounds = { x: 0, y: 0, width: 1000, height: 400 };
+
+  /** React Flow's own fit of the graph into a canvas `width` by `height`. */
+  function reactFlowFit(width: number, height: number) {
+    return getViewportForBounds(
+      graphBounds,
+      width,
+      height,
+      WORKFLOW_CANVAS_MIN_ZOOM,
+      WORKFLOW_FIT_VIEW_MAX_ZOOM,
+      WORKFLOW_FIT_VIEW_PADDING
+    );
   }
 
-  it("keeps a fit above the prompt line, and above the row a selection adds to it, while it shows", () => {
-    const box = document.createElement("div");
-    box.dataset.slot = "canvas-box";
-    const line = document.createElement("div");
-    line.dataset.slot = "agent-composer";
-    box.append(line);
-    document.body.append(box);
-    box.getBoundingClientRect = () => rect(0, 800);
-    line.getBoundingClientRect = () => rect(736, 788);
-    line.getClientRects = () => [rect(736, 788)] as unknown as DOMRectList;
-    try {
-      expect(workflowFitViewOptions(0).padding).toEqual({
-        top: WORKFLOW_FIT_VIEW_PADDING,
-        left: WORKFLOW_FIT_VIEW_PADDING,
-        right: WORKFLOW_FIT_VIEW_PADDING,
-        // 64px of prompt line, the 24px row a selected step adds above it,
-        // and 24px of room.
-        bottom: "112px",
-      });
-    } finally {
-      box.remove();
-    }
-    expect(workflowFitViewOptions(0).padding).toBe(WORKFLOW_FIT_VIEW_PADDING);
+  it("fits the graph over the whole canvas as React Flow's own fit does", () => {
+    expect(
+      fitViewport({ usable: { x: 0, y: 0, ...canvas }, graphBounds })
+    ).toEqual(reactFlowFit(canvas.width, canvas.height));
+  });
+
+  it.each([
+    {
+      name: "the canvas left of the agent's open panel",
+      usable: { x: 0, y: 0, width: 792, height: 800 },
+    },
+    {
+      name: "the canvas left of the open Inspector card",
+      usable: { x: 0, y: 0, width: 1200 - 348, height: 800 },
+    },
+    {
+      name: "a usable rectangle offset on both axes",
+      usable: { x: 56, y: 40, width: 700, height: 500 },
+    },
+  ])("fits the graph inside $name", ({ usable }) => {
+    const viewport = fitViewport({ usable, graphBounds });
+    const fitted = reactFlowFit(usable.width, usable.height);
+    expect(viewport).toEqual({
+      x: fitted.x + usable.x,
+      y: fitted.y + usable.y,
+      zoom: fitted.zoom,
+    });
+    const left = viewport.x + graphBounds.x * viewport.zoom;
+    const top = viewport.y + graphBounds.y * viewport.zoom;
+    expect(left).toBeGreaterThan(usable.x);
+    expect(top).toBeGreaterThan(usable.y);
+    expect(left + graphBounds.width * viewport.zoom).toBeLessThan(
+      usable.x + usable.width
+    );
+    expect(top + graphBounds.height * viewport.zoom).toBeLessThan(
+      usable.y + usable.height
+    );
   });
 });

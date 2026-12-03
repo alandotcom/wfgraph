@@ -1,6 +1,8 @@
 import { atom } from "jotai";
-import { atomWithStorage } from "jotai/utils";
+import { isMobileViewport, isMobileViewportAtom } from "#src/hooks/use-mobile";
+import { agentPanelOpenAtom } from "#src/lib/agent-panel-store";
 import type { WorkspaceView } from "#src/lib/workflow-navigation-state";
+import { currentWorkflowIdAtom } from "#src/lib/workflow-save-store";
 import { activeWorkspaceAddressAtom } from "#src/lib/workflow-workspace-navigation";
 
 /**
@@ -63,89 +65,51 @@ export type WorkflowGraphUpdate = {
 export const workflowGraphUpdateAtom = atom<WorkflowGraphUpdate | null>(null);
 
 /**
- * Whether the build agent's conversation is open above its composer on the
- * canvas. Closed, the composer is one prompt line and the conversation is kept.
+ * Whether a phone's build agent covers the screen with its conversation.
+ * Closed, the agent is the prompt line below the main view and the
+ * conversation is kept. Read and write it through `agentOpenAtom`.
  */
-export const agentConversationOpenAtom = atom(false);
-
-/** The `localStorage` key holding whether the person hid the agent's box. */
-const AGENT_HIDDEN_STORAGE_KEY = "wfgraph:agent-hidden";
+const agentConversationOpenAtom = atom(false);
 
 /**
- * This browser's `localStorage`, or undefined where reading it throws, as a
- * policy that blocks site data makes it do.
+ * Whether the build agent's conversation is out: at `md` and wider, the
+ * floating panel this browser keeps open or tucked (`agentPanelOpenAtom`), and
+ * on a phone the full-screen conversation, kept in memory. Each viewport has
+ * its own, so opening one never opens the other.
  */
-function browserStorage(): Storage | undefined {
-  try {
-    return globalThis.localStorage;
-  } catch {
-    return undefined;
+export const agentOpenAtom = atom(
+  (get) =>
+    get(isMobileViewportAtom)
+      ? get(agentConversationOpenAtom)
+      : get(agentPanelOpenAtom),
+  (_get, set, open: boolean) => {
+    set(
+      isMobileViewport() ? agentConversationOpenAtom : agentPanelOpenAtom,
+      open
+    );
   }
-}
+);
 
-/** A stored "true" or "false" as the boolean it names; anything else is unknown. */
-function storedBoolean(value: string | null | undefined): boolean | undefined {
-  return value === "true" ? true : value === "false" ? false : undefined;
-}
+/** The workflow whose agent replied while its conversation was out of sight. */
+const agentReplyUnseenWorkflowAtom = atom<string | null>(null);
 
 /**
- * Where the agent's hidden preference is kept. Storage can be absent or refuse
- * a write (a private window, a full quota), so every access is wrapped: the
- * preference then holds for the life of the page and the editor renders as it
- * would with nothing stored. Another tab that hides or shows the agent updates
- * this one through the `storage` event.
+ * Whether the agent finished a turn in the open workflow while its
+ * conversation was out of sight: the panel tucked, or a phone's conversation
+ * closed. The status strip's Agent button and a phone's prompt line show a dot
+ * until the conversation is opened. It holds only for the workflow it was set
+ * in, so another workflow's agent shows no dot.
  */
-const agentHiddenStorage = {
-  getItem: (key: string, initialValue: boolean): boolean => {
-    try {
-      return storedBoolean(browserStorage()?.getItem(key)) ?? initialValue;
-    } catch {
-      return initialValue;
-    }
-  },
-  setItem: (key: string, value: boolean): void => {
-    try {
-      browserStorage()?.setItem(key, String(value));
-    } catch {
-      // The preference stays in memory for this page.
-    }
-  },
-  removeItem: (key: string): void => {
-    try {
-      browserStorage()?.removeItem(key);
-    } catch {
-      // Nothing was stored that could be read back.
-    }
-  },
-  subscribe: (
-    key: string,
-    callback: (value: boolean) => void,
-    initialValue: boolean
-  ) => {
-    if (typeof window === "undefined") {
-      return undefined;
-    }
-    const onStorage = (event: StorageEvent) => {
-      if (event.key === key) {
-        callback(storedBoolean(event.newValue) ?? initialValue);
-      }
-    };
-    window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
-  },
-};
-
-/**
- * Whether the person hid the build agent's box on the canvas, leaving only the
- * small Show agent control at the foot of the canvas. It is this viewer's
- * preference: it holds across workflows and survives a reload. A phone ignores
- * it, because its prompt line sits in the page's flow below the main view.
- */
-export const agentHiddenAtom = atomWithStorage(
-  AGENT_HIDDEN_STORAGE_KEY,
-  false,
-  agentHiddenStorage,
-  { getOnInit: true }
+export const agentReplyUnseenAtom = atom(
+  (get) =>
+    get(agentReplyUnseenWorkflowAtom) !== null &&
+    get(agentReplyUnseenWorkflowAtom) === get(currentWorkflowIdAtom),
+  (get, set, unseen: boolean) => {
+    set(
+      agentReplyUnseenWorkflowAtom,
+      unseen ? get(currentWorkflowIdAtom) : null
+    );
+  }
 );
 
 /**
@@ -171,11 +135,11 @@ function nextFocusRequest(
 
 /**
  * Focus the agent's composer and open its conversation, as the palette's
- * Agent command does. A hidden box shows again first.
+ * Agent command does: the floating panel at `md` and wider, and a phone's
+ * full-screen conversation below it.
  */
 export const focusAgentComposerAtom = atom(null, (get, set, text?: string) => {
-  set(agentHiddenAtom, false);
-  set(agentConversationOpenAtom, true);
+  set(agentOpenAtom, true);
   set(
     agentComposerFocusRequestAtom,
     nextFocusRequest(get(agentComposerFocusRequestAtom), text)
@@ -183,21 +147,35 @@ export const focusAgentComposerAtom = atom(null, (get, set, text?: string) => {
 });
 
 /**
- * Hide the agent's box, or show it again with the cursor in its prompt line,
- * as Cmd+J and the palette's Hide agent and Show agent do. Hiding collapses the
- * conversation and keeps it; a turn in progress keeps going.
+ * Open the agent's conversation with the cursor in its composer, or put it out
+ * of sight, as Cmd+J, the status strip's Agent button and the palette do. Out
+ * of sight it keeps the conversation, and a turn in progress keeps going.
  */
-export const toggleAgentHiddenAtom = atom(null, (get, set) => {
-  if (get(agentHiddenAtom)) {
-    set(agentHiddenAtom, false);
-    set(
-      agentComposerFocusRequestAtom,
-      nextFocusRequest(get(agentComposerFocusRequestAtom), undefined)
-    );
+export const toggleAgentPanelAtom = atom(null, (get, set) => {
+  if (get(agentOpenAtom)) {
+    set(agentOpenAtom, false);
     return;
   }
-  set(agentConversationOpenAtom, false);
-  set(agentHiddenAtom, true);
+  set(focusAgentComposerAtom);
+});
+
+/** What the agent did that the person has not seen: working, or replied. */
+export type AgentMark = "working" | "replied" | null;
+
+/**
+ * What the agent is doing that the person cannot see, which the status
+ * strip's Agent button and a phone's prompt line mark: `working` while a turn
+ * runs with the conversation out of sight, `replied` once a turn finished
+ * there, and null while the conversation is out or nothing happened.
+ */
+export const agentMarkAtom = atom((get): AgentMark => {
+  if (get(agentOpenAtom)) {
+    return null;
+  }
+  if (get(isGeneratingAtom)) {
+    return "working";
+  }
+  return get(agentReplyUnseenAtom) ? "replied" : null;
 });
 
 /**

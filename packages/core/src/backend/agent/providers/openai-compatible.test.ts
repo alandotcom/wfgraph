@@ -2,7 +2,7 @@ import { Effect } from "effect";
 import { describe, expect, it } from "@effect/vitest";
 import { DEFAULT_MAX_CONCURRENT_AGENT_TURNS } from "#src/backend/agent/config";
 import { MAX_AGENT_OUTPUT_TOKENS } from "#src/backend/agent/model";
-import { wfOpenAiCompatible } from "#src/backend/agent/providers/openai-compatible";
+import { wfOpenAiCompatible } from "#src/openai-compatible";
 import {
   chatCompletionsAnswer,
   enabled,

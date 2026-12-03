@@ -2,11 +2,13 @@
  * The host's `agent` option and the services that carry it. A provider entry's
  * function builds its value with `agentModel`, and `readAgentSettings` reads
  * that value or the `{ runner }` form once per runtime. A provider's key
- * travels inside its `modelLayer` function, never as module state.
+ * travels inside its `modelLayer` function, never as module state, and its
+ * script executor travels beside it.
  */
 
 import { Context, Layer, Semaphore } from "effect";
 import type { LanguageModel } from "effect/ai";
+import type { ScriptExecutor } from "@wfgraph/agent/script/executor";
 import type { WfGraphAgentRunner } from "#src/backend/agent/runner";
 
 /**
@@ -24,6 +26,17 @@ export type AgentTurnLimitOptions = {
    * `DEFAULT_MAX_CONCURRENT_AGENT_TURNS`.
    */
   readonly maxConcurrentTurns?: number | undefined;
+};
+
+/** The option every provider function takes for where the agent's scripts run. */
+export type AgentScriptOptions = {
+  /**
+   * Runs each script the built-in agent writes: any object with Cloudflare
+   * Code Mode's `Executor` shape, such as `DynamicWorkerExecutor` from
+   * `@cloudflare/codemode`. It owns each script's time and memory limits.
+   * Defaults to an in-process QuickJS interpreter.
+   */
+  readonly executor?: ScriptExecutor | undefined;
 };
 
 /** What a model layer needs to know about the turn it serves. */
@@ -47,6 +60,12 @@ export type EnabledAgentSettings = {
   readonly modelLayer: (
     turn: AgentModelTurn
   ) => Layer.Layer<LanguageModel.LanguageModel>;
+  /**
+   * Runs each script the built-in agent writes: the host's `executor`, or
+   * the QuickJS one the provider entry supplies for its runtime, which is
+   * why only those entries bundle QuickJS.
+   */
+  readonly executor: ScriptExecutor;
 };
 
 /**

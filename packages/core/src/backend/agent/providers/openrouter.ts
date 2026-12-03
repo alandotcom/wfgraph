@@ -9,9 +9,11 @@ import {
 } from "@effect/ai-openrouter";
 import { Layer } from "effect";
 import { FetchHttpClient } from "effect/http";
+import type { ScriptExecutor } from "@wfgraph/agent/script/executor";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 import {
   AGENT_OFF,
+  type AgentScriptOptions,
   agentModel,
   type AgentTurnLimitOptions,
   readMaxConcurrentTurns,
@@ -27,31 +29,33 @@ import {
 } from "#src/backend/agent/model";
 
 /** The options `wfOpenRouter` takes. */
-export type OpenRouterAgentOptions = AgentTurnLimitOptions & {
-  /**
-   * Optional in the type so a host can pass `process.env.OPENROUTER_API_KEY`
-   * straight through; a blank one turns the agent off rather than failing the
-   * app's start.
-   */
-  readonly apiKey: string | undefined;
-  /** Required: an OpenRouter model id such as `anthropic/claude-opus-5-5`. */
-  readonly model: string;
-  /**
-   * Sent as OpenRouter's `reasoning.effort` only when set, because the routed
-   * model may take none.
-   */
-  readonly reasoningEffort?: AgentReasoningEffort | undefined;
-  /** Replaces `https://openrouter.ai/api/v1`. */
-  readonly baseUrl?: string | undefined;
-};
+export type OpenRouterAgentOptions = AgentTurnLimitOptions &
+  AgentScriptOptions & {
+    /**
+     * Optional in the type so a host can pass `process.env.OPENROUTER_API_KEY`
+     * straight through; a blank one turns the agent off rather than failing the
+     * app's start.
+     */
+    readonly apiKey: string | undefined;
+    /** Required: an OpenRouter model id such as `anthropic/claude-opus-5-5`. */
+    readonly model: string;
+    /**
+     * Sent as OpenRouter's `reasoning.effort` only when set, because the routed
+     * model may take none.
+     */
+    readonly reasoningEffort?: AgentReasoningEffort | undefined;
+    /** Replaces `https://openrouter.ai/api/v1`. */
+    readonly baseUrl?: string | undefined;
+  };
 
 /**
- * Runs the build agent on OpenRouter. Pass what it returns as `agent`. A blank
- * `apiKey` leaves the agent off; a blank `model` or a `maxConcurrentTurns`
- * that is not a positive integer throws.
+ * What `wfOpenRouter` returns, with every script the agent runs on the host's
+ * `executor`, or on `defaultExecutor` when the host passes none. The provider
+ * entry passes the QuickJS executor for the runtime it was resolved for.
  */
-export function wfOpenRouter(
-  options: OpenRouterAgentOptions
+export function openRouterAgentModel(
+  options: OpenRouterAgentOptions,
+  defaultExecutor: ScriptExecutor
 ): WfGraphAgentModel {
   const maxConcurrentTurns = readMaxConcurrentTurns(
     options.maxConcurrentTurns,
@@ -70,6 +74,7 @@ export function wfOpenRouter(
     provider: "openrouter",
     model,
     maxConcurrentTurns,
+    executor: options.executor ?? defaultExecutor,
     modelLayer: (turn) =>
       OpenRouterLanguageModel.model(
         model,

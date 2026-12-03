@@ -3,9 +3,11 @@
 import { AnthropicClient, AnthropicLanguageModel } from "@effect/ai-anthropic";
 import { Layer } from "effect";
 import { FetchHttpClient } from "effect/http";
+import type { ScriptExecutor } from "@wfgraph/agent/script/executor";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 import {
   AGENT_OFF,
+  type AgentScriptOptions,
   agentModel,
   type AgentTurnLimitOptions,
   readMaxConcurrentTurns,
@@ -38,34 +40,37 @@ type AnthropicReasoningEffort = Exclude<AgentReasoningEffort, "none">;
 const DEFAULT_ANTHROPIC_REASONING_EFFORT: AnthropicReasoningEffort = "high";
 
 /** The options `wfAnthropic` takes. */
-export type AnthropicAgentOptions = AgentTurnLimitOptions & {
-  /**
-   * Optional in the type so a host can pass `process.env.ANTHROPIC_API_KEY`
-   * straight through; a blank one turns the agent off rather than failing the
-   * app's start.
-   */
-  readonly apiKey: string | undefined;
-  /**
-   * Required: a host chooses its Claude model. `claude-sonnet-5-5` is the one
-   * this repository's eval suite has measured against the agent's tools.
-   */
-  readonly model: string;
-  /** Sets `output_config.effort`. Defaults to `high`. */
-  readonly reasoningEffort?: AnthropicReasoningEffort | undefined;
-  /**
-   * Replaces `https://api.anthropic.com`, and must implement
-   * `POST {baseUrl}/v1/messages`.
-   */
-  readonly baseUrl?: string | undefined;
-};
+export type AnthropicAgentOptions = AgentTurnLimitOptions &
+  AgentScriptOptions & {
+    /**
+     * Optional in the type so a host can pass `process.env.ANTHROPIC_API_KEY`
+     * straight through; a blank one turns the agent off rather than failing the
+     * app's start.
+     */
+    readonly apiKey: string | undefined;
+    /**
+     * Required: a host chooses its Claude model. `claude-sonnet-5-5` is the one
+     * this repository's eval suite has measured against the agent's tools.
+     */
+    readonly model: string;
+    /** Sets `output_config.effort`. Defaults to `high`. */
+    readonly reasoningEffort?: AnthropicReasoningEffort | undefined;
+    /**
+     * Replaces `https://api.anthropic.com`, and must implement
+     * `POST {baseUrl}/v1/messages`.
+     */
+    readonly baseUrl?: string | undefined;
+  };
 
 /**
- * Runs the build agent on Anthropic's Messages API, with adaptive thinking,
- * which a Claude model from the 4.6 generation on accepts. Pass what it
- * returns as `agent`. A blank `apiKey` leaves the agent off; a blank `model`
- * or a `maxConcurrentTurns` that is not a positive integer throws.
+ * What `wfAnthropic` returns, with every script the agent runs on the host's
+ * `executor`, or on `defaultExecutor` when the host passes none. The provider
+ * entry passes the QuickJS executor for the runtime it was resolved for.
  */
-export function wfAnthropic(options: AnthropicAgentOptions): WfGraphAgentModel {
+export function anthropicAgentModel(
+  options: AnthropicAgentOptions,
+  defaultExecutor: ScriptExecutor
+): WfGraphAgentModel {
   const maxConcurrentTurns = readMaxConcurrentTurns(
     options.maxConcurrentTurns,
     "wfAnthropic's maxConcurrentTurns"
@@ -83,6 +88,7 @@ export function wfAnthropic(options: AnthropicAgentOptions): WfGraphAgentModel {
     provider: "anthropic",
     model,
     maxConcurrentTurns,
+    executor: options.executor ?? defaultExecutor,
     // The effort is pinned so a default that moves under us cannot change how
     // the agent behaves, and the summarized thinking is what the panel renders
     // as the agent's working-out.
@@ -91,10 +97,13 @@ export function wfAnthropic(options: AnthropicAgentOptions): WfGraphAgentModel {
         max_tokens: MAX_AGENT_OUTPUT_TOKENS,
         thinking: { type: "adaptive", display: "summarized" },
         output_config: { effort },
-        // Anthropic takes at most 20 strict tools in one request and Effect's
-        // client marks every tool strict by default. The toolkit holds more
-        // than 20, so none is strict; each tool decodes its own arguments and
-        // answers a refusal the model reads when they do not fit.
+        // No tool is strict. Effect's client marks every tool strict by
+        // default, and Anthropic refuses a request with more than 20 strict
+        // tools. The built-in agent offers five, but the eval harness runs
+        // this same model on the authoring toolkit, which holds more than
+        // 20, to compare the two toolsets, so a strict model would fail
+        // there. Each tool decodes its own arguments and answers a refusal
+        // the model reads when they do not fit.
         strictJsonSchema: false,
         // Automatic caching: Anthropic places the breakpoint on the last
         // cacheable block, so each step of a turn reads the conversation the

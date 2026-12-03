@@ -3,9 +3,11 @@
 import { OpenAiClient, OpenAiLanguageModel } from "@effect/ai-openai";
 import { Layer } from "effect";
 import { FetchHttpClient } from "effect/http";
+import type { ScriptExecutor } from "@wfgraph/agent/script/executor";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 import {
   AGENT_OFF,
+  type AgentScriptOptions,
   agentModel,
   type AgentTurnLimitOptions,
   readMaxConcurrentTurns,
@@ -27,15 +29,10 @@ import {
  * function schemas, and which of them a model will accept is a fact about the
  * model, not about the schema.
  *
- * Chosen by the eval suite in `packages/evals`, where it passed as many cases
- * as `gpt-6.1-sol` at half the price. `gpt-6-luna` costs a tenth as much and
- * passes fewer: 213 of 234 runs over three passes of the 78-run suite, against
- * 152 of 156 for this model (Fisher's exact test, p = 0.011). Five of the
- * `gpt-6-luna` runs built a graph the request did not ask for, most often with
- * a Condition nobody requested. A host that prefers the lower bill names it
- * in `model`.
+ * Measured by the eval suite in `packages/evals` on the script toolset the
+ * built-in agent runs: 231 of 234 runs over three passes of the 78-run suite.
  */
-export const DEFAULT_AGENT_MODEL = "gpt-6.1-terra";
+export const DEFAULT_AGENT_MODEL = "gpt-6-luna";
 
 /**
  * The effort a turn runs at when the host names none.
@@ -53,32 +50,36 @@ export const DEFAULT_AGENT_MODEL = "gpt-6.1-terra";
 export const DEFAULT_AGENT_REASONING_EFFORT: AgentReasoningEffort = "medium";
 
 /** The options `wfOpenAi` takes. */
-export type OpenAiAgentOptions = AgentTurnLimitOptions & {
-  /**
-   * Optional in the type so a host can pass `process.env.OPENAI_API_KEY`
-   * straight through; a blank one turns the agent off rather than failing the
-   * app's start.
-   */
-  readonly apiKey: string | undefined;
-  /** Defaults to `DEFAULT_AGENT_MODEL`. */
-  readonly model?: string | undefined;
-  /** Defaults to `DEFAULT_AGENT_REASONING_EFFORT`. */
-  readonly reasoningEffort?: AgentReasoningEffort | undefined;
-  /**
-   * Replaces `https://api.openai.com/v1`. The endpoint behind it must
-   * implement `POST {baseUrl}/responses` with streaming, function tools and
-   * reasoning items. A gateway offering Chat Completions alone takes
-   * `wfOpenAiCompatible` instead.
-   */
-  readonly baseUrl?: string | undefined;
-};
+export type OpenAiAgentOptions = AgentTurnLimitOptions &
+  AgentScriptOptions & {
+    /**
+     * Optional in the type so a host can pass `process.env.OPENAI_API_KEY`
+     * straight through; a blank one turns the agent off rather than failing the
+     * app's start.
+     */
+    readonly apiKey: string | undefined;
+    /** Defaults to `DEFAULT_AGENT_MODEL`. */
+    readonly model?: string | undefined;
+    /** Defaults to `DEFAULT_AGENT_REASONING_EFFORT`. */
+    readonly reasoningEffort?: AgentReasoningEffort | undefined;
+    /**
+     * Replaces `https://api.openai.com/v1`. The endpoint behind it must
+     * implement `POST {baseUrl}/responses` with streaming, function tools and
+     * reasoning items. A gateway offering Chat Completions alone takes
+     * `wfOpenAiCompatible` instead.
+     */
+    readonly baseUrl?: string | undefined;
+  };
 
 /**
- * Runs the build agent on OpenAI's Responses API. Pass what it returns as
- * `agent`. A blank `apiKey` leaves the agent off; a `maxConcurrentTurns` that
- * is not a positive integer throws.
+ * What `wfOpenAi` returns, with every script the agent runs on the host's
+ * `executor`, or on `defaultExecutor` when the host passes none. The provider
+ * entry passes the QuickJS executor for the runtime it was resolved for.
  */
-export function wfOpenAi(options: OpenAiAgentOptions): WfGraphAgentModel {
+export function openAiAgentModel(
+  options: OpenAiAgentOptions,
+  defaultExecutor: ScriptExecutor
+): WfGraphAgentModel {
   const maxConcurrentTurns = readMaxConcurrentTurns(
     options.maxConcurrentTurns,
     "wfOpenAi's maxConcurrentTurns"
@@ -96,6 +97,7 @@ export function wfOpenAi(options: OpenAiAgentOptions): WfGraphAgentModel {
     provider: "openai",
     model,
     maxConcurrentTurns,
+    executor: options.executor ?? defaultExecutor,
     // The reasoning effort is pinned so a default that moves under us cannot
     // change how the agent behaves, and the summary is what the panel renders
     // as the agent's working-out: the provider bills the reasoning tokens

@@ -91,7 +91,8 @@ import {
   stepBeforeRemoved,
 } from "#src/components/workflow/step-focus-landing";
 import { useRevealCamera } from "./canvas-reveal/use-reveal-camera";
-import { CANVAS_OBSTACLE_SLOTS } from "./canvas-reveal/reveal-geometry";
+import { CANVAS_SLOTS } from "./usable-canvas";
+import { useFitView } from "./use-fit-view";
 import { INSPECTOR_CLEARANCE_PX } from "./canvas-reveal/canvas-reveal-state";
 import { useIsMobile } from "#src/hooks/use-mobile";
 import { useCollectWorkflowIssues } from "#src/hooks/use-workflow-issues";
@@ -117,7 +118,6 @@ import { useOpeningCamera } from "./use-opening-camera";
 import {
   WORKFLOW_CANVAS_MIN_ZOOM,
   WORKFLOW_FIT_VIEW_MAX_ZOOM,
-  workflowFitViewOptions,
 } from "./workflow-viewport";
 
 const edgeTypes = {
@@ -190,9 +190,8 @@ export function WorkflowCanvas() {
   const undo = useSetAtom(undoAtom);
   const redo = useSetAtom(redoAtom);
   const inspectNode = useWorkflowNodeInspection();
-  const { screenToFlowPosition, fitView, getViewport, setViewport } =
-    useReactFlow();
-  const canvasContainerRef = useRef<HTMLDivElement>(null);
+  const { screenToFlowPosition, getViewport, setViewport } = useReactFlow();
+  const fitView = useFitView();
   const fittedWorkflowIdRef = useRef<string | null>(null);
   // The workflow the canvas has placed only on the Draft that Runs
   // paints while its own graph loads. That placement is no camera anyone
@@ -217,7 +216,6 @@ export function WorkflowCanvas() {
     paintedNodes: accessibleGraph.nodes,
   });
   const placeOpeningCamera = useOpeningCamera({
-    canvas: canvasContainerRef,
     paintedNodes: accessibleGraph.nodes,
     graphNodes,
   });
@@ -317,7 +315,6 @@ export function WorkflowCanvas() {
   const revealCamera = useRevealCamera({
     isCanvasPlaced,
     isCanvasReady,
-    canvas: canvasContainerRef,
   });
   const [contextMenuState, setContextMenuState] = useAtom(contextMenuAtom);
   const rightClickSelectionRef = useRef<ReadonlySet<string>>(new Set());
@@ -483,7 +480,7 @@ export function WorkflowCanvas() {
         editorChordAllowed(event, { inTextFields: false })
       ) {
         event.preventDefault();
-        void fitView(workflowFitViewOptions(0));
+        fitView(0);
       }
     },
     [fitView]
@@ -659,9 +656,9 @@ export function WorkflowCanvas() {
     // and a transition on it produces ResizeObserver loop warnings.
     <div
       className="relative h-full w-full bg-background"
+      data-slot={CANVAS_SLOTS.canvas}
       data-testid="workflow-canvas"
       onKeyDownCapture={onCanvasKeyDownCapture}
-      ref={canvasContainerRef}
       style={{ opacity: isCanvasReady ? 1 : 0 }}
     >
       {/* React Flow Canvas. */}
@@ -713,7 +710,7 @@ export function WorkflowCanvas() {
         >
           <Panel
             className="[--workflow-controls-bottom:3.5rem] border-none bg-transparent p-0 md:[--workflow-controls-bottom:0px]"
-            data-slot={CANVAS_OBSTACLE_SLOTS.controls}
+            data-slot={CANVAS_SLOTS.controls}
             position="bottom-left"
             style={{ bottom: "var(--workflow-controls-bottom)" }}
           >

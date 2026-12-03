@@ -117,13 +117,23 @@ const config: KnipConfig = {
 
     "packages/core": {
       // One entry per subpath of the "exports" map in packages/core/package.json,
-      // by the rule tsdown.config.ts builds them with: "." is src/index.ts and
-      // "./<name>" is src/<name>.ts. knip's tsdown plugin reads only the literal
-      // values in that config, so it cannot see entries the config derives, and
-      // this list derives them from the same map.
-      entry: Object.keys(coreManifest.exports).map(
-        (subpath) => `src/${subpath === "." ? "index" : subpath.slice(2)}.ts`
-      ),
+      // by the rule tsdown.config.ts builds them with: "." is src/index.ts,
+      // "./<name>" is src/<name>.ts, and a "workerd" target names one more.
+      // knip's tsdown plugin reads only the literal values in that config, so it
+      // cannot see entries the config derives, and this list derives them from
+      // the same map.
+      entry: [
+        ...Object.keys(coreManifest.exports).map(
+          (subpath) => `src/${subpath === "." ? "index" : subpath.slice(2)}.ts`
+        ),
+        // A subpath's "workerd" target, such as ./dist/openai.workerd.js, is
+        // built from src/openai.workerd.ts by the same config.
+        ...Object.values(coreManifest.exports).flatMap((targets) =>
+          "workerd" in targets
+            ? [targets.workerd.replace(/^\.\/dist\/(.*)\.js$/, "src/$1.ts")]
+            : []
+        ),
+      ],
       project: ["src/**/*.{ts,tsx}"],
 
       ignoreDependencies: [

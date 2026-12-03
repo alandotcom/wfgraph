@@ -18,11 +18,15 @@ import {
   Chat,
   type LanguageModel,
   Prompt,
+  type Tool,
   type Toolkit,
 } from "effect/ai";
-import { agentToolkit, WRITE_TOOL_NAMES } from "@wfgraph/agent/toolkit";
+import { WRITE_TOOL_NAMES } from "@wfgraph/agent/toolkit";
 import type { AgentDocument } from "@wfgraph/agent/document";
 import { buildSystemPrompt } from "@wfgraph/agent/prompt";
+import { scriptCallChangedGraph } from "@wfgraph/agent/script/run-script";
+import type { ScriptExecutor } from "@wfgraph/agent/script/executor";
+import { buildScriptSystemPrompt } from "@wfgraph/agent/script/script-prompt";
 import { createSerializedWorkflowGraph } from "@wfgraph/shared/graph/graph";
 import type {
   AgentMessage,
@@ -55,7 +59,8 @@ type AgentStreamPartIn = Parameters<typeof toAgentStreamPart>[0];
 
 /**
  * The conversation, in the shape the language model takes it, under the
- * built-in system prompt.
+ * authoring tools' system prompt, or under `systemPrompt` when a toolset
+ * supplies its own.
  *
  * The system prompt rides on the prompt rather than beside it, because
  * `LanguageModel.streamText` takes no separate system option.
@@ -63,6 +68,7 @@ type AgentStreamPartIn = Parameters<typeof toAgentStreamPart>[0];
 export function agentPrompt(input: {
   readonly messages: readonly AgentMessage[];
   readonly selectedNodes: readonly WfGraphAgentSelectedNode[];
+  readonly systemPrompt?: string | undefined;
 }): Prompt.Prompt {
   const newest = input.messages.length - 1;
   return Prompt.make(
@@ -75,7 +81,7 @@ export function agentPrompt(input: {
             ? withSelectionNote(message.content, input.selectedNodes)
             : message.content,
     }))
-  ).pipe(Prompt.setSystem(buildSystemPrompt()));
+  ).pipe(Prompt.setSystem(input.systemPrompt ?? buildSystemPrompt()));
 }
 
 function quotedNodes(nodes: readonly WfGraphAgentSelectedNode[]): string {
@@ -166,42 +172,128 @@ function graphPartOf(document: AgentDocument): AgentStreamPart {
 }
 
 /**
+ * What a built-in turn offers the model: its system prompt, its model steps
+ * over a toolkit bound to the turn's session, and which successful tool
+ * results changed the graph, after each of which the stream carries a
+ * `graph` part.
+ *
+ * `makeBuiltInAgentRunner` runs `scriptToolset`. `authoringToolset` is the
+ * set of tools a host's own runner and the MCP endpoint offer, run under the
+ * built-in loop; the eval harness measures it through
+ * `makeToolsetAgentRunner`. No option an adopter sets chooses a toolset.
+ */
+export type AgentToolset = {
+  readonly systemPrompt: string;
+  /**
+   * `agenticSteps` over the chat and this toolset's toolkit. The toolkit must
+   * write through `session.draft`, because the `graph` parts are read from it.
+   */
+  readonly steps: (input: {
+    readonly chat: Chat.Chat;
+    readonly session: AgentToolSession;
+    readonly observeTrace: AgentTraceObserver;
+  }) => Effect.Effect<
+    Stream.Stream<SteppedAgentPart, unknown, LanguageModel.LanguageModel>
+  >;
+  readonly writesGraph: GraphWritePredicate;
+};
+
+/**
+ * Whether a successful tool result changed the graph, from the tool's name and
+ * its encoded result. Today's tools decide by name alone; a tool that may or
+ * may not edit, such as `run_script`, says so in its result.
+ */
+export type GraphWritePredicate = (result: {
+  readonly name: string;
+  readonly result: unknown;
+}) => boolean;
+
+/** Today's write tools, each of which changes the graph whenever it succeeds. */
+const builtInWritesGraph: GraphWritePredicate = ({ name }) =>
+  WRITE_TOOL_NAMES.has(name);
+
+/**
  * Runs one turn and answers the parts the panel renders.
  *
- * The runner uses the toolkit and draft from the request-scoped tool session.
- * The write-tool watcher reads the same draft that the handlers update.
+ * The runner uses the draft from the request-scoped tool session, and the
+ * toolkit the toolset builds over it. The write-tool watcher reads the same
+ * draft that the handlers update.
  */
-function runBuiltInAgentTurn(
+function runToolsetAgentTurn(
   settings: EnabledAgentSettings,
+  toolset: AgentToolset,
   input: AgentRunnerInput
 ): Effect.Effect<Stream.Stream<AgentStreamPart, unknown>> {
   const model = settings.modelLayer({ workflowId: input.workflowId });
   return Effect.gen(function* () {
-    const session = yield* Chat.fromPrompt(
+    const chat = yield* Chat.fromPrompt(
       agentPrompt({
         messages: input.messages,
         selectedNodes: input.selectedNodes,
+        systemPrompt: toolset.systemPrompt,
       })
     ).pipe(Effect.provide(model));
 
-    const parts = agenticSteps({
-      session,
-      toolkit: input.session.toolkit,
+    const steps = yield* toolset.steps({
+      chat,
+      session: input.session,
       observeTrace: input.observeTrace,
-    }).pipe(Stream.provide(model));
+    });
+    const parts = steps.pipe(Stream.provide(model));
 
-    return withGraphParts(parts, input.session, input.observeTrace);
+    return withGraphParts(
+      parts,
+      input.session,
+      input.observeTrace,
+      toolset.writesGraph
+    );
   });
 }
 
-/** The default runner backed by the configured Effect AI model. */
-export function makeBuiltInAgentRunner(
-  settings: EnabledAgentSettings
+/** A runner backed by the configured Effect AI model, over the given toolset. */
+export function makeToolsetAgentRunner(
+  settings: EnabledAgentSettings,
+  toolset: AgentToolset
 ): AgentRunner {
   return {
     metadata: { provider: settings.provider, model: settings.model },
-    run: (input) => runBuiltInAgentTurn(settings, input),
+    run: (input) => runToolsetAgentTurn(settings, toolset, input),
   };
+}
+
+/** Today's authoring tools, under the system prompt written for them. */
+export const authoringToolset: AgentToolset = {
+  systemPrompt: buildSystemPrompt(),
+  steps: ({ chat, session, observeTrace }) =>
+    Effect.succeed(
+      agenticSteps({ session: chat, toolkit: session.toolkit, observeTrace })
+    ),
+  writesGraph: builtInWritesGraph,
+};
+
+/**
+ * `run_script` and the run tools, with each script run on `executor`, under
+ * the system prompt that teaches the script builder.
+ */
+export function scriptToolset(executor: ScriptExecutor): AgentToolset {
+  return {
+    systemPrompt: buildScriptSystemPrompt(),
+    steps: ({ chat, session, observeTrace }) =>
+      Effect.map(session.scriptToolkit(executor), (toolkit) =>
+        agenticSteps({ session: chat, toolkit, observeTrace })
+      ),
+    writesGraph: scriptCallChangedGraph,
+  };
+}
+
+/**
+ * The runner a host gets by passing a provider function's value as `agent`:
+ * the configured model on `scriptToolset`, over the provider's executor.
+ */
+export function makeBuiltInAgentRunner(
+  settings: EnabledAgentSettings
+): AgentRunner {
+  return makeToolsetAgentRunner(settings, scriptToolset(settings.executor));
 }
 
 /**
@@ -244,12 +336,17 @@ function unparsableArgumentsNote(toolName: string): string {
  * arguments runs once more, opening with a note that names the tool. `Chat`
  * keeps what the failed step streamed before the failure, and the unparsed
  * call itself never reached the history.
+ *
+ * Generic over the toolkit so a toolset other than today's tools runs the
+ * same loop. The stream needs the language model and whatever services the
+ * toolkit's tools declare, which is none for a toolkit whose handlers are
+ * already provided, as every toolkit here is.
  */
-export function agenticSteps(input: {
+export function agenticSteps<Tools extends Record<string, Tool.Any>>(input: {
   readonly session: Chat.Chat;
-  readonly toolkit: Toolkit.WithHandler<Toolkit.Tools<typeof agentToolkit>>;
+  readonly toolkit: Toolkit.WithHandler<Tools>;
   readonly observeTrace: AgentTraceObserver;
-}): Stream.Stream<SteppedAgentPart, unknown, LanguageModel.LanguageModel> {
+}) {
   // An empty prompt continues the conversation the chat already holds: the tool
   // results of the previous step are in its history, and this step is the model
   // reading them.
@@ -293,21 +390,23 @@ export type SteppedAgentPart = {
  *
  * A tool result names the tool, so the write set decides where the canvas has
  * something new to draw; a read tool leaves the graph as it found it and adds
- * nothing here.
+ * nothing here. The predicate is today's write tools unless a toolset gives
+ * its own.
  */
 export function withGraphParts(
   parts: Stream.Stream<SteppedAgentPart, unknown>,
   session: Pick<AgentToolSession, "draft">,
-  observeTrace: AgentTraceObserver
+  observeTrace: AgentTraceObserver,
+  writesGraph: GraphWritePredicate = builtInWritesGraph
 ): Stream.Stream<AgentStreamPart, unknown> {
   return parts.pipe(
     Stream.mapEffect(({ part, step }) =>
       Effect.gen(function* () {
-        const writesGraph =
+        const wroteGraph =
           part.type === "tool-result" &&
           !part.isFailure &&
-          WRITE_TOOL_NAMES.has(part.name);
-        const graphRevision = writesGraph
+          writesGraph({ name: part.name, result: part.encodedResult });
+        const graphRevision = wroteGraph
           ? yield* session.draft.latest
           : undefined;
         const traceEvent = traceResponsePart({
@@ -327,7 +426,7 @@ export function withGraphParts(
           return [];
         }
 
-        if (writesGraph && graphRevision !== undefined) {
+        if (wroteGraph && graphRevision !== undefined) {
           observeTrace({
             type: "graph-revision",
             step,
@@ -346,12 +445,13 @@ export function withGraphParts(
 }
 
 /**
- * The built-in turn loop on a model the host supplies, as the parts the panel
- * renders.
+ * The agent's turn loop over the authoring tools, on a model the host
+ * supplies, as the parts the panel renders.
  *
  * This is what a host's `agent.runner` calls to run the agent's own loop on a
- * gateway or model of its choosing: the steps, the tool calls and the stream
- * mapping are the built-in agent's, and only the `LanguageModel` is the host's.
+ * gateway or model of its choosing: the steps and the stream mapping are the
+ * ones the built-in agent runs, the tools are `turn.toolkit`, and only the
+ * `LanguageModel` is the host's.
  */
 export function streamAgentTurn(
   turn: WfGraphAgentTurn,

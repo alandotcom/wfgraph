@@ -80,7 +80,7 @@ describe("collectAgentTurn", () => {
       intentCriteria: [],
     };
     const artifacts: string[] = [];
-    const harness = createWorkflowAgentHarness(() => runner);
+    const harness = createWorkflowAgentHarness(() => runner, "tools");
 
     const result = await harness.run(input, {
       signal: undefined,
@@ -135,7 +135,7 @@ describe("readEvalModelSettings", () => {
 
   it("sends the effort WFGRAPH_EVAL_REASONING_EFFORT names to the provider", async () => {
     vi.stubEnv("WFGRAPH_EVAL_AGENT_PROVIDER", "openrouter");
-    vi.stubEnv("WFGRAPH_EVAL_AGENT_MODEL", "openai/gpt-6.1-terra");
+    vi.stubEnv("WFGRAPH_EVAL_AGENT_MODEL", "openai/gpt-6-luna");
     vi.stubEnv("WFGRAPH_EVAL_REASONING_EFFORT", "low");
     vi.stubEnv("OPENROUTER_API_KEY", "sk-or-test");
 

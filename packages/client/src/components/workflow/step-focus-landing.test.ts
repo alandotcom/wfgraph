@@ -1,11 +1,12 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { outlineRowElementId } from "#src/components/workflow/outline/outline-row-view";
+import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
 import { focusStepRowOrCard } from "./step-focus-landing";
 
 /** An outline row for `nodeId` inside a floating outline, and its card. */
 function mountRowAndCard(nodeId: string, options: { outlineHidden: boolean }) {
   document.body.innerHTML = `
-    <section data-slot="floating-outline" ${options.outlineHidden ? "hidden inert" : ""}>
+    <section data-slot="${CANVAS_SLOTS.floatingOutline}" ${options.outlineHidden ? "hidden inert" : ""}>
       <div id="${outlineRowElementId(nodeId)}" role="treeitem" tabindex="-1"></div>
     </section>
     <div class="react-flow__node" data-id="${nodeId}" tabindex="0"></div>

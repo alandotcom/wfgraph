@@ -1,9 +1,8 @@
 import { useAtomValue, useSetAtom, useStore } from "jotai";
 import type { ReactNode } from "react";
-import { DESKTOP_CONTROLS_CLEARANCE_PX } from "#src/components/flow-elements/controls";
+import { DESKTOP_CONTROLS_CLEARANCE_HEIGHT_PX } from "#src/components/flow-elements/controls";
 import {
   canvasRevealAtom,
-  INSPECTOR_CLEARANCE_PX,
   INSPECTOR_INSET_PX,
   INSPECTOR_WIDTH_PX,
   inspectorOpenAtom,
@@ -11,6 +10,7 @@ import {
 } from "#src/components/workflow/canvas-reveal/canvas-reveal-state";
 import { MobileRevealCovered } from "#src/components/workflow/canvas-reveal/mobile-reveal";
 import { placementNodeIds } from "#src/components/workflow/canvas-reveal/reveal-geometry";
+import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
 import { requestRevealPlacementAtom } from "#src/components/workflow/canvas-reveal/reveal-requests";
 import { useAfterCommit } from "#src/hooks/effects";
 import { useIsMobile } from "#src/hooks/use-mobile";
@@ -20,6 +20,19 @@ import {
   useOutlineControls,
   useOutlineShortcut,
 } from "./use-outline-controls";
+
+/** The floating outline's inset from the canvas's top and left edges, in pixels. */
+const FLOATING_OUTLINE_INSET_PX = 12;
+
+/** The floating outline's width, in pixels. */
+const FLOATING_OUTLINE_WIDTH_PX = 288;
+
+/**
+ * How far the floating outline reaches from the canvas's left edge while it
+ * shows, in pixels. The agent's panel keeps room for the graph past it.
+ */
+export const FLOATING_OUTLINE_REACH_PX =
+  FLOATING_OUTLINE_INSET_PX + FLOATING_OUTLINE_WIDTH_PX;
 
 /**
  * The outline floating at the top left of the canvas: plain rows over the
@@ -40,12 +53,15 @@ function FloatingOutline({
   return (
     <section
       aria-label="Outline"
-      className="pointer-events-none absolute top-3 left-3 z-10 flex w-72 flex-col [text-shadow:0_0_2px_var(--background),0_0_6px_var(--background)]"
-      data-slot="floating-outline"
+      className="pointer-events-none absolute z-10 flex flex-col [text-shadow:0_0_2px_var(--background),0_0_6px_var(--background)]"
+      data-slot={CANVAS_SLOTS.floatingOutline}
       hidden={hidden}
       inert={hidden}
       style={{
-        maxHeight: `calc(100% - 12px - ${DESKTOP_CONTROLS_CLEARANCE_PX.height}px)`,
+        top: FLOATING_OUTLINE_INSET_PX,
+        left: FLOATING_OUTLINE_INSET_PX,
+        width: FLOATING_OUTLINE_WIDTH_PX,
+        maxHeight: `calc(100% - ${FLOATING_OUTLINE_INSET_PX}px - ${DESKTOP_CONTROLS_CLEARANCE_HEIGHT_PX}px)`,
       }}
     >
       <div className="pointer-events-auto flex min-h-0 flex-col">
@@ -87,28 +103,6 @@ function InspectorCard({
     >
       {children}
     </section>
-  );
-}
-
-/**
- * The box the agent's prompt line and conversation are laid out in: the
- * height of the canvas less 12px at the top and bottom, clear of the zoom
- * controls on the left, and clear of the space the Inspector card takes on
- * the right. It takes no pointer events itself, so the canvas around the line
- * stays usable.
- */
-function ComposerBox({ children }: { children: ReactNode }) {
-  return (
-    <div
-      className="pointer-events-none absolute inset-y-3 z-10"
-      data-slot="agent-composer-box"
-      style={{
-        left: DESKTOP_CONTROLS_CLEARANCE_PX.width,
-        right: INSPECTOR_CLEARANCE_PX,
-      }}
-    >
-      {children}
-    </div>
   );
 }
 
@@ -164,7 +158,7 @@ function PhoneMain({
   return (
     <div
       className="relative min-h-[min(20rem,40dvh)] min-w-0 flex-1"
-      data-slot="canvas-box"
+      data-slot={CANVAS_SLOTS.canvasBox}
     >
       <div className="contents" inert={!showsMap}>
         {children}
@@ -188,15 +182,16 @@ function PhoneMain({
 /**
  * The editor below the toolbar. At `md` and wider the canvas fills it, and
  * everything else floats over the canvas: the outline at the top left, the
- * agent's composer at the bottom, and the Inspector card at the right while
- * the Inspector has a subject. The outline comes first in Tab order, then
- * the canvas, the composer and the Inspector. `[` hides and shows the outline.
+ * build agent's panel in a bottom corner while it is open, and the Inspector
+ * card at the right while the Inspector has a subject. The outline comes first
+ * in Tab order, then the canvas, the agent and the Inspector. `[` hides and
+ * shows the outline.
  */
 export function EditorLayout({
   outline,
   canvas,
   inspector,
-  composer,
+  agent,
   phone,
   overlay,
 }: {
@@ -205,15 +200,12 @@ export function EditorLayout({
   /** What the Inspector card holds, `InspectorContents`. */
   inspector: ReactNode;
   /**
-   * The build agent's prompt line and conversation, which float at the bottom
-   * of the canvas clear of the zoom controls and of the space the Inspector
-   * card takes, open or closed.
+   * The build agent. At `md` and wider it places its own floating panel over
+   * the canvas box, and on a phone its prompt line sits below the main view.
+   * Absent where the editor offers no agent.
    */
-  composer?: ReactNode;
-  /**
-   * What a phone layers over the outline or the canvas: the agent and the
-   * sheets that show details.
-   */
+  agent?: ReactNode;
+  /** What a phone layers over the outline or the canvas: the sheets that show details. */
   phone?: ReactNode;
   /** What shows over the canvas, the review sheet. */
   overlay?: ReactNode;
@@ -234,9 +226,9 @@ export function EditorLayout({
         <PhoneMain outline={outline} phone={phone} showsMap={showsMap}>
           {canvas}
         </PhoneMain>
-        {composer ? (
+        {agent ? (
           <div className="shrink-0" data-slot="phone-composer">
-            {composer}
+            {agent}
           </div>
         ) : null}
         {overlay}
@@ -253,11 +245,11 @@ export function EditorLayout({
     >
       <div
         className="relative min-h-[min(20rem,40dvh)] min-w-0 flex-1 overflow-clip"
-        data-slot="canvas-box"
+        data-slot={CANVAS_SLOTS.canvasBox}
       >
         <FloatingOutline hidden={!controls.shown}>{outline}</FloatingOutline>
         {canvas}
-        {composer ? <ComposerBox>{composer}</ComposerBox> : null}
+        {agent}
         <InspectorCard open={inspectorOpen}>{inspector}</InspectorCard>
       </div>
       {overlay}

@@ -54,6 +54,11 @@ const crashesOnCrash: Judge<string, Output> = {
   },
 };
 
+const notApplicable: Judge<string, Output> = {
+  name: "NotApplicable",
+  assess: () => ({ notApplicable: true, rationale: "Nothing to judge." }),
+};
+
 const neverSatisfied: Judge<string, Output> = {
   name: "NeverSatisfied",
   assess: () => ({ score: 0.25, rationale: "Advisory only." }),
@@ -107,6 +112,22 @@ describe("describeFailingScores", () => {
     expect(message).toContain("1 of 1 gating judges scored below 1.");
     expect(message).toContain("RepliesHello [0.00]: Did not reply hello.");
     expect(message).toContain("Final reply: last");
+  });
+
+  it("counts a judge that does not apply as neither a pass nor a failure", () => {
+    const passing = scoreEvalRun(
+      { judges: [repliesHello, notApplicable] },
+      { input: "hello", output: { reply: "hello" } }
+    );
+    const failing = scoreEvalRun(
+      { judges: [repliesHello, notApplicable] },
+      { input: "bye", output: { reply: "bye" } }
+    );
+
+    expect(describeFailingScores(passing, [])).toBeUndefined();
+    expect(describeFailingScores(failing, [])).toContain(
+      "1 of 1 gating judges scored below 1."
+    );
   });
 });
 

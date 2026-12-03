@@ -28,7 +28,7 @@ export function currentPlatform(): string {
 }
 
 export type EditorShortcutLabels = {
-  /** Hides the build agent's box on the canvas, or shows it again. */
+  /** Opens the build agent's floating panel, or tucks it away. */
   agent: string;
   copy: string;
   duplicate: string;
@@ -77,8 +77,7 @@ export function editorShortcutLabels(onApple: boolean): EditorShortcutLabels {
 export const SHORTCUT_REFERENCE_KEY = "?";
 
 /**
- * The key that hides and shows the outline floating over the canvas, from
- * outside a text field.
+ * The key that hides and shows the desktop outline, from outside a text field.
  */
 export const OUTLINE_SHORTCUT_KEY = "[";
 
@@ -135,7 +134,7 @@ export function shortcutReference(
         { label: "Undo", keys: [keys.undo] },
         { label: "Redo", keys: [keys.redo] },
         { label: "Hide or show the outline", keys: [OUTLINE_SHORTCUT_KEY] },
-        { label: "Hide or show the agent", keys: [keys.agent] },
+        { label: "Open or minimize the agent", keys: [keys.agent] },
         { label: "Send a message to the agent", keys: [enter] },
       ],
     },

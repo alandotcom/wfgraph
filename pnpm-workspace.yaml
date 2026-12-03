@@ -161,6 +161,10 @@ overrides:
 # into the developer's own config directory. Nothing the package needs in order
 # to work, so it stays off.
 #
+# workerd, the Workers runtime wrangler starts for the local Worker test, ships
+# its platform binary as an optional dependency the way esbuild does, and its
+# script downloads one only when that dependency is missing.
+#
 # msgpackr-extract arrives under effect, through msgpackr. It compiles a native
 # accelerator for the same encoding msgpackr already does in JavaScript, and
 # msgpackr uses the JavaScript path when the addon is absent, so it stays off.
@@ -169,6 +173,7 @@ allowBuilds:
   esbuild: false
   msgpackr-extract: false
   protobufjs: true
+  workerd: false
 
 # Version-specific exceptions to pnpm 11's 1440-minute minimumReleaseAge default.
 # Security fixes and explicitly approved fresh releases can be installed normally.

@@ -6,7 +6,16 @@
  */
 
 import { atom } from "jotai";
+import type { WorldCamera } from "#src/lib/workflow-navigation-state";
 import type { RevealPlacementRequest } from "./reveal-camera";
+
+/**
+ * Where the camera's animation toward a placement is heading, until the camera
+ * rests there, and null while no such animation runs. A placement asked for
+ * meanwhile is planned from it, and a measure of where cards sit on screen
+ * reads them where it will put them.
+ */
+export const revealCameraTargetAtom = atom<WorldCamera | null>(null);
 
 export const revealPlacementRequestAtom = atom<RevealPlacementRequest | null>(
   null

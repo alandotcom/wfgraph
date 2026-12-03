@@ -11,8 +11,8 @@ import { isTextEntry } from "#src/lib/is-text-entry";
 
 /**
  * The layers that own the keyboard while they are in the document. The editor's
- * overlay container and the expanded agent panel mark themselves
- * `aria-modal`. Base UI's dialogs and menus mount their popups only while open
+ * overlay container marks itself `aria-modal`. Base UI's dialogs and menus,
+ * the agent's expanded panel among them, mount their popups only while open
  * and set no `aria-modal`, so their `data-slot` names them. The canvas context
  * menu is a plain portal of its own.
  */
@@ -56,7 +56,7 @@ export function isSubmitChord(event: {
 
 /**
  * Whether `event` is Cmd+J or Ctrl+J with no other modifier, the chord that
- * hides the build agent's box on the canvas and shows it again.
+ * opens the build agent's floating panel and tucks it away again.
  */
 export function isAgentToggleChord(event: {
   key: string;

@@ -48,8 +48,8 @@ export type WfGraphAgentTurn = {
   /** The conversation as the browser sent it, the newest message last. */
   readonly messages: readonly AgentMessage[];
   /**
-   * The same conversation as an Effect AI prompt, with the built-in system
-   * prompt set and each past turn's record of tool calls written into it, ready
+   * The same conversation as an Effect AI prompt, with the system prompt
+   * written for `toolkit`'s tools set and each past turn's record of tool calls written into it, ready
    * for `LanguageModel.streamText`.
    */
   readonly prompt: Prompt.Prompt;

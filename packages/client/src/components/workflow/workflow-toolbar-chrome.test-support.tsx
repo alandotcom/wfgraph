@@ -24,7 +24,11 @@ import {
   loadWorkflowGraphAtom,
 } from "#src/lib/workflow-graph-store";
 import { activeAgentTurnIdAtom } from "#src/lib/workflow-ui-store";
-import { currentWorkflowIdAtom } from "#src/lib/workflow-save-store";
+import {
+  autosaveDelayAtom,
+  currentWorkflowIdAtom,
+  saveRetryBackoffAtom,
+} from "#src/lib/workflow-save-store";
 import { createSerializedWorkflowGraph } from "@wfgraph/shared/graph/graph";
 import { toEditorNode } from "#src/lib/workflow-graph-types";
 import { toWorkflowGraphData } from "@wfgraph/shared/graph/graph";
@@ -138,6 +142,14 @@ export function renderChrome(
   } = {}
 ) {
   const store = createStore();
+  // These cases fetch through the real global `fetch`, which has no server in
+  // a test. An edit, such as the palette deleting a step, would autosave a
+  // second after its case ends, fail, and resend every 2 to 30 seconds for the
+  // rest of the worker, and the suite shares a worker across files, so each
+  // resend lands in a later file's fetch stub. Both timers are longer than the
+  // suite, so neither fires while it runs.
+  store.set(autosaveDelayAtom, 600_000);
+  store.set(saveRetryBackoffAtom, { initialMs: 600_000, maxMs: 600_000 });
   // Built once per render of the harness, not once per render of the tree: an
   // inline `new QueryClient()` inside the route component hands every re-render
   // a fresh cache, which is a refetch loop the first case with a query would

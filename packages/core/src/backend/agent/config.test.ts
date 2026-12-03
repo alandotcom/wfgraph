@@ -5,7 +5,7 @@ import {
   readAgentSettings,
   type WfGraphAgentConfig,
 } from "#src/backend/agent/config";
-import { wfOpenAi } from "#src/backend/agent/providers/openai";
+import { wfOpenAi } from "#src/openai";
 import { INVALID_TURN_LIMITS } from "#src/backend/agent/providers/wire-test-support";
 
 describe("readAgentSettings", () => {
@@ -65,7 +65,7 @@ describe("readAgentSettings", () => {
       {
         enabled: true,
         provider: "openai",
-        model: "gpt-6.1-terra",
+        model: "gpt-6-luna",
         maxConcurrentTurns: 0,
         modelLayer: () => Layer.empty,
       },

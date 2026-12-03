@@ -492,11 +492,14 @@ _Avoid_: outline column, step list, sidebar
 ### Build Agent
 
 **Build Agent**:
-The chat on the canvas, a prompt line with its conversation above it, that
+The chat in a panel floating over the canvas's bottom corner, a conversation with its prompt line at its foot, that
 reads the extension catalog and the open workflow, then edits the canvas on the Workflow Builder's behalf. It writes
 through the same tools a person's clicks write through, so what it produces is
-a workflow like any other. Turned on by a host passing a model key; absent
-otherwise, panel and all.
+a workflow like any other. The built-in Build Agent makes its edits in
+`run_script` programs against a workflow builder whose functions run the
+authoring tools' handlers, and a host's own runner makes them with the
+authoring tools, as an MCP client does. Turned on by a host passing a model
+key; absent otherwise, panel and all.
 _Avoid_: assistant, copilot (neither says what it acts on)
 
 **Draft Document**:
@@ -508,5 +511,6 @@ database, and the Draft Document is a copy a turn is allowed to change.
 **Turn**:
 One exchange: the Workflow Builder's message, the model calls it makes, the
 tools those calls run, and the answer it writes. A turn may go back to the
-model many times, because reading the catalog and then writing a step are
-separate steps of one request. Nothing of a turn is kept once it ends.
+model many times, because the model reads what one tool call answered, such as
+a catalog lookup, before it makes the next. Nothing of a turn is kept once it
+ends.

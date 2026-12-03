@@ -1,6 +1,6 @@
 import { builtinModules } from "node:module";
 import { fileURLToPath } from "node:url";
-import { build, type Metafile } from "esbuild";
+import { build, type Metafile, type Plugin } from "esbuild";
 import { beforeAll, describe, expect, it } from "vitest";
 import coreManifest from "../../packages/core/package.json" with { type: "json" };
 import pluginsManifest from "../../packages/plugins/package.json" with { type: "json" };
@@ -10,9 +10,12 @@ import pluginsManifest from "../../packages/plugins/package.json" with { type: "
  * esbuild's metafile. Every integration export of `@wfgraph/plugins` must have
  * a row in `ADDED_KIB_CEILING`. Each integration entry must stay under that
  * ceiling and must not reach an `import()` of bundled code, and neither may the
- * Worker host entry of `@wfgraph/core`. Each entry of `@wfgraph/core` must
- * bundle no module of a package in `ENTRY_ONLY_PACKAGES` unless the package's
- * row names that entry among its owners.
+ * Worker host entry of `@wfgraph/core`. Each provider entry's `workerd` build
+ * must import the QuickJS interpreter as a static `.wasm` module and stay under
+ * its row of `PROVIDER_ADDED_KIB_CEILING`. Each entry of `@wfgraph/core`, and
+ * each `workerd` build of one, must bundle no module of a package in
+ * `ENTRY_ONLY_PACKAGES` unless the package's row names that entry among its
+ * owners.
  */
 
 /**
@@ -31,6 +34,25 @@ const ADDED_KIB_CEILING: Record<string, number> = {
   twilio: 15,
 };
 
+/**
+ * The most bytes, in KiB, that each provider entry's `workerd` build may add to
+ * a Worker bundle on top of `@wfgraph/core/worker`, which a Worker host
+ * imports beside it. Each row holds the provider's Effect package and about
+ * 105 KiB of QuickJS's JavaScript half; the interpreter itself is a separate
+ * `.wasm` module of about 623 KiB, which wrangler uploads beside the bundle
+ * and this test does not count. Each ceiling sits about 25 percent over the size measured when it
+ * was set.
+ */
+const PROVIDER_ADDED_KIB_CEILING: Record<string, number> = {
+  "./openai": 348,
+  "./anthropic": 712,
+  "./openrouter": 1404,
+  "./openai-compatible": 248,
+};
+
+/** The interpreter module the `workerd` build of a provider entry imports. */
+const QUICKJS_WASM = "quickjs-wasi/quickjs.wasm";
+
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 const PLUGIN_BASELINE_ENTRY = "packages/core/src/plugin.ts";
 const WORKER_HOST_ENTRY = "packages/core/src/worker.ts";
@@ -38,8 +60,10 @@ const WORKER_HOST_ENTRY = "packages/core/src/worker.ts";
 /**
  * Packages that only some entries of `@wfgraph/core` may bundle, each with the
  * subpaths of those entries in core's "exports" map: the four Effect model
- * provider packages, the MCP server SDK, and `zod`, which arrives through the
- * packages `via` names. A name matches the package of that name, and a scope
+ * provider packages, the QuickJS executor the provider entries run the build
+ * agent's scripts on, the MCP server SDK, and `zod`, which arrives through the
+ * packages `via` names. `@cloudflare/codemode` names no entry, so no bundle
+ * may hold it. A name matches the package of that name, and a scope
  * such as `@modelcontextprotocol` matches every package in the scope.
  */
 const ENTRY_ONLY_PACKAGES: readonly {
@@ -51,6 +75,10 @@ const ENTRY_ONLY_PACKAGES: readonly {
   { name: "@effect/ai-anthropic", owners: ["./anthropic"] },
   { name: "@effect/ai-openrouter", owners: ["./openrouter"] },
   { name: "@effect/ai-openai-compat", owners: ["./openai-compatible"] },
+  {
+    name: "quickjs-wasi",
+    owners: ["./openai", "./anthropic", "./openrouter", "./openai-compatible"],
+  },
   { name: "@modelcontextprotocol", owners: ["./mcp"] },
   // The optional `inngest` peer depends on zod too, and `./inngest` is the one
   // entry that imports it.
@@ -59,9 +87,33 @@ const ENTRY_ONLY_PACKAGES: readonly {
     owners: ["./mcp", "./inngest"],
     via: "@modelcontextprotocol/server and inngest",
   },
+  // A host passes its own executor in; core's tests alone import this
+  // package, to run scripts on its DynamicWorkerExecutor.
+  { name: "@cloudflare/codemode", owners: [] },
 ];
 
 const CORE_SUBPATHS = Object.keys(coreManifest.exports);
+
+/**
+ * Each subpath of core's "exports" map with a `workerd` target, with the
+ * source tsdown builds that target from: `./dist/openai.workerd.js` is built
+ * from `packages/core/src/openai.workerd.ts`.
+ */
+const WORKERD_SOURCES: readonly (readonly [string, string])[] = Object.entries(
+  coreManifest.exports
+).flatMap(([subpath, targets]) =>
+  "workerd" in targets
+    ? [
+        [
+          subpath,
+          targets.workerd.replace(
+            /^\.\/dist\/(.*)\.js$/,
+            "packages/core/src/$1.ts"
+          ),
+        ] as const,
+      ]
+    : []
+);
 
 /** The package specifier of a subpath of core's "exports" map. */
 function coreSpecifier(subpath: string): string {
@@ -77,6 +129,9 @@ function coreSource(subpath: string): string {
 
 /** Why a package may not reach another entry's bundle, for a failure message. */
 function ownership(row: (typeof ENTRY_ONLY_PACKAGES)[number]): string {
+  if (row.owners.length === 0) {
+    return "it is a test dependency, which no entry may import";
+  }
   const owners = row.owners.map(coreSpecifier).join(" and ");
   return row.via === undefined
     ? `only ${owners} may import it`
@@ -139,6 +194,22 @@ async function bundleForWorker(entry: string): Promise<Metafile> {
   return await bundle;
 }
 
+/**
+ * wrangler's default module rule for WebAssembly: an import of a `.wasm` file
+ * stays an import in the bundle, and wrangler uploads the file beside it as a
+ * module the runtime compiles. This plugin keeps the import external the same
+ * way, so the metafile shows it as a static import of an external path.
+ */
+const wasmModules: Plugin = {
+  name: "wasm-modules",
+  setup(builder) {
+    builder.onResolve({ filter: /\.wasm(\?module)?$/ }, ({ path }) => ({
+      path,
+      external: true,
+    }));
+  },
+};
+
 async function bundleOnce(entry: string): Promise<Metafile> {
   const result = await build({
     absWorkingDir: repoRoot,
@@ -154,6 +225,7 @@ async function bundleOnce(entry: string): Promise<Metafile> {
     write: false,
     metafile: true,
     logLevel: "silent",
+    plugins: [wasmModules],
   });
   return result.metafile;
 }
@@ -191,6 +263,35 @@ function kib(bytes: number): string {
   return `${(bytes / 1024).toFixed(1)} KiB`;
 }
 
+/**
+ * The bytes a bundle writes from inputs `baseline` does not hold, and the
+ * largest of those inputs for a failure message.
+ */
+function addedOver(
+  metafile: Metafile,
+  baseline: ReadonlySet<string>
+): { readonly bytes: number; readonly largest: string } {
+  const added = outputInputs(metafile)
+    .filter(({ path }) => !baseline.has(path))
+    .toSorted((a, b) => b.bytesInOutput - a.bytesInOutput);
+  return {
+    bytes: added.reduce((total, { bytesInOutput }) => total + bytesInOutput, 0),
+    largest: added
+      .slice(0, 5)
+      .map(({ path, bytesInOutput }) => `  ${kib(bytesInOutput)}  ${path}`)
+      .join("\n"),
+  };
+}
+
+/** Each import of `path` the bundle keeps, with the kind of import it is. */
+function importsOf(metafile: Metafile, path: string): string[] {
+  return Object.values(metafile.inputs).flatMap((input) =>
+    input.imports
+      .filter((imported) => imported.path === path)
+      .map((imported) => imported.kind)
+  );
+}
+
 describe("Worker bundles", () => {
   let baselineInputs: ReadonlySet<string>;
 
@@ -220,20 +321,10 @@ describe("Worker bundles", () => {
         `${integrationEntry(name)} reaches an import() of bundled code; import it statically`
       ).toEqual([]);
 
-      const added = outputInputs(metafile)
-        .filter(({ path }) => !baselineInputs.has(path))
-        .toSorted((a, b) => b.bytesInOutput - a.bytesInOutput);
-      const addedBytes = added.reduce(
-        (total, { bytesInOutput }) => total + bytesInOutput,
-        0
-      );
-      const largest = added
-        .slice(0, 5)
-        .map(({ path, bytesInOutput }) => `  ${kib(bytesInOutput)}  ${path}`)
-        .join("\n");
+      const added = addedOver(metafile, baselineInputs);
       expect(
-        addedBytes,
-        `${name} adds ${kib(addedBytes)} to a Worker bundle over @wfgraph/core/plugin, and its ceiling in ADDED_KIB_CEILING is ${ceilingKib} KiB. Largest added inputs:\n${largest}\n`
+        added.bytes,
+        `${name} adds ${kib(added.bytes)} to a Worker bundle over @wfgraph/core/plugin, and its ceiling in ADDED_KIB_CEILING is ${ceilingKib} KiB. Largest added inputs:\n${added.largest}\n`
       ).toBeLessThanOrEqual(ceilingKib * 1024);
     }
   );
@@ -245,6 +336,46 @@ describe("Worker bundles", () => {
       `${WORKER_HOST_ENTRY} reaches an import() of bundled code; import it statically`
     ).toEqual([]);
   });
+
+  it("gives every provider entry a workerd build and a row in PROVIDER_ADDED_KIB_CEILING", () => {
+    expect(
+      WORKERD_SOURCES.map(([subpath]) => subpath).toSorted(),
+      "Each subpath with a workerd target in packages/core/package.json needs a row in PROVIDER_ADDED_KIB_CEILING, and each row needs a workerd target"
+    ).toEqual(Object.keys(PROVIDER_ADDED_KIB_CEILING).toSorted());
+  });
+
+  it.each(WORKERD_SOURCES)(
+    "%s's workerd build imports QuickJS as a static module and stays under its ceiling",
+    async (subpath, source) => {
+      const metafile = await bundleForWorker(source);
+      const worker = await bundleForWorker(WORKER_HOST_ENTRY);
+
+      expect(
+        importsOf(metafile, QUICKJS_WASM),
+        `${source} must import ${QUICKJS_WASM} with a static import, which wrangler turns into a WebAssembly.Module`
+      ).toEqual(["import-statement"]);
+      expect(
+        dynamicImportsOfBundledCode(metafile),
+        `${source} reaches an import() of bundled code; import it statically`
+      ).toEqual([]);
+      expect(
+        Object.keys(metafile.inputs).filter((path) =>
+          path.includes("quickjs-executor-node")
+        ),
+        `${source} bundles the Node executor, which compiles WebAssembly from bytes and so cannot run on a Worker`
+      ).toEqual([]);
+
+      const ceilingKib = PROVIDER_ADDED_KIB_CEILING[subpath] ?? 0;
+      const added = addedOver(
+        metafile,
+        new Set(outputInputs(worker).map(({ path }) => path))
+      );
+      expect(
+        added.bytes,
+        `${source} adds ${kib(added.bytes)} to a Worker bundle over @wfgraph/core/worker, and its ceiling in PROVIDER_ADDED_KIB_CEILING is ${ceilingKib} KiB. Largest added inputs:\n${added.largest}\n`
+      ).toBeLessThanOrEqual(ceilingKib * 1024);
+    }
+  );
 
   it("names entries of @wfgraph/core as the owners of each entry-only package", () => {
     for (const { name, owners } of ENTRY_ONLY_PACKAGES) {
@@ -259,12 +390,18 @@ describe("Worker bundles", () => {
     }
   });
 
-  it.each(
-    CORE_SUBPATHS.map((subpath) => [coreSpecifier(subpath), subpath] as const)
-  )(
+  it.each([
+    ...CORE_SUBPATHS.map(
+      (subpath) =>
+        [coreSpecifier(subpath), subpath, coreSource(subpath)] as const
+    ),
+    ...WORKERD_SOURCES.map(
+      ([subpath, source]) =>
+        [`${coreSpecifier(subpath)} (workerd)`, subpath, source] as const
+    ),
+  ])(
     "%s bundles no package that belongs to another entry",
-    async (_specifier, subpath) => {
-      const source = coreSource(subpath);
+    async (_specifier, subpath, source) => {
       const metafile = await bundleForWorker(source);
       for (const row of ENTRY_ONLY_PACKAGES) {
         if (row.owners.includes(subpath)) {

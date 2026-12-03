@@ -6,10 +6,12 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { ReactFlowProvider } from "@xyflow/react";
 import { createStore, Provider as JotaiProvider } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { AGENT_COMPOSER_PLACEHOLDER } from "#src/components/agent/agent-conversation";
 import {
-  AGENT_COMPOSER_PLACEHOLDER,
+  type WorkflowAgentVariant,
   WorkflowAgentView,
 } from "#src/components/agent/workflow-agent";
 import { ExtensionCatalogProvider } from "#src/components/extension-catalog-provider";
@@ -21,7 +23,10 @@ import {
   loadWorkflowGraphAtom,
   selectOnlyNodeAtom,
 } from "#src/lib/workflow-graph-store";
-import { openReviewPageAtom } from "#src/lib/workflow-review-store";
+import {
+  closeReviewPageAtom,
+  openReviewPageAtom,
+} from "#src/lib/workflow-review-store";
 import {
   autosaveDelayAtom,
   currentWorkflowIdAtom,
@@ -34,10 +39,14 @@ import {
 } from "#src/lib/workflow-save-test-support";
 import {
   activeAgentTurnIdAtom,
-  agentConversationOpenAtom,
-  agentHiddenAtom,
+  agentOpenAtom,
+  agentReplyUnseenAtom,
   focusAgentComposerAtom,
 } from "#src/lib/workflow-ui-store";
+import { setViewportWidth } from "#src/lib/viewport-test-support";
+import { agentPanelOpenAtom } from "#src/lib/agent-panel-store";
+import { AGENT_BUTTON_SLOT } from "#src/components/agent/agent-panel";
+import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
 import { showWorkspaceRoute } from "#src/lib/workflow-workspace-navigation.test-support";
 import { WfGraphOperationIds } from "@wfgraph/shared/authorization/operations";
 import { createSerializedWorkflowGraph } from "@wfgraph/shared/graph/graph";
@@ -74,7 +83,16 @@ const SEND_NODE = {
   data: { label: "Send 24-hour reminder", type: "action" as const, config: {} },
 };
 
-function renderAgent(variant: "canvas" | "phone" = "canvas") {
+/** A window wide enough for `variant`: a desktop's for the panel, a phone's. */
+function sizeWindowFor(variant: WorkflowAgentVariant) {
+  setViewportWidth(variant === "panel" ? 1440 : 500);
+}
+
+function renderAgent(
+  variant: WorkflowAgentVariant = "panel",
+  options?: { canvasWidth?: number }
+) {
+  sizeWindowFor(variant);
   const store = createStore();
   store.set(currentWorkflowIdAtom, "workflow_1");
   store.set(loadWorkflowGraphAtom, {
@@ -96,33 +114,21 @@ function renderAgent(variant: "canvas" | "phone" = "canvas") {
   const { unmount } = render(
     <JotaiProvider store={store}>
       <ExtensionCatalogProvider value={emptyExtensionCatalog}>
-        <WorkflowAgentView variant={variant} workflowId="workflow_1" />
+        <ReactFlowProvider
+          initialHeight={800}
+          initialWidth={options?.canvasWidth ?? 1200}
+        >
+          <WorkflowAgentView variant={variant} workflowId="workflow_1" />
+        </ReactFlowProvider>
       </ExtensionCatalogProvider>
     </JotaiProvider>
   );
-  const field = () => screen.getByPlaceholderText(AGENT_COMPOSER_PLACEHOLDER);
+  const field = () => screen.getByLabelText("Message the agent");
   const conversation = () =>
     screen.queryByRole("region", { name: "Agent conversation" });
   const type = (text: string) =>
     fireEvent.change(field(), { target: { value: text } });
-  const lineState = () =>
-    document
-      .querySelector('[data-slot="agent-prompt-line"]')
-      ?.getAttribute("data-state");
-  return { store, field, conversation, type, lineState, unmount };
-}
-
-/** The input the line holds, or null while the box is hidden. */
-function queryField() {
-  return screen.queryByPlaceholderText(AGENT_COMPOSER_PLACEHOLDER);
-}
-
-/** Cmd+J, pressed wherever focus is. */
-function pressAgentChord() {
-  fireEvent.keyDown(document.activeElement ?? document.body, {
-    key: "j",
-    metaKey: true,
-  });
+  return { store, field, conversation, type, unmount };
 }
 
 /**
@@ -155,98 +161,333 @@ function storeThread(text: string) {
   );
 }
 
-describe("WorkflowAgentView", () => {
-  it("rests as a pill, grows on focus, and returns to the pill on blur while empty", () => {
-    const { field, conversation, lineState, type } = renderAgent();
-    expect(lineState()).toBe("pill");
+/** The panel's frame, which stays mounted while it is tucked. */
+function panel(): HTMLElement {
+  const frame = document.querySelector<HTMLElement>(
+    `[data-slot="${CANVAS_SLOTS.agentPanel}"]`
+  );
+  if (frame === null) {
+    throw new Error("the agent's panel did not render");
+  }
+  return frame;
+}
 
-    act(() => {
-      field().focus();
-    });
-    expect(lineState()).toBe("grown");
-    // An empty thread has nothing to show, so focus opens no conversation.
-    expect(conversation()).toBeNull();
+/** Whether the panel shows over the canvas; false while it is tucked. */
+function panelShown(): boolean {
+  return !panel().hidden && !panel().inert;
+}
 
-    act(() => {
-      field().blur();
-    });
-    expect(lineState()).toBe("pill");
-
-    // Text keeps the line grown after it loses focus.
-    act(() => {
-      field().focus();
-    });
-    type("Add a Wait");
-    act(() => {
-      field().blur();
-    });
-    expect(lineState()).toBe("grown");
+/** Cmd+J, pressed on `target`. */
+function pressAgentChord(target: Element = document.body) {
+  act(() => {
+    fireEvent.keyDown(target, { key: "j", metaKey: true });
   });
+}
 
-  it("opens the empty conversation's suggestions on Enter in the empty line", async () => {
-    const { field, conversation, lineState } = renderAgent();
-    act(() => {
-      field().focus();
-    });
-    fireEvent.keyDown(field(), { key: "Enter" });
+/**
+ * A stand-in for the status strip's Agent button, which the panel hands focus
+ * to as it tucks away. Removed after each case.
+ */
+function mountAgentButton(): HTMLButtonElement {
+  const button = document.createElement("button");
+  button.dataset.slot = AGENT_BUTTON_SLOT;
+  document.body.append(button);
+  return button;
+}
 
-    expect(
-      await within(conversation() as HTMLElement).findByText(
-        "Explain this workflow"
-      )
-    ).toBeTruthy();
-    // An open conversation keeps the line grown without focus.
-    act(() => {
-      field().blur();
-    });
-    expect(lineState()).toBe("grown");
-  });
-
-  it("hides the selection chip at rest and shows it once grown", () => {
-    const { store, field } = renderAgent();
-    act(() => {
-      store.set(selectOnlyNodeAtom, "send");
-    });
-    const offer = () =>
-      screen.queryByRole("button", {
-        name: /^Attach .*Send 24-hour reminder$/,
+/**
+ * A chat request whose answer streams until the test closes it, so a case can
+ * end a turn when it chooses. Every other request is refused.
+ */
+function stubStreamingChat(): {
+  send: (data: unknown, name?: string) => Promise<void>;
+  opened: () => boolean;
+} {
+  const encoder = new TextEncoder();
+  let stream: ReadableStreamDefaultController<Uint8Array> | undefined;
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (input: RequestInfo | URL) => {
+      if (
+        !String(input instanceof Request ? input.url : input).includes("agent")
+      ) {
+        return new Response("{}", { status: 404 });
+      }
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          stream = controller;
+        },
       });
-    expect(offer()).toBeNull();
+      return new Response(body, {
+        headers: { "content-type": "text/event-stream" },
+      });
+    })
+  );
+  return {
+    opened: () => stream !== undefined,
+    send: async (data, name = "message") => {
+      await act(async () => {
+        stream?.enqueue(
+          encoder.encode(
+            `event: ${name}\ndata: ${JSON.stringify({ json: data })}\n\n`
+          )
+        );
+      });
+    },
+  };
+}
 
-    act(() => {
-      field().focus();
-    });
-    expect(offer()).not.toBeNull();
+describe("WorkflowAgentView", () => {
+  afterEach(() => {
+    for (const button of document.querySelectorAll(
+      `[data-slot="${AGENT_BUTTON_SLOT}"]`
+    )) {
+      button.remove();
+    }
   });
 
-  it("returns an empty grown line to the pill on Escape and gives up focus", () => {
-    const { store, field, lineState } = renderAgent();
+  describe("the panel", () => {
+    it("starts tucked, and once open holds the conversation above the prompt line", async () => {
+      const { store, conversation, field } = renderAgent();
+      expect(panelShown()).toBe(false);
+      expect(store.get(agentPanelOpenAtom)).toBe(false);
+
+      act(() => store.set(agentPanelOpenAtom, true));
+
+      expect(panelShown()).toBe(true);
+      const shown = conversation() as HTMLElement;
+      expect(panel().contains(shown)).toBe(true);
+      expect(shown.compareDocumentPosition(field())).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING
+      );
+      // An empty thread shows its suggestions at once.
+      expect(
+        await within(shown).findByText("Explain this workflow")
+      ).toBeTruthy();
+    });
+
+    it("opens on Cmd+J with the cursor in the composer, and tucks on Cmd+J with focus on the Agent button", async () => {
+      const button = mountAgentButton();
+      const { store, field } = renderAgent();
+
+      pressAgentChord();
+      expect(panelShown()).toBe(true);
+      await waitFor(() => expect(document.activeElement).toBe(field()));
+
+      // The chord works from the agent's own field.
+      pressAgentChord(field());
+      expect(panelShown()).toBe(false);
+      expect(store.get(agentPanelOpenAtom)).toBe(false);
+      expect(document.activeElement).toBe(button);
+    });
+
+    it("hands focus to the Agent button as it tucks from a resize edge, or from outside the panel", async () => {
+      const button = mountAgentButton();
+      const { store, field } = renderAgent();
+      act(() => store.set(agentPanelOpenAtom, true));
+
+      const edge = screen.getByRole("separator", {
+        name: "Resize the agent panel's width",
+      });
+      act(() => edge.focus());
+      pressAgentChord(edge);
+      expect(panelShown()).toBe(false);
+      expect(document.activeElement).toBe(button);
+
+      // The palette's Minimize agent tucks the panel from outside it.
+      pressAgentChord();
+      await waitFor(() => expect(document.activeElement).toBe(field()));
+      act(() => store.set(agentPanelOpenAtom, false));
+      expect(document.activeElement).toBe(button);
+    });
+
+    it("keeps this browser's choice to leave it open across a remount", () => {
+      const first = renderAgent();
+      act(() => first.store.set(agentPanelOpenAtom, true));
+      first.unmount();
+
+      renderAgent();
+      expect(panelShown()).toBe(true);
+    });
+
+    it("tucks on Minimize and on Escape, keeping the conversation and the unsent text", async () => {
+      storeThread("Add a Slack step");
+      const button = mountAgentButton();
+      const { store, field, type } = renderAgent();
+      await threadLoaded();
+      act(() => store.set(agentPanelOpenAtom, true));
+      expect(await screen.findByText("Add a Slack step")).toBeTruthy();
+      type("Then a Wait");
+
+      act(() => field().focus());
+      fireEvent.click(screen.getByRole("button", { name: "Minimize" }));
+      expect(panelShown()).toBe(false);
+
+      act(() => store.set(agentPanelOpenAtom, true));
+      expect(screen.getByText("Add a Slack step")).toBeTruthy();
+      expect((field() as HTMLTextAreaElement).value).toBe("Then a Wait");
+
+      act(() => field().focus());
+      fireEvent.keyDown(field(), { key: "Escape" });
+      expect(panelShown()).toBe(false);
+      expect(document.activeElement).toBe(button);
+    });
+
+    it("expands into a dialog and collapses on Escape and on Collapse, keeping the unsent text", async () => {
+      storeThread("Add a Slack step");
+      const { store, field, type } = renderAgent();
+      await threadLoaded();
+      act(() => store.set(agentPanelOpenAtom, true));
+      await screen.findByText("Add a Slack step");
+      type("Then a Wait");
+
+      fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+
+      const dialog = await screen.findByRole("dialog", { name: "Agent" });
+      expect(dialog.contains(field())).toBe(true);
+      expect(within(dialog).getByText("Add a Slack step")).toBeTruthy();
+      expect((field() as HTMLTextAreaElement).value).toBe("Then a Wait");
+      // The floating frame hides while the dialog holds the conversation.
+      expect(panel().hidden).toBe(true);
+      // The dialog and its scrim sit at the page's top level, over the whole
+      // editor, the Inspector card and the review sheet included.
+      expect(panel().contains(dialog)).toBe(false);
+      expect(
+        document.querySelector('body > * [data-slot="dialog-overlay"]')
+      ).not.toBeNull();
+      await waitFor(() => expect(document.activeElement).toBe(field()));
+
+      fireEvent.keyDown(field(), { key: "Escape" });
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      // Escape in the dialog collapses it and leaves the panel open.
+      expect(store.get(agentPanelOpenAtom)).toBe(true);
+      expect(panelShown()).toBe(true);
+      expect(panel().contains(field())).toBe(true);
+      expect((field() as HTMLTextAreaElement).value).toBe("Then a Wait");
+
+      fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+      await screen.findByRole("dialog", { name: "Agent" });
+      fireEvent.click(screen.getByRole("button", { name: "Collapse" }));
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect(panelShown()).toBe(true);
+    });
+
+    it("tucks from the expanded dialog on Cmd+J, and opens floating again", async () => {
+      const button = mountAgentButton();
+      const { store, field } = renderAgent();
+      act(() => store.set(agentPanelOpenAtom, true));
+      fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+      await screen.findByRole("dialog", { name: "Agent" });
+
+      pressAgentChord(field());
+
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      expect(store.get(agentPanelOpenAtom)).toBe(false);
+      await waitFor(() => expect(document.activeElement).toBe(button));
+
+      pressAgentChord();
+      expect(panelShown()).toBe(true);
+    });
+
+    it("opens floating after another surface tucked it while expanded", async () => {
+      const { store } = renderAgent();
+      act(() => store.set(agentPanelOpenAtom, true));
+      fireEvent.click(screen.getByRole("button", { name: "Expand" }));
+      await screen.findByRole("dialog", { name: "Agent" });
+
+      // Another tab, or the Agent button, tucks the panel.
+      act(() => store.set(agentPanelOpenAtom, false));
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      act(() => store.set(agentPanelOpenAtom, true));
+
+      expect(panelShown()).toBe(true);
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    it("marks a reply that lands while it is tucked until it opens", async () => {
+      const chat = stubStreamingChat();
+      const { store, field, type } = renderAgent();
+      act(() => store.set(agentPanelOpenAtom, true));
+      type("What does this workflow do?");
+      fireEvent.keyDown(field(), { key: "Enter" });
+      await waitFor(() => expect(chat.opened()).toBe(true));
+
+      act(() => store.set(agentPanelOpenAtom, false));
+      expect(store.get(agentReplyUnseenAtom)).toBe(false);
+      await chat.send(null, "close");
+
+      await waitFor(() => expect(store.get(agentReplyUnseenAtom)).toBe(true));
+      act(() => store.set(agentPanelOpenAtom, true));
+      await waitFor(() => expect(store.get(agentReplyUnseenAtom)).toBe(false));
+    });
+
+    it("stays on screen while the review sheet is open and refuses to send", async () => {
+      // A canvas wide enough to hold the panel beside the sheet.
+      const { store, field, type } = renderAgent("panel", {
+        canvasWidth: 1600,
+      });
+      act(() => store.set(agentPanelOpenAtom, true));
+      type("Add a Wait");
+
+      act(() => {
+        store.set(openReviewPageAtom, {
+          workflowId: "workflow_1",
+          page: { kind: "history" },
+        });
+      });
+
+      expect(panelShown()).toBe(true);
+      expect((field() as HTMLTextAreaElement).disabled).toBe(true);
+      expect(field().getAttribute("placeholder")).toBe(
+        "Close the review to message the agent"
+      );
+      expect(
+        (screen.getByRole("button", { name: "Send" }) as HTMLButtonElement)
+          .disabled
+      ).toBe(true);
+      fireEvent.keyDown(field(), { key: "Enter" });
+      await act(async () => {});
+      expect(sentBodies).toHaveLength(0);
+
+      // The review belongs to Draft, so Runs takes messages again.
+      act(() => showWorkspaceRoute(store, { view: "runs" }));
+      expect((field() as HTMLTextAreaElement).disabled).toBe(false);
+    });
+
+    it("hides beside a review sheet that leaves it no room, where Cmd+J leaves it as it is", () => {
+      // 950 leaves no room beside the 648px review sheet.
+      const { store } = renderAgent("panel", { canvasWidth: 950 });
+      act(() => store.set(agentPanelOpenAtom, true));
+      act(() => {
+        store.set(openReviewPageAtom, {
+          workflowId: "workflow_1",
+          page: { kind: "history" },
+        });
+      });
+      expect(panelShown()).toBe(false);
+
+      pressAgentChord();
+      expect(store.get(agentPanelOpenAtom)).toBe(true);
+
+      act(() => store.set(closeReviewPageAtom, "workflow_1"));
+      expect(panelShown()).toBe(true);
+    });
+  });
+
+  it("offers the selected step as a chip without focus in the line", () => {
+    const { store } = renderAgent();
     act(() => {
+      store.set(agentPanelOpenAtom, true);
       store.set(selectOnlyNodeAtom, "send");
-      field().focus();
     });
-    expect(lineState()).toBe("grown");
-
-    fireEvent.keyDown(field(), { key: "Escape" });
-    expect(document.activeElement).not.toBe(field());
-    expect(lineState()).toBe("pill");
+    expect(
+      screen.getByRole("button", { name: /^Attach .*Send 24-hour reminder$/ })
+    ).toBeTruthy();
   });
 
-  it("keeps the line grown on Escape while it holds text", () => {
-    const { field, lineState, type } = renderAgent();
-    act(() => {
-      field().focus();
-    });
-    type("Add a Wait");
-
-    fireEvent.keyDown(field(), { key: "Escape" });
-    expect(document.activeElement).toBe(field());
-    expect(lineState()).toBe("grown");
-  });
-
-  it("collapses on Escape and on its close control, keeping the conversation", async () => {
+  it("collapses a phone's conversation on Escape and on Back, keeping it", async () => {
     storeThread("Add a Slack step");
-    const { field, conversation } = renderAgent();
+    const { field, conversation } = renderAgent("phone");
     await threadLoaded();
     act(() => {
       field().focus();
@@ -258,12 +499,8 @@ describe("WorkflowAgentView", () => {
     expect(document.activeElement).toBe(field());
 
     fireEvent.click(field());
-    act(() => {
-      field().blur();
-      field().focus();
-    });
     expect(conversation()).not.toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Close conversation" }));
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
     expect(conversation()).toBeNull();
 
     act(() => {
@@ -273,9 +510,9 @@ describe("WorkflowAgentView", () => {
     expect(screen.getByText("Add a Slack step")).toBeTruthy();
   });
 
-  it("reopens a collapsed conversation from the line that kept focus", async () => {
+  it("reopens a phone's collapsed conversation from the line that kept focus", async () => {
     storeThread("Add a Slack step");
-    const { field, conversation, type } = renderAgent();
+    const { field, conversation, type } = renderAgent("phone");
     await threadLoaded();
     act(() => {
       field().focus();
@@ -305,23 +542,8 @@ describe("WorkflowAgentView", () => {
     expect(conversation()).toBeNull();
   });
 
-  it("shows the reply from the dot the line keeps after a collapsed turn", async () => {
-    const { field, conversation, type } = renderAgent();
-    type("What does this workflow do?");
-    fireEvent.keyDown(field(), { key: "Enter" });
-    await waitFor(() => expect(sentBodies).toHaveLength(1));
-    fireEvent.keyDown(field(), { key: "Escape" });
-
-    fireEvent.click(
-      await screen.findByRole("button", {
-        name: "The agent is working. Show the conversation",
-      })
-    );
-    expect(conversation()).not.toBeNull();
-  });
-
-  it("marks the line while the agent works with the conversation collapsed", async () => {
-    const { field, conversation, type } = renderAgent();
+  it("marks a phone's line while the agent works with the conversation collapsed, and shows it from the dot", async () => {
+    const { field, conversation, type } = renderAgent("phone");
     expect(screen.getByRole("button", { name: "Send" })).toBeTruthy();
     type("What does this workflow do?");
     fireEvent.keyDown(field(), { key: "Enter" });
@@ -336,16 +558,18 @@ describe("WorkflowAgentView", () => {
     ).toBeNull();
 
     fireEvent.keyDown(field(), { key: "Escape" });
-    expect(
+    fireEvent.click(
       await screen.findByRole("button", {
         name: "The agent is working. Show the conversation",
       })
-    ).toBeTruthy();
+    );
+    expect(conversation()).not.toBeNull();
   });
 
   it("offers the selected step as a chip, sends it only once attached, and lets it be removed", async () => {
     const { store, field, type } = renderAgent();
     act(() => {
+      store.set(agentPanelOpenAtom, true);
       store.set(selectOnlyNodeAtom, "send");
       field().focus();
     });
@@ -377,6 +601,7 @@ describe("WorkflowAgentView", () => {
   it("sends an attached step with the message and shows it in the thread", async () => {
     const { store, field, type, conversation } = renderAgent();
     act(() => {
+      store.set(agentPanelOpenAtom, true);
       store.set(selectOnlyNodeAtom, "send");
       field().focus();
     });
@@ -399,8 +624,8 @@ describe("WorkflowAgentView", () => {
     ).toBeNull();
   });
 
-  it("takes the cursor, and the text an entry point brings, when asked", async () => {
-    const { store, field, conversation } = renderAgent();
+  it("opens the panel and takes the cursor, and the text an entry point brings, when asked", async () => {
+    const { store, field } = renderAgent();
     act(() => {
       store.set(focusAgentComposerAtom, "Add a reminder the day before");
     });
@@ -409,12 +634,12 @@ describe("WorkflowAgentView", () => {
     expect((field() as HTMLTextAreaElement).value).toBe(
       "Add a reminder the day before"
     );
-    expect(store.get(agentConversationOpenAtom)).toBe(true);
-    expect(conversation()).not.toBeNull();
+    expect(store.get(agentPanelOpenAtom)).toBe(true);
+    expect(panelShown()).toBe(true);
   });
 
-  it("hides while the review sheet is open", () => {
-    const { store } = renderAgent();
+  it("hides a phone's agent while the review sheet is open", () => {
+    const { store } = renderAgent("phone");
     const agent = document.querySelector<HTMLElement>(
       '[data-slot="workflow-agent"]'
     );
@@ -429,93 +654,11 @@ describe("WorkflowAgentView", () => {
     expect(agent?.className).toContain("hidden");
   });
 
-  it("hides from its corner control and shows again from the control left in its place", async () => {
-    const { field } = renderAgent();
-    act(() => {
-      field().focus();
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Hide agent" }));
-
-    expect(queryField()).toBeNull();
-    expect(document.querySelector('[data-slot="agent-composer"]')).toBeNull();
-    const show = screen.getByRole("button", { name: "Show agent" });
-    // Focus was inside the box, so it stays on the control that replaced it.
-    expect(document.activeElement).toBe(show);
-
-    fireEvent.click(show);
-    await waitFor(() => expect(document.activeElement).toBe(field()));
-    expect(screen.queryByRole("button", { name: "Show agent" })).toBeNull();
-  });
-
-  it("hides and shows on Cmd+J, putting the cursor in the line as it comes back", async () => {
-    const { field, store } = renderAgent();
-    pressAgentChord();
-    expect(queryField()).toBeNull();
-    expect(store.get(agentHiddenAtom)).toBe(true);
-
-    pressAgentChord();
-    await waitFor(() => expect(document.activeElement).toBe(field()));
-    expect(store.get(agentHiddenAtom)).toBe(false);
-
-    // The chord works from the agent's own field too.
-    pressAgentChord();
-    expect(queryField()).toBeNull();
-    expect(document.activeElement).toBe(
-      screen.getByRole("button", { name: "Show agent" })
-    );
-  });
-
-  it("keeps the box hidden across a remount, as a preference this browser stores", () => {
-    const first = renderAgent();
-    pressAgentChord();
-    expect(localStorage.getItem("wfgraph:agent-hidden")).toBe("true");
-    first.unmount();
-
-    renderAgent();
-    expect(queryField()).toBeNull();
-    expect(screen.getByRole("button", { name: "Show agent" })).toBeTruthy();
-  });
-
-  it("marks the Show agent control while a turn runs with the box hidden", async () => {
-    const { field, type } = renderAgent();
-    type("What does this workflow do?");
-    fireEvent.keyDown(field(), { key: "Enter" });
-    await waitFor(() => expect(sentBodies).toHaveLength(1));
-
-    pressAgentChord();
-    expect(
-      await screen.findByRole("button", {
-        name: "Show agent. The agent is working",
-      })
-    ).toBeTruthy();
-  });
-
-  it("shows a hidden box again when an entry point asks for the line", async () => {
-    const { store, field } = renderAgent();
-    pressAgentChord();
-    act(() => {
-      store.set(focusAgentComposerAtom, "Why did the last run fail?");
-    });
-    await waitFor(() => expect(document.activeElement).toBe(field()));
-    expect((field() as HTMLTextAreaElement).value).toBe(
-      "Why did the last run fail?"
-    );
-  });
-
-  it("keeps a phone's line, which has no hide control and ignores Cmd+J", () => {
-    renderAgent("phone");
-    expect(screen.queryByRole("button", { name: "Hide agent" })).toBeNull();
-    pressAgentChord();
-    expect(queryField()).not.toBeNull();
-  });
-
   it("clears the thread and its stored copy on New conversation", async () => {
     storeThread("Add a Slack step");
-    const { field } = renderAgent();
+    const { store } = renderAgent();
     await threadLoaded();
-    act(() => {
-      field().focus();
-    });
+    act(() => store.set(agentPanelOpenAtom, true));
     await screen.findByText("Add a Slack step");
 
     fireEvent.click(screen.getByRole("button", { name: "New conversation" }));
@@ -527,9 +670,7 @@ describe("WorkflowAgentView", () => {
   });
 
   it("covers the whole screen with a phone's open conversation, with Back", async () => {
-    const { field, conversation, lineState } = renderAgent("phone");
-    // A phone keeps the full line below its main view.
-    expect(lineState()).toBe("grown");
+    const { field, conversation } = renderAgent("phone");
     const agent = () =>
       document.querySelector<HTMLElement>('[data-slot="workflow-agent"]');
     expect(agent()?.className).not.toContain("fixed");
@@ -544,121 +685,141 @@ describe("WorkflowAgentView", () => {
     expect(agent()?.className).not.toContain("fixed");
     expect(document.activeElement).toBe(field());
 
-    // A phone's line has no pill to return to, so Escape in the empty line
-    // keeps focus there and leaves the conversation closed.
+    // Escape in a phone's empty line keeps focus there and leaves the
+    // conversation closed.
     fireEvent.keyDown(field(), { key: "Escape" });
     expect(document.activeElement).toBe(field());
     expect(conversation()).toBeNull();
-    expect(lineState()).toBe("grown");
   });
 
-  it("collapses to the working line when the agent's edit lands, and shows the changed step", async () => {
-    const encoder = new TextEncoder();
-    const event = (data: unknown, name = "message") =>
-      encoder.encode(
-        `event: ${name}\ndata: ${JSON.stringify({ json: data })}\n\n`
-      );
-    let stream: ReadableStreamDefaultController<Uint8Array> | undefined;
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(async (input: RequestInfo | URL) => {
-        // Only the chat streams. The draft save the agent's edit asks for is
-        // answered as refused, which this test does not read.
-        if (
-          !String(input instanceof Request ? input.url : input).includes(
-            "agent"
-          )
-        ) {
-          return new Response("{}", { status: 404 });
-        }
-        const body = new ReadableStream<Uint8Array>({
-          start(controller) {
-            stream = controller;
-          },
-        });
-        return new Response(body, {
-          headers: { "content-type": "text/event-stream" },
-        });
-      })
-    );
-    // The agent's runtime writes to the application's store, which every test
-    // file in this worker shares. The agent's edit queues a draft save there,
-    // so this case saves through its own API under its own workflow id, and
-    // gives the store back empty once that save has answered.
-    const store = appStore;
-    const workflowId = "workflow_agent_edit";
-    const sharedApi = store.get(workflowApiAtom);
-    const sharedAutosaveDelay = store.get(autosaveDelayAtom);
-    store.set(workflowApiAtom, {
-      update: vi.fn(() => Promise.resolve(savedWorkflow(workflowId))) as never,
-      read: unreadableDraft,
-    });
-    store.set(autosaveDelayAtom, 0);
-    store.set(currentWorkflowIdAtom, workflowId);
-    store.set(loadWorkflowGraphAtom, { nodes: [SEND_NODE], edges: [] });
-    showWorkspaceRoute(store, {});
-    render(
-      <JotaiProvider store={store}>
-        <ExtensionCatalogProvider value={emptyExtensionCatalog}>
-          <WorkflowAgentView variant="canvas" workflowId={workflowId} />
-        </ExtensionCatalogProvider>
-      </JotaiProvider>
-    );
-    try {
-      const field = screen.getByPlaceholderText(AGENT_COMPOSER_PLACEHOLDER);
-      fireEvent.change(field, { target: { value: "Add a wait" } });
-      fireEvent.keyDown(field, { key: "Enter" });
-      await waitFor(() => expect(stream).toBeDefined());
-      expect(store.get(agentConversationOpenAtom)).toBe(true);
-
-      await act(async () => {
-        stream?.enqueue(
-          event({
-            type: "graph",
-            graph: createSerializedWorkflowGraph({
-              nodes: [
-                SEND_NODE,
-                {
-                  id: "wait_new",
-                  type: "action",
-                  position: { x: 0, y: 200 },
-                  data: { label: "Wait a day", type: "action", config: {} },
-                },
-              ],
-              edges: [],
-            }),
-          })
+  it.each([
+    { variant: "phone" as const, collapses: true },
+    { variant: "panel" as const, collapses: false },
+  ])(
+    "lands the agent's edit with the $variant conversation collapsed: $collapses, and shows the changed step",
+    async ({ variant, collapses }) => {
+      // The panel's open state is the person's; a phone's conversation opens
+      // as the message is sent.
+      sizeWindowFor(variant);
+      const openAtom = agentOpenAtom;
+      const encoder = new TextEncoder();
+      const event = (data: unknown, name = "message") =>
+        encoder.encode(
+          `event: ${name}\ndata: ${JSON.stringify({ json: data })}\n\n`
         );
-      });
-
-      await waitFor(() =>
-        expect(store.get(agentConversationOpenAtom)).toBe(false)
-      );
-      expect(
-        screen.queryByRole("region", { name: "Agent conversation" })
-      ).toBeNull();
-      expect(
-        screen.getByRole("button", {
-          name: "The agent is working. Show the conversation",
+      let stream: ReadableStreamDefaultController<Uint8Array> | undefined;
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async (input: RequestInfo | URL) => {
+          // Only the chat streams. The draft save the agent's edit asks for is
+          // answered as refused, which this test does not read.
+          if (
+            !String(input instanceof Request ? input.url : input).includes(
+              "agent"
+            )
+          ) {
+            return new Response("{}", { status: 404 });
+          }
+          const body = new ReadableStream<Uint8Array>({
+            start(controller) {
+              stream = controller;
+            },
+          });
+          return new Response(body, {
+            headers: { "content-type": "text/event-stream" },
+          });
         })
-      ).toBeTruthy();
-
-      await act(async () => {
-        stream?.enqueue(event(null, "close"));
-      });
-      await waitFor(() =>
-        expect(store.get(revealPlacementRequestAtom)?.nodeIds).toEqual([
-          "wait_new",
-        ])
       );
-    } finally {
-      store.set(agentConversationOpenAtom, false);
-      store.set(activeAgentTurnIdAtom, null);
-      await waitFor(() => expect(store.get(hasUnsavedChangesAtom)).toBe(false));
-      store.set(currentWorkflowIdAtom, null);
-      store.set(loadWorkflowGraphAtom, { nodes: [], edges: [] });
-      store.set(workflowApiAtom, sharedApi);
-      store.set(autosaveDelayAtom, sharedAutosaveDelay);
+      // The agent's runtime writes to the application's store, which every test
+      // file in this worker shares. The agent's edit queues a draft save there,
+      // so this case saves through its own API under its own workflow id, and
+      // gives the store back empty once that save has answered.
+      const store = appStore;
+      const workflowId = "workflow_agent_edit";
+      const sharedApi = store.get(workflowApiAtom);
+      const sharedAutosaveDelay = store.get(autosaveDelayAtom);
+      store.set(workflowApiAtom, {
+        update: vi.fn(() =>
+          Promise.resolve(savedWorkflow(workflowId))
+        ) as never,
+        read: unreadableDraft,
+      });
+      store.set(autosaveDelayAtom, 0);
+      store.set(currentWorkflowIdAtom, workflowId);
+      store.set(loadWorkflowGraphAtom, { nodes: [SEND_NODE], edges: [] });
+      showWorkspaceRoute(store, {});
+      render(
+        <JotaiProvider store={store}>
+          <ExtensionCatalogProvider value={emptyExtensionCatalog}>
+            <ReactFlowProvider initialHeight={800} initialWidth={1200}>
+              <WorkflowAgentView variant={variant} workflowId={workflowId} />
+            </ReactFlowProvider>
+          </ExtensionCatalogProvider>
+        </JotaiProvider>
+      );
+      try {
+        if (variant === "panel") {
+          act(() => store.set(agentPanelOpenAtom, true));
+        }
+        const field = screen.getByPlaceholderText(AGENT_COMPOSER_PLACEHOLDER);
+        fireEvent.change(field, { target: { value: "Add a wait" } });
+        fireEvent.keyDown(field, { key: "Enter" });
+        await waitFor(() => expect(stream).toBeDefined());
+        expect(store.get(openAtom)).toBe(true);
+
+        await act(async () => {
+          stream?.enqueue(
+            event({
+              type: "graph",
+              graph: createSerializedWorkflowGraph({
+                nodes: [
+                  SEND_NODE,
+                  {
+                    id: "wait_new",
+                    type: "action",
+                    position: { x: 0, y: 200 },
+                    data: { label: "Wait a day", type: "action", config: {} },
+                  },
+                ],
+                edges: [],
+              }),
+            })
+          );
+        });
+
+        // A phone's conversation covers the map, so the edit collapses it to
+        // the working line. The panel is the person's to tuck away and stays.
+        await waitFor(() => expect(store.get(openAtom)).toBe(!collapses));
+        expect(
+          screen.queryByRole("region", { name: "Agent conversation" }) !== null
+        ).toBe(!collapses);
+        expect(
+          screen.queryByRole("button", {
+            name: "The agent is working. Show the conversation",
+          }) !== null
+        ).toBe(collapses);
+
+        await act(async () => {
+          stream?.enqueue(event(null, "close"));
+        });
+        await waitFor(() =>
+          expect(store.get(revealPlacementRequestAtom)?.nodeIds).toEqual([
+            "wait_new",
+          ])
+        );
+        expect(store.get(openAtom)).toBe(!collapses);
+      } finally {
+        store.set(agentOpenAtom, false);
+        store.set(agentPanelOpenAtom, false);
+        store.set(activeAgentTurnIdAtom, null);
+        await waitFor(() =>
+          expect(store.get(hasUnsavedChangesAtom)).toBe(false)
+        );
+        store.set(currentWorkflowIdAtom, null);
+        store.set(loadWorkflowGraphAtom, { nodes: [], edges: [] });
+        store.set(workflowApiAtom, sharedApi);
+        store.set(autosaveDelayAtom, sharedAutosaveDelay);
+      }
     }
-  });
+  );
 });

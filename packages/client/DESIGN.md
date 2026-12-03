@@ -285,10 +285,10 @@ A step the run can never reach is muted: the card drops to 50% opacity, its inco
 
 A quiet menu bar spans the editor. Below it the canvas fills the editor, with
 the status strip beneath it, and everything else floats over the canvas: the
-outline at the top left, the zoom controls at the bottom left, the agent's
-prompt line at the bottom, and the Inspector at the right edge while something
-is selected. Each of them floats inside the canvas box, so the box never
-changes size. React Flow's attribution, a 24px link in muted Caption type,
+outline at the top left, the zoom controls at the bottom left, the build
+agent's panel in a bottom corner while it is open, and the Inspector at the
+right edge while something is selected. Each of them floats inside the canvas
+box, so the box never changes size. React Flow's attribution, a 24px link in muted Caption type,
 sits at the top centre of the canvas, where none of them reach. The minimap,
 while the zoom controls' toggle shows it, floats 36px below the canvas's top
 edge, clear of the attribution, and ends 12px short of where the Inspector
@@ -399,70 +399,99 @@ names the step: **Disable step**, **Duplicate step**, **Delete step**, and
 **Duplicate group** for a Group. The body scrolls inside the card while the
 header stays put.
 
-The build agent works on the whole workflow, so it sits on the canvas rather
-than in the Inspector. In Draft and Runs, for a viewer who may use it on
-a server that offers one, the agent's prompt floats at the bottom of the
-canvas on the card surface with a hairline border and shadow-sm. It is centred
-in the part of the canvas the Inspector never covers, clear of the zoom
-controls on the left and of the Inspector card's width on the right, so
-opening or closing the Inspector leaves it where it is. At rest,
-with no text, no focus inside it and the conversation closed, it is a one-line
-pill: fully rounded, a third of the canvas wide held between 352px and 560px,
-with Send inside its right end and no chips. Its placeholder reads "Ask about
-this workflow or describe a change". Focus or a click grows it upward into the
-prompt line, 560px wide, with its chip row and room for several lines of text.
-Its bottom edge holds still while it grows, over 200ms easing out, and under
-reduced motion it changes at once. It returns to the pill when focus leaves it
-while it is empty with the conversation closed, and on Escape in the empty
-line, which hands focus back to the selected step. Focusing the line opens the
-conversation once the thread holds messages; Enter or Down in an empty line
-opens it in every case, which is where an empty thread's suggestions show.
-Sending opens it too. The conversation sits directly above the line: a
-Popover-filled panel up to 560px wide and 60% of the canvas tall, with a
-hairline ring and shadow-lg, holding the thread, the suggestions, tool
-activity, errors, **New conversation**, and **Close conversation**. That
-control and Escape collapse it back to the line and keep the conversation; the
-line then shows a small dot while the agent works or after it replied.
-Clicking the dot, clicking the line, or pressing Enter or Down in an empty line
-opens the conversation again, which also works when the line kept focus. The
-conversation covers the canvas where an edit lands, so the agent's first edit
-in a turn collapses it to the line, whose dot says the agent is still working,
-and when the turn ends the camera shows the steps it added or changed if they
-are out of view. With a
-step selected, the grown line offers it as a chip, such as "+ Step 4 · Send 24-hour
-reminder"; pressing it attaches the step to the message being written, its ×
-removes it, and nothing is attached unless the person attaches it. Every fit
-and every camera placement keeps the graph above the line and above the 24px
-row that chip adds, so selecting a step never covers a card the fit placed. A sent
-message shows its attached step above it in the thread. The command palette's
-**Agent** puts the cursor in the line. Opening
-or closing the conversation moves no camera and never changes the canvas
-box. Opening a workflow, Fit view, and a placement keep
-cards clear of the line. While the review sheet is open the line and the
-conversation hide, since the canvas is read-only then.
+The build agent works on the whole workflow, so it sits with the canvas
+rather than in the Inspector. In Draft and Runs, for a viewer who may use it on
+a server that offers one, it lives in a panel that floats over one of the
+canvas's bottom corners, 8px above its bottom edge: in the bottom-right corner
+8px inside the right edge, where it starts, or in the bottom-left corner 8px
+past the zoom controls. It sits on the
+Popover fill with a hairline border, a 14px radius and shadow-lg. It starts
+400px wide and 560px tall, and is never taller than the canvas less 8px above
+and below, never wider than half the canvas, and never smaller than 320px
+either way. While the Inspector card is open the panel
+ends 8px left of the card, and while the review sheet is open 8px left of the
+sheet, so neither covers the other; in the bottom-right corner it sits beside
+that card, and in the bottom-left corner it narrows to keep clear of it. It
+also draws no wider than leaves the graph 240px, the usable canvas's smallest
+width, beside it: in the bottom-right corner between the panel and the
+floating outline, or the zoom controls while the outline is hidden, and in the
+bottom-left between the panel and the card or sheet. Only the drawn width
+narrows; the width the person chose comes back as the card or sheet closes,
+and the camera's placement for the card sees the narrowed panel. Where even
+320px leaves the graph less beside the Inspector card, the panel keeps 320px.
+Where it does beside the review sheet, as it does at a 1440px window with
+the outline shown, the panel hides for as long as the sheet is open and comes
+back as it closes, still open; meanwhile the **Agent** button stays in the
+status strip, dimmed and announced as "Close the review to show the agent",
+and it, Cmd+J and the palette's agent commands do nothing.
 
-The person can hide the whole box. A 20px round **Hide agent** control sits on
-the line's top edge near its right end, shown while the pointer is over the
-line or focus is inside it, and its tooltip carries Cmd+J (Ctrl+J). Its target
-is 24px square and reaches up from where the message field and Send begin, so
-it overlaps neither, and the conversation stands 20px above the line to leave
-it room. That chord,
-from anywhere in the editor including a text field, and the palette's **Hide
-agent** do the same. Hiding collapses the conversation and keeps it. A hidden
-box leaves one quiet 32px round **Show agent** control at the foot of the
-canvas, centred where the pill was; it, Cmd+J and the palette's **Show agent**
-bring the box back with the cursor in the line, which opens the conversation
-when the thread holds messages. When the box hides with focus inside it, focus
-moves to Show agent. A turn keeps running while the box is hidden, and Show
-agent then carries the line's dot while the agent works or after it replied.
-A reply leaves the box hidden, because the person hid it to see the cards the
-agent may be changing. The palette's **Agent** shows a hidden box. Whether the
-box is hidden is this browser's preference, kept across workflows and reloads.
-While it is hidden, fits keep no room for the line, placements keep clear of
-Show agent alone, and hiding or showing moves no camera. A phone keeps its
-line, which sits in the page's flow and covers no canvas.
+The panel's header reads **Agent**, says Working while a turn runs, and holds
+**New conversation**, **Expand** and **Minimize**. The conversation fills the panel below
+it: the thread, an empty thread's suggestions, tool activity and errors. The
+prompt line sits at the panel's foot on the card surface with a hairline
+border and shadow-sm, with Send inside its right end. Its placeholder reads
+"Ask about this workflow or describe a change", and the line grows to several
+lines of text as the person writes. With a step selected, the line offers it
+as a chip, such as "+ Step 4 · Send 24-hour reminder"; pressing it attaches the
+step to the message being written, its × removes it, and nothing is attached
+unless the person attaches it. A sent message shows its attached step above it
+in the thread. The panel stays open while the agent's edits land and while a
+step is open in the Inspector; when the turn ends the camera shows the steps
+it added or changed if they are out of view. While the review sheet is open
+the panel's prompt line is disabled and reads "Close the review to message the
+agent", since the draft refuses edits then.
 
-A workflow that holds only its Lifecycle Node draws nothing more on the canvas: choosing what starts it is the Inspector's, adding a step is the outline's **Add a step** row and the start card's +, and the agent's prompt line sits at the foot of the canvas. The build agent's empty conversation offers **Explain this workflow** and **Why did the last run fail?**, and each sends at once.
+**Minimize** and Escape inside the panel tuck it away and keep the
+conversation, its unsent text and a turn in progress. Tucked, nothing of the
+agent floats over the canvas, and the **Agent** button at the right end of the
+status strip stands for it, with its Cmd+J (Ctrl+J) keycap. The button, that
+chord from anywhere in the editor including a text field, and the palette's
+**Show agent** and **Minimize agent** open the panel with the cursor in its
+prompt line and tuck it again. When the panel tucks with focus inside it, focus
+moves to the Agent button. While a turn runs with the panel tucked the button
+reads **Agent is working** beside a spinner, and a reply that lands while the
+panel is tucked puts a dot on the button until the panel opens. Whether the
+panel is open is this browser's preference, kept across workflows and reloads;
+it starts tucked. The command palette's **Agent** opens the panel with the
+cursor in the line. Opening the panel moves the camera once, the least it
+must, to bring out the cards the panel now covers, and does not move it when
+the panel covers none or when a workflow opens with the panel already open.
+Tucking it moves nothing. Where the host offers no agent there is no panel and
+no Agent button.
+
+The person resizes the panel from its inner edge, the one facing the canvas:
+the left edge in the bottom-right corner and the right edge in the
+bottom-left. It also resizes from its top edge, and from the inner top corner where
+they meet. Each edge is a 12px target straddling the panel's border that shows
+the matching resize cursor, and a short 4px Ring grip in its middle under the
+pointer, while dragging and on keyboard focus. Each edge is a focusable
+separator: Left and Right on the inner edge, and Up and Down on the top edge,
+move it by 16px, by 64px with Shift, and Home and End take that length to its
+least and most. The corner answers the pointer only. This browser keeps the
+size across workflows and reloads. A resize moves no camera while it goes on;
+once the pointer lets go, the key comes up or focus leaves the edge, the
+camera moves once, the least it must, to bring out any card the panel newly
+covers, and does not move when the panel shrank.
+
+Dragging the panel's header, anywhere but on its controls, moves the panel;
+the header shows the grab cursor. A press becomes a move once the pointer
+travels 4px. While it goes on the panel follows the pointer without changing
+any layout or moving the camera. On release it snaps to whichever bottom
+corner is nearer its centre, and this browser keeps the corner across
+workflows and reloads. Once it sits in a new corner, the camera moves once,
+the least it must, to bring out any card it now covers.
+
+**Expand** grows the panel into a dialog centred in the window, 720px wide
+or the window less 16px each side, and 80% of the window tall, over the
+dialog scrim, which dims the whole editor, the Inspector card and the review
+sheet included, with the cursor in its prompt line. Its header holds
+**Collapse** in Expand's place. Escape and **Collapse** return it to the
+floating panel at its size and in its place, with the cursor in the prompt
+line, and move no camera; **Minimize** and Cmd+J (Ctrl+J) tuck it from either
+form. The conversation, its unsent text and an attached step carry across.
+The panel always opens floating, after a tuck or a reload.
+
+A workflow that holds only its Lifecycle Node draws nothing more on the canvas: choosing what starts it is the Inspector's, adding a step is the outline's **Add a step** row and the start card's +, and the agent's prompt line sits at the foot of its panel. The build agent's empty conversation offers **Explain this workflow** and **Why did the last run fail?**, and each sends at once.
 
 On a phone the zoom controls sit in a row along the bottom edge. The zoom
 controls draw on the card surface, so the graph never shows through them.
@@ -549,7 +578,7 @@ leaves empty, and any other new step opens with focus in the **Does** list's
 search.
 However a step is added, by the palette, the outline, a connection dropped on
 empty canvas, a duplicate or a paste, the camera then moves once, the least it
-must, to show the new steps clear of the agent's prompt line and the canvas
+must, to show the new steps clear of the agent's panel and the canvas
 controls, and does not move when they are already in view.
 
 Selecting the start opens its one form, which is always editable and shows
@@ -733,8 +762,9 @@ moves for a request alone: the command palette finding a step, an issue's
 **Edit**, a jump to another scope, the review sheet pointing at an edit, and a
 selection that the Inspector would cover. A request never runs
 layout, moves a node, or marks the draft changed. The camera keeps its zoom
-when the nodes fit the usable canvas, the canvas less its controls, the
-MiniMap, and the part the review sheet or the Inspector covers, and zooms
+when the nodes fit the usable canvas, the canvas less the agent's open panel,
+the floating outline, its controls, the MiniMap, and the part the review sheet
+or the Inspector covers, and zooms
 out only as far as
 fitting them needs. Nodes already inside the usable canvas, 24px clear of its
 edges, move nothing, the start anchored where the workflow opened included.
@@ -750,7 +780,7 @@ A **Map** control in the toolbar shows the canvas in the outline's place, and
 pressing it again returns to the outline. The canvas under the outline keeps
 its camera and leaves the tab order. `[` does nothing there.
 The agent's prompt line sits below either view, above the status strip, at
-its full height with no pill, so the outline's last row and the bottom of the
+its full height, so the outline's last row and the bottom of the
 map scroll clear of it, and its
 conversation covers the whole screen under a header whose Back returns to it. Details are a sequence of sheets over the outline or the canvas.
 Selecting a step, Condition, Lifecycle node, Event Split,
@@ -823,6 +853,9 @@ hairline top border, and one line that never wraps. Its issue count answers a
 24px band, and on a phone a 44px one reaching up into the gap under the
 agent's line. While the draft is on
 screen, the strip says whether the draft is saved, and holds the issue count.
+From `md` up, wherever the editor offers the build agent, the strip's right
+end holds the **Agent** button in both views, a 24px ghost button that keeps
+the strip's height.
 
 The publication state is stated once, in a chip beside the workflow's name in
 the toolbar, in the words the Workflows list uses: "Live · v2 · changes not
@@ -938,7 +971,8 @@ lands ends the redo branch, so an edit undone before the publish cannot come
 back after it; Undo still steps back through the edits made before it.
 
 The sheet covers the Inspector and reaches over the canvas from the
-editor's right edge, 8px inside it, up to 640px wide. The Inspector keeps
+editor's right edge, 8px inside it, up to 640px wide, and never closer than
+8px to the editor's left edge. The Inspector keeps
 its subject beneath it and returns as it was when the sheet closes. The sheet's header holds its title, one line of counts,
 **Version history** on the draft's review, and **Close**; a page opened over
 another leads with **Back**. Its footer holds the decision. The body between

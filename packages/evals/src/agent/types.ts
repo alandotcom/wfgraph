@@ -10,6 +10,7 @@ import type {
 } from "@wfgraph/shared/conditions/condition-model";
 import type { Concurrency } from "@wfgraph/shared/lifecycle/lifecycle-rules";
 import type { CompletionFacts } from "#src/agent/completion-facts";
+import type { ForbiddableWriteTool } from "#src/agent/judges/edit-safety";
 import type { JsonNormalized } from "#src/agent/evidence";
 import type { AgentEvalDocument } from "#src/agent/result";
 import type { AgentTrajectory } from "#src/agent/trajectory";
@@ -51,8 +52,10 @@ export type AgentEvalEditSafety = {
    *
    * A list of tool names is the different question of which tool was used, for
    * a scenario about reaching for `insert_node_on_edge` over add-and-connect.
+   * In script mode each name stands for its builder counterpart in
+   * `BUILDER_FUNCTION_OF_WRITE_TOOL`, such as `add` for `add_node`.
    */
-  forbiddenMutations?: "all" | string[];
+  forbiddenMutations?: "all" | ForbiddableWriteTool[];
 };
 
 export type AgentEvalEfficiencyBudget = {
@@ -271,7 +274,15 @@ export type AgentEvalCompletionFacts = JsonNormalized<CompletionFacts>;
 export type AgentEvalTrajectory = JsonNormalized<AgentTrajectory>;
 export type AgentEvalTraceSummary = JsonNormalized<AgentTraceSummary, null>;
 
+/**
+ * The tools a run offers the model, chosen by `WFGRAPH_EVAL_TOOLSET`:
+ * `script`, the `run_script` toolset the built-in agent runs, or `tools`, the
+ * authoring tools a host's own runner and an MCP client use.
+ */
+export type EvalToolset = "tools" | "script";
+
 export type AgentEvalOutput = {
+  toolset: EvalToolset;
   finalDocument: AgentEvalEvidenceDocument;
   finalText: string;
   errors: string[];

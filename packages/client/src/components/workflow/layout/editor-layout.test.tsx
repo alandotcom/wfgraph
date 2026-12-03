@@ -27,6 +27,7 @@ import {
   phoneShowsMapAtom,
 } from "./editor-layout-store";
 import { useOutlineControls } from "./use-outline-controls";
+import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
 
 /**
  * The viewport itself, because the layout is read through media queries that
@@ -40,6 +41,7 @@ function setViewportWidth(width: number): void {
   ).happyDOM.setViewport({ width });
 }
 
+/** The layout over a two-step workflow, with a stand-in for the agent. */
 function renderLayout() {
   const store = createStore();
   store.set(currentWorkflowIdAtom, "wf_1");
@@ -65,7 +67,7 @@ function renderLayout() {
     <JotaiProvider store={store}>
       <EditorLayout
         canvas={<div data-testid="canvas" />}
-        composer={<div data-testid="composer" />}
+        agent={<div data-testid="agent" />}
         inspector={<span>Inspector body</span>}
         outline={
           <>
@@ -85,7 +87,9 @@ function inspector(): HTMLElement | null {
 }
 
 function floatingOutline(): HTMLElement | null {
-  return document.querySelector<HTMLElement>('[data-slot="floating-outline"]');
+  return document.querySelector<HTMLElement>(
+    `[data-slot="${CANVAS_SLOTS.floatingOutline}"]`
+  );
 }
 
 /** Whether the floating outline is on screen; hidden, it stays mounted. */
@@ -95,7 +99,9 @@ function outlineShown(): boolean {
 }
 
 function canvasBox(): HTMLElement {
-  const box = document.querySelector<HTMLElement>('[data-slot="canvas-box"]');
+  const box = document.querySelector<HTMLElement>(
+    `[data-slot="${CANVAS_SLOTS.canvasBox}"]`
+  );
   if (box === null) {
     throw new Error("the canvas box did not render");
   }
@@ -113,7 +119,7 @@ describe("EditorLayout", () => {
     setViewportWidth(1024);
   });
 
-  it("fills the editor with the canvas and floats the outline and the Inspector over it", () => {
+  it("fills the editor with the canvas and floats the outline, the agent and the Inspector over it", () => {
     setViewportWidth(1440);
     renderLayout();
 
@@ -125,13 +131,25 @@ describe("EditorLayout", () => {
           '[data-slot="editor-layout"] > *'
         ),
       ].map((element) => element.dataset.slot)
-    ).toEqual(["canvas-box"]);
+    ).toEqual([CANVAS_SLOTS.canvasBox]);
     expect(box.contains(screen.getByTestId("canvas"))).toBe(true);
     expect(box.contains(floatingOutline())).toBe(true);
+    expect(box.contains(screen.getByTestId("agent"))).toBe(true);
     expect(box.contains(inspector())).toBe(true);
-    // The outline comes first in Tab order.
+    // Tab order runs from the outline to the canvas, the agent and the
+    // Inspector.
     expect(
       floatingOutline()?.compareDocumentPosition(screen.getByTestId("canvas"))
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(
+      screen
+        .getByTestId("canvas")
+        .compareDocumentPosition(screen.getByTestId("agent"))
+    ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(
+      screen
+        .getByTestId("agent")
+        .compareDocumentPosition(inspector() as HTMLElement)
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
@@ -151,41 +169,6 @@ describe("EditorLayout", () => {
 
     act(() => store.set(clearSelectionAtom));
     expect(inspector()?.dataset.open).toBe("false");
-  });
-
-  it("keeps the agent's box in one place as the Inspector opens and closes, clear of the card", () => {
-    setViewportWidth(1440);
-    const store = renderLayout();
-    const composerBox = () => {
-      const box = document.querySelector<HTMLElement>(
-        '[data-slot="agent-composer-box"]'
-      );
-      if (box === null) {
-        throw new Error("the agent's box did not render");
-      }
-      return box;
-    };
-    const placement = () => {
-      const { left, right, top, bottom } = getComputedStyle(composerBox());
-      return { left, right, top, bottom };
-    };
-    const closed = placement();
-    const box = composerBox();
-
-    act(() => store.set(selectOnlyNodeAtom, "send"));
-    expect(inspector()?.dataset.open).toBe("true");
-    expect(composerBox()).toBe(box);
-    expect(placement()).toEqual(closed);
-    // The box ends past everything the open card covers, its inset included.
-    const card = getComputedStyle(inspector() ?? document.body);
-    expect(Number.parseFloat(closed.right)).toBeGreaterThan(
-      Number.parseFloat(card.width) + Number.parseFloat(card.right)
-    );
-
-    act(() => store.set(clearSelectionAtom));
-    expect(placement()).toEqual(closed);
-    act(() => store.set(selectOnlyNodeAtom, "wait"));
-    expect(placement()).toEqual(closed);
   });
 
   it("closes the Inspector while several steps are selected", () => {
@@ -359,18 +342,18 @@ describe("EditorLayout", () => {
     setViewportWidth(500);
     const store = renderLayout();
     const box = canvasBox();
-    const composer = screen.getByTestId("composer");
+    const agent = screen.getByTestId("agent");
 
     // The line follows the main view rather than sitting inside it, so the
     // outline's scroll and the map end above it.
-    expect(box.contains(composer)).toBe(false);
+    expect(box.contains(agent)).toBe(false);
     expect(
-      box.compareDocumentPosition(composer) & Node.DOCUMENT_POSITION_FOLLOWING
+      box.compareDocumentPosition(agent) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
     act(() => {
       store.set(phoneShowsMapAtom, true);
     });
-    expect(box.contains(screen.getByTestId("composer"))).toBe(false);
+    expect(box.contains(screen.getByTestId("agent"))).toBe(false);
   });
 
   describe("Find a step", () => {

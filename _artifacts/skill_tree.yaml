@@ -286,12 +286,13 @@ skills:
       limiting maxConcurrentTurns, running turns on the host's own gateway or
       model with agent.runner and streamAgentTurn, granting agent.use and the
       operations the agent's tools check, or explaining why the agent's prompt
-      line is missing from the editor, why the agent option is refused, or why a
-      tool call is refused. Also use for requests such as "add AI to the
-      workflow editor with our Anthropic key", "send the workflow agent through
-      our LLM gateway" or "the agent chat does not appear in the editor". For an
-      external MCP client use wfgraph-core/mcp; for roles and custom grants in
-      general use wfgraph-core/auth.
+      line is missing from the editor, why the agent option is refused, why a
+      tool call or a run_script builder function is refused, or what the
+      run_script calls in a built-in turn's logs are. Also use for requests such
+      as "add AI to the workflow editor with our Anthropic key", "send the
+      workflow agent through our LLM gateway" or "the agent chat does not appear
+      in the editor". For an external MCP client use wfgraph-core/mcp; for roles
+      and custom grants in general use wfgraph-core/auth.
     purpose: >
       Configure the editor's build agent: the four provider entries and their
       defaults, gateways through baseUrl, a host runner through agent.runner and
@@ -304,6 +305,7 @@ skills:
       - alandotcom/wfgraph:packages/core/src/backend/agent/providers/openrouter.ts
       - alandotcom/wfgraph:packages/core/src/backend/agent/providers/openai-compatible.ts
       - alandotcom/wfgraph:packages/core/src/backend/agent/runner.ts
+      - alandotcom/wfgraph:packages/core/src/backend/agent/tool-permissions.ts
       - alandotcom/wfgraph:packages/agent/src/tools/test-run-behavior.ts
     requires:
       - wfgraph-core

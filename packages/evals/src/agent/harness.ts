@@ -1,6 +1,11 @@
 import { Cause, Effect, Stream } from "effect";
 import { wfAnthropic } from "@wfgraph/core/anthropic";
 import {
+  authoringToolset,
+  makeBuiltInAgentRunner,
+  makeToolsetAgentRunner,
+} from "@wfgraph/core/backend/agent/chat";
+import {
   agentModelSettings,
   type EnabledAgentSettings,
 } from "@wfgraph/core/backend/agent/config";
@@ -15,6 +20,7 @@ import {
   runAgentRunner,
   type AgentRunner,
 } from "@wfgraph/core/backend/agent/runner";
+import { ALL_AGENT_TOOLS_ALLOWED } from "@wfgraph/core/backend/agent/tool-permissions";
 import { makeAgentToolSession } from "@wfgraph/core/backend/agent/tool-session";
 import {
   summarizeAgentTrace,
@@ -30,10 +36,15 @@ import {
 } from "#src/agent/evidence";
 import { collectAgentEvalResult } from "#src/agent/result";
 import { buildAgentTrajectory } from "#src/agent/trajectory";
-import type { AgentEvalInput, AgentEvalOutput } from "#src/agent/types";
+import type {
+  AgentEvalInput,
+  AgentEvalOutput,
+  EvalToolset,
+} from "#src/agent/types";
 import type { Harness } from "#src/eval/types";
 
 const AGENT_PROVIDER_ENV = "WFGRAPH_EVAL_AGENT_PROVIDER";
+const TOOLSET_ENV = "WFGRAPH_EVAL_TOOLSET";
 const AGENT_MODEL_ENV = "WFGRAPH_EVAL_AGENT_MODEL";
 const REASONING_EFFORT_ENV = "WFGRAPH_EVAL_REASONING_EFFORT";
 
@@ -64,6 +75,28 @@ export function readEvalProvider(): EvalProvider {
     );
   }
   return provider;
+}
+
+const EVAL_TOOLSETS: readonly EvalToolset[] = ["tools", "script"];
+
+/**
+ * The toolset this run measures, refusing an unknown one for the reason
+ * `readReasoningEffort` gives. Unset, it is `script`, the toolset the
+ * built-in agent runs; `tools` measures the authoring tools a host's own
+ * runner and an MCP client use.
+ */
+export function readEvalToolset(): EvalToolset {
+  const requested = process.env[TOOLSET_ENV]?.trim();
+  if (!requested) {
+    return "script";
+  }
+  const toolset = EVAL_TOOLSETS.find((known) => known === requested);
+  if (!toolset) {
+    throw new Error(
+      `${TOOLSET_ENV} is "${requested}". Use one of ${EVAL_TOOLSETS.join(", ")}.`
+    );
+  }
+  return toolset;
 }
 
 /** Whether the measured provider's API key is set, which a suite skips without. */
@@ -180,17 +213,40 @@ export function collectAgentTurn(
 
 export type AgentEvalRunner = (input: AgentEvalInput) => AgentRunner;
 
-/** Builds the eval harness around the runner under assessment. */
+/**
+ * The runner a run on `toolset` measures. For `script` it is the runner the
+ * application builds when a host passes a provider function's value as
+ * `agent`, from the same function. For `tools` it is the built-in turn loop
+ * over the authoring tools and their prompt, which is the loop
+ * `streamAgentTurn` gives a host's own runner.
+ */
+export function evalAgentRunner(
+  settings: EnabledAgentSettings,
+  toolset: EvalToolset
+): AgentRunner {
+  return toolset === "script"
+    ? makeBuiltInAgentRunner(settings)
+    : makeToolsetAgentRunner(settings, authoringToolset);
+}
+
+/**
+ * Builds the eval harness around the runner under assessment. `toolset` names
+ * the tools that runner offers, which the output, the usage and the harness
+ * name all carry so a report says which toolset a run measured.
+ */
 export function createWorkflowAgentHarness(
-  resolveRunner: AgentEvalRunner
+  resolveRunner: AgentEvalRunner,
+  toolset: EvalToolset
 ): Harness<AgentEvalInput, AgentEvalOutput> {
   return {
-    name: "workflow-build-agent",
+    name: `workflow-build-agent (${toolset} toolset)`,
     run: async (input, { setArtifact, signal }) => {
       const runner = resolveRunner(input);
       const trace: AgentTraceEvent[] = [];
       const session = await Effect.runPromise(
         makeAgentToolSession({
+          // An eval measures the agent for a caller holding every grant.
+          denied: ALL_AGENT_TOOLS_ALLOWED,
           catalog: input.catalog,
           integrations: input.integrations,
           document: input.document,
@@ -247,6 +303,7 @@ export function createWorkflowAgentHarness(
         "Agent eval trace summary"
       );
       const output: AgentEvalOutput = {
+        toolset,
         finalDocument,
         finalText: result.finalText,
         errors: result.errors,
@@ -283,6 +340,7 @@ export function createWorkflowAgentHarness(
           totalTokens: traceSummary.totalTokens,
           toolCalls: traceSummary.toolCalls,
           metadata: {
+            toolset,
             modelCalls: traceSummary.modelCalls,
             refusals: traceSummary.refusals,
             graphRevisions: traceSummary.graphRevisions,

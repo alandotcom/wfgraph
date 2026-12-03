@@ -171,3 +171,70 @@ amendment added now bundles every entry in core's "exports" map, and fails
 when a module of a provider package, of `@modelcontextprotocol/` or of `zod`
 reaches an entry other than the one that owns it. `@wfgraph/core/inngest` may
 also bundle `zod`, because the `inngest` SDK depends on it.
+
+## Amendment: the built-in agent builds through one script tool
+
+Date: 2026-11-26
+
+The built-in agent, the one a host turns on by passing what `wfOpenAi`,
+`wfAnthropic`, `wfOpenRouter` or `wfOpenAiCompatible` returns as `agent`,
+stopped offering the model the authoring toolkit. Its turns offered one build
+tool, `run_script`, beside the four run tools `list_runs`, `read_run`,
+`start_test_run` and `list_field_options`. In `run_script` the model wrote a
+short JavaScript program, the body of an async function, against a workflow
+builder whose functions ran the handlers the authoring tools run and answered
+promises the program awaited. By default the program ran in QuickJS compiled to
+WebAssembly (`quickjs-wasi`, pinned to one version) inside the server process,
+under a memory limit, a time limit and a step budget, with no access to the
+network, files, timers or the host process. A program's edits reached the
+draft as one change, and a program that threw or reached a limit changed
+nothing.
+
+The caller's grants applied inside a program as they applied to the tools.
+`builderFunctionOperations` in
+`packages/core/src/backend/agent/tool-permissions.ts` gave each builder
+function the operations its counterpart tool required, and a function the
+caller held no grant for threw inside the program.
+
+A host's own runner (`agent: { runner }`, `streamAgentTurn` and
+`WfGraphAgentTurn.toolkit`) kept the authoring tools and their system prompt,
+and the MCP endpoint kept serving the authoring tools. The decision that both
+authoring paths use the canonical toolkit therefore held for the MCP endpoint
+and a host runner, and the built-in agent's builder reached the same handlers
+through its functions.
+
+Across 780 eval cases on five models with the authoring tools, 45 failed. In 24
+of those failures the agent built a correct graph and broke a rule about the
+order of its calls, such as listing references before it wrote a reference
+token. Three rounds of rewording the prompt and the tool descriptions moved the
+failures between cases and did not lower the total on the weakest model. With
+the script tool, at 78 cases a pass, gpt-6-luna passed 229 of 234 cases against
+205 of 234 with the authoring tools, and claude-sonnet-5-5 passed 156 of 156
+against 73 of 78. gpt-6.1-terra passed 78 of 78, claude-opus-5-5 77 of 78 and
+gpt-6.2-sol 77 of 78. A pass used 1.2M to 2.5M tokens against 10M to 15M, and
+about 300 model calls against 570 to 820.
+
+An interpreter inside the server process was chosen as the default over a
+separate sandbox service, because a program only calls builder functions and
+the interpreter runs the same way on Node and on a Worker. `quickjs-emscripten` was rejected
+because its development had gone inactive. psychoscript, an interpreter written
+in JavaScript, was rejected because it enforces no memory limit. Cloudflare
+Dynamic Workers were rejected as the default because only a Cloudflare host on
+the Paid plan can use them. The port the program ran through,
+`ScriptExecutor` in `packages/agent/src/script/executor.ts`, took the shape of
+Cloudflare Code Mode's `Executor` interface, so each provider function took an
+optional `executor` and a Cloudflare host could pass `DynamicWorkerExecutor`
+from `@cloudflare/codemode` with no adapter. That interface passes no limits,
+so the executor owned a program's time and memory limits, and `run_script`
+itself held every executor to its limits on builder calls and their arguments.
+The builder's functions became asynchronous to fit the interface, and a
+program that used a call's promise without awaiting it failed at that call.
+
+The interpreter shipped with the four provider entries alone. A Worker may not
+compile WebAssembly from bytes at runtime, so each provider subpath in core's
+"exports" map gained a `workerd` target whose build imported the interpreter's
+`.wasm` file statically, and wrangler uploaded that file beside the Worker. A
+Worker host passed nothing extra, and its upload grew by the 623 KiB module and
+about 110 KiB of JavaScript. A host that imported no provider entry bundled none
+of the interpreter, and `scripts/plugins/worker-bundle.test.ts` named
+`quickjs-wasi` as owned by the four provider entries.

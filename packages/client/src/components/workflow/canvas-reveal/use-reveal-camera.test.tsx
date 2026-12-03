@@ -5,7 +5,6 @@ import {
   useStoreApi,
 } from "@xyflow/react";
 import { createStore, Provider as JotaiProvider } from "jotai";
-import { useRef } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   clearSelectionAtom,
@@ -89,16 +88,14 @@ function renderCamera(
   let onMoveEnd = () => undefined as void;
 
   function Harness() {
-    const canvas = useRef<HTMLDivElement>(null);
     const flowStore = useStoreApi();
     flow = flowStore;
     const camera = useRevealCamera({
       isCanvasPlaced: () => true,
       isCanvasReady: true,
-      canvas,
     });
     onMoveEnd = camera.onMoveEnd;
-    return <div ref={canvas} />;
+    return null;
   }
 
   render(
@@ -332,6 +329,35 @@ describe("useRevealCamera", () => {
       showWorkspaceRoute(camera.store, { view: "runs", executionId: "run_1" })
     );
     expect(camera.moves).toHaveLength(1);
+  });
+
+  it("plans from where its move is heading after the move that move interrupted ends", async () => {
+    const camera = renderCamera({
+      nodes: [...NODES, step("farther", 1500, 300)],
+      edges: [],
+    });
+    await camera.settle();
+    const addressId = workspaceAddressId(
+      camera.store.get(activeWorkspaceAddressAtom)
+    );
+    const request = (nodeId: string) =>
+      camera.run(() =>
+        camera.store.set(requestRevealPlacementAtom, {
+          addressId,
+          nodeIds: [nodeId],
+        })
+      );
+    camera.controls.animating = true;
+
+    await request("far");
+    await request("farther");
+    expect(camera.moves).toHaveLength(2);
+    // d3 ends the first animation as the second starts, part of the way.
+    await camera.pan({ x: -100, y: 0, zoom: 1 });
+
+    // Where the second move is heading, "far" is already in view.
+    await request("far");
+    expect(camera.moves).toHaveLength(2);
   });
 
   it("places nothing on a phone", async () => {

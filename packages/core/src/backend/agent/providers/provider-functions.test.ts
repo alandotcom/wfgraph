@@ -3,10 +3,12 @@ import {
   DEFAULT_MAX_CONCURRENT_AGENT_TURNS,
   type WfGraphAgentModel,
 } from "#src/backend/agent/config";
-import { wfAnthropic } from "#src/backend/agent/providers/anthropic";
-import { wfOpenAi } from "#src/backend/agent/providers/openai";
-import { wfOpenAiCompatible } from "#src/backend/agent/providers/openai-compatible";
-import { wfOpenRouter } from "#src/backend/agent/providers/openrouter";
+import type { ScriptExecutor } from "@wfgraph/agent/script/executor";
+import { wfAnthropic } from "#src/anthropic";
+import { nodeScriptExecutor } from "#src/backend/agent/quickjs-executor-node";
+import { wfOpenAi } from "#src/openai";
+import { wfOpenAiCompatible } from "#src/openai-compatible";
+import { wfOpenRouter } from "#src/openrouter";
 import {
   enabled,
   INVALID_TURN_LIMITS,
@@ -21,39 +23,47 @@ const PROVIDER_FUNCTIONS: readonly {
   readonly name: string;
   readonly build: (
     switchSet: boolean,
-    maxConcurrentTurns?: number
+    maxConcurrentTurns?: number,
+    executor?: ScriptExecutor
   ) => WfGraphAgentModel;
 }[] = [
   {
     name: "wfOpenAi",
-    build: (switchSet, maxConcurrentTurns) =>
-      wfOpenAi({ apiKey: switchSet ? "sk-test" : "", maxConcurrentTurns }),
+    build: (switchSet, maxConcurrentTurns, executor) =>
+      wfOpenAi({
+        apiKey: switchSet ? "sk-test" : "",
+        maxConcurrentTurns,
+        executor,
+      }),
   },
   {
     name: "wfAnthropic",
-    build: (switchSet, maxConcurrentTurns) =>
+    build: (switchSet, maxConcurrentTurns, executor) =>
       wfAnthropic({
         apiKey: switchSet ? "sk-ant-test" : "",
         model: "claude-opus-5-5",
         maxConcurrentTurns,
+        executor,
       }),
   },
   {
     name: "wfOpenRouter",
-    build: (switchSet, maxConcurrentTurns) =>
+    build: (switchSet, maxConcurrentTurns, executor) =>
       wfOpenRouter({
         apiKey: switchSet ? "sk-or-test" : "",
-        model: "openai/gpt-6.1-terra",
+        model: "openai/gpt-6-luna",
         maxConcurrentTurns,
+        executor,
       }),
   },
   {
     name: "wfOpenAiCompatible",
-    build: (switchSet, maxConcurrentTurns) =>
+    build: (switchSet, maxConcurrentTurns, executor) =>
       wfOpenAiCompatible({
         baseUrl: switchSet ? "http://localhost:11434/v1" : "",
         model: "qwen3",
         maxConcurrentTurns,
+        executor,
       }),
   },
 ];
@@ -61,6 +71,15 @@ const PROVIDER_FUNCTIONS: readonly {
 describe.each(PROVIDER_FUNCTIONS)("$name", ({ name, build }) => {
   it("leaves the agent off when the option that turns it on is blank", () => {
     expect(settingsOf(build(false))).toEqual({ enabled: false });
+  });
+
+  it("runs scripts on the host's executor, and on QuickJS when it passes none", () => {
+    const executor: ScriptExecutor = {
+      execute: async () => ({ result: undefined }),
+    };
+
+    expect(enabled(build(true, undefined, executor)).executor).toBe(executor);
+    expect(enabled(build(true)).executor).toBe(nodeScriptExecutor);
   });
 
   it("keeps a valid turn limit and defaults an absent one", () => {

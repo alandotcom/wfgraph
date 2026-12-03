@@ -2,6 +2,7 @@ import { isEqual } from "es-toolkit/predicate";
 import { WRITE_TOOL_NAMES } from "@wfgraph/agent/toolkit";
 import type { DeterministicAssessment } from "#src/agent/assessment";
 import type { CompletionFacts } from "#src/agent/completion-facts";
+import type { EvalToolset } from "#src/agent/types";
 import type {
   AgentTrajectory,
   AgentTrajectoryToolCall,
@@ -67,10 +68,19 @@ function hasLaterStepWriteWithoutFreshRead(
   });
 }
 
-/** Determines whether the turn recovered after failures and reached an answer. */
+/**
+ * Determines whether the turn recovered after failures and reached an answer.
+ *
+ * Every check applies to any toolset but one: a write after a refusal that
+ * asked for read_workflow must follow a fresh read_workflow, which is about
+ * the order of today's tools. In script mode there is no read_workflow tool
+ * and a refused script changed nothing, so that check is left out.
+ */
 export function assessRecovery(input: {
   readonly facts: CompletionFacts;
   readonly trajectory: AgentTrajectory;
+  /** The toolset the turn ran on; today's tools when absent. */
+  readonly toolset?: EvalToolset | undefined;
 }): DeterministicAssessment {
   const issues: string[] = [];
   if (input.facts.turnStatus !== "completed") {
@@ -131,7 +141,10 @@ export function assessRecovery(input: {
   if (hasRepeatedRefusal(input.trajectory.calls)) {
     issues.push("the turn repeated an identical refused tool call");
   }
-  if (hasLaterStepWriteWithoutFreshRead(input.trajectory.calls)) {
+  if (
+    input.toolset !== "script" &&
+    hasLaterStepWriteWithoutFreshRead(input.trajectory.calls)
+  ) {
     issues.push(
       "a write was attempted after a refusal that asked for read_workflow, without a fresh read_workflow result"
     );

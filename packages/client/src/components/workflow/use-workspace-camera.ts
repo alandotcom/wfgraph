@@ -25,8 +25,8 @@ import {
   recordWorkspaceCameraAtom,
 } from "#src/lib/workflow-workspace-navigation";
 import type { WorkflowNode } from "#src/lib/workflow-graph-types";
+import { measureUsableCanvas } from "./usable-canvas";
 import {
-  agentComposerReservedHeight,
   openingViewport,
   viewportFromWorldCamera,
   WORKFLOW_FIT_VIEW_MAX_ZOOM,
@@ -60,7 +60,8 @@ type PendingPlacement = {
  * a workflow. Before that, the viewport is not a camera anyone chose.
  * `paintedNodes` are the nodes this render paints for the active address.
  * Moving to the other form factor where no camera is saved places the camera
- * on them before paint, as `openingViewport` places a workflow that opens.
+ * on them before paint, as `openingViewport` places a workflow that opens,
+ * inside the usable canvas `measureUsableCanvas` answers.
  *
  * The media query can report a form factor change before React Flow measures
  * the resized canvas. The camera the change asks for is placed at once and held
@@ -130,12 +131,7 @@ export function useWorkspaceCamera(input: {
     const lifecycleBox = lifecycle ? getNodesBounds([lifecycle]) : null;
     void setViewport(
       openingViewport({
-        usable: {
-          x: 0,
-          y: 0,
-          width: size.width,
-          height: Math.max(1, size.height - agentComposerReservedHeight()),
-        },
+        usable: measureUsableCanvas({ store, canvas: size }),
         graphBounds: getNodesBounds([...input.paintedNodes]),
         lifecycle: lifecycleBox && {
           nodePosition: { x: lifecycleBox.x, y: lifecycleBox.y },

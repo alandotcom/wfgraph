@@ -2,7 +2,8 @@
  * What the editor below the toolbar shows besides the canvas: whether the
  * floating outline is hidden, and on a phone whether the map replaces the
  * outline. None of it is kept across reloads or workflows. Whether the
- * Inspector card is open derives from its subject, in `canvas-reveal-state.ts`.
+ * Inspector card is open derives from its subject, in `canvas-reveal-state.ts`,
+ * and whether the agent's panel is open is in `agent-panel-store.ts`.
  */
 
 import { atom, type Getter } from "jotai";

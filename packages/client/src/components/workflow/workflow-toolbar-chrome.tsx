@@ -66,10 +66,11 @@ import { RenameWorkflowDialog } from "#src/components/workflow/rename-workflow-d
 import { useWorkflowCommands } from "#src/components/workflow/use-workflow-commands";
 import { useOutlineControls } from "#src/components/workflow/layout/use-outline-controls";
 import {
-  agentHiddenAtom,
+  agentOpenAtom,
   focusAgentComposerAtom,
-  toggleAgentHiddenAtom,
+  toggleAgentPanelAtom,
 } from "#src/lib/workflow-ui-store";
+import { useAgentPanelHiddenByReview } from "#src/components/agent/agent-panel";
 import { useIsMobile } from "#src/hooks/use-mobile";
 import { isAgentEnabled } from "#src/lib/extensions";
 import { orpcQuery } from "#src/lib/rpc-query";
@@ -594,7 +595,7 @@ function workflowMenuOffers(
 /**
  * The workflow menu's commands for the command palette, in the menu's words:
  * Rename, Duplicate workflow, Pause or Resume workflow, and Copy workflow ID,
- * with the command that hides and shows the floating outline.
+ * with the commands that hide and show the outline and the agent's panel.
  */
 function useWorkflowMenuCommands(
   state: WorkflowToolbarState,
@@ -606,8 +607,10 @@ function useWorkflowMenuCommands(
   const openRename = useSetAtom(openRenameWorkflowDialogAtom);
   const outline = useOutlineControls();
   const focusAgentComposer = useSetAtom(focusAgentComposerAtom);
-  const agentHidden = useAtomValue(agentHiddenAtom);
-  const toggleAgentHidden = useSetAtom(toggleAgentHiddenAtom);
+  const agentOpen = useAtomValue(agentOpenAtom);
+  const toggleAgentPanel = useSetAtom(toggleAgentPanelAtom);
+  // The agent's panel hides beside a review sheet that leaves it no room.
+  const agentHiddenByReview = useAgentPanelHiddenByReview();
   const isMobile = useIsMobile();
   const commands: PaletteMenuCommand[] = [];
   if (offers.rename) {
@@ -656,20 +659,20 @@ function useWorkflowMenuCommands(
       id: "show-agent",
       label: "Agent",
       keywords: "Agent build assistant chat describe AI",
-      disabled: false,
+      disabled: agentHiddenByReview,
       Icon: Sparkles,
       execute: () => focusAgentComposer(),
     });
-    // A phone's prompt line sits below the main view and cannot be hidden.
+    // A phone's prompt line sits below the main view and has no panel.
     if (!isMobile) {
       commands.push({
         id: "toggle-agent",
-        label: agentHidden ? "Show agent" : "Hide agent",
-        keywords: "Agent hide show assistant chat prompt",
+        label: agentOpen ? "Minimize agent" : "Show agent",
+        keywords: "Agent minimize show hide panel assistant chat prompt",
         hint: editorShortcutLabels(isApplePlatform(currentPlatform())).agent,
-        disabled: false,
-        Icon: agentHidden ? PanelBottomOpen : PanelBottomClose,
-        execute: toggleAgentHidden,
+        disabled: agentHiddenByReview,
+        Icon: agentOpen ? PanelBottomClose : PanelBottomOpen,
+        execute: toggleAgentPanel,
       });
     }
   }

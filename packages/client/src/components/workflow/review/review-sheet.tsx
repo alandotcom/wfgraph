@@ -66,9 +66,37 @@ import type {
 import { cn } from "@wfgraph/shared/utils";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 import { formatExactTime } from "@wfgraph/shared/utils/time";
+import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
 import { ReviewDocument, reviewEditElementId } from "./review-document";
 import { usePublishReview } from "./use-publish-review";
 import { type ReviewActions, useReviewActions } from "./use-review-actions";
+
+/** The review sheet's widest at `md` and wider, which fits its one column of differences. */
+const REVIEW_SHEET_MAX_WIDTH_PX = 640;
+
+/** The sheet's inset from the editor's top, right and bottom edges, in pixels. */
+const REVIEW_SHEET_INSET_PX = 8;
+
+/**
+ * The review sheet's CSS width at `md` and wider: its widest, or the editor
+ * less the sheet's inset on each side where the editor is narrower. A
+ * percentage resolves against the editor layout.
+ */
+const REVIEW_SHEET_DESKTOP_WIDTH = `min(${REVIEW_SHEET_MAX_WIDTH_PX}px, 100% - ${2 * REVIEW_SHEET_INSET_PX}px)`;
+
+/**
+ * The width the review sheet covers from the right edge of an editor
+ * `editorWidth` pixels wide at `md` and wider, its inset included: the pixel
+ * form of `REVIEW_SHEET_DESKTOP_WIDTH`.
+ */
+export function reviewSheetCoveredWidth(editorWidth: number): number {
+  return (
+    Math.min(
+      REVIEW_SHEET_MAX_WIDTH_PX,
+      editorWidth - 2 * REVIEW_SHEET_INSET_PX
+    ) + REVIEW_SHEET_INSET_PX
+  );
+}
 
 /** A page's identity, which moves focus to its title when it changes. */
 function contentKey(content: ReviewSheetContent | null): string {
@@ -155,12 +183,13 @@ export function ReviewSheet() {
         isMobile
           ? "fixed inset-0 pt-[env(safe-area-inset-top)] pr-[env(safe-area-inset-right)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]"
           : // It covers the Inspector and reaches over the canvas from
-            // the editor's right edge, 8px inside it, at a width that fits
-            // its one column of differences.
-            "absolute inset-y-2 right-2 w-[min(40rem,calc(100%-1rem))] rounded-xl border shadow-sm"
+            // the editor's right edge, 8px inside it, at
+            // `REVIEW_SHEET_DESKTOP_WIDTH`.
+            "absolute inset-y-2 right-2 rounded-xl border shadow-sm"
       )}
-      data-slot="review-sheet"
+      data-slot={CANVAS_SLOTS.reviewSheet}
       onKeyDown={onKeyDown}
+      style={isMobile ? undefined : { width: REVIEW_SHEET_DESKTOP_WIDTH }}
     >
       <SheetHeader
         actions={actions}

@@ -15,6 +15,7 @@ import { placeNewWorkflowNodes } from "@wfgraph/shared/graph/workflow-placement"
 import type { JsonObject } from "@wfgraph/shared/types/json";
 import { readJsonObject } from "@wfgraph/shared/types/json";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
+import { ALL_AGENT_TOOLS_ALLOWED } from "#src/backend/agent/tool-permissions";
 import {
   type AgentToolSession,
   makeAgentToolSession,
@@ -102,8 +103,8 @@ function runTool(session: AgentToolSession, input: ExecuteDraftToolInput) {
         }
         return { result: resultObject, isFailure: result.isFailure };
       }),
-      // A parameter failure names the field and what it expected, as the
-      // built-in agent reads it; Effect leaves the rejected value out.
+      // A parameter failure names the field and what it expected, as a model
+      // calling the toolkit reads it; Effect leaves the rejected value out.
       Effect.catchTag(
         "AiError",
         (error) =>
@@ -128,8 +129,11 @@ export const executeDraftTool = Effect.fn("wfgraph.agent.draft_tool")(
     const { catalog } = yield* Extensions;
     const integrations = yield* (yield* IntegrationRepo).listIdentities;
 
+    // The MCP endpoint checks the caller's grants for this one tool before
+    // the call reaches here, so neither session below refuses anything.
     if (CATALOG_TOOL_NAMES.has(input.name)) {
       const session = yield* makeAgentToolSession({
+        denied: ALL_AGENT_TOOLS_ALLOWED,
         document: { nodes: [], edges: [] },
         catalog,
         integrations,
@@ -173,6 +177,7 @@ export const executeDraftTool = Effect.fn("wfgraph.agent.draft_tool")(
     }
 
     const session = yield* makeAgentToolSession({
+      denied: ALL_AGENT_TOOLS_ALLOWED,
       document: toWorkflowGraphData(workflow.graph),
       catalog,
       integrations,

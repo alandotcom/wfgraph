@@ -17,10 +17,13 @@ Workflow Graph: a pnpm workspace monorepo with six packages under `packages/`,
 beside `@wfgraph/example-app` (`examples/`), the host app `pnpm run dev` runs.
 
 - `@wfgraph/shared` (`packages/shared`) runtime-agnostic types, workflow contracts, utilities
-- `@wfgraph/agent` (`packages/agent`) the build agent's tools, toolkit and system prompt.
-  Private and unbuilt like `@wfgraph/shared`, and inlined into core. It depends on
-  `@wfgraph/shared` and `effect` alone, so a tool is testable with no model,
-  no HTTP and no database
+- `@wfgraph/agent` (`packages/agent`) the build agent's two toolsets, each with its system
+  prompt: the authoring tools a host's own runner and the MCP endpoint offer, and
+  `run_script` over the script builder, which the built-in agent offers. Private and
+  unbuilt like `@wfgraph/shared`, and inlined into core. It depends on `@wfgraph/shared`
+  and `effect` alone, so a tool is testable with no model, no HTTP and no database; it
+  holds the `ScriptExecutor` port, the shape of Cloudflare Code Mode's `Executor`, and core
+  holds the QuickJS implementation
 - `@wfgraph/evals` (`packages/evals`) the private eval harness, judges and scenarios for
   the build agent, on an eval layer of its own in `src/eval/` built on Vitest's fixtures and
   reporter API. `pnpm run evals` runs it manually against a live model; it is neither built
@@ -455,11 +458,18 @@ settings, fails on an `import()` of bundled code, and holds each integration to 
 same way: each model provider module under `backend/agent/providers/` is reached only by
 its provider entry (`@wfgraph/core/openai`, `/anthropic`, `/openrouter` or
 `/openai-compatible`), and `backend/agent/mcp-http.ts` and `backend/agent/mcp-server.ts`,
-which import `@modelcontextprotocol/server`, only by `@wfgraph/core/mcp`. The `agent` and
-`mcp` options carry what those entries' functions return, so the option contracts in
+which import `@modelcontextprotocol/server`, only by `@wfgraph/core/mcp`. `quickjs-wasi`,
+the interpreter the built-in agent runs its scripts on, is reached only by those four
+provider entries. Each of those subpaths has a `workerd` target in core's "exports" map,
+the build wrangler resolves for a Worker. That build comes from
+`packages/core/src/openai.workerd.ts` and its three siblings and imports
+`quickjs-wasi/quickjs.wasm` statically through `backend/agent/quickjs-executor-workerd.ts`,
+and the same test holds each one to its row of `PROVIDER_ADDED_KIB_CEILING`. The `agent`
+and `mcp` options carry what those entries' functions return, so the option contracts in
 `backend/agent/config.ts` and `backend/agent/mcp-option.ts` import neither. The same test's
 `ENTRY_ONLY_PACKAGES` names each such package with the entries that may bundle it, and fails
-when a module of one reaches the bundle of any other entry in core's "exports" map.
+when a module of one reaches the bundle of any other entry in core's "exports" map. It names
+`@cloudflare/codemode`, which core's tests alone import, with no entry at all.
 
 ## Code cleanliness
 

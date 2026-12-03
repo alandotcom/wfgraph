@@ -2,11 +2,6 @@
 
 import { getViewportForBounds } from "@xyflow/react";
 import { COMPACT_TITLE_MIN_PX } from "#src/components/flow-elements/compact-card";
-import {
-  AGENT_CONTEXT_ROW_PX,
-  REVEAL_CONTEXT_PX,
-  REVEAL_PADDING_PX,
-} from "./canvas-reveal/reveal-geometry";
 
 export const WORKFLOW_CANVAS_MIN_ZOOM = 0.025;
 export const WORKFLOW_FIT_VIEW_PADDING = 0.2;
@@ -35,41 +30,12 @@ export const WORKFLOW_NUMBER_CARD_ZOOM = 11 / COMPACT_TITLE_MIN_PX;
 export type CardTier = "full" | "compact" | "number";
 
 type Viewport = { x: number; y: number; zoom: number };
-type Bounds = { x: number; y: number; width: number; height: number };
+/**
+ * A box in CSS pixels or flow coordinates, measured from its space's origin to
+ * the box's top left.
+ */
+export type Rect = { x: number; y: number; width: number; height: number };
 type CanvasSize = { width: number; height: number };
-
-/** Screen pixels a fit keeps between the graph and the agent's prompt line. */
-const AGENT_COMPOSER_FIT_GAP_PX = 24;
-
-/**
- * The screen pixels the agent's prompt line covers at the bottom of the canvas
- * box, measured, or 0 while it does not show, as under the review sheet.
- */
-function agentComposerCoveredHeight(): number {
-  const line = document.querySelector<HTMLElement>(
-    '[data-slot="agent-composer"]'
-  );
-  const box = line?.closest('[data-slot="canvas-box"]');
-  if (!line || !box || line.getClientRects().length === 0) {
-    return 0;
-  }
-  return Math.max(
-    0,
-    box.getBoundingClientRect().bottom - line.getBoundingClientRect().top
-  );
-}
-
-/**
- * The screen pixels a fit leaves free at the bottom of the canvas box for the
- * agent's prompt line, the row a selection adds to it and a gap above both, or
- * 0 while the line does not show.
- */
-export function agentComposerReservedHeight(): number {
-  const covered = agentComposerCoveredHeight();
-  return covered > 0
-    ? Math.round(covered + AGENT_CONTEXT_ROW_PX + AGENT_COMPOSER_FIT_GAP_PX)
-    : 0;
-}
 
 /**
  * The lowest zoom any placement the person did not ask for may choose: opening
@@ -80,33 +46,24 @@ export function agentComposerReservedHeight(): number {
 const WORKFLOW_AUTOMATIC_FIT_MIN_ZOOM = WORKFLOW_NUMBER_CARD_ZOOM;
 
 /**
- * The limits Fit view uses, so the control cannot strand a large workflow.
- * While the agent's prompt line shows, the fit keeps the graph above it and
- * above the row a selection adds to it.
+ * The viewport Fit view moves to: the whole graph, `graphBounds` in flow
+ * coordinates, fitted inside `usable` (canvas pixels) with Fit view's padding,
+ * at any zoom from the canvas's lowest up to 100%.
  */
-export function workflowFitViewOptions(duration: number): {
-  padding:
-    | number
-    | { top: number; left: number; right: number; bottom: `${number}px` };
-  minZoom: number;
-  maxZoom: number;
-  duration: number;
-} {
-  const reserved = agentComposerReservedHeight();
-  return {
-    padding:
-      reserved > 0
-        ? {
-            top: WORKFLOW_FIT_VIEW_PADDING,
-            left: WORKFLOW_FIT_VIEW_PADDING,
-            right: WORKFLOW_FIT_VIEW_PADDING,
-            bottom: `${reserved}px`,
-          }
-        : WORKFLOW_FIT_VIEW_PADDING,
-    minZoom: WORKFLOW_CANVAS_MIN_ZOOM,
-    maxZoom: WORKFLOW_FIT_VIEW_MAX_ZOOM,
-    duration,
-  };
+export function fitViewport(input: {
+  usable: Rect;
+  graphBounds: Rect;
+}): Viewport {
+  const { usable } = input;
+  const fitted = getViewportForBounds(
+    input.graphBounds,
+    usable.width,
+    usable.height,
+    WORKFLOW_CANVAS_MIN_ZOOM,
+    WORKFLOW_FIT_VIEW_MAX_ZOOM,
+    WORKFLOW_FIT_VIEW_PADDING
+  );
+  return { x: fitted.x + usable.x, y: fitted.y + usable.y, zoom: fitted.zoom };
 }
 
 export function lifecycleAnchorViewport(input: {
@@ -130,8 +87,8 @@ const LIFECYCLE_TOP_PX = 48;
 
 /** Whether `viewport` shows all of `graphBounds` inside `area`, in canvas pixels. */
 function viewportShowsGraph(input: {
-  area: Bounds;
-  graphBounds: Bounds;
+  area: Rect;
+  graphBounds: Rect;
   viewport: Viewport;
 }): boolean {
   const { area, graphBounds, viewport } = input;
@@ -163,8 +120,8 @@ function viewportShowsGraph(input: {
  * anchor and runs off the bottom edge; Fit view still fits it whole.
  */
 export function openingViewport(input: {
-  usable: Bounds;
-  graphBounds: Bounds;
+  usable: Rect;
+  graphBounds: Rect;
   lifecycle: {
     nodePosition: { x: number; y: number };
     nodeWidth: number;
@@ -176,17 +133,12 @@ export function openingViewport(input: {
     nodePosition: { x: graphBounds.x, y: graphBounds.y },
     nodeWidth: graphBounds.width,
   };
-  const fitted = getViewportForBounds(
-    graphBounds,
-    usable.width,
-    usable.height,
-    WORKFLOW_CANVAS_MIN_ZOOM,
-    WORKFLOW_FIT_VIEW_MAX_ZOOM,
-    WORKFLOW_FIT_VIEW_PADDING
-  );
   const zoom = Math.min(
     input.zoomLimit,
-    Math.max(fitted.zoom, WORKFLOW_AUTOMATIC_FIT_MIN_ZOOM)
+    Math.max(
+      fitViewport({ usable, graphBounds }).zoom,
+      WORKFLOW_AUTOMATIC_FIT_MIN_ZOOM
+    )
   );
   const anchored = lifecycleAnchorViewport({
     canvasWidth: usable.width,
@@ -283,6 +235,12 @@ function axisShift(input: {
   return 0;
 }
 
+/** Screen pixels between a placed step and the edge of the usable rectangle. */
+export const REVEAL_PADDING_PX = 24;
+
+/** Screen pixels of neighboring canvas kept around a step Reveal places. */
+const REVEAL_CONTEXT_PX = 64;
+
 /**
  * The viewport that places `bounds` (flow coordinates) inside `usable` (canvas
  * pixels). The zoom is kept when the bounds fit and otherwise
@@ -298,9 +256,9 @@ function axisShift(input: {
  */
 export function revealViewport(input: {
   viewport: Viewport;
-  usable: Bounds;
-  bounds: Bounds;
-  optionalBounds?: readonly Bounds[] | undefined;
+  usable: Rect;
+  bounds: Rect;
+  optionalBounds?: readonly Rect[] | undefined;
   padding?: number | undefined;
   context?: number | undefined;
   minZoom?: number | undefined;
@@ -369,7 +327,7 @@ export function revealViewport(input: {
   return { x: scaled.x + shiftX, y: scaled.y + shiftY, zoom };
 }
 
-function unionBounds(left: Bounds, right: Bounds): Bounds {
+function unionBounds(left: Rect, right: Rect): Rect {
   const x = Math.min(left.x, right.x);
   const y = Math.min(left.y, right.y);
   return {

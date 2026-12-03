@@ -20,6 +20,7 @@ import {
   expectSteadyCamera,
   recordCameraMotion,
 } from "#src/components/workflow/camera-motion-test-support";
+import { CANVAS_SLOTS } from "#src/components/workflow/usable-canvas";
 import { mobileRevealAtom } from "./canvas-reveal-state";
 import { useMobileSheetCamera } from "./use-mobile-sheet-camera";
 
@@ -62,7 +63,7 @@ function renderSheetCamera() {
     const state = useAtomValue(mobileRevealAtom);
     useMobileSheetCamera({ state, sheet });
     return (
-      <div>
+      <div data-slot={CANVAS_SLOTS.canvas}>
         <div
           ref={(element) => {
             sheet.current = element;
