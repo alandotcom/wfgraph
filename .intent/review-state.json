@@ -293,9 +293,7 @@
       "head": "7e74ee280dd4fae1488a5861f33ad7d6912f91e2",
       "outcome": "out-of-scope",
       "reason": "The fake ExecutionContext's waitUntil and settled helpers use block bodies instead of void for tsrs5's lint. Eval support test only; the cloudflare-worker skill is unchanged.",
-      "evidence": [
-        "packages/evals/src/skills/cloudflare-worker/worker.test.ts"
-      ]
+      "evidence": ["packages/evals/src/skills/cloudflare-worker/worker.test.ts"]
     },
     "source:packages/agent/src/document.ts": {
       "fingerprint": "bd7252e937b4b6b952c4e8d645bac41efe9cfb6b50aa57dd1589935454b92375",
@@ -2162,9 +2160,7 @@
       "head": "b2d0401a6c3d146fadff419ff4bee25869777bde",
       "outcome": "out-of-scope",
       "reason": "Test, editor, conformance or release-note file that no published skill teaches.",
-      "evidence": [
-        "_artifacts/skill_tree.yaml"
-      ]
+      "evidence": ["_artifacts/skill_tree.yaml"]
     },
     "source:packages/core/src/backend/services/workflows/lifecycle/scheduled-start.ts": {
       "fingerprint": "231d8f87ffd4c24cb3f62bddb6fc81bff39f4b5cb3b989e73621318ba9092443",
@@ -2223,9 +2219,7 @@
       "head": "b9c13e43fe35484c7d69726d9d334bd036198a33",
       "outcome": "out-of-scope",
       "reason": "Generated release notes that no published skill teaches.",
-      "evidence": [
-        "_artifacts/skill_tree.yaml lists no CHANGELOG sources."
-      ]
+      "evidence": ["_artifacts/skill_tree.yaml lists no CHANGELOG sources."]
     },
     "source:packages/client/CHANGELOG.md": {
       "fingerprint": "d22e3f835880f80b38975641b06e35e85821e6202db33f116b5ed26322b525cc",
@@ -2235,9 +2229,7 @@
       "head": "b9c13e43fe35484c7d69726d9d334bd036198a33",
       "outcome": "out-of-scope",
       "reason": "Generated release notes that no published skill teaches.",
-      "evidence": [
-        "_artifacts/skill_tree.yaml lists no CHANGELOG sources."
-      ]
+      "evidence": ["_artifacts/skill_tree.yaml lists no CHANGELOG sources."]
     },
     "source:packages/core/CHANGELOG.md": {
       "fingerprint": "ba7f5437ef115d1a8e92614e7270069d2babc10bccc6f162e743b973798b6f38",
@@ -2247,9 +2239,7 @@
       "head": "b9c13e43fe35484c7d69726d9d334bd036198a33",
       "outcome": "out-of-scope",
       "reason": "Generated release notes that no published skill teaches.",
-      "evidence": [
-        "_artifacts/skill_tree.yaml lists no CHANGELOG sources."
-      ]
+      "evidence": ["_artifacts/skill_tree.yaml lists no CHANGELOG sources."]
     },
     "source:packages/core/src/backend/engine/core-replay.test.ts": {
       "fingerprint": "13a13ef7ce28d1f5ac2cd5ea6b103f5eaefa50e25ec003e4de3c7b0169b75589",
@@ -2601,9 +2591,7 @@
       "head": "b9c13e43fe35484c7d69726d9d334bd036198a33",
       "outcome": "out-of-scope",
       "reason": "Generated release notes that no published skill teaches.",
-      "evidence": [
-        "_artifacts/skill_tree.yaml lists no CHANGELOG sources."
-      ]
+      "evidence": ["_artifacts/skill_tree.yaml lists no CHANGELOG sources."]
     },
     "source:packages/shared/CHANGELOG.md": {
       "fingerprint": "226dbd5fa65bc1b71aba862b8afd1c845ec7e4486e366f3950da8fe6b276c13f",
@@ -2613,9 +2601,7 @@
       "head": "b9c13e43fe35484c7d69726d9d334bd036198a33",
       "outcome": "out-of-scope",
       "reason": "Generated release notes that no published skill teaches.",
-      "evidence": [
-        "_artifacts/skill_tree.yaml lists no CHANGELOG sources."
-      ]
+      "evidence": ["_artifacts/skill_tree.yaml lists no CHANGELOG sources."]
     },
     "source:packages/shared/src/lifecycle/run-ending.test.ts": {
       "fingerprint": "a6a4d52e43e21d9a894d7fc1502aba1fe6af4a72440c3f77ced6779a6218bbfb",
@@ -2936,9 +2922,7 @@
       "head": "e6da1f9454820fc38aa4a40a043b0a51b839b660",
       "outcome": "no-change",
       "reason": "The prompt sentence about step numbers after a write now points at validate_workflow's steps field. The prompt is internal; the mcp skill already names the field, and no skill quotes the prompt.",
-      "evidence": [
-        "git diff origin/main -- packages/agent/src/prompt.ts"
-      ]
+      "evidence": ["git diff origin/main -- packages/agent/src/prompt.ts"]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/changes-summary.ts": {
       "fingerprint": "e0a9fcc639a546a0ab195c3e0f9f23d7b59d75b5ac01917356e88f8ff6a154b1",
@@ -3134,9 +3118,7 @@
       "head": "55e6fcd6979bdd7ce68bac866d2bc7a1ed284757",
       "outcome": "out-of-scope",
       "reason": "Contributor tooling for this repository: the durable-executor TLA+ models and the workflow-authoring behavior. Decision 1 keeps contributor guidance out of the published skills.",
-      "evidence": [
-        "_artifacts/skill_spec.md decision 1"
-      ]
+      "evidence": ["_artifacts/skill_spec.md decision 1"]
     },
     "source:.claude/skills/verify-durable-executor/model/Siblings.cfg": {
       "fingerprint": "8def5c2da0abf96ee583175f070f118b1a1fc6f7d0a6b66b86154f803d3b0d8b",
@@ -3146,9 +3128,7 @@
       "head": "55e6fcd6979bdd7ce68bac866d2bc7a1ed284757",
       "outcome": "out-of-scope",
       "reason": "Contributor tooling for this repository: the durable-executor TLA+ models and the workflow-authoring behavior. Decision 1 keeps contributor guidance out of the published skills.",
-      "evidence": [
-        "_artifacts/skill_spec.md decision 1"
-      ]
+      "evidence": ["_artifacts/skill_spec.md decision 1"]
     },
     "source:.claude/skills/verify-durable-executor/model/Siblings.tla": {
       "fingerprint": "d4c095818b8a3f3e55ecf1c9c22a31ccd322ab225bc04123174792f2ffd8f9c3",
@@ -3158,9 +3138,7 @@
       "head": "55e6fcd6979bdd7ce68bac866d2bc7a1ed284757",
       "outcome": "out-of-scope",
       "reason": "Contributor tooling for this repository: the durable-executor TLA+ models and the workflow-authoring behavior. Decision 1 keeps contributor guidance out of the published skills.",
-      "evidence": [
-        "_artifacts/skill_spec.md decision 1"
-      ]
+      "evidence": ["_artifacts/skill_spec.md decision 1"]
     },
     "source:docs/adr/0009-replay-memoization-belongs-to-the-handler.md": {
       "fingerprint": "30d6c11ce7e7a8544243a65e20ad4f33722dd6b77a20f19c01271e7d2a955245",
@@ -3247,9 +3225,7 @@
       "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "no-change",
       "reason": "The example app's agent no longer names a model, because gpt-6-luna is now wfOpenAi's default; the Send Patient Message description says how the patient is reached. Neither changes what a published skill teaches.",
-      "evidence": [
-        "examples/app.ts"
-      ]
+      "evidence": ["examples/app.ts"]
     },
     "source:examples/demo-auth.ts": {
       "fingerprint": "746d9495f81ff2d0b6749ad826ae0882469b17055ba3a02f28c01de36adffd01",
@@ -3286,9 +3262,7 @@
       "head": "e6da1f9454820fc38aa4a40a043b0a51b839b660",
       "outcome": "no-change",
       "reason": "Test pin for the prompt sentence; no published guidance cites it.",
-      "evidence": [
-        "git diff origin/main -- packages/agent/src/prompt.test.ts"
-      ]
+      "evidence": ["git diff origin/main -- packages/agent/src/prompt.test.ts"]
     },
     "source:packages/agent/src/testing.ts": {
       "fingerprint": "1bc6ac6b936dfd5099a879d20ee0e7273b823ed8eec356dcc7b9c5b8e116e59c",
@@ -4778,9 +4752,7 @@
       "head": "c1d50bb15f1801ac88b856abd3dffff9cfd00de9",
       "outcome": "no-change",
       "reason": "readConfigValue and templateConfigRules in template-config.ts name the engine's existing reading of a config value, and STEP_INTERNAL_INPUT_KEYS in step-handler.ts names the keys stripInternalFields already removed. The engine reads and strips the same values as before; readDraftNode now uses both, which host-actions describes on the draft-node.ts item.",
-      "evidence": [
-        "template-config.test.ts and draft-node.test.ts passed"
-      ]
+      "evidence": ["template-config.test.ts and draft-node.test.ts passed"]
     },
     "source:packages/core/src/backend/host-events.ts": {
       "fingerprint": "0bbb19d80743bc3a71b0039fd873c46961cedd332829b078ccc6228fb5c475a1",
@@ -6304,9 +6276,7 @@
       "head": "e6da1f9454820fc38aa4a40a043b0a51b839b660",
       "outcome": "out-of-scope",
       "reason": "Three effect/ai AiError exports join the allowed unstable API list; repository tooling with no adopter guidance.",
-      "evidence": [
-        "git diff origin/main -- tsconfig.json"
-      ]
+      "evidence": ["git diff origin/main -- tsconfig.json"]
     },
     "source:.claude/skills/verify-durable-executor/model/Delivery.cfg": {
       "fingerprint": "fa68b28723ca89c15efbf9e413c22e1eae66188570829de4bc358a68563446c7",
@@ -8296,9 +8266,7 @@
       "head": "c1d50bb15f1801ac88b856abd3dffff9cfd00de9",
       "outcome": "no-change",
       "reason": "readConfigValue and templateConfigRules in template-config.ts name the engine's existing reading of a config value, and STEP_INTERNAL_INPUT_KEYS in step-handler.ts names the keys stripInternalFields already removed. The engine reads and strips the same values as before; readDraftNode now uses both, which host-actions describes on the draft-node.ts item.",
-      "evidence": [
-        "template-config.test.ts and draft-node.test.ts passed"
-      ]
+      "evidence": ["template-config.test.ts and draft-node.test.ts passed"]
     },
     "source:packages/shared/src/plugins/template-config.ts": {
       "fingerprint": "1e7638256f7b26375703a912b23d7793b83225bb49d51f0efeb8815c3b386c41",
@@ -8308,9 +8276,7 @@
       "head": "c1d50bb15f1801ac88b856abd3dffff9cfd00de9",
       "outcome": "no-change",
       "reason": "readConfigValue and templateConfigRules in template-config.ts name the engine's existing reading of a config value, and STEP_INTERNAL_INPUT_KEYS in step-handler.ts names the keys stripInternalFields already removed. The engine reads and strips the same values as before; readDraftNode now uses both, which host-actions describes on the draft-node.ts item.",
-      "evidence": [
-        "template-config.test.ts and draft-node.test.ts passed"
-      ]
+      "evidence": ["template-config.test.ts and draft-node.test.ts passed"]
     },
     "source:docs/adr/0002-effect-v4-beta-with-a-promise-seam-at-the-embedder-surfaces.md": {
       "fingerprint": "dc877e0a46a659713ab640cd81f662af33abdc51e6868a989d0b8898a08e0c3c",
@@ -8939,9 +8905,7 @@
       "head": "718ca8a4f2c5271ac147a6f99ebe6211d87b83c9",
       "outcome": "out-of-scope",
       "reason": "Repository build paths: @wfgraph/plugins/ui and @wfgraph/plugins/* now map to src/ui.ts and src/*/index.ts, and the root mapping is gone. Repository configuration an adopter never sees.",
-      "evidence": [
-        "git diff origin/main...718ca8a4 -- tsconfig.build.json"
-      ]
+      "evidence": ["git diff origin/main...718ca8a4 -- tsconfig.build.json"]
     },
     "source:packages/core/src/anthropic.ts": {
       "fingerprint": "d1522b37292749c3e61acbe6334ce1025e2d791e37179677c880a4f8d559484c",
@@ -14584,9 +14548,7 @@
       "head": "7e74ee280dd4fae1488a5861f33ad7d6912f91e2",
       "outcome": "out-of-scope",
       "reason": "Test builds its finish part's usage with `new Response.Usage` for tsrs5's no-unsafe-class-instance-assignment. Test-only; the build-agent skill's usage part is unchanged.",
-      "evidence": [
-        "packages/core/src/backend/agent/stream.test.ts"
-      ]
+      "evidence": ["packages/core/src/backend/agent/stream.test.ts"]
     },
     "source:packages/core/src/backend/extensions/define-action-config.test.ts": {
       "fingerprint": "8c9596112650fc7fc5af8f13d556783c202f96f8fec2b87bfcf88ed5e2ca1dc0",
@@ -14608,9 +14570,7 @@
       "head": "7e74ee280dd4fae1488a5861f33ad7d6912f91e2",
       "outcome": "out-of-scope",
       "reason": "Contract assertions rewritten with expectTypeOf for tsrs5's lint, with the same negative and positive key checks (verified to fail when wrong). Test-only; the OAuth contract the integrations skill teaches is unchanged.",
-      "evidence": [
-        "packages/plugins/src/integration-oauth-contract.test.ts"
-      ]
+      "evidence": ["packages/plugins/src/integration-oauth-contract.test.ts"]
     },
     "source:packages/shared/src/lifecycle/cron-schedule.ts": {
       "fingerprint": "b3729e7622d4eb0b0f884e5a88b635cb026495fbbf481e8a8397c33e21d59031",
