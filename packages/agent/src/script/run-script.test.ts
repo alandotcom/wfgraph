@@ -354,4 +354,72 @@ describe("run_script on an executor", () => {
         expect((yield* draft.current).nodes).toHaveLength(1);
       })
   );
+
+  it.effect("preserves null when a script returns null", () =>
+    Effect.gen(function* () {
+      const { handlers } = yield* runOn(
+        executorRunning(async () => ({ result: "null" }))
+      );
+      const answer = yield* handlers.run_script({ source: "return null;" });
+      expect("result" in answer).toBe(true);
+      expect(answer.result).toBeNull();
+    })
+  );
+
+  it.effect(
+    "describes clearing the start rules when revertTurn removes the Lifecycle Node",
+    () =>
+      Effect.gen(function* () {
+        let step = 0;
+        const { handlers } = yield* runOn(
+          executorRunning(async (provider) => {
+            step += 1;
+            if (step === 1) {
+              await fn(provider, "setStart")({ events: ["applicant.created"] });
+            } else {
+              await fn(provider, "revertTurn")();
+            }
+            return { result: undefined };
+          })
+        );
+        const first = yield* handlers.run_script({
+          source: 'await setStart({ events: ["applicant.created"] });',
+        });
+        expect(first.summary).toBe("Set the start rules.");
+
+        const second = yield* handlers.run_script({
+          source: "await revertTurn();",
+        });
+        expect(second.changedGraph).toBe(true);
+        expect(second.summary).toBe("Cleared the start rules.");
+      })
+  );
+
+  it.effect(
+    "gives the provider a null-prototype fns map and guards roundTrip",
+    () =>
+      Effect.gen(function* () {
+        let proto: unknown;
+        const errors: string[] = [];
+        const { handlers } = yield* runOn(
+          executorRunning(async (provider) => {
+            proto = Object.getPrototypeOf(provider.fns);
+            const roundTrip = fn(provider, "roundTrip");
+            errors.push(await rejection(roundTrip("unexpected")));
+            expect(await roundTrip()).toBeNull();
+            errors.push(await rejection(roundTrip()));
+            return { result: undefined };
+          })
+        );
+        const exit = yield* Effect.exit(
+          handlers.run_script({ source: "return;" })
+        );
+        expect(proto).toBeNull();
+        expect(errors).toEqual([
+          "The round-trip helper takes no arguments.",
+          expect.stringContaining("at most 500 builder calls"),
+        ]);
+        expect(Exit.isFailure(exit)).toBe(true);
+      })
+  );
 });

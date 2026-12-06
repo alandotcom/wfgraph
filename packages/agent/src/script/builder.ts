@@ -26,7 +26,6 @@ import { readLifecycleRules } from "@wfgraph/shared/lifecycle/lifecycle-rules";
 import { flattenConfigFields } from "@wfgraph/shared/plugins/action-fields";
 import {
   isJsonObject,
-  type JsonObject,
   type JsonValue,
   readJsonValue,
 } from "@wfgraph/shared/types/json";
@@ -271,7 +270,7 @@ function readConfig(input: {
       const note =
         input.actionId === undefined
           ? undefined
-          : BUILT_IN_SCRIPT_NOTES[input.actionId];
+          : BUILT_IN_SCRIPT_NOTES.get(input.actionId);
       return {
         ok: false,
         reason: note
@@ -338,6 +337,19 @@ const UPDATE_KEYS = [
   "condition",
 ];
 
+function optionalScalar(
+  value: JsonValue | undefined,
+  where: string
+): Resolution<string | undefined> {
+  if (value === undefined) {
+    return { ok: true, value: undefined };
+  }
+  const text = scalarText(value);
+  return text === undefined
+    ? { ok: false, reason: `${where} must be text, a number, or a boolean.` }
+    : { ok: true, value: text };
+}
+
 /** The outlet an edge leaves by, "started" by default out of the Lifecycle Node. */
 function outletFrom(
   node: WorkflowNode,
@@ -347,14 +359,6 @@ function outletFrom(
     scalarText(outlet ?? undefined) ??
     (node.data.type === "lifecycle" ? "started" : undefined)
   );
-}
-
-function keysReason(
-  value: JsonObject,
-  allowed: readonly string[],
-  where: string
-): string | undefined {
-  return unknownKeysReason({ value, allowed, where });
 }
 
 /**
@@ -593,33 +597,30 @@ export function makeBuilderHost(input: {
 
     actions: ([query]) =>
       read((_document, handlers) =>
-        Effect.map(
-          searchAll(
-            "actions",
-            query,
-            (text) =>
-              Effect.map(
-                handlers.catalog.list_actions(
-                  omitUndefined({ query: text, limit: 50 })
-                ),
-                (page) => [
-                  ...Object.entries(BUILT_IN_SCRIPT_NOTES)
-                    .filter(
-                      ([id]) =>
-                        text === undefined ||
-                        id.toLowerCase().includes(text.trim().toLowerCase())
-                    )
-                    .map(([id, notes]) => ({
-                      id,
-                      label: id,
-                      description: notes,
-                    })),
-                  ...page.actions.map((action) => ({ ...action })),
-                ]
+        searchAll(
+          "actions",
+          query,
+          (text) =>
+            Effect.map(
+              handlers.catalog.list_actions(
+                omitUndefined({ query: text, limit: 50 })
               ),
-            (action) => action.id
-          ),
-          (found) => found
+              (page) => [
+                ...[...BUILT_IN_SCRIPT_NOTES.entries()]
+                  .filter(
+                    ([id]) =>
+                      text === undefined ||
+                      id.toLowerCase().includes(text.trim().toLowerCase())
+                  )
+                  .map(([id, notes]) => ({
+                    id,
+                    label: id,
+                    description: notes,
+                  })),
+                ...page.actions.map((action) => ({ ...action })),
+              ]
+            ),
+          (action) => action.id
         )
       ),
 
@@ -637,7 +638,7 @@ export function makeBuilderHost(input: {
               connectionIds: connectionIdsOf(described.action.integration),
               config: described.configFields.map((field) => ({ ...field })),
               outputs: described.outputFields.map((field) => ({ ...field })),
-              notes: BUILT_IN_SCRIPT_NOTES[actionId],
+              notes: BUILT_IN_SCRIPT_NOTES.get(actionId),
             });
           }
         );
@@ -724,7 +725,11 @@ export function makeBuilderHost(input: {
               'add takes an action id and options, such as add("Wait", { label: "Wait a day", after: start, wait: { duration: "1d" } }).'
             );
           }
-          const extra = keysReason(options, ADD_KEYS, "add");
+          const extra = unknownKeysReason({
+            value: options,
+            allowed: ADD_KEYS,
+            where: "add",
+          });
           if (extra) {
             return yield* refuse(extra);
           }
@@ -734,6 +739,12 @@ export function makeBuilderHost(input: {
               "add needs options.label, the name the step carries on the canvas."
             );
           }
+          const description = yield* fromResolution(
+            optionalScalar(options.description, "add description")
+          );
+          const outlet = yield* fromResolution(
+            optionalScalar(options.outlet, "add outlet")
+          );
           const after =
             options.after === undefined || options.after === null
               ? undefined
@@ -751,11 +762,9 @@ export function makeBuilderHost(input: {
             omitUndefined({
               actionId,
               label,
-              description: scalarText(options.description),
+              description,
               sourceNodeId: after?.id,
-              sourceHandle: after
-                ? outletFrom(after, options.outlet)
-                : undefined,
+              sourceHandle: after ? outletFrom(after, outlet) : undefined,
               config: literalEntries(config),
             })
           );
@@ -782,7 +791,11 @@ export function makeBuilderHost(input: {
               'insert takes an action id and options, such as insert("Wait", { label: "Wait a day", between: [first, second], wait: { duration: "1d" } }).'
             );
           }
-          const extra = keysReason(options, INSERT_KEYS, "insert");
+          const extra = unknownKeysReason({
+            value: options,
+            allowed: INSERT_KEYS,
+            where: "insert",
+          });
           if (extra) {
             return yield* refuse(extra);
           }
@@ -797,6 +810,15 @@ export function makeBuilderHost(input: {
               "insert needs options.label and options.between, the two steps whose edge the new step goes on: [from, to]."
             );
           }
+          const description = yield* fromResolution(
+            optionalScalar(options.description, "insert description")
+          );
+          const outlet = yield* fromResolution(
+            optionalScalar(options.outlet, "insert outlet")
+          );
+          const nextOutlet = yield* fromResolution(
+            optionalScalar(options.nextOutlet, "insert nextOutlet")
+          );
           const from = yield* stepAt(
             draft,
             between[0],
@@ -812,7 +834,7 @@ export function makeBuilderHost(input: {
               document: yield* draft.current,
               from,
               to,
-              outlet: scalarText(options.outlet ?? undefined),
+              outlet,
             })
           );
           const config = yield* fromResolution(
@@ -829,8 +851,8 @@ export function makeBuilderHost(input: {
               edgeId,
               actionId,
               label,
-              description: scalarText(options.description),
-              outgoingSourceHandle: scalarText(options.nextOutlet ?? undefined),
+              description,
+              outgoingSourceHandle: nextOutlet,
               config: literalEntries(config),
             })
           );
@@ -857,7 +879,11 @@ export function makeBuilderHost(input: {
               'update takes a step and its changes, such as update(step, { label: "New name" }).'
             );
           }
-          const extra = keysReason(changes, UPDATE_KEYS, "update");
+          const extra = unknownKeysReason({
+            value: changes,
+            allowed: UPDATE_KEYS,
+            where: "update",
+          });
           if (extra) {
             return yield* refuse(extra);
           }
@@ -867,6 +893,12 @@ export function makeBuilderHost(input: {
           ) {
             return yield* refuse("update enabled is true or false.");
           }
+          const label = yield* fromResolution(
+            optionalScalar(changes.label, "update label")
+          );
+          const description = yield* fromResolution(
+            optionalScalar(changes.description, "update description")
+          );
           const document = yield* draft.current;
           const actionId = actionTypeOf(node);
           const config = yield* fromResolution(
@@ -898,8 +930,6 @@ export function makeBuilderHost(input: {
           const cleared = config.flatMap((entry) =>
             entry.value === null ? [entry.key] : []
           );
-          const label = scalarText(changes.label);
-          const description = scalarText(changes.description);
           if (
             label !== undefined ||
             description !== undefined ||
