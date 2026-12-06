@@ -33,13 +33,126 @@ export const BUILDER_FUNCTION_OF_WRITE_TOOL = {
 export type ForbiddableWriteTool = keyof typeof BUILDER_FUNCTION_OF_WRITE_TOOL;
 
 /**
- * Whether a script's source calls the builder function `name`, as in `add(`.
- * A method call such as `list.add(` is another function and does not count.
- * The source is read as text, so a call written only in a comment or a string
- * also counts.
+ * Returns `source` with JavaScript comments and string/template text replaced
+ * by spaces, while preserving `${...}` expressions inside template literals.
+ */
+function stripCommentsAndStrings(source: string): string {
+  let out = "";
+  let index = 0;
+  // Tracks brace depth inside `${...}` expressions of nested template literals.
+  const templateDepths: number[] = [];
+
+  const skipQuoted = (quote: "'" | '"') => {
+    index += 1;
+    out += " ";
+    while (index < source.length) {
+      const ch = source[index];
+      if (ch === "\\") {
+        index += 2;
+        out += "  ";
+        continue;
+      }
+      index += 1;
+      out += " ";
+      if (ch === quote) {
+        return;
+      }
+    }
+  };
+
+  const skipTemplateText = () => {
+    while (index < source.length) {
+      const ch = source[index];
+      if (ch === "\\") {
+        index += 2;
+        out += "  ";
+        continue;
+      }
+      if (ch === "`") {
+        index += 1;
+        out += " ";
+        return;
+      }
+      if (ch === "$" && source[index + 1] === "{") {
+        index += 2;
+        out += "  ";
+        templateDepths.push(0);
+        return;
+      }
+      index += 1;
+      out += ch === "\n" ? "\n" : " ";
+    }
+  };
+
+  while (index < source.length) {
+    const ch = source[index];
+    const next = source[index + 1];
+    if (ch === "/" && next === "/") {
+      index += 2;
+      out += "  ";
+      while (index < source.length && source[index] !== "\n") {
+        index += 1;
+        out += " ";
+      }
+      continue;
+    }
+    if (ch === "/" && next === "*") {
+      index += 2;
+      out += "  ";
+      while (index < source.length) {
+        if (source[index] === "*" && source[index + 1] === "/") {
+          index += 2;
+          out += "  ";
+          break;
+        }
+        out += source[index] === "\n" ? "\n" : " ";
+        index += 1;
+      }
+      continue;
+    }
+    if (ch === "'" || ch === '"') {
+      skipQuoted(ch);
+      continue;
+    }
+    if (ch === "`") {
+      index += 1;
+      out += " ";
+      skipTemplateText();
+      continue;
+    }
+    if (templateDepths.length > 0) {
+      const top = templateDepths.length - 1;
+      if (ch === "{") {
+        templateDepths[top] = (templateDepths[top] ?? 0) + 1;
+      } else if (ch === "}") {
+        const depth = templateDepths[top] ?? 0;
+        if (depth === 0) {
+          templateDepths.pop();
+          index += 1;
+          out += " ";
+          skipTemplateText();
+          continue;
+        }
+        templateDepths[top] = depth - 1;
+      }
+    }
+    out += ch;
+    index += 1;
+  }
+  return out;
+}
+
+/**
+ * Whether a script's executable code calls the builder function `name`, either
+ * bare (`add(`) or on `globalThis` (`globalThis.add(`). Comments, string
+ * literals, and other receiver calls such as `list.add(` do not count.
  */
 function sourceCalls(source: string, name: BuilderFunctionName): boolean {
-  return new RegExp(String.raw`(?<![\w$.])${name}\s*\(`, "u").test(source);
+  const code = stripCommentsAndStrings(source);
+  return new RegExp(
+    String.raw`(?:(?<![\w$.])|(?<![\w$.])globalThis\s*\.\s*)${name}\s*\(`,
+    "u"
+  ).test(code);
 }
 
 /**

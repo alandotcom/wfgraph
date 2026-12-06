@@ -4,12 +4,12 @@ description: >
   Use when turning on or configuring the Workflow Graph editor's chat agent,
   the build agent, in a host application: setting the agent option of
   createWfGraphApp or wfWorker with wfOpenAi, wfAnthropic, wfOpenRouter or
-  wfOpenAiCompatible and their apiKey, model, reasoningEffort and baseUrl,
-  limiting maxConcurrentTurns, running turns on the host's own gateway
-  or model with agent.runner and streamAgentTurn, granting agent.use and the
-  operations the agent's tools check, or explaining why the agent's prompt
-  line is missing from the editor, why the agent option is refused, why a
-  tool call or a run_script builder function is refused, or what the
+  wfOpenAiCompatible and their apiKey, model, reasoningEffort, baseUrl and
+  executor, limiting maxConcurrentTurns, running turns on the host's own
+  gateway or model with agent.runner and streamAgentTurn, granting agent.use
+  and the operations the agent's tools check, or explaining why the Agent
+  button or panel is missing from the editor, why the agent option is refused,
+  why a tool call or a run_script builder function is refused, or what the
   run_script calls in a built-in turn's logs are. Also use for requests such as "add AI to the workflow
   editor with our Anthropic key", "send the workflow agent through our LLM
   gateway" or "the agent chat does not appear in the editor". For an external
@@ -123,7 +123,7 @@ A turn of the built-in agent offers the model `run_script` and the run tools
 `list_runs`, `read_run`, `start_test_run` and `list_field_options`, so those
 are the tool names its tool calls carry. In `run_script` the model writes a
 short JavaScript program against a workflow builder, and the server runs it in
-a QuickJS interpreter under a memory limit and a time limit. A program that
+a QuickJS interpreter by default, under a memory limit and a time limit. A program that
 throws or reaches a limit changes nothing. A provider function's `executor`
 option takes any object with Cloudflare Code Mode's `Executor` shape, such as
 `DynamicWorkerExecutor`, and programs then run there, under that executor's

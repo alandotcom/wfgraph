@@ -687,7 +687,7 @@ describe("assessRecovery", () => {
         rationale: expect.stringContaining("fresh read_workflow"),
       }
     );
-    // The fresh-read check is about today's tool order, so script mode leaves
+    // The fresh-read check is about the authoring tool order, so script mode leaves
     // it out and keeps the rest.
     expect(
       assessRecovery({ facts: completedFacts, trajectory, toolset: "script" })
