@@ -73,13 +73,13 @@ function hasLaterStepWriteWithoutFreshRead(
  *
  * Every check applies to any toolset but one: a write after a refusal that
  * asked for read_workflow must follow a fresh read_workflow, which is about
- * the order of today's tools. In script mode there is no read_workflow tool
+ * the order of the authoring tools. In script mode there is no read_workflow tool
  * and a refused script changed nothing, so that check is left out.
  */
 export function assessRecovery(input: {
   readonly facts: CompletionFacts;
   readonly trajectory: AgentTrajectory;
-  /** The toolset the turn ran on; today's tools when absent. */
+  /** The toolset the turn ran on; the authoring tools when absent. */
   readonly toolset?: EvalToolset | undefined;
 }): DeterministicAssessment {
   const issues: string[] = [];

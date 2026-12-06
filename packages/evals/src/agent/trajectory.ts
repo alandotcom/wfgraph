@@ -164,8 +164,8 @@ export function selectUnmatchedGraphRevisions(
 
 /**
  * Whether a successful result, in either toolset, is followed by a graph
- * revision: any of today's write tools, or a `run_script` that changed the
- * graph. No tool of today's is named run_script, so a run on today's tools
+ * revision: any of the authoring write tools, or a `run_script` that changed the
+ * graph. No authoring tool is named run_script, so a run on the authoring tools
  * pairs its revisions exactly as it would against `WRITE_TOOL_NAMES` alone.
  */
 function wroteGraph(name: string, result: JsonValue): boolean {

@@ -81,7 +81,7 @@ export const ResolvableReferencesJudge = judge(
 );
 
 /**
- * The answer a judge of today's call order gives a script-mode run, whose one
+ * The answer a judge of the authoring tool call order gives a script-mode run, whose one
  * tool has no order of calls to check.
  */
 function notApplicableToScripts(question: string) {
