@@ -3,13 +3,13 @@
   "baseline": "2ec22c2376318a680e50571755501e8e612ffb42",
   "items": {
     "skill:packages/core/skills/wfgraph-core/SKILL.md": {
-      "fingerprint": "e38193eda08fd5d0aa60bbd4a2ec125172d05fea16ff0282b71f3516acc5654b",
+      "fingerprint": "5e91326f88042e1edb6e40624f0ebfb3ba706530c6593874ea812940ff6d72d6",
       "snapshot": {
         "README.md": "5f892a1af0314742b9fff202057bf97b99bf8eab5181d1dbe6243ae857da3297",
-        "docs/embedding.md": "fcd11156e299bea1e17ca2dcc16751607d80fa6d2f918d29dacf1ba80a371801",
+        "docs/embedding.md": "e40a58f5655b116b5ef455a535e6028e492a6b865ffb54477cf8ea06affd95f1",
         "packages/core/skills/wfgraph-core/SKILL.md": "653f65cc0e19f3ebaa97caf6494c81b8d91dc4cc25be86a85230f3509829fcfe",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "3b21cef3cd052bf13c8e3b49219858ea16234dd85b6cd8402f2b327bf3ef57ea",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "10627a3914ecc90a0e90c1ee741e3c7eb03f1d28055bb55e13da677c2b8c2084",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
         "packages/core/skills/wfgraph-core/events/SKILL.md": "d1ec732cb258db21685a66fe35e278ddc8b71875d62f7143634fe2bfa8fd6365",
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc",
@@ -17,12 +17,10 @@
         "packages/core/skills/wfgraph-core/mcp/SKILL.md": "9ef9cc1122f4e8154b0b70b02674e5546c00869765498423f3921ad7e08df1c6",
         "packages/core/skills/wfgraph-core/observability/SKILL.md": "9e556ba2a7371800e01c9d06dd2a92c8e9f55b73e5dbc2ca8540456959dc7f0b"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "no-change",
-      "reason": "This skill's subject is untouched; the only shared change is docs/embedding.md's editor layout paragraph and build-agent section.",
-      "evidence": [
-        "docs/embedding.md changed only where it describes the outline and the build agent panel, which this skill does not teach."
-      ]
+      "reason": "This skill's subject is untouched; docs/embedding.md only updated the build-agent apiKey row and provider exports rows.",
+      "evidence": ["docs/embedding.md"]
     },
     "skill:packages/core/skills/wfgraph-core/events/SKILL.md": {
       "fingerprint": "13c32b7096ee573305bfcb31e99446c9bf1ea13f64f5c3ec9eed98c797b0c903",
@@ -40,19 +38,17 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/host-actions/SKILL.md": {
-      "fingerprint": "0d84c860f671c4920cb3bef3318891ca629cb14c2191298bf027604e14de7bb1",
+      "fingerprint": "292e9b30ffc9f67e758da29e98bc56b1297cab768d08967205d6a5712b3b8df4",
       "snapshot": {
-        "docs/embedding.md": "fcd11156e299bea1e17ca2dcc16751607d80fa6d2f918d29dacf1ba80a371801",
+        "docs/embedding.md": "e40a58f5655b116b5ef455a535e6028e492a6b865ffb54477cf8ea06affd95f1",
         "docs/integrations.md": "7a00925bb0b4c7f0b15c8533e6b0416e8a7db774081c7fc98996137e54cb5657",
         "packages/client/src/lib/test-run-skip.ts": "f1fe8451622dc9eb782d1192eec96b26e89e9c27059acc32411d80e204d56e5f",
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "no-change",
-      "reason": "This skill's subject is untouched; the only shared change is docs/embedding.md's editor layout paragraph and build-agent section.",
-      "evidence": [
-        "docs/embedding.md changed only where it describes the outline and the build agent panel, which this skill does not teach."
-      ]
+      "reason": "This skill's subject is untouched; docs/embedding.md only updated the build-agent apiKey row and provider exports rows.",
+      "evidence": ["docs/embedding.md"]
     },
     "skill:packages/core/skills/wfgraph-core/integrations/SKILL.md": {
       "fingerprint": "eaad32b2a9e967e8f7423d17958d4fe0d63e01f1ff9f8ef540f4262b645d4d16",
@@ -74,34 +70,32 @@
       ]
     },
     "skill:packages/plugins/skills/wfgraph-plugins/SKILL.md": {
-      "fingerprint": "3586de723363177571de17293e3978aebc49a3238c8b4d3c54607558bf6e1467",
+      "fingerprint": "8e0d5a53d3fc90578b933511a298f0df750bfa716d689e88288ada9a050b739d",
       "snapshot": {
-        "docs/embedding.md": "fcd11156e299bea1e17ca2dcc16751607d80fa6d2f918d29dacf1ba80a371801",
+        "docs/embedding.md": "e40a58f5655b116b5ef455a535e6028e492a6b865ffb54477cf8ea06affd95f1",
         "packages/plugins/README.md": "30c8b45b5bd662156cf0875cbe5ddcadae94871f2993388da154383bbd2ad2de",
         "packages/plugins/skills/wfgraph-plugins/SKILL.md": "f5e1bf6047f8205bb673c5fd22711bd61b7bf1b24e37e11b68cd3f8b45e4ec7f"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "no-change",
-      "reason": "This skill's subject is untouched; the only shared change is docs/embedding.md's editor layout paragraph and build-agent section.",
-      "evidence": [
-        "docs/embedding.md changed only where it describes the outline and the build agent panel, which this skill does not teach."
-      ]
+      "reason": "This skill's subject is untouched; docs/embedding.md only updated the build-agent apiKey row and provider exports rows.",
+      "evidence": ["docs/embedding.md"]
     },
     "planning:_artifacts": {
-      "fingerprint": "185cd76cb45567d7ce7d3bf91cdd227f6a95151fd8e772723232e89a30b76f85",
+      "fingerprint": "c43b5c83b96f05dfbf1cd3813064a44b8bad1087af5b0907ff821030eb85cb3e",
       "snapshot": {
         "README.md": "5f892a1af0314742b9fff202057bf97b99bf8eab5181d1dbe6243ae857da3297",
         "_artifacts/domain_map.yaml": "49c5e866eea43dbfc59b9a78d2230ae91ca01076c7ecd927cac80ae28f17c69a",
         "_artifacts/skill_spec.md": "f45a86c6083dae4b757ea2e3ec6755b88d61f0abda212443191650bab4bf259d",
-        "_artifacts/skill_tree.yaml": "411abb25cca0fd9dd10ca7cca2f7ea16846f89f35bc0d509d4f02d226daa6da0",
-        "docs/embedding.md": "fcd11156e299bea1e17ca2dcc16751607d80fa6d2f918d29dacf1ba80a371801",
+        "_artifacts/skill_tree.yaml": "e0d70cb7b535bb55c8132dc2b70c86bba7d9eb0814a8ca0091810fae84b444b9",
+        "docs/embedding.md": "e40a58f5655b116b5ef455a535e6028e492a6b865ffb54477cf8ea06affd95f1",
         "docs/events.md": "ec1aba5049e0679f23bc94e4113dca694e322d645e12a57f01ff805c59d4e76c",
         "docs/integrations.md": "7a00925bb0b4c7f0b15c8533e6b0416e8a7db774081c7fc98996137e54cb5657",
         "packages/agent/src/tools/test-run-behavior.ts": "d9b1b69db202391c5d5447895bf30b9fc2c33fd0e6b1dc2553baf12db486eeb6",
         "packages/client/src/lib/test-run-skip.ts": "f1fe8451622dc9eb782d1192eec96b26e89e9c27059acc32411d80e204d56e5f",
         "packages/core/skills/wfgraph-core/SKILL.md": "653f65cc0e19f3ebaa97caf6494c81b8d91dc4cc25be86a85230f3509829fcfe",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "3b21cef3cd052bf13c8e3b49219858ea16234dd85b6cd8402f2b327bf3ef57ea",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "10627a3914ecc90a0e90c1ee741e3c7eb03f1d28055bb55e13da677c2b8c2084",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
         "packages/core/skills/wfgraph-core/events/SKILL.md": "d1ec732cb258db21685a66fe35e278ddc8b71875d62f7143634fe2bfa8fd6365",
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc",
@@ -128,11 +122,12 @@
         "packages/plugins/skills/wfgraph-plugins/SKILL.md": "f5e1bf6047f8205bb673c5fd22711bd61b7bf1b24e37e11b68cd3f8b45e4ec7f",
         "packages/shared/src/authorization/operations.ts": "189a61d3f9979abd4843ef0b1038ebda56ddc9823c8550369848163024e54323"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "updated",
-      "reason": "Planning record follows the build-agent skill change.",
+      "reason": "Synced and formatted _artifacts/skill_tree.yaml with the updated build-agent skill description.",
       "evidence": [
-        "_artifacts/skill_spec.md gains \"The floating agent panel\" section and _artifacts/domain_map.yaml names the panel and Agent button for the build-agent task."
+        "_artifacts/skill_tree.yaml",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
       ]
     },
     "source:.changeset/skill-activation-descriptions.md": {
@@ -149,19 +144,17 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/auth/SKILL.md": {
-      "fingerprint": "9a3b31f641993fbfa55ea5712313850c8db7837d741f92c5a5f1852039aa6cc7",
+      "fingerprint": "caa19f45a4575ad9d4f353014b91cfd0683729eb72d8cb3643192061df30bd4b",
       "snapshot": {
-        "docs/embedding.md": "fcd11156e299bea1e17ca2dcc16751607d80fa6d2f918d29dacf1ba80a371801",
+        "docs/embedding.md": "e40a58f5655b116b5ef455a535e6028e492a6b865ffb54477cf8ea06affd95f1",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
         "packages/core/src/backend/lib/http/authorize.ts": "99fb36e0b7819afbf6165cab930cdff057806adf0dd47e84c0ca0cfeb8cec656",
         "packages/shared/src/authorization/operations.ts": "189a61d3f9979abd4843ef0b1038ebda56ddc9823c8550369848163024e54323"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "no-change",
-      "reason": "This skill's subject is untouched; the only shared change is docs/embedding.md's editor layout paragraph and build-agent section.",
-      "evidence": [
-        "docs/embedding.md changed only where it describes the outline and the build agent panel, which this skill does not teach."
-      ]
+      "reason": "This skill's subject is untouched; docs/embedding.md only updated the build-agent apiKey row and provider exports rows.",
+      "evidence": ["docs/embedding.md"]
     },
     "source:packages/evals/src/skills/auth/access-policy.test.ts": {
       "fingerprint": "3ee0533adfeac10df9fefff86d8615bebf429b7b1a61076fcf0440caab43de0d",
@@ -189,20 +182,18 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/observability/SKILL.md": {
-      "fingerprint": "87cf58e4d9a5eb7ff996ef1b84218cdbaa8a1c1fd8c56bf07bd4ec3d3c856ac8",
+      "fingerprint": "5457aaaf77c9edb3984b2f0edc48ec6c2f706eef467e52fc8d340b198c4e3d27",
       "snapshot": {
-        "docs/embedding.md": "fcd11156e299bea1e17ca2dcc16751607d80fa6d2f918d29dacf1ba80a371801",
+        "docs/embedding.md": "e40a58f5655b116b5ef455a535e6028e492a6b865ffb54477cf8ea06affd95f1",
         "packages/core/skills/wfgraph-core/observability/SKILL.md": "9e556ba2a7371800e01c9d06dd2a92c8e9f55b73e5dbc2ca8540456959dc7f0b",
         "packages/core/src/backend/lib/log-config.ts": "aeb4f336e561854ea2f0f0f4da0324fd7db8fde0ba260ebd393b0c0eeed20e77",
         "packages/core/src/backend/lib/telemetry.ts": "fd42027f8e51654d9f4eead7de20e6a04d73e59b1781402ff307c215852246be",
         "packages/core/src/logging.ts": "64f9709517fa60f431ff35ed41b13f7cb945c6d47d99f399ec2de3872eaaef06"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "no-change",
-      "reason": "This skill's subject is untouched; the only shared change is docs/embedding.md's editor layout paragraph and build-agent section.",
-      "evidence": [
-        "docs/embedding.md changed only where it describes the outline and the build agent panel, which this skill does not teach."
-      ]
+      "reason": "This skill's subject is untouched; docs/embedding.md only updated the build-agent apiKey row and provider exports rows.",
+      "evidence": ["docs/embedding.md"]
     },
     "source:packages/evals/src/skills/observability/logging.test.ts": {
       "fingerprint": "f7b9e4046cfb3c14d3e427344152b7e5c4b475bd530b856e7e1e993bf6476543",
@@ -243,19 +234,17 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": {
-      "fingerprint": "11f06fa426deaeef9acb9cecf3f9eb0535284d76540d7218ed33646010e81cef",
+      "fingerprint": "c969d91c43b16ced0f76aa79f9b30d819b2587e76c048aa6d21549b05ab3a2d0",
       "snapshot": {
-        "docs/embedding.md": "fcd11156e299bea1e17ca2dcc16751607d80fa6d2f918d29dacf1ba80a371801",
+        "docs/embedding.md": "e40a58f5655b116b5ef455a535e6028e492a6b865ffb54477cf8ea06affd95f1",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
         "packages/core/src/backend/persistence/hyperdrive-postgres.ts": "4acc325d7987dfc59635a5a6deb2529b9bcebcc8e2f67fc7a79a5538f822173a",
         "packages/core/src/backend/worker.ts": "b8130c59d3f831e0fbf03a0f81be482206a08e46277e0ac5169d9f7586aa35d3"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "no-change",
-      "reason": "This skill's subject is untouched; the only shared change is docs/embedding.md's editor layout paragraph and build-agent section.",
-      "evidence": [
-        "docs/embedding.md changed only where it describes the outline and the build agent panel, which this skill does not teach."
-      ]
+      "reason": "This skill's subject is untouched; docs/embedding.md only updated the build-agent apiKey row and provider exports rows.",
+      "evidence": ["docs/embedding.md"]
     },
     "source:packages/evals/src/skills/cloudflare-worker/hyperdrive.pg.test.ts": {
       "fingerprint": "cc7599f1637d2993b948d3e4600eaf434e6b2298e4821136ed54c0d1b63ea320",
@@ -310,28 +299,24 @@
       ]
     },
     "source:packages/client/src/components/agent/agent-panel.test.tsx": {
-      "fingerprint": "355e23aa080e1f918d0d8f5c8ec43ed95dfcfec2c8bca51cc83590709a1a43b0",
+      "fingerprint": "95fd4a5ce98441397eedf9c093b2c5c56b6a5ae8d9f55ae1fb21a45cc8b1b56d",
       "snapshot": {
-        "packages/client/src/components/agent/agent-panel.test.tsx": "b4c9352585b440b5e9566c70063d848b6d7ce019b645179628eca343f81c962d"
+        "packages/client/src/components/agent/agent-panel.test.tsx": "9acf1827eac404f24882208316311f0994c686a787d7ca91c09a752650719c2e"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
-      "outcome": "updated",
-      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
-      "evidence": [
-        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
-      ]
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "outcome": "out-of-scope",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/client/src/components/agent/agent-panel.test.tsx"]
     },
     "source:packages/client/src/components/agent/agent-panel.tsx": {
-      "fingerprint": "a091e74d40c2ebeccc3385f4bffbb9d928d7eae258732e4c7885fd57235dc11b",
+      "fingerprint": "6ed25e36fb63f1400421a57dac22a87b016050e647e3e5c6142799d03464b97c",
       "snapshot": {
-        "packages/client/src/components/agent/agent-panel.tsx": "949576dcc205171197c1f70a2ed77afbd5455046c49d635260cb5bba6efd0e11"
+        "packages/client/src/components/agent/agent-panel.tsx": "071f0b1a6b37a821314e5374193b7f7bb46fbdcef8eeb395d581dc32ff8715b8"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
-      "outcome": "updated",
-      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
-      "evidence": [
-        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
-      ]
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "outcome": "out-of-scope",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/client/src/components/agent/agent-panel.tsx"]
     },
     "source:packages/client/src/components/agent/use-agent-runtime.ts": {
       "fingerprint": "af15385d611be171a6a54fb9d08bd34fd7c1035ebb22c76e636d67f63c4348c4",
@@ -3074,11 +3059,11 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/build-agent/SKILL.md": {
-      "fingerprint": "8cf7adda6d1b10f21523e8b1b59a266a3b461dca8fe650aedda6e0e7cb61d8d9",
+      "fingerprint": "8a214987c8a91a6ac7d09bfdfb144282091b651d8167a49c0e23e43724ac37b8",
       "snapshot": {
-        "docs/embedding.md": "fcd11156e299bea1e17ca2dcc16751607d80fa6d2f918d29dacf1ba80a371801",
+        "docs/embedding.md": "e40a58f5655b116b5ef455a535e6028e492a6b865ffb54477cf8ea06affd95f1",
         "packages/agent/src/tools/test-run-behavior.ts": "d9b1b69db202391c5d5447895bf30b9fc2c33fd0e6b1dc2553baf12db486eeb6",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "3b21cef3cd052bf13c8e3b49219858ea16234dd85b6cd8402f2b327bf3ef57ea",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "10627a3914ecc90a0e90c1ee741e3c7eb03f1d28055bb55e13da677c2b8c2084",
         "packages/core/src/backend/agent/config.ts": "7d3ca108e272651fa588b46a355b90741c149ebebdaf832bdef24ea68126768c",
         "packages/core/src/backend/agent/providers/anthropic.ts": "4c7413db93735592f14fcdf1a489c16f92f112eb5d65b66e136b560e6a082a8a",
         "packages/core/src/backend/agent/providers/openai-compatible.ts": "af044dbc4cd8ec336ad64dd55102e393e22be474d371729546007f2fc126fa1b",
@@ -3087,28 +3072,27 @@
         "packages/core/src/backend/agent/runner.ts": "013bfd4d1d0c30df1e97cdee68cc392f04739ae823dfe2aaad1c0f4897e78cca",
         "packages/core/src/backend/agent/tool-permissions.ts": "7c80e78c59404efef2d58432ff757c2c34a251fe37069839f72db94a67414a5d"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "updated",
-      "reason": "The editor surface this skill names moved from a column prompt line to a floating panel opened from the status strip.",
+      "reason": "Updated the build-agent skill description to mention executor and the Agent button/panel wording, and noted that QuickJS is the default interpreter.",
       "evidence": [
-        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line. Its validation checklist now checks for the Agent button."
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md",
+        "docs/embedding.md"
       ]
     },
     "skill:packages/core/skills/wfgraph-core/mcp/SKILL.md": {
-      "fingerprint": "126b1b8e85caaaa4fc8db7b88518e73f97435cc085868d736d90464ded09a04e",
+      "fingerprint": "8bdf64db4fa328723acede8d69b205e00c45b0f0eeb699799bbd8d93ecddd7ed",
       "snapshot": {
-        "docs/embedding.md": "fcd11156e299bea1e17ca2dcc16751607d80fa6d2f918d29dacf1ba80a371801",
+        "docs/embedding.md": "e40a58f5655b116b5ef455a535e6028e492a6b865ffb54477cf8ea06affd95f1",
         "packages/core/skills/wfgraph-core/mcp/SKILL.md": "9ef9cc1122f4e8154b0b70b02674e5546c00869765498423f3921ad7e08df1c6",
         "packages/core/src/backend/agent/mcp-http.ts": "eb64621d16127a927adbfaca3d011cd02f6918f8ca3f3acac702e412e8d84dd4",
         "packages/core/src/backend/agent/mcp-server.ts": "14e4d54e4dd9841cbedf878a364335ace257d7de754dc392af494bb4015b0d09",
         "packages/core/src/mcp.ts": "d333f50179ef656eb25ddde62d59f9548c8ee2c12a8f59c4157b2adb2a74d416"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "no-change",
-      "reason": "This skill's subject is untouched; the only shared change is docs/embedding.md's editor layout paragraph and build-agent section.",
-      "evidence": [
-        "docs/embedding.md changed only where it describes the outline and the build agent panel, which this skill does not teach."
-      ]
+      "reason": "This skill's subject is untouched; docs/embedding.md only updated the build-agent apiKey row and provider exports rows.",
+      "evidence": ["docs/embedding.md"]
     },
     "source:.agents/behaviors/workflow-authoring/BEHAVIOR.md": {
       "fingerprint": "a9593fc154a998f98c5a0ae696eeee810b317bcbe9119d69bf1532fdd447285a",
@@ -3545,29 +3529,24 @@
       ]
     },
     "source:packages/client/src/components/agent/agent-thread.test.tsx": {
-      "fingerprint": "3c8ee12ee2db7d3fbca9e92e5875a9fe8d368a3ec0af805b70778b57a8cf0d6c",
+      "fingerprint": "6c7c8cdf6039b907ceaddc582f070ef79995905179fb760954f6e92dd2e664d2",
       "snapshot": {
-        "packages/client/src/components/agent/agent-thread.test.tsx": "7082f609efbc892a785121425edba04f4f16a67626d90e08bc86338e3d7b9198"
+        "packages/client/src/components/agent/agent-thread.test.tsx": "b12109ae9756148f3b5bba64b7515abf3a7832e08bdccd857d21a44adcc73c0c"
       },
-      "head": "0e28c68d7e2a767dfd41d2efe9ac71cf6d600490",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
-      "reason": "Editor internals of @wfgraph/client (outline, canvas, details column, overlays, review sheet, styles, tests and product or design notes). Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes clientBundle, which did not change. The one client contract a host action depends on, the skipped status in test-run-skip.ts, is a host-actions source.",
-      "evidence": [
-        "git diff 3b99bc72..0e28c68d -- packages/client/src/components/agent/agent-thread.test.tsx"
-      ]
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/client/src/components/agent/agent-thread.test.tsx"]
     },
     "source:packages/client/src/components/agent/agent-thread.tsx": {
-      "fingerprint": "eae481b1911c8520864845333f11203f598cad0e78a7838088b124907c6842cd",
+      "fingerprint": "282869acbdba8a93d2a9adf0586a5e10c4b928a9831f2b66460ce9574b26d499",
       "snapshot": {
-        "packages/client/src/components/agent/agent-thread.tsx": "da3150065676be114013a1e70527a61a95544554f979ad86e1cd4aca642a48d9"
+        "packages/client/src/components/agent/agent-thread.tsx": "2824671fb638fa0fff3d2f4311b1e5dffe081497cf2772de60e1fd1f8f18d96f"
       },
-      "head": "0e28c68d7e2a767dfd41d2efe9ac71cf6d600490",
-      "outcome": "updated",
-      "reason": "Editor code for the build agent's chat: the removed panel, and the prompt line on the canvas with steps attached to a message as chips. Its adopter-visible consequences, the prompt line and turn.selectedNodes as attached steps, are taught in the build-agent skill, updated in 0e28c68d.",
-      "evidence": [
-        "git diff 3b99bc72..0e28c68d -- packages/client/src/components/agent/agent-thread.tsx",
-        "skill guidance commit 0e28c68d (docs(skills): teach the skipped test-run status and the agent's prompt line)"
-      ]
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "outcome": "out-of-scope",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/client/src/components/agent/agent-thread.tsx"]
     },
     "source:packages/client/src/components/agent/thread-storage.test.ts": {
       "fingerprint": "a88aba4e54ef43211863273a651f5f95a662bd3cdc00f06221686f4e5a07d498",
@@ -7203,30 +7182,24 @@
       ]
     },
     "source:packages/evals/src/agent/judges/recovery.test.ts": {
-      "fingerprint": "adde16b7d6cf70939f0a52050a6d981f77c935ca2a150930334f4c11c9c5fc5d",
+      "fingerprint": "4bcf7eefdf6be8f7257a78bf19953c8d570faf2c911b8bb27db8ef9e28caec88",
       "snapshot": {
-        "packages/evals/src/agent/judges/recovery.test.ts": "5ffd89bf1e27c70e77e9d46a09b3d1059412b1f597c08e0d7b3bf344472309d3"
+        "packages/evals/src/agent/judges/recovery.test.ts": "0f2c97618e0943856a2ace4b9ce41c476d460eb62dcefbb58963c0b2e9d6d0ec"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
-      "reason": "The private eval harness: RecoveryJudge runs in script mode without its fresh-read check, the trajectory pairs revisions through the graph-write predicate, and the QuickJS sandbox stops on an interrupt-check budget. @wfgraph/evals is neither built nor published, and no skill describes it.",
-      "evidence": [
-        "packages/evals/package.json is private",
-        "pnpm run test passes at HEAD (557 files, 7222 tests)"
-      ]
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/evals/src/agent/judges/recovery.test.ts"]
     },
     "source:packages/evals/src/agent/judges/recovery.ts": {
-      "fingerprint": "70988d4baeb4b5029b895497970377e6614b47070bcc23ccf807f56fad9cddad",
+      "fingerprint": "a3ba8702e259da2125653806f656f1a3160cd3bbdae993c09a136d56077c26a0",
       "snapshot": {
-        "packages/evals/src/agent/judges/recovery.ts": "9c548d00b27b5354170fdd2dc58d7e8de168f15e4b3a192a48f4241238e1bf70"
+        "packages/evals/src/agent/judges/recovery.ts": "417ae78a067e179b9d9e8f8aa852ba73137f6ecde0c32221aba28bd22d5523c8"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
-      "reason": "The private eval harness: RecoveryJudge runs in script mode without its fresh-read check, the trajectory pairs revisions through the graph-write predicate, and the QuickJS sandbox stops on an interrupt-check budget. @wfgraph/evals is neither built nor published, and no skill describes it.",
-      "evidence": [
-        "packages/evals/package.json is private",
-        "pnpm run test passes at HEAD (557 files, 7222 tests)"
-      ]
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/evals/src/agent/judges/recovery.ts"]
     },
     "source:packages/evals/vitest.evals.config.ts": {
       "fingerprint": "3dbe6192d2ca9c536f088bc0ccc18f7363ba6cd6b91c05b25e8b64347b296f56",
@@ -11415,15 +11388,15 @@
       ]
     },
     "source:packages/client/src/components/workflow/review/review-sheet.tsx": {
-      "fingerprint": "62a11376db886678b2f75446a589f9b5c1472489c7ec5fcc83773236798c0ec2",
+      "fingerprint": "b8fcace200f94ad6e791e3c4e4238bb4ced8b5513e583705492d11aed8274f98",
       "snapshot": {
-        "packages/client/src/components/workflow/review/review-sheet.tsx": "f2dca1116b7e443585fcd3e939797e89c4832ebe4cc747fb32620799384d5543"
+        "packages/client/src/components/workflow/review/review-sheet.tsx": "72da76b48ca1163332873cff580ccb37edcfec91246d23a9d0059e3438ae8452"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
-      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
+        "packages/client/src/components/workflow/review/review-sheet.tsx"
       ]
     },
     "source:packages/client/src/components/workflow/review/use-publish-review.ts": {
@@ -12857,16 +12830,14 @@
       ]
     },
     "source:packages/client/src/lib/shortcut-label.ts": {
-      "fingerprint": "38eb01caa9dcd1df5ce07cf608a11654ac2cdceda035e8b842da37e991b43583",
+      "fingerprint": "de69344d0f34e773bb52cc8793b20cfcd85ac89a8c98d4c0336e9f3ef7c5d8fb",
       "snapshot": {
-        "packages/client/src/lib/shortcut-label.ts": "1b4781c9f67fd9b85c5cb5e359dd96ad90a984f8cf53a52248e15567b5a30dc8"
+        "packages/client/src/lib/shortcut-label.ts": "55f5936786b17d8092fc67d2e6fc529c4eb1e709783a7a71f9ee333fd9ab8aaa"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
-      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
-      "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
-      ]
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/client/src/lib/shortcut-label.ts"]
     },
     "source:packages/client/src/lib/shortcut-reference-store.ts": {
       "fingerprint": "a39f1138d26c814d631d011cd798ed187caee3f6868a86c6c9a8a7c035c8aeb5",
@@ -14634,42 +14605,34 @@
       ]
     },
     "source:packages/agent/src/script/builder-prelude.ts": {
-      "fingerprint": "73aff16e45103f56e425fd9036987e5208b9b48b40f08427a447250c05ac0fec",
+      "fingerprint": "a0f40dd4f46c4b737952b4bddc2fef2909c0e0ade6e87873b301da219ae30510",
       "snapshot": {
-        "packages/agent/src/script/builder-prelude.ts": "fb7ce17c5b36e8f78e07a6725b25d60270bdc89769c1bbe8538cfae384b034fc"
+        "packages/agent/src/script/builder-prelude.ts": "141676cb49b0be4b7e257d9dcd689503aeff6b8b3dd45740bcc5fdadb3590c30"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
-      "outcome": "no-change",
-      "reason": "The builder functions now come from one table that generates the prelude lines and derives the access sets. Scripts see the same functions, arguments and answers, so the refusal and grant behaviour the build-agent skill teaches is unchanged.",
-      "evidence": [
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md lines 12 and 101 describe refused builder functions and per-function grants, which tool-permissions.ts still reads from the same CATALOG and WRITE sets."
-      ]
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "outcome": "out-of-scope",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/agent/src/script/builder-prelude.ts"]
     },
     "source:packages/agent/src/script/builder.test.ts": {
-      "fingerprint": "5ffa4a75a6086d398355f0279f2c4b95ecd7a1241eaf7fbf548a3b98793c5085",
+      "fingerprint": "59e595a27956a2eba1c1933d41e9be3bc7c3541229a3e0a3cec130b113d360ce",
       "snapshot": {
-        "packages/agent/src/script/builder.test.ts": "8173808ee890cb1cc39ffb951f9b20aa269933fcd1fca8e468d13fa4d3721ea4"
+        "packages/agent/src/script/builder.test.ts": "ec2ae0d44277223e2192f0ec657905efa531e38868e3a864804141f58998ca38"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
-      "outcome": "no-change",
-      "reason": "The builder functions now come from one table that generates the prelude lines and derives the access sets. Scripts see the same functions, arguments and answers, so the refusal and grant behaviour the build-agent skill teaches is unchanged.",
-      "evidence": [
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md lines 12 and 101 describe refused builder functions and per-function grants, which tool-permissions.ts still reads from the same CATALOG and WRITE sets."
-      ]
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "outcome": "out-of-scope",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/agent/src/script/builder.test.ts"]
     },
     "source:packages/agent/src/script/builder.ts": {
-      "fingerprint": "3046a630204b5fb4e8568a630dd54067d3012f705dac03da4d3715103e461779",
+      "fingerprint": "7bd35eee898081b224e4a9ea112fb410c54a507cfc15214801686905ef58323f",
       "snapshot": {
-        "packages/agent/src/script/builder.ts": "8d2e7c0bc48399f13a6b6ce5dbd81b10a8743922d24394ecb84914f235b8fcb8"
+        "packages/agent/src/script/builder.ts": "cc88196e7118757196a874d516c83a70be32d0e8d9f1c758970736441b6ed9e2"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
-      "outcome": "updated",
-      "reason": "Across the branch this module is part of the built-in agent's move to run_script, which build-agent and docs/embedding.md teach. Since 2cd92e5d it follows the ScriptExecutor port: builder calls answer promises a script awaits, ref stays synchronous because the prelude makes references, and run_script refuses unawaited, late and oversized calls and bounds the returned value. That script language is written for the model in the script system prompt, and no skill describes it, so the build-agent text on limits and on a failed program changing nothing still holds.",
-      "evidence": [
-        "git diff origin/main..HEAD -- packages/agent/src/script/builder.ts",
-        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
-        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
-      ]
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "outcome": "out-of-scope",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/agent/src/script/builder.ts"]
     },
     "source:packages/agent/src/script/executor.ts": {
       "fingerprint": "f4863e64a6def477ec3999f6166eef06e44b1ccf45a5fb90d633c32e84da5625",
@@ -14686,31 +14649,24 @@
       ]
     },
     "source:packages/agent/src/script/run-script.test.ts": {
-      "fingerprint": "2d56c34e6e0e2b38ec335958424bfc2b2850a39ae3d0add7a1518fac20a2b479",
+      "fingerprint": "847326f7338c094a4d6c2cb1b658ea66f1c67d6f7c7fc5df0e74228104383fba",
       "snapshot": {
-        "packages/agent/src/script/run-script.test.ts": "9dc7c9d693538157db8ddc202b1090eb1d1ce4e1698f38f6d61c7dd528913949"
+        "packages/agent/src/script/run-script.test.ts": "d8bd64ba2f846e912fa95169d9e06beed6589fb79f82c464623519c24001591e"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
-      "reason": "Test, fixture or packaging check for the executor change. It holds the behaviour the build-agent skill states and teaches nothing an adopter reads, so no skill takes it as a source.",
-      "evidence": [
-        "git diff 2cd92e5d..HEAD -- packages/agent/src/script/run-script.test.ts",
-        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
-      ]
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/agent/src/script/run-script.test.ts"]
     },
     "source:packages/agent/src/script/run-script.ts": {
-      "fingerprint": "3d6dc727027ff24a52a712a1f1f054e9ec9489e512b73c2af58c90829a242530",
+      "fingerprint": "e39e43a14cbfb7504252af04e7372d8eea0e8bf11776ae57bb30bc289a1b35d8",
       "snapshot": {
-        "packages/agent/src/script/run-script.ts": "3f8aed67f9157d5689b4f082d185e26acbd740e94cc56067b53a28b4b933cb16"
+        "packages/agent/src/script/run-script.ts": "d035350a91c8bbe5839e24f30300352305fc17da8647420b1864f2090a5c0f1c"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
-      "outcome": "updated",
-      "reason": "Across the branch this module is part of the built-in agent's move to run_script, which build-agent and docs/embedding.md teach. Since 2cd92e5d it follows the ScriptExecutor port: builder calls answer promises a script awaits, ref stays synchronous because the prelude makes references, and run_script refuses unawaited, late and oversized calls and bounds the returned value. That script language is written for the model in the script system prompt, and no skill describes it, so the build-agent text on limits and on a failed program changing nothing still holds.",
-      "evidence": [
-        "git diff origin/main..HEAD -- packages/agent/src/script/run-script.ts",
-        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
-        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
-      ]
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "outcome": "out-of-scope",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/agent/src/script/run-script.ts"]
     },
     "source:packages/agent/src/script/script-json.ts": {
       "fingerprint": "9cdc60465d98bb6141a053ed97a73de0758023c67a40f192ecd74c75fc51a421",
@@ -14753,46 +14709,34 @@
       ]
     },
     "source:packages/agent/src/script/script-references.ts": {
-      "fingerprint": "bd400c391ee3264eb89a8110a3c9571fff4786541494f2cefd7d04429dce873a",
+      "fingerprint": "e192668fde6edb2321628bd8adaf6df1f10416b5cc8c13519d061639743fbaeb",
       "snapshot": {
-        "packages/agent/src/script/script-references.ts": "161f9c153a750e48795b1bccb52bc992f9695d4c44166bfbade10822781dc7d9"
+        "packages/agent/src/script/script-references.ts": "bd16989d6a638ce3261069e423a9c53e22d539aa1c162cc940282ea6acd61888"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
-      "outcome": "updated",
-      "reason": "Across the branch this module is part of the built-in agent's move to run_script, which build-agent and docs/embedding.md teach. Since 2cd92e5d it follows the ScriptExecutor port: builder calls answer promises a script awaits, ref stays synchronous because the prelude makes references, and run_script refuses unawaited, late and oversized calls and bounds the returned value. That script language is written for the model in the script system prompt, and no skill describes it, so the build-agent text on limits and on a failed program changing nothing still holds.",
-      "evidence": [
-        "git diff origin/main..HEAD -- packages/agent/src/script/script-references.ts",
-        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
-        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
-      ]
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "outcome": "out-of-scope",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/agent/src/script/script-references.ts"]
     },
     "source:packages/agent/src/script/script-specs.ts": {
-      "fingerprint": "7697e35e6a75c8022cb850705b491021b8b4d794e26b5027f4e99e8179fc43b1",
+      "fingerprint": "2c20606e0deaa8384946a56c6fb2226c209698c530ab60edf9d174887331ad1c",
       "snapshot": {
-        "packages/agent/src/script/script-specs.ts": "59ac42caa6ff5e9650d03872747bf4392d972723f25a95cd66341341aec498cb"
+        "packages/agent/src/script/script-specs.ts": "c5127544df390d249958882e7f9a01d60f905b5ac0615f85aa515fd58e5da4da"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
-      "outcome": "updated",
-      "reason": "Across the branch this module is part of the built-in agent's move to run_script, which build-agent and docs/embedding.md teach. Since 2cd92e5d it follows the ScriptExecutor port: builder calls answer promises a script awaits, ref stays synchronous because the prelude makes references, and run_script refuses unawaited, late and oversized calls and bounds the returned value. That script language is written for the model in the script system prompt, and no skill describes it, so the build-agent text on limits and on a failed program changing nothing still holds.",
-      "evidence": [
-        "git diff origin/main..HEAD -- packages/agent/src/script/script-specs.ts",
-        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
-        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
-      ]
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "outcome": "out-of-scope",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/agent/src/script/script-specs.ts"]
     },
     "source:packages/agent/src/script/script-views.ts": {
-      "fingerprint": "e1426efd30c0da975234e8799885ff4ea9654ad51ad5670776ab968a03848430",
+      "fingerprint": "829bfa6a35b4700f4db56d559c54ecc8851f258f69ac693209ea0aa6190c21cc",
       "snapshot": {
-        "packages/agent/src/script/script-views.ts": "28bdfe3dbdf3206cd4d928e3351d28ca07d3751fc8be9e81e75107c9480fa353"
+        "packages/agent/src/script/script-views.ts": "7d598ac0cda03b2be97383c14f79997c3f3fde78eb6a07c7620b619e9ed6de19"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
-      "outcome": "updated",
-      "reason": "Part of the built-in agent moving to the script toolset. The adopter-visible behaviour (the tools a built-in turn calls, the grants inside a program, the Worker upload, the unchanged runner and MCP paths) is taught in the updated build-agent and mcp skills and in docs/embedding.md.",
-      "evidence": [
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md",
-        "packages/core/skills/wfgraph-core/mcp/SKILL.md",
-        "docs/embedding.md"
-      ]
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "outcome": "out-of-scope",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/agent/src/script/script-views.ts"]
     },
     "source:packages/core/src/anthropic.workerd.ts": {
       "fingerprint": "774e562991b2da5e3ab18342ae055a670313f5e00f3f3b66533ff8deb0fedcd9",
@@ -14835,18 +14779,14 @@
       ]
     },
     "source:packages/core/src/backend/agent/quickjs-executor-node.ts": {
-      "fingerprint": "ac0a5c5c925576b6992577539c74964f8ef9ab70e7417666c089a3e4dbb769f2",
+      "fingerprint": "25303fd0f6da54fb28307ae7a5f9c8a1ac3387b3bdd5ec5d9b0facb2098bc1b5",
       "snapshot": {
-        "packages/core/src/backend/agent/quickjs-executor-node.ts": "524e8d1413bda3bae5ef2d6186cca8c7071eddfb5f4fffb032b26bd539cdb200"
+        "packages/core/src/backend/agent/quickjs-executor-node.ts": "4cfa5ff3db821542230b4a645e857546329c9805e8f03e5828233417ae540fea"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
-      "outcome": "updated",
-      "reason": "The QuickJS implementation of ScriptExecutor, the default a provider entry uses when the host passes no executor, with its 5-second clock, interrupt-check budget and 32 MB memory limit as construction defaults. The build-agent skill says programs run in a QuickJS interpreter by default under a memory and time limit, and that the Worker upload is unchanged.",
-      "evidence": [
-        "packages/core/src/backend/agent/quickjs-executor-node.ts",
-        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
-        "quickjs-executor.test.ts and quickjs-executor-workerd.test.ts pass"
-      ]
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "outcome": "out-of-scope",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/core/src/backend/agent/quickjs-executor-node.ts"]
     },
     "source:packages/core/src/backend/agent/quickjs-executor-workerd-fixture.ts": {
       "fingerprint": "d7fa4450a60b9bb4a05265f580c3fec15e475d5985c598c6390341b7fbfb0246",
@@ -14889,31 +14829,24 @@
       ]
     },
     "source:packages/core/src/backend/agent/quickjs-executor.test.ts": {
-      "fingerprint": "5a827ae63184f9a025ea62d1212107a807c00cc0b71afd97a21de04e6b0aeb64",
+      "fingerprint": "c8148604ad1eadb38b8df6ee1273bbda7eb8aaef57aaf9783a86537cde2a2413",
       "snapshot": {
-        "packages/core/src/backend/agent/quickjs-executor.test.ts": "ae6ae8fa6bea420bdb88912b6949796a4313d8acb73ec2eb81ee76e1c14d0116"
+        "packages/core/src/backend/agent/quickjs-executor.test.ts": "8c6f714b405ad940d16a5d60b8d49e038ed8d3667fdd9faed2cf78d59cb35fe9"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
-      "reason": "Test, fixture or packaging check for the executor change. It holds the behaviour the build-agent skill states and teaches nothing an adopter reads, so no skill takes it as a source.",
-      "evidence": [
-        "git diff 2cd92e5d..HEAD -- packages/core/src/backend/agent/quickjs-executor.test.ts",
-        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
-      ]
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/core/src/backend/agent/quickjs-executor.test.ts"]
     },
     "source:packages/core/src/backend/agent/quickjs-executor.ts": {
-      "fingerprint": "98540f15af914916fd0139b852db86e51a6832344c155dfa5eae4adc5cd6b5ab",
+      "fingerprint": "8da48f6679d3d4b7a50da4843a2ee3d8611931bca9b2469b8aed927bdca0f7de",
       "snapshot": {
-        "packages/core/src/backend/agent/quickjs-executor.ts": "f922c5cf58cda2aefd5c8cce53fb19d3d7207536e2ee92d2f7c5af47de92d2e9"
+        "packages/core/src/backend/agent/quickjs-executor.ts": "19f5e478db29f0a90abfd26051905037d6d5f5efed53d622221135f34cdbbba6"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
-      "outcome": "updated",
-      "reason": "The QuickJS implementation of ScriptExecutor, the default a provider entry uses when the host passes no executor, with its 5-second clock, interrupt-check budget and 32 MB memory limit as construction defaults. The build-agent skill says programs run in a QuickJS interpreter by default under a memory and time limit, and that the Worker upload is unchanged.",
-      "evidence": [
-        "packages/core/src/backend/agent/quickjs-executor.ts",
-        "git diff 2cd92e5d..HEAD -- packages/core/skills/wfgraph-core/build-agent/SKILL.md",
-        "quickjs-executor.test.ts and quickjs-executor-workerd.test.ts pass"
-      ]
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "outcome": "out-of-scope",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/core/src/backend/agent/quickjs-executor.ts"]
     },
     "source:packages/core/src/backend/agent/quickjs-wasm.d.ts": {
       "fingerprint": "b5fd00f806fd31a5c47c1b140c2f393d82c60f84f73168e8015a01954e318b7a",
@@ -14996,55 +14929,44 @@
       ]
     },
     "source:packages/evals/src/agent/judges/edit-safety.test.ts": {
-      "fingerprint": "8a6fe8a2d3124ad4cc34452f01d4ef842381c936fda4da8ecb6e1d724f57320a",
+      "fingerprint": "4347a89585b9cbaac362982726623e8781752637e2299e78fb83e1affd7f9eb2",
       "snapshot": {
-        "packages/evals/src/agent/judges/edit-safety.test.ts": "9d0637788a51b08f45716df242794a3cc717caa69534cd1c4750f3245f7d5344"
+        "packages/evals/src/agent/judges/edit-safety.test.ts": "53c4b77e4773daa2da9bc93073abbd0da6358d9501d8af7b410ab2ff9faaafad"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
-      "reason": "The private eval harness's tests, rewritten for scripts that await each builder call and for the renamed QuickJS executor. @wfgraph/evals is neither built nor published, and no skill describes it.",
-      "evidence": [
-        "git diff 2cd92e5d..HEAD -- packages/evals/src/agent/judges/edit-safety.test.ts",
-        "packages/evals/package.json is private"
-      ]
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/evals/src/agent/judges/edit-safety.test.ts"]
     },
     "source:packages/evals/src/agent/judges/edit-safety.ts": {
-      "fingerprint": "d9ec0e2aaccd6aa0f631c2e027b33f916c3050db51b6926802cc1db8816b4f98",
+      "fingerprint": "7bacfa281c217a1b835d3ea82388a82bf9f77231a918e2ec1418767899c40103",
       "snapshot": {
-        "packages/evals/src/agent/judges/edit-safety.ts": "646a2a4dccdd9caf242de8a99ea1b45793ab068052568944c02296281c6bf21e"
+        "packages/evals/src/agent/judges/edit-safety.ts": "098153f89a077d5f88f44416d75b3e2ae5eef6010900446303e9d2faf86e6696"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
-      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
-      "evidence": [
-        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/evals/src/agent/judges/edit-safety.ts is none of their sources."
-      ]
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/evals/src/agent/judges/edit-safety.ts"]
     },
     "source:packages/evals/src/agent/judges/index.ts": {
-      "fingerprint": "24cad45f41ce88cf0f1970db4640cddb259d0b03e09fe5acd4c67491cf5889a5",
+      "fingerprint": "b4a4197f760ac46a440ae9a97a38098c7328f91f6d0231f82824edcc095054ec",
       "snapshot": {
-        "packages/evals/src/agent/judges/index.ts": "6d4efcf5818a1572d2b4eae88069f224d72c3630fb41a1cb1955ae240385c9c2"
+        "packages/evals/src/agent/judges/index.ts": "95cc0905f3b36f6729a5fd4c4fe43997e20c14a89321d8043d3a19b78f71c146"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
-      "reason": "The private eval harness: RecoveryJudge runs in script mode without its fresh-read check, the trajectory pairs revisions through the graph-write predicate, and the QuickJS sandbox stops on an interrupt-check budget. @wfgraph/evals is neither built nor published, and no skill describes it.",
-      "evidence": [
-        "packages/evals/package.json is private",
-        "pnpm run test passes at HEAD (557 files, 7222 tests)"
-      ]
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/evals/src/agent/judges/index.ts"]
     },
     "source:packages/evals/src/agent/run-script.test.ts": {
-      "fingerprint": "47339e16c6f8b27d8ef65fb32a3ceac6fee440b0c7d6668e2c85e9d9b3a08171",
+      "fingerprint": "def9543596743485c7ef90d997d42d630db325306e43be77238a5d18ae824933",
       "snapshot": {
-        "packages/evals/src/agent/run-script.test.ts": "fe0179c1434c1bc540b3adb1708b1d9fc2a132a87cc2794fca7fb9949530ac10"
+        "packages/evals/src/agent/run-script.test.ts": "2c86a6b2a5dd34158c7f1f8aca307e1877bb36b8f39fe21fa48d54a61528950c"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
-      "reason": "The private eval harness's tests, rewritten for scripts that await each builder call and for the renamed QuickJS executor. @wfgraph/evals is neither built nor published, and no skill describes it.",
-      "evidence": [
-        "git diff 2cd92e5d..HEAD -- packages/evals/src/agent/run-script.test.ts",
-        "packages/evals/package.json is private"
-      ]
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/evals/src/agent/run-script.test.ts"]
     },
     "source:packages/evals/src/agent/script-toolset.test.ts": {
       "fingerprint": "e361f55f52e10d9d3691b033be2b8f8d6c4c0362cbe96001d704bdf58ab997cd",
@@ -15060,17 +14982,14 @@
       ]
     },
     "source:packages/evals/src/agent/trajectory.ts": {
-      "fingerprint": "5847d9e3bfba3b154e35c5195255e014fa6e5195c162a31adf33c70edb3de24c",
+      "fingerprint": "5ba14672ae67b35603f06847bb9aee53d2c3d73e310a3fe60688dffcacc2d720",
       "snapshot": {
-        "packages/evals/src/agent/trajectory.ts": "2b35d575091e2f166fe621a7c7f819a091b9d791c98cff69bffeaca12bfef557"
+        "packages/evals/src/agent/trajectory.ts": "398ac9924c4cdac8d5c3f6cdd8d180b7bcdd941f0cb10a82905418cb6632b183"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
-      "reason": "The private eval harness: RecoveryJudge runs in script mode without its fresh-read check, the trajectory pairs revisions through the graph-write predicate, and the QuickJS sandbox stops on an interrupt-check budget. @wfgraph/evals is neither built nor published, and no skill describes it.",
-      "evidence": [
-        "packages/evals/package.json is private",
-        "pnpm run test passes at HEAD (557 files, 7222 tests)"
-      ]
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/evals/src/agent/trajectory.ts"]
     },
     "source:packages/evals/src/eval/types.ts": {
       "fingerprint": "70b7b6ba68fe626242fbffacac5ef53cf092fbd0dbbc7bebd57eef418c00785e",
@@ -15135,28 +15054,26 @@
       ]
     },
     "source:packages/client/src/components/workflow/usable-canvas.test.ts": {
-      "fingerprint": "4f40dd689873c9ecd5d02318a81f58a025c142c8862e494a5f8e1a03468af6c9",
+      "fingerprint": "a779ec768c69b1b1ce9eeb2ba9ab63663b0c67da89378cc9a40b51d98d09389f",
       "snapshot": {
-        "packages/client/src/components/workflow/usable-canvas.test.ts": "ae4cad3e4cdf78e3aa27fec5ce271577e191dbd128d9a82763f27ea26ffd5b86"
+        "packages/client/src/components/workflow/usable-canvas.test.ts": "0a79ba7ea3af85e2dc558c4911f65d4e00c0d0958b26ebc886d447dc53a27faf"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
-      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
+        "packages/client/src/components/workflow/usable-canvas.test.ts"
       ]
     },
     "source:packages/client/src/components/workflow/usable-canvas.ts": {
-      "fingerprint": "c4b0838314e6a7020948ac735cc17063cb0d757907aa1332635b57ef4fe09052",
+      "fingerprint": "0881cc0955a71495aad720881c46cad34d79cf714cabfee588403b6e6ffb66e3",
       "snapshot": {
-        "packages/client/src/components/workflow/usable-canvas.ts": "cde2dddd172348b4696787a53b70c8aab568eb357a7baeb16425b9dda80cb9d8"
+        "packages/client/src/components/workflow/usable-canvas.ts": "1a8fe3f22adeee3ebd8fc3c6cd3841670174068e45d3254c8be052c3dded3e09"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
-      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
-      "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
-      ]
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/client/src/components/workflow/usable-canvas.ts"]
     },
     "source:packages/client/src/components/workflow/use-fit-view.test.tsx": {
       "fingerprint": "11e8f2fdbf9bcde075ebc09c516b272890f9e03027e5188f525ea00e8ab0e0b5",
@@ -15207,15 +15124,15 @@
       ]
     },
     "source:packages/client/src/components/agent/agent-conversation.tsx": {
-      "fingerprint": "13fc44bed62ea62a5480a0276965449d9a430612197842e47f4bd48e09d9cb0a",
+      "fingerprint": "c0e81f60a9df9e519e7363ebf301a7005a9c0768327fc8ca608d425c6cef7814",
       "snapshot": {
-        "packages/client/src/components/agent/agent-conversation.tsx": "def473db628b72053f1e405c443c0bc1641d1af0a76d56479497f53e549316e1"
+        "packages/client/src/components/agent/agent-conversation.tsx": "685c64fc4a40d184b69766f6ef7f81ca43de7c90e6b3e91a82f40d92d9ac37e2"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
-      "outcome": "updated",
-      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "outcome": "out-of-scope",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
       "evidence": [
-        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
+        "packages/client/src/components/agent/agent-conversation.tsx"
       ]
     },
     "source:packages/client/src/components/agent/agent-panel-covers.ts": {
@@ -15231,51 +15148,49 @@
       ]
     },
     "source:packages/client/src/components/agent/agent-panel-geometry.test.ts": {
-      "fingerprint": "46d5d9b4e0e48ebef1e0b7f2e4fe6beea5eb8610244f501a0b48c5012a17c3ce",
+      "fingerprint": "7819d7e744ab1fab0835cb0f3619f5268dc3f68fad29edfc0660d44179c1417e",
       "snapshot": {
-        "packages/client/src/components/agent/agent-panel-geometry.test.ts": "08850e50dfcbf8f7a7132712a1b4727d74a2fde446e94ba92075face69126500"
+        "packages/client/src/components/agent/agent-panel-geometry.test.ts": "d402a21e244b1096f6930ed5f978039cbb80be53a8ee3288f909cf1940d5b968"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
-      "outcome": "updated",
-      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "outcome": "out-of-scope",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
       "evidence": [
-        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
+        "packages/client/src/components/agent/agent-panel-geometry.test.ts"
       ]
     },
     "source:packages/client/src/components/agent/agent-panel-geometry.ts": {
-      "fingerprint": "c7c06ccbc146fea9946c669a719ab1886d92734627aeed9afa928f9b03005586",
+      "fingerprint": "9e0c05c569a8561d080ab68c3e26241e18cb8b90039a7ae1ef54953c9cd46fdc",
       "snapshot": {
-        "packages/client/src/components/agent/agent-panel-geometry.ts": "a166bb28da7c1c4244e4391baf0db039352cd056a5fa4ec0ae497eb1f0d2e4d2"
+        "packages/client/src/components/agent/agent-panel-geometry.ts": "47385c8f1b4e87368cb24ee8394d83291a213c25cea7683b46d73ed51b277f0f"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
-      "outcome": "updated",
-      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "outcome": "out-of-scope",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
       "evidence": [
-        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
+        "packages/client/src/components/agent/agent-panel-geometry.ts"
       ]
     },
     "source:packages/client/src/components/agent/agent-panel-move.ts": {
-      "fingerprint": "d4519fe33757e71082aa6f5342de94cb96e380a9b8a8964f3a3a3c1dc05a3c02",
+      "fingerprint": "d223a6723b7de3b03936b130a4674a24f0a91a6ce9b860134acad94773094d0b",
       "snapshot": {
-        "packages/client/src/components/agent/agent-panel-move.ts": "4d31ec259cd57e1e0ac089fbcc73b09b18a548c67f49073cf4d2e9d2cf4daf11"
+        "packages/client/src/components/agent/agent-panel-move.ts": "9676d8916af09fe8a13087659aecad5f7638605b92f25e6788dfa7c46f26e618"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
-      "outcome": "updated",
-      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
-      "evidence": [
-        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
-      ]
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "outcome": "out-of-scope",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/client/src/components/agent/agent-panel-move.ts"]
     },
     "source:packages/client/src/components/agent/agent-panel-resize.tsx": {
-      "fingerprint": "2b5a60ae133a098a2dfc79f785bf04e0863643f3d59aa7b4c4719379e8547a2b",
+      "fingerprint": "5ebff9b1729bc4d0e86cab5611e9e1cae9f3ff191106ea5bf9788566ab68a2e9",
       "snapshot": {
-        "packages/client/src/components/agent/agent-panel-resize.tsx": "88f744418913e9a23c7f1dd08eed7cb4842f6e8f14af7ac01450bf34cbd82388"
+        "packages/client/src/components/agent/agent-panel-resize.tsx": "22d04d3ba842d1ba5fd1f8c686325962ec47a6c6735bcb5db39e914114cc1b94"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
-      "outcome": "updated",
-      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "outcome": "out-of-scope",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
       "evidence": [
-        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
+        "packages/client/src/components/agent/agent-panel-resize.tsx"
       ]
     },
     "source:packages/client/src/components/agent/phone-agent.tsx": {
@@ -15291,16 +15206,14 @@
       ]
     },
     "source:packages/client/src/lib/agent-panel-store.ts": {
-      "fingerprint": "d0046ce33837f774940bca45185670eda654a518afa395078e4939730350a2e3",
+      "fingerprint": "302c522ba80083fc0c2ac8b8a6e5344228ddbe6b1dbf97deb1ecd4e256aaea67",
       "snapshot": {
-        "packages/client/src/lib/agent-panel-store.ts": "a3a38aa000e56e7fcae97782f4f54627bc6d9ce5a75d1fd51ba6ff06595fd323"
+        "packages/client/src/lib/agent-panel-store.ts": "aee09050ad469248c8bdc88c9b1440d84502c2895166b2f02b7dc666e6e17a18"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
-      "outcome": "updated",
-      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
-      "evidence": [
-        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
-      ]
+      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "outcome": "out-of-scope",
+      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
+      "evidence": ["packages/client/src/lib/agent-panel-store.ts"]
     },
     "source:packages/client/src/lib/browser-storage.ts": {
       "fingerprint": "9fec805e2cfb98ec343eba910c957cdcc6b094e21139b40d900bab3c80c753aa",
