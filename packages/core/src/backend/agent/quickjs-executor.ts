@@ -81,14 +81,10 @@ const SCRIPT_FILE = "script.js";
 /** The global the raw host callback is registered under until the bootstrap captures it. */
 const RAW_CALL = "__wfHostCall";
 
-/**
- * What the raw host callback answers once the run has reached a limit. The
- * namespace method then loops until the interrupt handler, which reports the
- * same limit, stops the run with an error the script cannot catch.
- */
-const STOP_ANSWER = "stop";
-
 const VALID_IDENTIFIER = /^[A-Za-z_$][\w$]*$/u;
+
+/** The most characters of each field `DESCRIBE_FAILURE` copies out of the interpreter. */
+const MAX_FAILURE_FIELD_CHARS = 4_096;
 
 /**
  * Declares each provider as a global constant whose methods send their
@@ -113,8 +109,8 @@ function bootstrapSource(providers: readonly ScriptProvider[]): string {
       namespace[name] = function (...args) {
         const site = new Error();
         const answer = call(index, name, stringify(args));
-        // The host answers no promise once the run must stop.
-        if (answer === undefined || answer === ${JSON.stringify(STOP_ANSWER)}) for (;;) {}
+        // The host answers undefined once the run must stop.
+        if (answer === undefined) for (;;) {}
         return then.call(
           answer,
           (text) => parse(text).value,
@@ -138,11 +134,13 @@ delete globalThis.${RAW_CALL};`;
  * code, with `JSON.stringify` and `String` captured then, so code that
  * replaces either cannot change what the host parses.
  */
-const DESCRIBE_FAILURE = `(function (stringify, toText) {
+const DESCRIBE_FAILURE = `(function (stringify, toText, slice) {
   return function (error) {
     const text = (value) => {
       try {
-        return value === undefined ? undefined : toText(value);
+        return value === undefined
+          ? undefined
+          : slice.call(toText(value), 0, ${MAX_FAILURE_FIELD_CHARS});
       } catch (problem) {
         return undefined;
       }
@@ -161,7 +159,7 @@ const DESCRIBE_FAILURE = `(function (stringify, toText) {
       stack: isObject ? read("stack") : undefined,
     });
   };
-})(JSON.stringify, String)`;
+})(JSON.stringify, String, String.prototype.slice)`;
 
 /** JSON text parsed, or undefined for text that is not JSON. */
 function parsedOrUndefined(text: string): unknown {
@@ -432,27 +430,29 @@ async function run(input: {
   const callback = vm.newFunction(
     RAW_CALL,
     (indexHandle, nameHandle, argsHandle) => {
-      if (input.runLimits.spend(limits.hostCallChecks)) {
-        return answerWith(vm.newString(STOP_ANSWER));
-      }
-      const answer = vm.newPromise();
-      const refuse = (message: string) => {
-        const text = vm.newString(message);
-        answer.reject(text);
-        text.dispose();
-        return answerWith(answer.handle);
-      };
-      // The length is read without copying the text out of the interpreter.
-      if (
-        argsHandle !== undefined &&
-        argsHandle.length > MAX_HOST_ARGUMENT_CHARS
-      ) {
-        return refuse(
-          `The arguments of this call are longer than ${MAX_HOST_ARGUMENT_CHARS} characters as JSON. Pass less in one call.`
-        );
-      }
       try {
-        const argsText = argsHandle?.toString() ?? "[]";
+        if (input.runLimits.spend(limits.hostCallChecks)) {
+          return vm.undefined;
+        }
+        const answer = vm.newPromise();
+        const refuse = (message: string) => {
+          const text = vm.newString(message);
+          answer.reject(text);
+          text.dispose();
+          return answerWith(answer.handle);
+        };
+        if (argsHandle === undefined || !argsHandle.isString) {
+          return refuse(
+            "The arguments of this call could not be serialized as JSON."
+          );
+        }
+        // The length is read without copying the text out of the interpreter.
+        if (argsHandle.length > MAX_HOST_ARGUMENT_CHARS) {
+          return refuse(
+            `The arguments of this call are longer than ${MAX_HOST_ARGUMENT_CHARS} characters as JSON. Pass less in one call.`
+          );
+        }
+        const argsText = argsHandle.toString();
         // The arguments arrive as one array, which is a level of its own.
         if (nestsDeeperThan(argsText, MAX_SCRIPT_JSON_DEPTH + 1)) {
           return refuse(
@@ -508,8 +508,9 @@ async function run(input: {
       }
     }
     // The opening of the call stays on the code's first line, so the line
-    // numbers in a failure are the code's own.
-    const outcome = hold(vm.evalCode(`(${input.code})()`, SCRIPT_FILE));
+    // numbers in a failure are the code's own. The trailing newline keeps a
+    // final `//` comment from commenting out the closing `)`.
+    const outcome = hold(vm.evalCode(`(${input.code}\n)()`, SCRIPT_FILE));
 
     for (;;) {
       vm.executePendingJobs();
@@ -566,6 +567,11 @@ async function run(input: {
     if ("error" in settled) {
       const error = hold(settled.error);
       const described = hold(vm.callFunction(describe, vm.undefined, error));
+      if (!described.isString || described.length > MAX_RESULT_TEXT_CHARS) {
+        return failed(
+          "The script failed with an error that could not be read."
+        );
+      }
       return failed(errorSentence(readFailure(described.toString())));
     }
     const value = hold(settled.value);
@@ -580,6 +586,12 @@ async function run(input: {
         : { result: value.toString() };
     }
     const text = hold(vm.callFunction(stringify, vm.undefined, value));
+    const late = queued[0];
+    if (late !== undefined) {
+      return failed(
+        `The script returned while ${late.name}() was still running. Await every call before the script returns.`
+      );
+    }
     if (!text.isUndefined && text.length > MAX_RESULT_TEXT_CHARS) {
       return failed(resultTooLong(text.length));
     }
