@@ -17,7 +17,12 @@ let compiledInterpreter: Promise<WebAssembly.Module> | undefined;
 export function nodeQuickJsInterpreter(): Promise<WebAssembly.Module> {
   compiledInterpreter ??= readFile(
     requireFromHere.resolve("quickjs-wasi/quickjs.wasm")
-  ).then((bytes) => WebAssembly.compile(bytes));
+  )
+    .then((bytes) => WebAssembly.compile(bytes))
+    .catch((error: unknown) => {
+      compiledInterpreter = undefined;
+      throw error;
+    });
   return compiledInterpreter;
 }
 

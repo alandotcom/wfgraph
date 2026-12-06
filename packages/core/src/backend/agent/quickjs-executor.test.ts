@@ -500,4 +500,99 @@ return messages;`,
       });
     }
   );
+
+  it("refuses a call cleanly when Array.prototype.toJSON turns its arguments into undefined", async () => {
+    const outcome = await runScript({
+      source: `Array.prototype.toJSON = () => undefined;
+try {
+  await host.ping("x");
+  return "unexpected";
+} catch (error) {
+  return error.message;
+}`,
+      fns: { ping: answering("ok") },
+    });
+    expect(outcome).toEqual({
+      result: "The arguments of this call could not be serialized as JSON.",
+    });
+  });
+
+  it("ends the run on native stack overflow before argument decoding starts", async () => {
+    vi.spyOn(JSValueHandle.prototype, "length", "get").mockImplementationOnce(
+      () => {
+        throw new RangeError("Maximum call stack size exceeded");
+      }
+    );
+    let calls = 0;
+    const outcome = await runScript({
+      source:
+        'try { await host.ping("x"); } catch (error) {}\nreturn "carried on";',
+      fns: {
+        ping: async () => {
+          calls += 1;
+          return null;
+        },
+      },
+    });
+    expect(outcome).toEqual({
+      result: undefined,
+      error:
+        "RangeError: The script nested its calls or values too deeply for the interpreter's stack. Replace deep recursion with a loop, and keep values flatter.",
+    });
+    expect(calls).toBe(0);
+  });
+
+  it("caps failure text copied out of the interpreter on oversized errors or toJSON overrides", async () => {
+    const bigMessage = await runScript({
+      source: 'throw new Error("x".repeat(200_000));',
+    });
+    expect(bigMessage.result).toBeUndefined();
+    expect(bigMessage.error?.length).toBeLessThan(5_000);
+
+    const undefinedToJson = await runScript({
+      source:
+        'Object.prototype.toJSON = function () { return undefined; }; throw new Error("x");',
+    });
+    expect(undefinedToJson).toEqual({
+      result: undefined,
+      error: "The script failed with an error that could not be read.",
+    });
+
+    const hugeToJson = await runScript({
+      source:
+        'Object.prototype.toJSON = function () { return "x".repeat(1_000_001); }; throw new Error("x");',
+    });
+    expect(hugeToJson).toEqual({
+      result: undefined,
+      error: "The script failed with an error that could not be read.",
+    });
+  });
+
+  it("accepts code ending in a single-line comment without a trailing newline", async () => {
+    const executor = makeQuickJsExecutor(nodeQuickJsInterpreter);
+    const outcome = await executor.execute(
+      "async () => 42 // trailing comment",
+      []
+    );
+    expect(outcome).toEqual({ result: 42 });
+  });
+
+  it("fails a script whose toJSON calls a host function while serializing its return value", async () => {
+    let calls = 0;
+    const outcome = await runScript({
+      source: 'return { toJSON() { host.ping("late"); return "x"; } };',
+      fns: {
+        ping: async () => {
+          calls += 1;
+          return null;
+        },
+      },
+    });
+    expect(outcome).toEqual({
+      result: undefined,
+      error:
+        "The script returned while ping() was still running. Await every call before the script returns.",
+    });
+    expect(calls).toBe(0);
+  });
 });
