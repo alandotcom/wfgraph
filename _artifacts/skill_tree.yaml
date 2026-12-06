@@ -289,10 +289,11 @@ skills:
       button or panel is missing from the editor, why the agent option is
       refused, why a tool call or a run_script builder function is refused, or
       what the run_script calls in a built-in turn's logs are. Also use for
-      as "add AI to the workflow editor with our Anthropic key", "send the
-      workflow agent through our LLM gateway" or "the agent chat does not appear
-      in the editor". For an external MCP client use wfgraph-core/mcp; for roles
-      and custom grants in general use wfgraph-core/auth.
+      requests such as "add AI to the workflow editor with our Anthropic key",
+      "send the workflow agent through our LLM gateway" or "the agent chat does
+      not appear in the editor". For an external MCP client use
+      wfgraph-core/mcp; for roles and custom grants in general use
+      wfgraph-core/auth.
     purpose: >
       Configure the editor's build agent: the four provider entries and their
       defaults, gateways through baseUrl, a host runner through agent.runner and
