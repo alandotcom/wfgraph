@@ -1,5 +1,17 @@
 # @wfgraph/core
 
+## 4.3.0
+
+### Minor Changes
+
+- [#367](https://github.com/alandotcom/wfgraph/pull/367) [`119d6e5`](https://github.com/alandotcom/wfgraph/commit/119d6e5e63788bd2d3e07dea5f4d98f391f7b778) Thanks [@alandotcom](https://github.com/alandotcom)! - The build agent's default model on `wfOpenAi` is now `gpt-6-luna`. A host that names no `model` moves to it on upgrade; a host that wants another OpenAI model names it in `model`.
+
+- [#367](https://github.com/alandotcom/wfgraph/pull/367) [`f5b90e2`](https://github.com/alandotcom/wfgraph/commit/f5b90e20c6e9ce8266ba16d5709dc469fdf1d355) Thanks [@alandotcom](https://github.com/alandotcom)! - The build agent a provider function turns on (`wfOpenAi`, `wfAnthropic`, `wfOpenRouter` or `wfOpenAiCompatible`) now edits a workflow by writing a short JavaScript program in one tool, `run_script`, beside the run tools `list_runs`, `read_run`, `start_test_run` and `list_field_options`. Each program runs in a QuickJS interpreter inside the server process under a memory limit and a time limit, its edits land on the draft as one change, and the caller's grants apply to each builder function as they apply to the matching authoring tool. A host with its own runner (`agent: { runner }` and `streamAgentTurn`) and an MCP client keep the authoring tools unchanged. A Cloudflare Worker host needs no new configuration, and a provider entry adds a 623 KiB WebAssembly module and about 110 KiB of JavaScript to the Worker's upload. Each provider function also takes an optional `executor`, any object with Cloudflare Code Mode's `Executor` shape, such as `new DynamicWorkerExecutor({ loader: env.LOADER })` from `@cloudflare/codemode`, and the programs then run there, under that executor's time and memory limits.
+
+### Patch Changes
+
+- [#365](https://github.com/alandotcom/wfgraph/pull/365) [`a63fe61`](https://github.com/alandotcom/wfgraph/commit/a63fe612f1a5733b7e36e08274917cc99e1a5ea0) Thanks [@alandotcom](https://github.com/alandotcom)! - Update dependencies: `effect` and the `@effect/*` packages to 4.1.7, the `@orpc/*` packages to 2.0.0-beta.53, and `croner` to 11.0.1. A cron schedule's late-claim slot no longer lands one day late around a daylight-saving change, which croner 11.0.1's millisecond-exact `previousRuns` exposed.
+
 ## 4.2.0
 
 ### Minor Changes
