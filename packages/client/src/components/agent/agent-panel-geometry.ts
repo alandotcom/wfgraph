@@ -75,16 +75,23 @@ export function agentPanelLayout(input: {
       ? left
       : Math.max(DESKTOP_CONTROLS_REACH_PX, input.outlineReach);
   const widest = rightEdge - sharedStart - PANEL_GAP_PX - MIN_USABLE_SIZE.width;
+  const availableHeight = Math.max(
+    0,
+    Math.floor(canvas.height - 2 * PANEL_GAP_PX)
+  );
   const max = {
-    width: Math.max(min.width, Math.min(canvas.width / 2, widest)),
-    height: Math.max(min.height, canvas.height - 2 * PANEL_GAP_PX),
+    width: Math.max(min.width, Math.floor(Math.min(canvas.width / 2, widest))),
+    height: Math.max(min.height, availableHeight),
   };
   const width = clampLength(input.size.width, min.width, max.width);
-  const height = clampLength(input.size.height, min.height, max.height);
+  const height =
+    availableHeight > 0 && availableHeight < min.height
+      ? availableHeight
+      : clampLength(input.size.height, min.height, max.height);
   return {
     bounds: {
       x: input.corner === "left" ? left : Math.max(left, rightEdge - width),
-      y: canvas.height - PANEL_GAP_PX - height,
+      y: Math.max(PANEL_GAP_PX, canvas.height - PANEL_GAP_PX - height),
       width,
       height,
     },

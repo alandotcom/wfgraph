@@ -26,6 +26,7 @@ const HEADER_CONTROLS = "button, a, input, textarea, [role='separator']";
 
 /** Where a press on the header started, and what the panel covered then. */
 type MoveStart = {
+  pointerId: number;
   pointerX: number;
   pointerY: number;
   /** The panel's centre across the viewport when the press started. */
@@ -59,7 +60,7 @@ export function usePanelMove(input: {
   handlers: {
     onPointerDown: (event: PointerEvent<HTMLElement>) => void;
     onPointerMove: (event: PointerEvent<HTMLElement>) => void;
-    onLostPointerCapture: () => void;
+    onLostPointerCapture: (event: PointerEvent<HTMLElement>) => void;
   };
 } {
   const [corner, setCorner] = useAtom(agentPanelCornerAtom);
@@ -90,6 +91,7 @@ export function usePanelMove(input: {
     const target = event.target instanceof Element ? event.target : null;
     const box = input.panelBox();
     if (
+      start.current !== null ||
       event.button !== 0 ||
       box === null ||
       target === null ||
@@ -98,18 +100,20 @@ export function usePanelMove(input: {
     ) {
       return;
     }
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
     start.current = {
+      pointerId: event.pointerId,
       pointerX: event.clientX,
       pointerY: event.clientY,
       centerX: (box.left + box.right) / 2,
       covered: input.covers.measure(),
     };
-    event.currentTarget.setPointerCapture(event.pointerId);
   };
 
   const onPointerMove = (event: PointerEvent<HTMLElement>) => {
     const begun = start.current;
-    if (begun === null) {
+    if (begun === null || event.pointerId !== begun.pointerId) {
       return;
     }
     const x = event.clientX - begun.pointerX;
@@ -120,11 +124,14 @@ export function usePanelMove(input: {
     setOffset({ x, y });
   };
 
-  const onLostPointerCapture = () => {
+  const onLostPointerCapture = (event: PointerEvent<HTMLElement>) => {
     const begun = start.current;
+    if (begun === null || event.pointerId !== begun.pointerId) {
+      return;
+    }
     const moved = offsetRef.current;
     start.current = null;
-    if (begun === null || moved === null) {
+    if (moved === null) {
       return;
     }
     setOffset(null);

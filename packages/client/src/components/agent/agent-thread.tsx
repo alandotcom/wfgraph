@@ -180,7 +180,11 @@ const STARTER_PROMPTS = [
 ] as const;
 
 /** What the panel says before anyone has typed anything. */
-function EmptyThread() {
+function EmptyThread({
+  sendRefused = false,
+}: {
+  sendRefused?: boolean | undefined;
+}) {
   return (
     <AuiIf condition={(state) => state.thread.isEmpty}>
       <div className="flex flex-col gap-2 py-4 text-muted-foreground text-sm">
@@ -195,11 +199,17 @@ function EmptyThread() {
           {STARTER_PROMPTS.map((prompt) => (
             <ThreadPrimitive.Suggestion
               asChild
+              disabled={sendRefused}
               key={prompt}
               prompt={prompt}
               send
             >
-              <Button size="sm" type="button" variant="outline">
+              <Button
+                disabled={sendRefused}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
                 {prompt}
               </Button>
             </ThreadPrimitive.Suggestion>
@@ -352,7 +362,11 @@ function TurnChanges() {
  * edits the earlier attempt made stay on the canvas, where its "Undo changes"
  * still reverts them.
  */
-function AssistantActions() {
+function AssistantActions({
+  sendRefused = false,
+}: {
+  sendRefused?: boolean | undefined;
+}) {
   return (
     <ActionBarPrimitive.Root
       className="-ml-1.5 flex items-center gap-0.5 text-muted-foreground"
@@ -369,9 +383,10 @@ function AssistantActions() {
         </Button>
       </ActionBarPrimitive.Copy>
       <AuiIf condition={(state) => state.message.isLast}>
-        <ActionBarPrimitive.Reload asChild>
+        <ActionBarPrimitive.Reload asChild disabled={sendRefused}>
           <Button
             aria-label="Retry"
+            disabled={sendRefused}
             size="icon-xs"
             title="Retry"
             variant="ghost"
@@ -384,7 +399,11 @@ function AssistantActions() {
   );
 }
 
-function AssistantMessage() {
+function AssistantMessage({
+  sendRefused = false,
+}: {
+  sendRefused?: boolean | undefined;
+}) {
   return (
     <MessagePrimitive.Root
       aria-label="Agent"
@@ -422,7 +441,7 @@ function AssistantMessage() {
       </AuiIf>
       <TurnChanges />
       <TurnUsage />
-      <AssistantActions />
+      <AssistantActions sendRefused={sendRefused} />
     </MessagePrimitive.Root>
   );
 }
@@ -452,7 +471,11 @@ function OmittedMessagesNotice() {
  * scroll-to-latest control. The composer is its own prompt line on the canvas,
  * below this panel.
  */
-export function AgentThread() {
+export function AgentThread({
+  sendRefused = false,
+}: {
+  sendRefused?: boolean | undefined;
+} = {}) {
   return (
     <ThreadPrimitive.Root className="relative flex min-h-0 flex-1 flex-col">
       {/*
@@ -469,10 +492,14 @@ export function AgentThread() {
       >
         <div className="flex w-full flex-1 flex-col px-4 pt-4">
           <div className="flex flex-col gap-4">
-            <EmptyThread />
+            <EmptyThread sendRefused={sendRefused} />
             <ThreadPrimitive.Messages>
               {({ message }) =>
-                message.role === "user" ? <UserMessage /> : <AssistantMessage />
+                message.role === "user" ? (
+                  <UserMessage />
+                ) : (
+                  <AssistantMessage sendRefused={sendRefused} />
+                )
               }
             </ThreadPrimitive.Messages>
           </div>
