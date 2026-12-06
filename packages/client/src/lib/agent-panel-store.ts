@@ -131,7 +131,10 @@ const agentPanelStorage = {
       return undefined;
     }
     const onStorage = (event: StorageEvent) => {
-      if (event.key === key) {
+      if (
+        event.storageArea === browserStorage() &&
+        (event.key === key || event.key === null)
+      ) {
         callback(storedLayout(event.newValue));
       }
     };
@@ -168,7 +171,18 @@ export const agentPanelOpenAtom = atom(
 export const agentPanelSizeAtom = atom(
   (get) => get(agentPanelLayoutAtom).size,
   (get, set, size: AgentPanelSize) => {
-    set(agentPanelLayoutAtom, { ...get(agentPanelLayoutAtom), size });
+    const { min } = AGENT_PANEL_SIZE_PX;
+    set(agentPanelLayoutAtom, {
+      ...get(agentPanelLayoutAtom),
+      size: {
+        width: storedLength(size.width, min.width, INITIAL_LAYOUT.size.width),
+        height: storedLength(
+          size.height,
+          min.height,
+          INITIAL_LAYOUT.size.height
+        ),
+      },
+    });
   }
 );
 

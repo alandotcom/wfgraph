@@ -49,6 +49,7 @@ function renderPanel(input: {
   shown: boolean;
   card: DOMRect;
   canvasWidth?: number;
+  onEscape?: () => void;
 }) {
   const view = (open: boolean, shown = open) => (
     <JotaiProvider store={input.store}>
@@ -58,7 +59,7 @@ function renderPanel(input: {
       >
         <div data-slot={CANVAS_SLOTS.canvasBox}>
           <div className="react-flow__node" data-id="a" />
-          <AgentPanelFrame open={open} shown={shown}>
+          <AgentPanelFrame onEscape={input.onEscape} open={open} shown={shown}>
             <div data-slot={AGENT_PANEL_HEADER_SLOT}>
               <h2>Agent</h2>
               <button type="button">Minimize</button>
@@ -608,5 +609,77 @@ describe("moving the agent's panel between corners", () => {
     );
     const { panel } = renderOpenPanel();
     expect(panel.dataset.corner).toBe("left");
+  });
+
+  it("invokes onEscape when Escape is pressed while focused on a resize separator", () => {
+    const store = editorStore({ inspectorOpen: false });
+    let escaped = 0;
+    renderPanel({
+      store,
+      shown: true,
+      card: box({ left: 100, top: 100, right: 200, bottom: 180 }),
+      onEscape: () => {
+        escaped += 1;
+      },
+    });
+    const widthHandle = screen.getByRole("separator", {
+      name: "Resize the agent panel's width",
+    });
+
+    widthHandle.focus();
+    fireEvent.keyDown(widthHandle, { key: "Escape" });
+
+    expect(escaped).toBe(1);
+  });
+
+  it("reports live aria-valuemax and aria-valuenow on resize separators before focus", () => {
+    renderOpenPanel();
+    const widthHandle = screen.getByRole("separator", {
+      name: "Resize the agent panel's width",
+    });
+    const heightHandle = screen.getByRole("separator", {
+      name: "Resize the agent panel's height",
+    });
+
+    expect(widthHandle.getAttribute("aria-valuemax")).toBe("600");
+    expect(widthHandle.getAttribute("aria-valuenow")).toBe("400");
+    expect(heightHandle.getAttribute("aria-valuemax")).toBe("784");
+    expect(heightHandle.getAttribute("aria-valuenow")).toBe("560");
+  });
+
+  it("preserves a larger stored width when dragging the corner vertically while narrowed by the Inspector", () => {
+    localStorage.setItem(
+      "wfgraph:agent-panel",
+      JSON.stringify({ open: true, width: 580, height: 500 })
+    );
+    const { store, panel } = renderOpenPanel();
+    act(() => {
+      store.set(selectOnlyNodeAtom, "a");
+    });
+    const corner = panel.querySelector<HTMLElement>(
+      '[data-slot="agent-panel-resize-corner"]'
+    );
+    expect(corner).not.toBeNull();
+    if (corner === null) return;
+
+    // Drag purely vertically (clientX unchanged) to grow height by 40px.
+    fireEvent.pointerDown(corner, {
+      button: 0,
+      clientX: 400,
+      clientY: 300,
+      pointerId: 1,
+    });
+    fireEvent.pointerMove(corner, {
+      clientX: 400,
+      clientY: 260,
+      pointerId: 1,
+    });
+    fireEvent.lostPointerCapture(corner, { pointerId: 1 });
+
+    const saved = JSON.parse(
+      localStorage.getItem("wfgraph:agent-panel") ?? "{}"
+    ) as { width?: number; height?: number };
+    expect(saved.width).toBe(580);
+    expect(saved.height).toBe(540);
   });
 });

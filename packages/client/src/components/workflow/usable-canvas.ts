@@ -76,6 +76,10 @@ function area(rect: Rect): number {
 
 function intersects(left: Rect, right: Rect): boolean {
   return (
+    left.width > 0 &&
+    left.height > 0 &&
+    right.width > 0 &&
+    right.height > 0 &&
     left.x < right.x + right.width &&
     right.x < left.x + left.width &&
     left.y < right.y + right.height &&
@@ -184,9 +188,9 @@ function relativeToCanvas(box: DOMRect, origin: DOMRect): Rect {
 /** Where each shown overlay sits, relative to the canvas element's top left. */
 function measureObstacles(canvas: HTMLElement): Rect[] {
   const origin = canvas.getBoundingClientRect();
-  return shownOverlays(overlayArea(canvas), Object.values(CANVAS_OVERLAYS)).map(
-    (element) => relativeToCanvas(element.getBoundingClientRect(), origin)
-  );
+  return shownOverlays(overlayArea(canvas), Object.values(CANVAS_OVERLAYS))
+    .map((element) => relativeToCanvas(element.getBoundingClientRect(), origin))
+    .filter((rect) => rect.width > 0 && rect.height > 0);
 }
 
 /**
@@ -195,13 +199,14 @@ function measureObstacles(canvas: HTMLElement): Rect[] {
  */
 function reviewSheetOverlap(canvas: HTMLElement): number {
   const sheet = document.querySelector(slotSelector("reviewSheet"));
-  return sheet === null
-    ? 0
-    : Math.max(
-        0,
-        canvas.getBoundingClientRect().right -
-          sheet.getBoundingClientRect().left
-      );
+  if (sheet === null) {
+    return 0;
+  }
+  const sheetBox = sheet.getBoundingClientRect();
+  if (sheetBox.width <= 0 || sheetBox.height <= 0) {
+    return 0;
+  }
+  return Math.max(0, canvas.getBoundingClientRect().right - sheetBox.left);
 }
 
 /**

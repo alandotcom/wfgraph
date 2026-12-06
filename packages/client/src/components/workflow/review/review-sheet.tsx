@@ -90,12 +90,11 @@ const REVIEW_SHEET_DESKTOP_WIDTH = `min(${REVIEW_SHEET_MAX_WIDTH_PX}px, 100% - $
  * form of `REVIEW_SHEET_DESKTOP_WIDTH`.
  */
 export function reviewSheetCoveredWidth(editorWidth: number): number {
-  return (
-    Math.min(
-      REVIEW_SHEET_MAX_WIDTH_PX,
-      editorWidth - 2 * REVIEW_SHEET_INSET_PX
-    ) + REVIEW_SHEET_INSET_PX
+  const sheetWidth = Math.min(
+    REVIEW_SHEET_MAX_WIDTH_PX,
+    Math.max(0, editorWidth - 2 * REVIEW_SHEET_INSET_PX)
   );
+  return sheetWidth === 0 ? 0 : sheetWidth + REVIEW_SHEET_INSET_PX;
 }
 
 /** A page's identity, which moves focus to its title when it changes. */

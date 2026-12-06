@@ -139,4 +139,36 @@ describe("agentPanelLayout", () => {
     });
     expect(bounds).toMatchObject({ width: 320, height: 320 });
   });
+
+  it("floors max.width on odd canvas widths so bounds never exceed max", () => {
+    const layout = agentPanelLayout({
+      canvas: { width: 1415, height: 800 },
+      corner: "right",
+      rightCovered: 0,
+      outlineReach: 0,
+      size: { width: 900, height: 560 },
+    });
+    expect(layout.max.width).toBe(707);
+    expect(layout.bounds.width).toBe(707);
+    expect(layout.bounds.width).toBeLessThanOrEqual(layout.max.width);
+  });
+
+  it("keeps the header inside a short desktop canvas instead of placing y negative", () => {
+    const { bounds } = agentPanelLayout({
+      canvas: { width: 1200, height: 240 },
+      corner: "right",
+      rightCovered: 0,
+      outlineReach: 0,
+      size: SIZE,
+    });
+    expect(bounds.y).toBe(8);
+    expect(bounds.height).toBe(224);
+  });
+
+  it("never returns a negative covered width for narrow editors in reviewSheetCoveredWidth", () => {
+    expect(reviewSheetCoveredWidth(0)).toBe(0);
+    expect(reviewSheetCoveredWidth(10)).toBe(0);
+    expect(reviewSheetCoveredWidth(16)).toBe(0);
+    expect(reviewSheetCoveredWidth(20)).toBe(12);
+  });
 });

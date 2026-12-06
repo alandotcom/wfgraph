@@ -164,7 +164,7 @@ function ConversationHeader({
     <div
       className={cn(
         "flex h-10 shrink-0 items-center gap-2 border-b px-2",
-        movesPanel && "cursor-grab touch-none"
+        movesPanel && "cursor-grab touch-none select-none"
       )}
       data-slot={movesPanel ? AGENT_PANEL_HEADER_SLOT : undefined}
     >
@@ -300,6 +300,7 @@ function PromptLine({
               {attachedStepText(attached)}
               <Button
                 aria-label={`Remove ${attachedStepText(attached)}`}
+                disabled={sendRefused}
                 onClick={onDetach}
                 size="icon-xs"
                 type="button"
@@ -313,6 +314,7 @@ function PromptLine({
             <Button
               aria-label={`Attach ${attachedStepText(offer)}`}
               className="text-muted-foreground"
+              disabled={sendRefused}
               onClick={() => onAttach(offer)}
               size="xs"
               type="button"
@@ -545,7 +547,7 @@ export function AgentConversation({
             onClose={onClose}
             onNewConversation={newConversation}
           />
-          <AgentThread />
+          <AgentThread sendRefused={sendRefused} />
         </motion.section>
       ) : null}
       <div className="w-full p-2" data-slot="agent-composer">

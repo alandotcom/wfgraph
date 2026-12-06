@@ -149,10 +149,12 @@ function useRevealWhenOpened(input: {
 export function AgentPanelFrame({
   open,
   shown,
+  onEscape,
   children,
 }: {
   open: boolean;
   shown: boolean;
+  onEscape?: (() => void) | undefined;
   children: ReactNode;
 }) {
   const store = useStore();
@@ -239,6 +241,14 @@ export function AgentPanelFrame({
   // Before React Flow measures the canvas the panel has nowhere to sit.
   const measured = canvas.width > 0 && canvas.height > 0;
   const visible = shown && measured && !hiddenByReview;
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key !== "Escape" || event.defaultPrevented || !shown) {
+      return;
+    }
+    event.preventDefault();
+    resize.finishKeyResize();
+    onEscape?.();
+  };
   return (
     <section
       aria-label="Agent"
@@ -252,6 +262,7 @@ export function AgentPanelFrame({
       hidden={!visible}
       id={AGENT_PANEL_ID}
       inert={!visible}
+      onKeyDown={onKeyDown}
       ref={panel}
       style={{
         left: layout.bounds.x,
@@ -268,7 +279,10 @@ export function AgentPanelFrame({
       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-clip rounded-xl border bg-popover text-popover-foreground shadow-lg">
         {children}
       </div>
-      {resize.handles}
+      {resize.renderHandles({
+        drawn: { width: layout.bounds.width, height: layout.bounds.height },
+        max: layout.max,
+      })}
     </section>
   );
 }
@@ -333,6 +347,12 @@ export function AgentPanel({
     }
   });
 
+  useAfterCommit(hiddenByReview, () => {
+    if (hiddenByReview) {
+      setExpanded(false);
+    }
+  });
+
   // Tucks the panel into the status strip's Agent button. Focus inside the
   // panel would fall to the page as the panel hides, so it moves to the
   // button, which brings the panel back. The expanded dialog closes with the
@@ -371,21 +391,10 @@ export function AgentPanel({
     }
   });
 
-  // Escape tucks the panel and keeps the conversation. The expanded dialog
-  // answers its own Escape, which returns it to the floating panel.
-  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (event.key !== "Escape" || event.defaultPrevented || !open || expanded) {
-      return;
-    }
-    event.preventDefault();
-    tuckPanel();
-  };
-
   const agent = (
     <div
       className="flex min-h-0 flex-1 flex-col"
       data-slot="workflow-agent"
-      onKeyDown={onKeyDown}
       ref={surface}
     >
       <AgentConversation
@@ -408,7 +417,11 @@ export function AgentPanel({
   // in the runtime and in this component, so both survive the move.
   return (
     <>
-      <AgentPanelFrame open={open} shown={open && !expanded}>
+      <AgentPanelFrame
+        onEscape={tuckPanel}
+        open={open}
+        shown={open && !expanded}
+      >
         {expanded ? null : agent}
       </AgentPanelFrame>
       <Dialog
@@ -417,16 +430,29 @@ export function AgentPanel({
             setExpanded(false);
           }
         }}
-        open={open && expanded}
+        open={open && expanded && !hiddenByReview}
       >
         <DialogContent
           aria-label="Agent"
           className="flex h-[80vh] w-[min(720px,calc(100%-2rem))] max-w-none flex-col gap-0 overflow-clip p-0 sm:max-w-none"
-          // Back to the composer in the floating panel, or to the Agent
-          // button when the panel tucked from the dialog.
-          finalFocus={() =>
-            store.get(agentOpenAtom) ? input.current : agentButton()
-          }
+          // Back to the composer in the floating panel, or to the first enabled
+          // control when the composer is disabled, or to the Agent button when
+          // the panel tucked or hid behind the review sheet.
+          finalFocus={() => {
+            if (!store.get(agentOpenAtom) || hiddenByReview) {
+              return agentButton();
+            }
+            if (input.current !== null && !input.current.disabled) {
+              return input.current;
+            }
+            return (
+              document
+                .getElementById(AGENT_PANEL_ID)
+                ?.querySelector<HTMLElement>(
+                  "button:not(:disabled), textarea:not(:disabled), [tabindex='0']"
+                ) ?? agentButton()
+            );
+          }}
           initialFocus={input}
           showCloseButton={false}
         >

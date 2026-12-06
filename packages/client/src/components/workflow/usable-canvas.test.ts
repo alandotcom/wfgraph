@@ -207,3 +207,23 @@ describe("measureUsableAboveSheet", () => {
     ).toBeNull();
   });
 });
+
+describe("zero-size overlays", () => {
+  it("ignores zero-height and zero-width obstacles inside the canvas", () => {
+    const unmount = mountCanvasBox({
+      canvas: DESKTOP,
+      outline: { x: 12, y: 12, width: 288, height: 0 },
+      minimap: { x: 500, y: 100, width: 0, height: 400 },
+    });
+    try {
+      expect(
+        measureUsableCanvas({
+          store: editorStore({ inspectorOpen: false }),
+          canvas: DESKTOP,
+        })
+      ).toEqual({ x: 0, y: 0, ...DESKTOP });
+    } finally {
+      unmount();
+    }
+  });
+});

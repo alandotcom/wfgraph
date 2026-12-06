@@ -182,7 +182,10 @@ export function shortcutReference(
           keys: ["Esc"],
         },
         { label: "In a run's evidence: go back to the run", keys: ["Esc"] },
-        { label: "In the agent's conversation: collapse it", keys: ["Esc"] },
+        {
+          label: "In the agent's conversation: minimize or collapse it",
+          keys: ["Esc"],
+        },
         {
           label: "In the command palette: go back a page, then close",
           keys: ["Esc"],

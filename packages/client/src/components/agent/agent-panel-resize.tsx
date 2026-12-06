@@ -41,6 +41,7 @@ export type PanelLimits = { drawn: AgentPanelSize; max: AgentPanelSize };
  */
 type ResizeStart = {
   axis: ResizeAxis | null;
+  pointerId: number | null;
   pointerX: number;
   pointerY: number;
   limits: PanelLimits;
@@ -92,7 +93,10 @@ export function usePanelResize(input: {
   /** The size as of the last event, which a release reads before it draws. */
   currentSize: () => AgentPanelSize;
   resizing: boolean;
-  handles: ReactNode;
+  /** Commits any in-progress keyboard resize (e.g. before the panel tucks). */
+  finishKeyResize: () => void;
+  /** Renders the resize edges and corner against the panel's live layout. */
+  renderHandles: (limits: PanelLimits) => ReactNode;
 } {
   const store = useStore();
   const [stored, setStored] = useAtom(agentPanelSizeAtom);
@@ -105,8 +109,6 @@ export function usePanelResize(input: {
     setDraftState(next);
   };
   const [dragging, setDragging] = useState<ResizeAxis | null>(null);
-  // The most each length may be, as the separators report it.
-  const [max, setMax] = useState<AgentPanelSize | null>(null);
   const start = useRef<ResizeStart | null>(null);
   const size = {
     width: draft?.width ?? stored.width,
@@ -116,13 +118,14 @@ export function usePanelResize(input: {
 
   const begin = (
     axis: ResizeAxis | null,
+    pointerId: number | null,
     pointerX: number,
     pointerY: number
   ): ResizeStart => {
     const limits = input.limits();
-    setMax(limits.max);
     const begun = {
       axis,
+      pointerId,
       pointerX,
       pointerY,
       limits,
@@ -155,9 +158,26 @@ export function usePanelResize(input: {
     setDragging(null);
     const final = draftRef.current;
     if (final !== null) {
+      const saved = store.get(agentPanelSizeAtom);
+      const keepOrCommit = (axis: "width" | "height"): number => {
+        const next = final[axis];
+        if (next === undefined) {
+          return saved[axis];
+        }
+        // When the panel was temporarily narrowed below the stored length,
+        // keep the stored preference unless the user shrank below the cap.
+        if (
+          begun !== null &&
+          saved[axis] > begun.limits.max[axis] &&
+          next >= begun.limits.max[axis]
+        ) {
+          return saved[axis];
+        }
+        return next;
+      };
       setStored({
-        width: final.width ?? stored.width,
-        height: final.height ?? stored.height,
+        width: keepOrCommit("width"),
+        height: keepOrCommit("height"),
       });
       setDraft(null);
     }
@@ -174,18 +194,22 @@ export function usePanelResize(input: {
       : pointerX - begun.pointerX;
 
   const startDrag = (event: PointerEvent<HTMLDivElement>, axis: ResizeAxis) => {
-    if (event.button !== 0) {
+    if (start.current !== null || event.button !== 0) {
       return;
     }
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
-    begin(axis, event.clientX, event.clientY);
+    begin(axis, event.pointerId, event.clientX, event.clientY);
     setDragging(axis);
   };
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const begun = start.current;
-    if (begun === null || begun.axis === null) {
+    if (
+      begun === null ||
+      begun.axis === null ||
+      event.pointerId !== begun.pointerId
+    ) {
       return;
     }
     const { drawn } = begun.limits;
@@ -204,8 +228,13 @@ export function usePanelResize(input: {
     );
   };
 
-  const onLostPointerCapture = () => {
-    if (start.current !== null && start.current.axis !== null) {
+  const onLostPointerCapture = (event: PointerEvent<HTMLDivElement>) => {
+    const begun = start.current;
+    if (
+      begun !== null &&
+      begun.axis !== null &&
+      event.pointerId === begun.pointerId
+    ) {
       commit();
     }
   };
@@ -232,7 +261,7 @@ export function usePanelResize(input: {
     }
     event.preventDefault();
     // A key resize starts from the size the panel is drawn at.
-    const begun = start.current ?? begin(null, 0, 0);
+    const begun = start.current ?? begin(null, null, 0, 0);
     const current = draftRef.current?.[axis] ?? begun.limits.drawn[axis];
     const next =
       event.key === grow
@@ -253,74 +282,75 @@ export function usePanelResize(input: {
     }
   };
 
-  const edge = (axis: "width" | "height", className: string) => (
-    // A focusable separator: dragging it or its arrow keys resize the panel,
-    // and Home and End take that length to its least and most.
-    <div
-      aria-controls={input.panelId}
-      aria-label={EDGE_LABELS[axis]}
-      aria-orientation={axis === "width" ? "vertical" : "horizontal"}
-      aria-valuemax={max?.[axis]}
-      aria-valuemin={min[axis]}
-      aria-valuenow={Math.min(size[axis], max?.[axis] ?? size[axis])}
-      className={cn(
-        "group/resize absolute z-10 touch-none outline-none",
-        className
-      )}
-      data-slot={`agent-panel-resize-${axis}`}
-      onBlur={endKeyResize}
-      onFocus={() => setMax(input.limits().max)}
-      onKeyDown={(event) => resizeByKey(event, axis)}
-      onKeyUp={endKeyResize}
-      onLostPointerCapture={onLostPointerCapture}
-      onPointerDown={(event) => startDrag(event, axis)}
-      onPointerMove={onPointerMove}
-      role="separator"
-      tabIndex={0}
-    >
-      <ResizeGrip
-        active={dragging === axis || dragging === "both"}
-        className={
-          axis === "width"
-            ? "top-1/2 left-1/2 h-8 w-1 -translate-x-1/2 -translate-y-1/2"
-            : "top-1/2 left-1/2 h-1 w-8 -translate-x-1/2 -translate-y-1/2"
-        }
-      />
-    </div>
-  );
-
-  const handles = (
-    <>
-      {edge(
-        "width",
-        cn(
-          "inset-y-4 w-3 cursor-ew-resize",
-          input.inner === "left" ? "-left-1.5" : "-right-1.5"
-        )
-      )}
-      {edge("height", "inset-x-4 -top-1.5 h-3 cursor-ns-resize")}
-      {/* The inner top corner changes both lengths at once. It repeats what
-          the two edges offer, so it takes no focus of its own. */}
+  const renderHandles = (limits: PanelLimits): ReactNode => {
+    const edge = (axis: "width" | "height", className: string) => (
+      // A focusable separator: dragging it or its arrow keys resize the panel,
+      // and Home and End take that length to its least and most.
       <div
-        aria-hidden
+        aria-controls={input.panelId}
+        aria-label={EDGE_LABELS[axis]}
+        aria-orientation={axis === "width" ? "vertical" : "horizontal"}
+        aria-valuemax={limits.max[axis]}
+        aria-valuemin={min[axis]}
+        aria-valuenow={limits.drawn[axis]}
         className={cn(
-          "group/resize absolute -top-1.5 z-10 size-4 touch-none",
-          input.inner === "left"
-            ? "-left-1.5 cursor-nwse-resize"
-            : "-right-1.5 cursor-nesw-resize"
+          "group/resize absolute z-10 touch-none outline-none",
+          className
         )}
-        data-slot="agent-panel-resize-corner"
+        data-slot={`agent-panel-resize-${axis}`}
+        onBlur={endKeyResize}
+        onKeyDown={(event) => resizeByKey(event, axis)}
+        onKeyUp={endKeyResize}
         onLostPointerCapture={onLostPointerCapture}
-        onPointerDown={(event) => startDrag(event, "both")}
+        onPointerDown={(event) => startDrag(event, axis)}
         onPointerMove={onPointerMove}
+        role="separator"
+        tabIndex={0}
       >
         <ResizeGrip
-          active={dragging === "both"}
-          className="top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2"
+          active={dragging === axis || dragging === "both"}
+          className={
+            axis === "width"
+              ? "top-1/2 left-1/2 h-8 w-1 -translate-x-1/2 -translate-y-1/2"
+              : "top-1/2 left-1/2 h-1 w-8 -translate-x-1/2 -translate-y-1/2"
+          }
         />
       </div>
-    </>
-  );
+    );
+
+    return (
+      <>
+        {edge(
+          "width",
+          cn(
+            "inset-y-4 w-3 cursor-ew-resize",
+            input.inner === "left" ? "-left-1.5" : "-right-1.5"
+          )
+        )}
+        {edge("height", "inset-x-4 -top-1.5 h-3 cursor-ns-resize")}
+        {/* The inner top corner changes both lengths at once. It repeats what
+            the two edges offer, so it takes no focus of its own. */}
+        <div
+          aria-hidden
+          className={cn(
+            "group/resize absolute -top-1.5 z-10 size-4 touch-none",
+            input.inner === "left"
+              ? "-left-1.5 cursor-nwse-resize"
+              : "-right-1.5 cursor-nesw-resize"
+          )}
+          data-slot="agent-panel-resize-corner"
+          onLostPointerCapture={onLostPointerCapture}
+          onPointerDown={(event) => startDrag(event, "both")}
+          onPointerMove={onPointerMove}
+        >
+          <ResizeGrip
+            active={dragging === "both"}
+            className="top-1/2 left-1/2 size-2 -translate-x-1/2 -translate-y-1/2"
+          />
+        </div>
+      </>
+    );
+  };
 
   const currentSize = () => {
     const saved = store.get(agentPanelSizeAtom);
@@ -330,5 +360,11 @@ export function usePanelResize(input: {
     };
   };
 
-  return { size, currentSize, resizing: dragging !== null, handles };
+  return {
+    size,
+    currentSize,
+    resizing: dragging !== null,
+    finishKeyResize: endKeyResize,
+    renderHandles,
+  };
 }

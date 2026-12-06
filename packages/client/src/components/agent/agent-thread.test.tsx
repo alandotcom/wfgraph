@@ -15,7 +15,10 @@ import { AgentThread } from "#src/components/agent/agent-thread";
  * thread against fixed messages is the only thing that catches it, which is what
  * this file exists for.
  */
-function renderThread(messages: ThreadMessageLike[]) {
+function renderThread(
+  messages: ThreadMessageLike[],
+  options?: { sendRefused?: boolean }
+) {
   function Harness() {
     const runtime = useLocalRuntime(
       { run: () => Promise.resolve({ content: [] }) },
@@ -24,7 +27,7 @@ function renderThread(messages: ThreadMessageLike[]) {
 
     return (
       <AssistantRuntimeProvider runtime={runtime}>
-        <AgentThread />
+        <AgentThread sendRefused={options?.sendRefused} />
       </AssistantRuntimeProvider>
     );
   }
@@ -326,5 +329,28 @@ describe("AgentThread", () => {
       2
     );
     expect(screen.getAllByRole("button", { name: "Retry" })).toHaveLength(1);
+  });
+
+  it("disables starter prompts and retry when sending is refused", async () => {
+    const empty = renderThread([], { sendRefused: true });
+    const starter = await screen.findByRole("button", {
+      name: "Why did the last run fail?",
+    });
+    expect(starter.hasAttribute("disabled")).toBe(true);
+    empty.unmount();
+
+    renderThread(
+      [
+        { role: "user", content: [{ type: "text", text: "Add a step" }] },
+        { role: "assistant", content: [{ type: "text", text: "Added it." }] },
+      ],
+      { sendRefused: true }
+    );
+    const retry = await screen.findByRole("button", { name: "Retry" });
+    expect(retry.hasAttribute("disabled")).toBe(true);
+    // Copy stays enabled even when sending is refused.
+    expect(
+      screen.getByRole("button", { name: "Copy" }).hasAttribute("disabled")
+    ).toBe(false);
   });
 });
