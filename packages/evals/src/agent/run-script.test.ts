@@ -297,7 +297,7 @@ describe("run_script", () => {
           sms: ["slack/send-message"],
           readable: expect.arrayContaining([
             'start.ref("email")',
-            'step("score").ref("score")',
+            '(await step("score")).ref("score")',
           ]),
           event: ["applicantId", "email", "score"],
         },
@@ -319,7 +319,7 @@ describe("run_script", () => {
     expect(outcome).toMatchObject({
       _tag: "Success",
       success: {
-        result: 'Applicant score: ${step("score").ref("score")}',
+        result: 'Applicant score: ${(await step("score")).ref("score")}',
       },
     });
   });
@@ -407,14 +407,14 @@ describe("run_script", () => {
     expect(message).toMatchObject({
       failure: {
         reason: expect.stringContaining(
-          "The error message was 8000008 characters"
+          "more than the 2000 this tool answers, so it was cut here."
         ),
       },
     });
     expect(named).toMatchObject({
       failure: {
         reason: expect.stringContaining(
-          "The error message was 100015 characters"
+          "more than the 2000 this tool answers, so it was cut here."
         ),
       },
     });

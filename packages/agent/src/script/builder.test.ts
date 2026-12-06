@@ -447,8 +447,7 @@ describe("the script builder's functions", () => {
         "score-applicant",
         {
           label: "Between",
-          after: { step: "$start" },
-          before: { step: score },
+          between: [{ step: "$start" }, { step: score }],
         },
       ],
       update: [{ step: score }, { label: "Renamed" }],
@@ -466,5 +465,138 @@ describe("the script builder's functions", () => {
     expect(Effect.runSync(builder.draft.current)).toEqual(opening);
     expect(Effect.runSync(builder.draft.latest).revision).toBe(0);
     expect(builder.call("actions", "score")).toMatchObject({ ok: true });
+  });
+
+  it("does not leak Object.prototype properties for unknown action ids like toString", () => {
+    const builder = builderOver(emptyDocument);
+    const added = builder.call("add", "toString", {
+      label: "Bad",
+      config: { a: "1" },
+    });
+    expect(added.ok).toBe(false);
+    if (!added.ok) {
+      expect(added.message).not.toContain("[native code]");
+    }
+  });
+
+  it("refuses references and typed tokens in catalogFieldRule values and wait.lateness", () => {
+    const builder = builderOver(emptyDocument);
+    expect(builder.call("setStart", { events: ["applicant.created"] }).ok).toBe(
+      true
+    );
+
+    // Start Filter with typed token in values must be refused.
+    const typedFilter = builder.call("setStart", {
+      filters: {
+        "applicant.created": {
+          field: "email",
+          op: "is_one_of",
+          values: ["{{@entry:Lifecycle.email}}"],
+        },
+      },
+    });
+    expect(typedFilter.ok).toBe(false);
+
+    // Start Filter with empty string in values must be accepted.
+    const emptyValueFilter = builder.call("setStart", {
+      filters: {
+        "applicant.created": {
+          field: "email",
+          op: "is_one_of",
+          values: ["", "a@b.com"],
+        },
+      },
+    });
+    expect(emptyValueFilter.ok).toBe(true);
+
+    // Empty record clears stored start filters.
+    const clearedFilters = builder.call("setStart", { filters: {} });
+    expect(clearedFilters.ok).toBe(true);
+    const afterClear = builder.call("workflow");
+    expect(afterClear.ok).toBe(true);
+    if (
+      afterClear.ok &&
+      typeof afterClear.value === "object" &&
+      afterClear.value !== null &&
+      "start" in afterClear.value
+    ) {
+      const start = afterClear.value.start as { rules?: { filters?: unknown } };
+      expect(start.rules?.filters).toBeUndefined();
+    }
+
+    // wait.lateness must refuse typed {{...}} tokens.
+    const badLateness = builder.call("add", "Wait", {
+      label: "Wait",
+      after: { step: "$start" },
+      wait: { duration: "1d", lateness: "{{@entry:Lifecycle.email}}" },
+    });
+    expect(badLateness.ok).toBe(false);
+  });
+
+  it("refuses unknown keys in nested wait.events, condition groups, wait.window, and schedules", () => {
+    const builder = builderOver(emptyDocument);
+    expect(builder.call("setStart", { events: ["applicant.created"] }).ok).toBe(
+      true
+    );
+
+    const badEventWait = builder.call("add", "Wait", {
+      label: "Wait event",
+      after: { step: "$start" },
+      wait: {
+        events: [
+          {
+            event: "applicant.updated",
+            filter: { field: "email", op: "equals", value: "a@b.com" },
+          },
+        ],
+      },
+    });
+    expect(badEventWait.ok).toBe(false);
+
+    const badGroup = builder.call("setStart", {
+      filters: {
+        "applicant.created": {
+          all: [{ field: "email", op: "equals", value: "a@b.com" }],
+          extra: 1,
+        },
+      },
+    });
+    expect(badGroup.ok).toBe(false);
+
+    const badWindow = builder.call("add", "Wait", {
+      label: "Wait window",
+      after: { step: "$start" },
+      wait: {
+        duration: "1d",
+        window: { start: "09:00", end: "17:00", extra: true },
+      },
+    });
+    expect(badWindow.ok).toBe(false);
+
+    const badSchedule = builder.call("setStart", {
+      schedules: [{ cron: "0 9 * * *", timeZone: "UTC", extra: 1 }],
+    });
+    expect(badSchedule.ok).toBe(false);
+  });
+
+  it("refuses wrong-typed optional fields rather than silently ignoring them", () => {
+    const builder = builderOver(emptyDocument);
+    expect(builder.call("setStart", { events: ["applicant.created"] }).ok).toBe(
+      true
+    );
+
+    const badDescription = builder.call("add", "score-applicant", {
+      label: "Score",
+      after: { step: "$start" },
+      description: null,
+    });
+    expect(badDescription.ok).toBe(false);
+
+    const badTimeout = builder.call("add", "Wait", {
+      label: "Wait",
+      after: { step: "$start" },
+      wait: { event: "applicant.updated", timeout: null },
+    });
+    expect(badTimeout.ok).toBe(false);
   });
 });

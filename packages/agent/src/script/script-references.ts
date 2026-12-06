@@ -33,6 +33,7 @@ import {
 import type { WorkflowNode } from "@wfgraph/shared/graph/types";
 import { upstreamNodeIds } from "@wfgraph/shared/graph/upstream-nodes";
 import { workflowStepNumbers } from "@wfgraph/shared/graph/workflow-outline";
+import { isBlank } from "@wfgraph/shared/types/string";
 import type { AgentDocument } from "#src/document";
 import { explainArrivingEventChange } from "#src/tools/reference-diagnosis";
 import { referencesForNode } from "#src/tools/reference-tools";
@@ -54,7 +55,7 @@ export type ReadableEntry = NonNullable<
   ReturnType<typeof referencesForNode>
 >[number];
 
-type Resolution<A> =
+export type Resolution<A> =
   | { readonly ok: true; readonly value: A }
   | { readonly ok: false; readonly reason: string };
 
@@ -238,7 +239,7 @@ export function codeForEntry(input: {
   );
   return source?.data.type === "lifecycle"
     ? `start.ref(${JSON.stringify(entry.path)})`
-    : `step(${JSON.stringify(entry.sourceNodeId)}).ref(${JSON.stringify(entry.path)})`;
+    : `(await step(${JSON.stringify(entry.sourceNodeId)})).ref(${JSON.stringify(entry.path)})`;
 }
 
 /**
@@ -308,7 +309,7 @@ export function checkReference(input: {
 }): Resolution<ScriptReference> {
   const { reference, document, catalog } = input;
   const { source, path } = reference;
-  if (path.trim() === "") {
+  if (isBlank(path)) {
     return {
       ok: false,
       reason: 'ref needs a field path, such as ref("email").',

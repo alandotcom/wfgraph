@@ -248,10 +248,25 @@ function builderFns(
       }
       return answer.value;
     };
-  // Keyed by the builder's own function names, beside the prelude's round
-  // trip, which reaches no builder function and so counts against nothing.
-  const fns: Record<string, (...args: unknown[]) => Promise<unknown>> = {
-    [ROUND_TRIP_FUNCTION]: async () => null,
+  // Null-prototype so a proxy-based executor cannot reach Object.prototype
+  // methods on the host. The prelude's round-trip helper runs at most once
+  // with no arguments and refuses calls once the run has settled.
+  let roundTrips = 0;
+  const fns: Record<string, (...args: unknown[]) => Promise<unknown>> =
+    Object.create(null);
+  fns[ROUND_TRIP_FUNCTION] = async (...args: unknown[]) => {
+    if (calls.settled) {
+      throw new Error(LATE_CALL);
+    }
+    if (args.length > 0) {
+      throw new Error("The round-trip helper takes no arguments.");
+    }
+    roundTrips += 1;
+    if (roundTrips > 1) {
+      calls.overLimit = true;
+      throw new Error(TOO_MANY_CALLS);
+    }
+    return null;
   };
   for (const [name, hostFunction] of Object.entries(host)) {
     fns[name] = wrapped(hostFunction);
@@ -310,7 +325,7 @@ function executionOutcome(
     };
   }
   try {
-    return { ok: true, value: readJsonValue(JSON.parse(result)) ?? undefined };
+    return { ok: true, value: readJsonValue(JSON.parse(result)) };
   } catch {
     return { ok: false, error: RESULT_NOT_JSON };
   }
@@ -363,6 +378,9 @@ export function describeChanges(input: {
       earlier !== undefined && JSON.stringify(earlier) !== JSON.stringify(node)
     );
   });
+  const startCleared = before.nodes.some(
+    (node) => node.data.type === "lifecycle" && !afterIds.has(node.id)
+  );
   const startChanged =
     changed.some((node) => node.data.type === "lifecycle") ||
     after.nodes.some(
@@ -375,7 +393,11 @@ export function describeChanges(input: {
   const edgesRemoved = [...beforeEdges].filter((key) => !afterEdges.has(key));
 
   const sentences = [
-    startChanged ? "Set the start rules." : undefined,
+    startChanged
+      ? "Set the start rules."
+      : startCleared
+        ? "Cleared the start rules."
+        : undefined,
     added.length > 0
       ? `Added ${added.length === 1 ? "step" : `${added.length} steps`} ${named(added.map(label))}.`
       : undefined,

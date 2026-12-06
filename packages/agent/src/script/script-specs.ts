@@ -36,14 +36,13 @@ import type { waitToolHandlers } from "#src/tools/wait-tools";
 import {
   holdsReference,
   type ReferenceMarkers,
+  type Resolution,
   resolveReference,
   soleReference,
   typedTokenReason,
 } from "#src/script/script-references";
 
-export type Resolution<A> =
-  | { readonly ok: true; readonly value: A }
-  | { readonly ok: false; readonly reason: string };
+export type { Resolution };
 
 type LifecycleHandlers = Effect.Success<typeof lifecycleToolHandlers>;
 type WaitHandlers = Effect.Success<typeof waitToolHandlers>;
@@ -128,6 +127,19 @@ export function scalarText(value: JsonValue | undefined): string | undefined {
   return undefined;
 }
 
+/** An optional object field that must be scalar when present. */
+function optionalScalarText(
+  value: JsonValue | undefined,
+  where: string
+): Resolution<string | undefined> {
+  if (value === undefined) {
+    return { ok: true, value: undefined };
+  }
+  const text = scalarText(value);
+  return text === undefined
+    ? refuse(`${where} must be text, a number, or a boolean.`)
+    : { ok: true, value: text };
+}
 /** One rule as the script wrote it, before its field is given a type. */
 type WrittenRule = {
   readonly field: string;
@@ -165,9 +177,24 @@ function readWrittenRule(
   const values = rule.values;
   if (
     values !== undefined &&
-    !(Array.isArray(values) && values.every((item) => scalarText(item)))
+    !(
+      Array.isArray(values) &&
+      values.every((item) => scalarText(item) !== undefined)
+    )
   ) {
     return refuse(`${where} takes values as a list of strings.`);
+  }
+  const value = optionalScalarText(rule.value, `${where} value`);
+  if (!value.ok) {
+    return value;
+  }
+  const dateTime = optionalScalarText(rule.dateTime, `${where} dateTime`);
+  if (!dateTime.ok) {
+    return dateTime;
+  }
+  const recordKey = optionalScalarText(rule.key, `${where} key`);
+  if (!recordKey.ok) {
+    return recordKey;
   }
   const unit = TIME_UNITS.find((candidate) => candidate === rule.unit);
   if (rule.unit !== undefined && unit === undefined) {
@@ -181,14 +208,14 @@ function readWrittenRule(
     value: omitUndefined({
       field,
       operator: rule.op,
-      value: scalarText(rule.value),
+      value: value.value,
       values: Array.isArray(values)
         ? values.flatMap((item) => scalarText(item) ?? [])
         : undefined,
       amount: typeof rule.amount === "number" ? rule.amount : undefined,
       unit,
-      dateTime: scalarText(rule.dateTime),
-      recordKey: scalarText(rule.key),
+      dateTime: dateTime.value,
+      recordKey: recordKey.value,
     }),
   };
 }
@@ -198,16 +225,23 @@ function isRuleShape(value: JsonValue): boolean {
 }
 
 function groupShape(
-  value: JsonValue
-): { logic: GroupLogic; items: JsonValue } | undefined {
+  value: JsonValue,
+  where: string
+): Resolution<{ logic: GroupLogic; items: JsonValue }> | undefined {
   if (!isJsonObject(value)) {
     return undefined;
   }
   if ("all" in value && !("any" in value)) {
-    return { logic: "and", items: value.all ?? null };
+    const extra = unknownKeysReason({ value, allowed: ["all"], where });
+    return extra
+      ? refuse(extra)
+      : { ok: true, value: { logic: "and", items: value.all ?? null } };
   }
   if ("any" in value && !("all" in value)) {
-    return { logic: "or", items: value.any ?? null };
+    const extra = unknownKeysReason({ value, allowed: ["any"], where });
+    return extra
+      ? refuse(extra)
+      : { ok: true, value: { logic: "or", items: value.any ?? null } };
   }
   return undefined;
 }
@@ -260,12 +294,16 @@ function readConditionSpec<Rule>(input: {
         }
       : rule;
   }
-  const top = groupShape(spec);
-  if (!top) {
+  const topResult = groupShape(spec, where);
+  if (!topResult) {
     return refuse(
       `${where} is a rule ({ field, op, value }), { all: [...] } or { any: [...] }.`
     );
   }
+  if (!topResult.ok) {
+    return topResult;
+  }
+  const top = topResult.value;
   const items = top.items;
   if (!Array.isArray(items) || items.length === 0) {
     return refuse(`${where} needs a list of at least one rule.`);
@@ -293,12 +331,16 @@ function readConditionSpec<Rule>(input: {
       groups.push({ logic: "and", rules: [rule.value] });
       continue;
     }
-    const nested = groupShape(item);
-    if (!nested) {
+    const nestedResult = groupShape(item, at);
+    if (!nestedResult) {
       return refuse(
         `${at} is a rule, or { all: [...] } or { any: [...] } holding rules.`
       );
     }
+    if (!nestedResult.ok) {
+      return nestedResult;
+    }
+    const nested = nestedResult.value;
     if (Array.isArray(nested.items) && !nested.items.every(isRuleShape)) {
       return refuse(
         `${at} nests groups two levels deep. A group inside all or any holds rules only.`
@@ -367,6 +409,19 @@ function catalogFieldRule(input: {
   if (!dateTime.ok) {
     return dateTime;
   }
+  let resolvedValues: string[] | undefined;
+  if (rule.values !== undefined) {
+    resolvedValues = [];
+    for (const item of rule.values) {
+      const resolved = operand(item, `${where} values`);
+      if (!resolved.ok) {
+        return resolved;
+      }
+      if (resolved.value !== undefined) {
+        resolvedValues.push(resolved.value);
+      }
+    }
+  }
   return {
     ok: true,
     value: omitUndefined({
@@ -375,7 +430,7 @@ function catalogFieldRule(input: {
       fieldType,
       operator: rule.operator,
       value: value.value,
-      values: rule.values,
+      values: resolvedValues,
       amount: rule.amount,
       unit: rule.unit,
       dateTime: dateTime.value,
@@ -486,14 +541,12 @@ function readDelayPolicy(input: {
         'wait.lateness is a duration such as "6h", or a duration reference.'
       );
     }
-    const resolved = holdsReference(lateness)
-      ? resolveSoleReferenceToken({
-          text: lateness,
-          nodeId: input.nodeId,
-          context: input.context,
-          where: "wait.lateness",
-        })
-      : ({ ok: true, value: lateness } as const);
+    const resolved = resolveSoleReferenceToken({
+      text: lateness,
+      nodeId: input.nodeId,
+      context: input.context,
+      where: "wait.lateness",
+    });
     if (!resolved.ok) {
       return resolved;
     }
@@ -503,10 +556,20 @@ function readDelayPolicy(input: {
     policy.gateMode = "require_actual_wait";
   } else if (wait.requireActualWait === false) {
     policy.gateMode = "off";
+  } else if (wait.requireActualWait !== undefined) {
+    return refuse("wait.requireActualWait is true or false.");
   }
   if (wait.window === "off") {
     policy.allowedHoursMode = "off";
   } else if (isJsonObject(wait.window)) {
+    const extraWindow = unknownKeysReason({
+      value: wait.window,
+      allowed: ["start", "end"],
+      where: "wait.window",
+    });
+    if (extraWindow) {
+      return refuse(extraWindow);
+    }
     const start = scalarText(wait.window.start);
     const end = scalarText(wait.window.end);
     if (start === undefined || end === undefined) {
@@ -520,9 +583,12 @@ function readDelayPolicy(input: {
   } else if (wait.window !== undefined) {
     return refuse('wait.window is { start: "09:00", end: "17:00" } or "off".');
   }
-  const timezone = scalarText(wait.timezone);
-  if (timezone !== undefined) {
-    policy.timezone = timezone;
+  const timezone = optionalScalarText(wait.timezone, "wait.timezone");
+  if (!timezone.ok) {
+    return timezone;
+  }
+  if (timezone.value !== undefined) {
+    policy.timezone = timezone.value;
   }
   return { ok: true, value: policy };
 }
@@ -556,14 +622,27 @@ function resolveSoleReferenceToken(input: {
     : refuse(`${input.where}: ${entry.reason}`);
 }
 
+const SUBSCRIPTION_KEYS = ["event", "match", "connectionId"] as const;
+
 /** One Event subscription of an Event wait, with its match typed from the Event's payload. */
 function readSubscription(input: {
   readonly subscription: JsonObject;
   readonly where: string;
+  readonly checkKeys: boolean;
   readonly nodeId: string;
   readonly context: SpecContext;
 }): Resolution<SetWaitEvent> {
   const { subscription, where, context } = input;
+  if (input.checkKeys) {
+    const extra = unknownKeysReason({
+      value: subscription,
+      allowed: SUBSCRIPTION_KEYS,
+      where,
+    });
+    if (extra) {
+      return refuse(extra);
+    }
+  }
   const eventName = scalarText(subscription.event);
   if (eventName === undefined) {
     return refuse(`${where} needs event, an exact Event name from events().`);
@@ -574,11 +653,20 @@ function readSubscription(input: {
       `${where} names no Event in the catalog. Call events() for the exact names.`
     );
   }
-  const connectionId = scalarText(subscription.connectionId);
+  const connectionId = optionalScalarText(
+    subscription.connectionId,
+    `${where} connectionId`
+  );
+  if (!connectionId.ok) {
+    return connectionId;
+  }
   if (subscription.match === undefined) {
     return {
       ok: true,
-      value: omitUndefined({ event: eventName, connectionId }),
+      value: omitUndefined({
+        event: eventName,
+        connectionId: connectionId.value,
+      }),
     };
   }
   const groups = readConditionSpec({
@@ -607,7 +695,7 @@ function readSubscription(input: {
     ok: true,
     value: omitUndefined({
       event: eventName,
-      connectionId,
+      connectionId: connectionId.value,
       match: {
         groupLogic: groups.value.groupLogic,
         groups: groups.value.groups,
@@ -675,6 +763,10 @@ export function readWaitSpec(input: {
     if (!policy.ok) {
       return policy;
     }
+    const offset = optionalScalarText(wait.offset, "wait.offset");
+    if (!offset.ok) {
+      return offset;
+    }
     return {
       ok: true,
       value: {
@@ -682,7 +774,7 @@ export function readWaitSpec(input: {
         wait: omitUndefined({
           mode: "until" as const,
           timestamp: timestamp.value,
-          offset: scalarText(wait.offset),
+          offset: offset.value,
           ...policy.value,
         }),
       },
@@ -708,6 +800,7 @@ export function readWaitSpec(input: {
       const subscription = readSubscription({
         subscription: item,
         where: single ? "wait" : `wait.events item ${index + 1}`,
+        checkKeys: !single,
         nodeId: input.nodeId,
         context: input.context,
       });
@@ -715,6 +808,10 @@ export function readWaitSpec(input: {
         return subscription;
       }
       events.push(subscription.value);
+    }
+    const timeout = optionalScalarText(wait.timeout, "wait.timeout");
+    if (!timeout.ok) {
+      return timeout;
     }
     const onTimeout = (["continue", "skip"] as const).find(
       (behavior) => behavior === wait.onTimeout
@@ -729,7 +826,7 @@ export function readWaitSpec(input: {
         wait: omitUndefined({
           mode: "event" as const,
           events,
-          timeout: scalarText(wait.timeout),
+          timeout: timeout.value,
           timeoutBehavior: onTimeout,
         }),
       },
@@ -779,9 +876,13 @@ function eventRecord<Entry>(input: {
   if (!isJsonObject(input.value)) {
     return refuse(`${input.where} is an object keyed by Event name.`);
   }
+  const entries = Object.entries(input.value);
+  if (entries.length === 0) {
+    return { ok: true, value: { set: [] } };
+  }
   const set: Entry[] = [];
   const clear: string[] = [];
-  for (const [event, value] of Object.entries(input.value)) {
+  for (const [event, value] of entries) {
     if (value === null) {
       clear.push(event);
       continue;
@@ -916,19 +1017,39 @@ export function readStartRules(input: {
     clearTrackedEntity = true;
   } else if (rules.track !== undefined) {
     const track = rules.track;
-    const type = isJsonObject(track) ? scalarText(track.entity) : undefined;
-    const bindings = isJsonObject(track) ? track.bindings : undefined;
+    if (!isJsonObject(track)) {
+      return refuse(
+        'setStart track is { entity: "Customer", bindings: { "order.placed": "customer" } }, with one binding from event(name) for each Start and Cancel Event, or null to stop tracking.'
+      );
+    }
+    const extraTrack = unknownKeysReason({
+      value: track,
+      allowed: ["entity", "bindings"],
+      where: "setStart track",
+    });
+    if (extraTrack) {
+      return refuse(extraTrack);
+    }
+    const type = scalarText(track.entity);
+    const bindings = track.bindings;
     if (type === undefined || !isJsonObject(bindings)) {
       return refuse(
         'setStart track is { entity: "Customer", bindings: { "order.placed": "customer" } }, with one binding from event(name) for each Start and Cancel Event, or null to stop tracking.'
       );
     }
+    const parsedBindings: { event: string; binding: string }[] = [];
+    for (const [event, binding] of Object.entries(bindings)) {
+      const name = scalarText(binding);
+      if (name === undefined) {
+        return refuse(
+          `setStart track.bindings for ${event} must be a binding name from event(name).`
+        );
+      }
+      parsedBindings.push({ event, binding: name });
+    }
     trackedEntity = {
       type,
-      bindings: Object.entries(bindings).flatMap(([event, binding]) => {
-        const name = scalarText(binding);
-        return name === undefined ? [] : [{ event, binding: name }];
-      }),
+      bindings: parsedBindings,
     };
   }
 
@@ -938,9 +1059,20 @@ export function readStartRules(input: {
     clearEntityEligibility = true;
   } else if (rules.eligibility !== undefined) {
     const eligibility = rules.eligibility;
-    const checkpoints = isJsonObject(eligibility)
-      ? eligibility.checkpoints
-      : undefined;
+    if (!isJsonObject(eligibility)) {
+      return refuse(
+        'setStart eligibility is { checkpoints: ["before-execution", "before-node"], when: { field: "status", op: "equals", value: "active" } }, or null to remove it.'
+      );
+    }
+    const extraEligibility = unknownKeysReason({
+      value: eligibility,
+      allowed: ["checkpoints", "when"],
+      where: "setStart eligibility",
+    });
+    if (extraEligibility) {
+      return refuse(extraEligibility);
+    }
+    const checkpoints = eligibility.checkpoints;
     const validCheckpoints =
       Array.isArray(checkpoints) &&
       checkpoints.length > 0 &&
@@ -948,7 +1080,7 @@ export function readStartRules(input: {
         (checkpoint) =>
           checkpoint === "before-execution" || checkpoint === "before-node"
       );
-    if (!isJsonObject(eligibility) || !validCheckpoints) {
+    if (!validCheckpoints) {
       return refuse(
         'setStart eligibility is { checkpoints: ["before-execution", "before-node"], when: { field: "status", op: "equals", value: "active" } }, or null to remove it.'
       );
@@ -1014,26 +1146,40 @@ export function readStartRules(input: {
   let schedules: SetLifecycleRulesInput["schedules"];
   if (rules.schedules !== undefined) {
     const listed = rules.schedules;
-    const valid =
-      Array.isArray(listed) &&
-      listed.every(
-        (schedule) =>
-          isJsonObject(schedule) &&
-          typeof schedule.cron === "string" &&
-          typeof schedule.timeZone === "string"
-      );
-    if (!valid) {
+    if (!Array.isArray(listed)) {
       return refuse(
         'setStart schedules is a list of { cron: "0 9 * * 1-5", timeZone: "America/New_York" }.'
       );
     }
-    schedules = listed.flatMap((schedule) =>
-      isJsonObject(schedule) &&
-      typeof schedule.cron === "string" &&
-      typeof schedule.timeZone === "string"
-        ? [{ cron: schedule.cron, timeZone: schedule.timeZone }]
-        : []
-    );
+    const parsedSchedules: { cron: string; timeZone: string }[] = [];
+    for (const [index, schedule] of listed.entries()) {
+      if (!isJsonObject(schedule)) {
+        return refuse(
+          'setStart schedules is a list of { cron: "0 9 * * 1-5", timeZone: "America/New_York" }.'
+        );
+      }
+      const extraSchedule = unknownKeysReason({
+        value: schedule,
+        allowed: ["cron", "timeZone"],
+        where: `setStart schedules item ${index + 1}`,
+      });
+      if (extraSchedule) {
+        return refuse(extraSchedule);
+      }
+      if (
+        typeof schedule.cron !== "string" ||
+        typeof schedule.timeZone !== "string"
+      ) {
+        return refuse(
+          'setStart schedules is a list of { cron: "0 9 * * 1-5", timeZone: "America/New_York" }.'
+        );
+      }
+      parsedSchedules.push({
+        cron: schedule.cron,
+        timeZone: schedule.timeZone,
+      });
+    }
+    schedules = parsedSchedules;
   }
 
   return {

@@ -47,14 +47,20 @@ export const MAX_CATALOG_MATCHES = 40;
 export const MAX_CATALOG_QUERIES = 25;
 
 /** What a script needs to know about how to configure each built-in step. */
-export const BUILT_IN_SCRIPT_NOTES: Readonly<Record<string, string>> = {
-  [BUILT_IN_ACTION_IDS.condition]:
+export const BUILT_IN_SCRIPT_NOTES: ReadonlyMap<string, string> = new Map([
+  [
+    BUILT_IN_ACTION_IDS.condition,
     'Takes no config. Pass condition in add, insert or update. Its outlets are "true" and "false".',
-  [BUILT_IN_ACTION_IDS.wait]:
+  ],
+  [
+    BUILT_IN_ACTION_IDS.wait,
     "Takes no config. Pass wait in add, insert or update: a duration, an until time, or Events with a timeout.",
-  [BUILT_IN_ACTION_IDS.eventSplit]:
+  ],
+  [
+    BUILT_IN_ACTION_IDS.eventSplit,
     'Takes no config. Each outlet is "event:<Event name>", for an Event that reaches the split.',
-};
+  ],
+]);
 
 function stepNumbersOf(
   document: AgentDocument,
@@ -89,17 +95,18 @@ export function stepData(input: {
 /** A node's config as the script reads it, each token shown as script code. */
 function configView(node: WorkflowNode, document: AgentDocument): JsonObject {
   const config = readJsonObject(omitUndefined(node.data.config ?? {})) ?? {};
-  const view: JsonObject = {};
-  for (const [key, value] of Object.entries(config)) {
-    if (key === ACTION_TYPE_CONFIG_KEY || key === "lifecycleRules") {
-      continue;
-    }
-    view[key] =
-      typeof value === "string"
-        ? configTextAsScript({ text: value, document })
-        : value;
-  }
-  return view;
+  return Object.fromEntries(
+    Object.entries(config)
+      .filter(
+        ([key]) => key !== ACTION_TYPE_CONFIG_KEY && key !== "lifecycleRules"
+      )
+      .map(([key, value]) => [
+        key,
+        typeof value === "string"
+          ? configTextAsScript({ text: value, document })
+          : value,
+      ])
+  );
 }
 
 function nextOf(node: WorkflowNode, document: AgentDocument): JsonValue {
@@ -206,12 +213,13 @@ function eventConditionsView(
   if (stored === undefined) {
     return undefined;
   }
-  // Keyed by Event names, which the host declared.
-  const view: JsonObject = {};
-  for (const [event, serialized] of Object.entries(stored)) {
-    view[event] = storedConditionView(serialized);
-  }
-  return view;
+  // oxlint-disable-next-line wfgraph/no-entries-round-trip -- stored JSON may carry an own __proto__ key, and @wfgraph/agent has no es-toolkit dependency
+  return Object.fromEntries(
+    Object.entries(stored).map(([event, serialized]) => [
+      event,
+      storedConditionView(serialized),
+    ])
+  );
 }
 
 /**

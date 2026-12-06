@@ -140,7 +140,7 @@ export function builderPrelude(input: {
       throw new Error("The arguments of this call nest more than ${MAX_SCRIPT_JSON_DEPTH} levels deep. Pass flatter values.");
     }
     if (Array.isArray(value)) return value.map((item) => encode(item, depth + 1));
-    const plain = {};
+    const plain = Object.create(null);
     for (const key of Object.keys(value)) plain[key] = encode(value[key], depth + 1);
     return plain;
   }
