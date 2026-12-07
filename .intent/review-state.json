@@ -222,14 +222,14 @@
       ]
     },
     "source:pnpm-workspace.yaml": {
-      "fingerprint": "13890edddb024340558f7a33c36113de226685960898685dc92104339928573c",
+      "fingerprint": "630ded13aa1a2eb80fd66f7f0bd724db8edc9e41923442d942f3efe83f12ab7f",
       "snapshot": {
-        "pnpm-workspace.yaml": "40478eb1470d2398d81d52f2a4dd4233d77a16b18ae3400ec1eb1675e6e77cc2"
+        "pnpm-workspace.yaml": "04646daba49383aec3e3fbab3a0252f6a71072b1d1dd5a5a257705c7538e703c"
       },
-      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
-      "outcome": "no-change",
-      "reason": "The catalog moves effect and @effect/* to 4.2.1, @opentelemetry/api to ^1.10.0 and @opentelemetry/sdk-trace-base to @opentelemetry/sdk-trace ^3.1.2, removes the override holding the API at ~1.9.1, and adds minimumReleaseAgeExclude entries. The skill guidance this affects is recorded on the observability item; no other skill names these versions.",
-      "evidence": ["git diff a2f42c50 -- pnpm-workspace.yaml"]
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
+      "outcome": "out-of-scope",
+      "reason": "Catalog version bumps (arktype, croner, postgres, vite, @xyflow/react). No skill teaches these versions or a changed API of them.",
+      "evidence": ["git diff fb31ec16 -- pnpm-workspace.yaml"]
     },
     "skill:packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": {
       "fingerprint": "35e86cd68dcee501d3cbb47ed9129e6eb8b04b2aa3533869fa9a0cc47997619e",
@@ -307,14 +307,16 @@
       "evidence": ["packages/client/src/components/agent/agent-panel.test.tsx"]
     },
     "source:packages/client/src/components/agent/agent-panel.tsx": {
-      "fingerprint": "6ed25e36fb63f1400421a57dac22a87b016050e647e3e5c6142799d03464b97c",
+      "fingerprint": "1e16764c08f1df55be0564cd136c4e85e6f89e099b18ad532bb28576193fca9d",
       "snapshot": {
-        "packages/client/src/components/agent/agent-panel.tsx": "071f0b1a6b37a821314e5374193b7f7bb46fbdcef8eeb395d581dc32ff8715b8"
+        "packages/client/src/components/agent/agent-panel.tsx": "5348bba74c4942385cde0b13a9b80cff62acf182205cc0adc1c8b024866d5544"
       },
-      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/client/src/components/agent/agent-panel.tsx"]
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
+      "evidence": [
+        "git diff fb31ec16 -- packages/client/src/components/agent/agent-panel.tsx"
+      ]
     },
     "source:packages/client/src/components/agent/use-agent-runtime.ts": {
       "fingerprint": "af15385d611be171a6a54fb9d08bd34fd7c1035ebb22c76e636d67f63c4348c4",
@@ -414,27 +416,27 @@
       ]
     },
     "source:packages/client/src/components/workflow/use-canvas-connections.ts": {
-      "fingerprint": "2031c9ec50aa82e751ee2c0d81bcc141423846c6e6b8936b4f6b142e6fcf5e9c",
+      "fingerprint": "3470d8eb2f187c9ca1d466442404c4f666b2a5dde6fb5acc92aae0a70e79e144",
       "snapshot": {
-        "packages/client/src/components/workflow/use-canvas-connections.ts": "51984465c3fb4269d13876f2d9ee3a25a485114505b81a7c754185952be11ba6"
+        "packages/client/src/components/workflow/use-canvas-connections.ts": "2ab0d850710f3f480421bc704ee389bd10b67a2e08206ebd6d32fb1a7e21138e"
       },
-      "head": "0e28c68d7e2a767dfd41d2efe9ac71cf6d600490",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Editor internals of @wfgraph/client (outline, canvas, details column, overlays, review sheet, styles, tests and product or design notes). Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes clientBundle, which did not change. The one client contract a host action depends on, the skipped status in test-run-skip.ts, is a host-actions source.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "git diff 3b99bc72..0e28c68d -- packages/client/src/components/workflow/use-canvas-connections.ts"
+        "git diff fb31ec16 -- packages/client/src/components/workflow/use-canvas-connections.ts"
       ]
     },
     "source:packages/client/src/components/workflow/workflow-canvas.tsx": {
-      "fingerprint": "1cd8f23f55ab7fd50768597d1f4639b7ebd60be0c7986e7bf9b792a905c87dd7",
+      "fingerprint": "f86bb711e7a93108905a503562dc59641664fcbaf4c09ff64393e45e6b6d1d5f",
       "snapshot": {
-        "packages/client/src/components/workflow/workflow-canvas.tsx": "5b00867709d958aa2a175693ac9db4c0affdc7eb6a745cc685005366207b6f6e"
+        "packages/client/src/components/workflow/workflow-canvas.tsx": "58ad60045d6cd545f5f6974cab8be042eb7f55e0d7937733b971a7ff35f5e632"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
+        "git diff fb31ec16 -- packages/client/src/components/workflow/workflow-canvas.tsx"
       ]
     },
     "source:packages/client/src/components/workflow/workflow-draft-sync.test.tsx": {
@@ -693,15 +695,15 @@
       ]
     },
     "source:packages/client/src/lib/workflow-graph-store.ts": {
-      "fingerprint": "e23338d22e85be2475938ff90b57e56c01df351ac6ab7f37361537063cad8c51",
+      "fingerprint": "0f2110b2286a09228f899d14b378e4821afbc52db87d2a4c55712ce64671bd33",
       "snapshot": {
-        "packages/client/src/lib/workflow-graph-store.ts": "df8258d9fe4d8b1e562479f0589019ee0e531f5850f0496ade42df582fbe5427"
+        "packages/client/src/lib/workflow-graph-store.ts": "35bcf83ccabf4498403e7c61c814af1dd8d889002b35563b51f3aafdc9f67349"
       },
-      "head": "0e28c68d7e2a767dfd41d2efe9ac71cf6d600490",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Editor internals of @wfgraph/client (outline, canvas, details column, overlays, review sheet, styles, tests and product or design notes). Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes clientBundle, which did not change. The one client contract a host action depends on, the skipped status in test-run-skip.ts, is a host-actions source.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "git diff 3b99bc72..0e28c68d -- packages/client/src/lib/workflow-graph-store.ts"
+        "git diff fb31ec16 -- packages/client/src/lib/workflow-graph-store.ts"
       ]
     },
     "source:packages/client/src/lib/workflow-publication-review-store.test.ts": {
@@ -4639,15 +4641,15 @@
       ]
     },
     "source:packages/core/src/backend/extensions/define-action.test.ts": {
-      "fingerprint": "9c8fa8c0ebf778a484581aaf3b26ffcd165fcf88241f0bccf0bda50c19534a0a",
+      "fingerprint": "d58a9f34ec550c043ad5a73ec29b230b8219a2822e2614f52c34e9fd4311b3b8",
       "snapshot": {
-        "packages/core/src/backend/extensions/define-action.test.ts": "87483056e90a5b230b9f1e211a135feb5768c634a288308bdfb3a7b23287bbf7"
+        "packages/core/src/backend/extensions/define-action.test.ts": "572c166418c4bb70c4dac2caf4d1e5e80a2f64d37852f0f468e8a2dff6c44896"
       },
-      "head": "9babc305f47abdca3d8a2b8f1af4bd55e378a4a4",
-      "outcome": "updated",
-      "reason": "The link url check and normalization behind the host-actions Action Links rules: one sentinel parse for placeholders before the path, the port named, a duplicate label refused, and fillActionLinkUrl leaving out an empty or ill-formed id. host-actions/SKILL.md and docs/embedding.md were updated to match.",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
+      "outcome": "out-of-scope",
+      "reason": "Test fixture expectation only: arktype 3 declares string.date as format date-time, which the existing codec reads as a timestamp. defineAction's contract and the host-actions guidance are unchanged.",
       "evidence": [
-        "pnpm exec vitest run packages/shared/src/extensions packages/core/src/backend/extensions/define-action.test.ts passed"
+        "git diff fb31ec16 -- packages/core/src/backend/extensions/define-action.test.ts"
       ]
     },
     "source:packages/core/src/backend/extensions/define-action.ts": {
@@ -9153,16 +9155,15 @@
       ]
     },
     "source:packages/client/src/components/flow-elements/canvas.tsx": {
-      "fingerprint": "00775002d13f63b69af1256c6f6aa263e03b0ff315b632d9f0cd6b0d1b3cc691",
+      "fingerprint": "a747cfa07c21bb4c0178b5184a393b24cc92ca5088803d8ff7ebdcb8d8d47cea",
       "snapshot": {
-        "packages/client/src/components/flow-elements/canvas.tsx": "cf8f2dc6b405dac68e6b77eb3360f1e0807b7520588bb546895da2c32fadaae3"
+        "packages/client/src/components/flow-elements/canvas.tsx": "86ee90091b47b65e1ad80872fee7a843bbf74ef3d07014936d8326b4c3d1fd32"
       },
-      "head": "9cc749b42f1b8668d76a58df70a9c6b7661683fa",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "React Flow's attribution moves to the top centre of the canvas. An editor layout detail no published skill teaches.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "packages/client/src/components/flow-elements/canvas.tsx",
-        "skills grep for attribution, focus ring, Hide agent, touch target, 44px, hit area and step list at 9cc749b4 finds none; the build-agent skill's prompt-line sentences stay true"
+        "git diff fb31ec16 -- packages/client/src/components/flow-elements/canvas.tsx"
       ]
     },
     "source:packages/client/src/components/flow-elements/compact-card.test.ts": {
@@ -9335,15 +9336,15 @@
       ]
     },
     "source:packages/client/src/components/flow-elements/node.tsx": {
-      "fingerprint": "7691bfbb8b38633d9bfd0fdde0541221a488a7784e5e8a41b65e2602604dc174",
+      "fingerprint": "84aeee2157c8c773390fd4f008467cd9132e97ee5d5b51aba059630612d1f3b4",
       "snapshot": {
-        "packages/client/src/components/flow-elements/node.tsx": "a75ca28ddbc903689f461293f3836e095f8459edd501106a1f7b987061fe39da"
+        "packages/client/src/components/flow-elements/node.tsx": "5edf7995883cf1054932fa3f0d3c7b2ce08cd6961d692767fc5a8f3649c00139"
       },
-      "head": "0e28c68d7e2a767dfd41d2efe9ac71cf6d600490",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Editor internals of @wfgraph/client (outline, canvas, details column, overlays, review sheet, styles, tests and product or design notes). Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes clientBundle, which did not change. The one client contract a host action depends on, the skipped status in test-run-skip.ts, is a host-actions source.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "git diff 3b99bc72..0e28c68d -- packages/client/src/components/flow-elements/node.tsx"
+        "git diff fb31ec16 -- packages/client/src/components/flow-elements/node.tsx"
       ]
     },
     "source:packages/client/src/components/global-modals.tsx": {
@@ -10334,27 +10335,27 @@
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/use-reveal-camera.test.tsx": {
-      "fingerprint": "838efeb5a448029bb6d4a480982d0632718293254a922421a7d7184e8076bb20",
+      "fingerprint": "3c1bbae8a6efb2ac3b269f7c64eba328105253b5b2255727dd83ba74f270a18b",
       "snapshot": {
-        "packages/client/src/components/workflow/canvas-reveal/use-reveal-camera.test.tsx": "6d6f5a1e82ab97d80ed3a6fe3828f52165ece0cd2f62aa7f3d246e7a21c5d502"
+        "packages/client/src/components/workflow/canvas-reveal/use-reveal-camera.test.tsx": "1db8f608623b8b76ccde1dc524d4014054f002bc8cd82b217075eb8d298b45ce"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
+        "git diff fb31ec16 -- packages/client/src/components/workflow/canvas-reveal/use-reveal-camera.test.tsx"
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/use-reveal-camera.ts": {
-      "fingerprint": "8eb338c4cea0b39333ef4146cf6298f1242e87ac6d8513f5ab72942a7378cce0",
+      "fingerprint": "0aa62367d97b348d17c22706e9e2e1b002f904e43ff90fe7e938db5c54ecb40f",
       "snapshot": {
-        "packages/client/src/components/workflow/canvas-reveal/use-reveal-camera.ts": "c2d5669b82ecbc9ad9fe01abe01a47cc1671a1f072a867deb3a9290efdab22a1"
+        "packages/client/src/components/workflow/canvas-reveal/use-reveal-camera.ts": "4ae3b5f37ed26bb740bd3dc12e0b9e1239cc3c738092bb783e3e5a5dd97465a5"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
+        "git diff fb31ec16 -- packages/client/src/components/workflow/canvas-reveal/use-reveal-camera.ts"
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/use-reveal-focus-return.ts": {
@@ -11101,15 +11102,15 @@
       ]
     },
     "source:packages/client/src/components/workflow/nodes/compact-card.test.tsx": {
-      "fingerprint": "7013e54284334a1336e24c8880c86e2663918d0bb0b14ce76229422ef09a283e",
+      "fingerprint": "4b2c8b54b3f26a9deb4d42bf4a560d01b8f6c5ce53afe585db05878e6f83496f",
       "snapshot": {
-        "packages/client/src/components/workflow/nodes/compact-card.test.tsx": "fcaff1131a5574cfdc91e26b00516ab2e81773ac04e786fe3f768f28426097a2"
+        "packages/client/src/components/workflow/nodes/compact-card.test.tsx": "0d871fe796f14c0c78cee8d9e81c791f1314491eb7badf01bffc86586eba7dde"
       },
-      "head": "0e28c68d7e2a767dfd41d2efe9ac71cf6d600490",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Editor internals of @wfgraph/client (outline, canvas, details column, overlays, review sheet, styles, tests and product or design notes). Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes clientBundle, which did not change. The one client contract a host action depends on, the skipped status in test-run-skip.ts, is a host-actions source.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "git diff 3b99bc72..0e28c68d -- packages/client/src/components/workflow/nodes/compact-card.test.tsx"
+        "git diff fb31ec16 -- packages/client/src/components/workflow/nodes/compact-card.test.tsx"
       ]
     },
     "source:packages/client/src/components/workflow/nodes/group-boundary-node.tsx": {
@@ -11565,27 +11566,27 @@
       ]
     },
     "source:packages/client/src/components/workflow/use-opening-camera.test.tsx": {
-      "fingerprint": "2d79faeeb22b6ec154c80d6cd74c392b5378fb2b6ce44ba0b3210b4ad6bb2d4d",
+      "fingerprint": "0b3fbf39e0147c860fed416666bc46972796a875cf12312fc580fc2b62d532cd",
       "snapshot": {
-        "packages/client/src/components/workflow/use-opening-camera.test.tsx": "29ab157707a9a740e4a35f35285f9f72d1137edfd2a56f609003af62383caf83"
+        "packages/client/src/components/workflow/use-opening-camera.test.tsx": "ab654747d709765700efcdd7c42807d457e0b474f4dbd7e6ff1d41678c9ec0e4"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "git diff fb31ec16 -- packages/client/src/components/workflow/use-opening-camera.test.tsx"
       ]
     },
     "source:packages/client/src/components/workflow/use-opening-camera.ts": {
-      "fingerprint": "b475e4759367d82fc73e7c597aa15dc97badd7c14333b8b72ed103238efa5a3c",
+      "fingerprint": "ff2e1029639486cdc79523bea471b1e413c6e57d6ba5664edc1c3157191feea9",
       "snapshot": {
-        "packages/client/src/components/workflow/use-opening-camera.ts": "fa2cad9b120277ed04c7737275254148301aa4cfdd83ef65a855c061c51fa517"
+        "packages/client/src/components/workflow/use-opening-camera.ts": "7c35bab00c3803747f94e8e0cdf44cb71d3103216054bfd35c4ae4cff68a5a65"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "git diff fb31ec16 -- packages/client/src/components/workflow/use-opening-camera.ts"
       ]
     },
     "source:packages/client/src/components/workflow/use-reflow-layout.ts": {
@@ -11702,27 +11703,27 @@
       ]
     },
     "source:packages/client/src/components/workflow/use-workspace-camera.test.tsx": {
-      "fingerprint": "ed28da4b2d176e2157414a3c9a4f552c29f5ffa295740add0002dd8ee5e494a0",
+      "fingerprint": "900e04941028f5b9f101a28414f61a5b12b243759c2a99aade854cef7bccf20c",
       "snapshot": {
-        "packages/client/src/components/workflow/use-workspace-camera.test.tsx": "c5408a5df9fbb3c83db719073e0ff6ccd46692aed9df7046f0e98c54ad3d025b"
+        "packages/client/src/components/workflow/use-workspace-camera.test.tsx": "fa739710feab73c6e69303c480e5746bd2022d204af3cc06c6dc244988826e86"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
+        "git diff fb31ec16 -- packages/client/src/components/workflow/use-workspace-camera.test.tsx"
       ]
     },
     "source:packages/client/src/components/workflow/use-workspace-camera.ts": {
-      "fingerprint": "1b53d2286c80faac12a7769572b9a2d198f1563e6acc70bb8bbd3fc39f57ae21",
+      "fingerprint": "c2efbfb8c5149bad6f338fbb9702e9168d9e531a4632a0263f41af00a00ba35a",
       "snapshot": {
-        "packages/client/src/components/workflow/use-workspace-camera.ts": "9fe076489b730ff758e88bade369831f2b3fcc069c6fa15e8273681ed86513e3"
+        "packages/client/src/components/workflow/use-workspace-camera.ts": "d3d9b9ab2327ae4c2dc3826aea1c220683cb9690a848eb82c78ef7f44fb8f3cc"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "git diff fb31ec16 -- packages/client/src/components/workflow/use-workspace-camera.ts"
       ]
     },
     "source:packages/client/src/components/workflow/workflow-cancellation-failures.tsx": {
@@ -12033,27 +12034,27 @@
       ]
     },
     "source:packages/client/src/components/workflow/workflow-viewport.test.ts": {
-      "fingerprint": "c5d54256ef80dc135a0ee4c8b6c0e3200bbfddb3723c12c3488f5695950c14b9",
+      "fingerprint": "ae5d0fc0c985942e2e1ecfadd1d3fb1d9f7bcb5cd8ce2be4da054945641b727d",
       "snapshot": {
-        "packages/client/src/components/workflow/workflow-viewport.test.ts": "c5692735a2949999d90f331b7be358ecefdd0f0d9a5e612461daf2bf01c8ed81"
+        "packages/client/src/components/workflow/workflow-viewport.test.ts": "e5ff8f4c31206422ad192a00fe207c0f99a506456526f4ae1e0de6b074f4c39f"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
+        "git diff fb31ec16 -- packages/client/src/components/workflow/workflow-viewport.test.ts"
       ]
     },
     "source:packages/client/src/components/workflow/workflow-viewport.ts": {
-      "fingerprint": "3e31a0e72dec7b496631d119da8fcfdd4008341fbacdd499adeb9916914b9060",
+      "fingerprint": "ea69ef3b4a0e34f4dc661b2a469977d59b374ad6f4e3d5c37725703e48bf2092",
       "snapshot": {
-        "packages/client/src/components/workflow/workflow-viewport.ts": "ca1d0549adc50b8ea4ab4bb768bb3d100016989ab7f6e36581cf6c704287df64"
+        "packages/client/src/components/workflow/workflow-viewport.ts": "51e023ff27c0c4af902ebcad2d61ff7ce86accd19cd95ed9294c4da5c9f92490"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "git diff fb31ec16 -- packages/client/src/components/workflow/workflow-viewport.ts"
       ]
     },
     "source:packages/client/src/components/workflow/workspace-route-sync.test.tsx": {
@@ -13368,16 +13369,15 @@
       ]
     },
     "source:packages/client/src/routes/globals.css": {
-      "fingerprint": "f036b9b5e0b58c1480dc65cfb447fd31ba7538eb9e248e1afd396ea199cf1ce7",
+      "fingerprint": "7d122a03b363af26ec28eeb549cf9ae13fcdc504d42dab5ace3e617b3e06b451",
       "snapshot": {
-        "packages/client/src/routes/globals.css": "232919de1402a5b90a208585f93c2c15cc51d1c6b0a5c0513013e0b95bb104a4"
+        "packages/client/src/routes/globals.css": "53726033a515a148a376d15f30d51351f9150280b3a329fdb7b80053fd56077d"
       },
-      "head": "9cc749b42f1b8668d76a58df70a9c6b7661683fa",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Phone hit areas for the toolbar and the agent's line, 24px hit areas for connections and the + controls, and the attribution's position and size. Editor styles no published skill teaches.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "packages/client/src/routes/globals.css",
-        "skills grep for attribution, focus ring, Hide agent, touch target, 44px, hit area and step list at 9cc749b4 finds none; the build-agent skill's prompt-line sentences stay true"
+        "git diff fb31ec16 -- packages/client/src/routes/globals.css"
       ]
     },
     "source:packages/client/src/routes/workflows/[workflowId]/editor-open-focus.test.tsx": {
@@ -13822,15 +13822,15 @@
       ]
     },
     "source:packages/shared/src/graph/workflow-layout.ts": {
-      "fingerprint": "8a9d270d6516b1b8f3d9886583065a702d68aa1c84d17fdddbc0bd2a16a757ee",
+      "fingerprint": "50714ba488c55f31aa27b371bd83a259fc8a721ced29193de9bed9f39f1bbe76",
       "snapshot": {
-        "packages/shared/src/graph/workflow-layout.ts": "4d5fa141147121e3de4dae53c8946a0d7011e438a180ffbfa1b56d2131a60c4f"
+        "packages/shared/src/graph/workflow-layout.ts": "2844db510cab242653e1adf3c6d51431d092148423a445180b1c93dfbc7b0237"
       },
-      "head": "0e28c68d7e2a767dfd41d2efe9ac71cf6d600490",
-      "outcome": "no-change",
-      "reason": "Shared graph, outline, layout, summary, Group and time helpers for the editor and its messages. Group rules a draft save or Publish enforces are unchanged, and no skill teaches these helpers.",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
+      "outcome": "out-of-scope",
+      "reason": "oxfmt 0.81 reformatted one negated condition; no behaviour or contract changed.",
       "evidence": [
-        "git diff 3b99bc72..0e28c68d -- packages/shared/src/graph/workflow-layout.ts"
+        "git diff fb31ec16 -- packages/shared/src/graph/workflow-layout.ts"
       ]
     },
     "source:packages/shared/src/graph/workflow-outline-test-support.ts": {
@@ -14109,16 +14109,15 @@
       ]
     },
     "source:packages/client/src/components/workflow/inspector/inspector-contents.test.tsx": {
-      "fingerprint": "b25b69cd3d7e1fa9375289d7aa1610ee8f1789eeb179631dcaf5fb8febab48b5",
+      "fingerprint": "c161355c89411f7ca4d13bad6787f657c7ffd64340f49447dd3ba45c28b4aedc",
       "snapshot": {
-        "packages/client/src/components/workflow/inspector/inspector-contents.test.tsx": "cdfd0c6916364f6242ec777311b319fcdd6ea47795ca97361a7e2df8c9a0a294"
+        "packages/client/src/components/workflow/inspector/inspector-contents.test.tsx": "fff2db8180dd9176881e66670e048598a7b3f5ad764e621f5b6d5558fc5b74cf"
       },
-      "head": "d879bfbdc43a1f75b24027f920a54336db7cecfb",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Reviewed the editor fixes after the redesign (readable opening zoom on automatic fits, fixed prompt line placement, step picker highlight, rename from the Inspector title with the Label form field removed, Start filter row wrapping, refusal timing and wording, shared filter seed). No published skill describes these editor controls or quotes the refusal text; the node label property and the prompt line the skills name are unchanged.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "packages/client/src/components/workflow/inspector/inspector-contents.test.tsx",
-        "skills grep for Label, rename, prompt line, refusal wording at d879bfbd"
+        "git diff fb31ec16 -- packages/client/src/components/workflow/inspector/inspector-contents.test.tsx"
       ]
     },
     "source:packages/client/src/components/workflow/inspector/inspector-contents.tsx": {
@@ -15013,27 +15012,27 @@
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/use-mobile-sheet-camera.test.tsx": {
-      "fingerprint": "62738e4ac08cc2d1d9c633207c01f71215408a92b9e88f2dea6d8351cedae6fd",
+      "fingerprint": "eca0ab99763ca780cb8c341d5b6b9de8b80590e3d025e795919af6615e0c50a1",
       "snapshot": {
-        "packages/client/src/components/workflow/canvas-reveal/use-mobile-sheet-camera.test.tsx": "3c3f3a80cb4abc1e2ff1c74ded0fce3780c32d4f406af115ccbc3ee695cfa451"
+        "packages/client/src/components/workflow/canvas-reveal/use-mobile-sheet-camera.test.tsx": "3eea0642a4d4c31f91e6e808fd5ebbd0fef8ff727875aa897fdea6390f7e9c00"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "git diff fb31ec16 -- packages/client/src/components/workflow/canvas-reveal/use-mobile-sheet-camera.test.tsx"
       ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/use-mobile-sheet-camera.ts": {
-      "fingerprint": "373f382b64b24a8b9a3eb626961f9a3f6565714ab446a183687b6c59f3f61927",
+      "fingerprint": "7b5b3668e408cd3e2f12e09be16a5d2bc6d14bdc3f6d5d6cc2587a737d2762b7",
       "snapshot": {
-        "packages/client/src/components/workflow/canvas-reveal/use-mobile-sheet-camera.ts": "c7dd09758ca6ed347febe85f5137d6f1ccd1eee7b5526e3ebe90c2384dfa8ba1"
+        "packages/client/src/components/workflow/canvas-reveal/use-mobile-sheet-camera.ts": "d6a6957214467afc5c57dc3b99ad5ed864cbf9819ec927fa187f8f630508f939"
       },
-      "head": "0aa901a130636e2152fb4830a7ed6cc0800baa61",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client: the usable canvas module, Fit view and the workspace camera fit. No published skill teaches editor camera placement.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column width."
+        "git diff fb31ec16 -- packages/client/src/components/workflow/canvas-reveal/use-mobile-sheet-camera.ts"
       ]
     },
     "source:packages/client/src/components/workflow/usable-canvas.test-support.ts": {
@@ -15071,27 +15070,27 @@
       "evidence": ["packages/client/src/components/workflow/usable-canvas.ts"]
     },
     "source:packages/client/src/components/workflow/use-fit-view.test.tsx": {
-      "fingerprint": "11e8f2fdbf9bcde075ebc09c516b272890f9e03027e5188f525ea00e8ab0e0b5",
+      "fingerprint": "c4f9b1c4db2e741724765552e8177c4b9d1924df9994d8a2f7d546564ff18b4b",
       "snapshot": {
-        "packages/client/src/components/workflow/use-fit-view.test.tsx": "87a22b0591056dfdae874600b586f97a502f6f80ce02417f850e781f40dd1399"
+        "packages/client/src/components/workflow/use-fit-view.test.tsx": "63b5e2ea1586d5008b404840f440dab26a8a352ab2b1ade2d9b7c8f41fe4d013"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Editor layout, camera or styling source in @wfgraph/client that no published skill teaches.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions the usable canvas, the reveal camera, the review sheet geometry, browser storage or the outline placement."
+        "git diff fb31ec16 -- packages/client/src/components/workflow/use-fit-view.test.tsx"
       ]
     },
     "source:packages/client/src/components/workflow/use-fit-view.ts": {
-      "fingerprint": "67e5478c38ef7f0abaa333988359b32ca0d05ca01c3ca4aec048be9ee99656eb",
+      "fingerprint": "b8160eeacddb88ef2b78b77b5714fcae5fc4c04eed3b7d5caacf542dc3c67e5e",
       "snapshot": {
-        "packages/client/src/components/workflow/use-fit-view.ts": "d1d24ab6f4cdf1e2f2440c325c50e5b920474b790983469e01d3c66ff9913ab1"
+        "packages/client/src/components/workflow/use-fit-view.ts": "a50f13a4fd5dc1319153d80b070abb0e8d0541bc2aca0387e957d33048f26a10"
       },
-      "head": "c5242c2afd8849796a902a30c7258f890e564d1b",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Editor camera and layout source in @wfgraph/client that no published skill teaches.",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "No file under packages/core/skills or packages/plugins/skills mentions Fit view, the usable canvas, the review sheet or the agent column."
+        "git diff fb31ec16 -- packages/client/src/components/workflow/use-fit-view.ts"
       ]
     },
     "source:packages/client/src/components/agent/agent-button.test.tsx": {
@@ -15131,15 +15130,15 @@
       ]
     },
     "source:packages/client/src/components/agent/agent-panel-covers.ts": {
-      "fingerprint": "c118bdae00b67a63dc89f5575988e576fdefeec679c077151ab12dbf31c32680",
+      "fingerprint": "7f22921d9413986692400f16b1f122fc64ea35e988bcb5e0a45bb553ae4eb098",
       "snapshot": {
-        "packages/client/src/components/agent/agent-panel-covers.ts": "821bd9b1939d88c7ec817231efff5d8d88f3d138714759422dfe11c15a0e92ed"
+        "packages/client/src/components/agent/agent-panel-covers.ts": "770e4c8f2c214e7aba0491fed58d401db213f08dc4112153602c16e84be52558"
       },
-      "head": "60f4e57c2947e230b9a86b2ba998726dded40548",
-      "outcome": "updated",
-      "reason": "Agent panel source whose adopter-visible surface the build-agent skill describes.",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
+      "outcome": "out-of-scope",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
-        "build-agent/SKILL.md now describes the floating agent panel, the status strip's Agent button and Cmd+J, in place of the docked column's prompt line."
+        "git diff fb31ec16 -- packages/client/src/components/agent/agent-panel-covers.ts"
       ]
     },
     "source:packages/client/src/components/agent/agent-panel-geometry.test.ts": {
@@ -15223,16 +15222,14 @@
       ]
     },
     "source:test-setup.ts": {
-      "fingerprint": "593dc016ff9901409977b42fa6e1840af63b7c92b5ac5508ad8b16f2f4cd90f8",
+      "fingerprint": "8dcc707858d6e44456ce4458951edd2c960a20482c38d457f0dc8a94c9bd9d0a",
       "snapshot": {
-        "test-setup.ts": "76786a49613289ccaaccabc3b6b04685f481230de6dce2f737b02d5eac7fbdcd"
+        "test-setup.ts": "b06cf3592f539fa8b138010e9bf5320f069561d4238c0d42337138cdfd6bf4c5"
       },
-      "head": "2e89944b6d65422f71ebf0b02b91a37db552df67",
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
-      "reason": "Test harness code only; no published skill teaches or depends on it.",
-      "evidence": [
-        "test-setup.ts is a test setup or test-support file reached by no package entry."
-      ]
+      "reason": "Test harness code only: a guarded shim binding happy-dom's Animation on* handlers for motion 15. No published skill teaches or depends on it.",
+      "evidence": ["git diff fb31ec16 -- test-setup.ts"]
     },
     "source:packages/core/src/backend/lib/effect/span-test-support.ts": {
       "fingerprint": "c5d38d4cf6cdd0e3ef451bb589c0d07892e997c7da390431c07ea9fff681e433",
@@ -15244,6 +15241,18 @@
       "reason": "Test support moves from BasicTracerProvider in @opentelemetry/sdk-trace-base to TracerProvider in @opentelemetry/sdk-trace and passes the exporter as { exporter }. It is reachable from no published entry and teaches an adopter nothing.",
       "evidence": [
         "git diff a2f42c50 -- packages/core/src/backend/lib/effect/span-test-support.ts; pnpm run test passed (572 files)"
+      ]
+    },
+    "source:packages/client/src/components/workflow/camera-motion-test-support.ts": {
+      "fingerprint": "8cad22527889130e51aa7bf1f75c15646e31ced57461e841b581a345229d9668",
+      "snapshot": {
+        "packages/client/src/components/workflow/camera-motion-test-support.ts": "0c5a0da649f416c6e4023c3e9f4315c357062232ef18300d403e214ca76b95bb"
+      },
+      "head": "51e971d5456c9627822cdaedec134b451f17996d",
+      "outcome": "out-of-scope",
+      "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
+      "evidence": [
+        "git diff fb31ec16 -- packages/client/src/components/workflow/camera-motion-test-support.ts"
       ]
     }
   }
