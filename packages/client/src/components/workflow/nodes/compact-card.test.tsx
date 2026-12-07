@@ -1,6 +1,10 @@
 import { act, fireEvent, render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ReactFlowProvider, useStoreApi } from "@xyflow/react";
+import {
+  ReactFlowProvider,
+  type ReactFlowStoreApi,
+  useReactFlowStoreApi,
+} from "@xyflow/react";
 import { createStore, Provider } from "jotai";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -57,9 +61,9 @@ function renderAtZoom(input: {
   const store = createStore();
   store.set(stepNumbersAtom, input.numbers ?? new Map());
   store.set(collapsedGroupIdsAtom, input.collapsedGroupIds ?? new Set());
-  let flow: ReturnType<typeof useStoreApi> | null = null;
+  let flow: ReactFlowStoreApi | null = null;
   function CaptureFlow() {
-    flow = useStoreApi();
+    flow = useReactFlowStoreApi();
     return null;
   }
   const view = render(
@@ -78,7 +82,7 @@ function renderAtZoom(input: {
   );
   const setZoom = (zoom: number) => {
     act(() => {
-      flow?.setState({ transform: [0, 0, zoom] });
+      flow?.viewportStore.setState({ transform: [0, 0, zoom] });
     });
   };
   setZoom(input.zoom);

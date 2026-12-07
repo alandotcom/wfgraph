@@ -1,5 +1,9 @@
-import type { EdgeChange, NodeChange } from "@xyflow/react";
-import { applyEdgeChanges, applyNodeChanges } from "@xyflow/react";
+import {
+  type EdgeChange,
+  EdgeChangeset,
+  type NodeChange,
+  NodeChangeset,
+} from "@xyflow/react";
 import type { Getter, Setter } from "jotai";
 import { atom } from "jotai";
 import { union } from "es-toolkit/array";
@@ -335,7 +339,7 @@ export const onNodesChangeAtom = atom(
     if (filteredChanges.length > 0) {
       set(
         nodesStateAtom,
-        applyNodeChanges<WorkflowNode>(filteredChanges, currentNodes)
+        new NodeChangeset<WorkflowNode>(filteredChanges).applyTo(currentNodes)
       );
     }
 
@@ -373,7 +377,10 @@ export const onEdgesChangeAtom = atom(
     if (graphChanges.length === 0) {
       return;
     }
-    set(edgesStateAtom, applyEdgeChanges(graphChanges, get(edgesStateAtom)));
+    set(
+      edgesStateAtom,
+      new EdgeChangeset(graphChanges).applyTo(get(edgesStateAtom))
+    );
   }
 );
 

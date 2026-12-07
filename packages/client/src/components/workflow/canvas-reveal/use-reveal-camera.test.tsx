@@ -2,7 +2,8 @@ import { act, render } from "@testing-library/react";
 import {
   ReactFlowProvider,
   type ReactFlowState,
-  useStoreApi,
+  type ReactFlowStoreApi,
+  useReactFlowStoreApi,
 } from "@xyflow/react";
 import { createStore, Provider as JotaiProvider } from "jotai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -81,14 +82,11 @@ function renderCamera(
 
   const moves: Viewport[] = [];
   const controls = { animating: false };
-  let flow: {
-    getState: () => ReactFlowState;
-    setState: (state: Partial<ReactFlowState>) => void;
-  } | null = null;
+  let flow: ReactFlowStoreApi | null = null;
   let onMoveEnd = () => undefined as void;
 
   function Harness() {
-    const flowStore = useStoreApi();
+    const flowStore = useReactFlowStoreApi();
     flow = flowStore;
     const camera = useRevealCamera({
       isCanvasPlaced: () => true,
@@ -117,12 +115,12 @@ function renderCamera(
     }
     return flow;
   };
-  flowState().setState({
+  flowState().optionsStore.setState({
     panZoom: {
       setViewport: vi.fn(async (viewport: Viewport) => {
         moves.push(viewport);
         if (!controls.animating) {
-          flowState().setState({
+          flowState().viewportStore.setState({
             transform: [viewport.x, viewport.y, viewport.zoom],
           });
         }
@@ -155,7 +153,7 @@ function renderCamera(
     /** A person panning to `viewport`, ending the move. */
     pan: async (viewport: Viewport) => {
       await act(async () => {
-        flowState().setState({
+        flowState().viewportStore.setState({
           transform: [viewport.x, viewport.y, viewport.zoom],
         });
         onMoveEnd();
@@ -166,22 +164,24 @@ function renderCamera(
       const last = moves.at(-1);
       await act(async () => {
         if (last) {
-          flowState().setState({ transform: [last.x, last.y, last.zoom] });
+          flowState().viewportStore.setState({
+            transform: [last.x, last.y, last.zoom],
+          });
         }
         onMoveEnd();
       });
     },
     viewport: (): Viewport => {
-      const [x, y, zoom] = flowState().getState().transform;
+      const [x, y, zoom] = flowState().viewportStore.getState().transform;
       return { x, y, zoom };
     },
     /** Replace the nodes React Flow holds, as the canvas does on a repaint. */
     setFlowNodes: (nodes: WorkflowNode[]) => {
-      flowState().getState().setNodes(nodes);
+      flowState().optionsStore.getState().setNodes(nodes);
     },
     setSize: async (size: { width: number; height: number }) => {
       await act(async () => {
-        flowState().setState(size);
+        flowState().viewportStore.setState(size);
       });
       await settle();
     },

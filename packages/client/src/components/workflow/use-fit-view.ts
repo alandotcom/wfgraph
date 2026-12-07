@@ -1,4 +1,4 @@
-import { useReactFlow, useStoreApi } from "@xyflow/react";
+import { useReactFlow, useReactFlowStoreApi } from "@xyflow/react";
 import { useStore } from "jotai";
 import {
   measureUsableAboveSheet,
@@ -18,10 +18,10 @@ import { fitViewport } from "./workflow-viewport";
  */
 export function useFitView(): (duration: number) => void {
   const store = useStore();
-  const flowStore = useStoreApi();
+  const flowStore = useReactFlowStoreApi();
   const { getNodes, getNodesBounds, setViewport } = useReactFlow();
   return (duration) => {
-    const { width, height } = flowStore.getState();
+    const { width, height } = flowStore.viewportStore.getState();
     const nodes = getNodes().filter((node) => node.hidden !== true);
     if (width <= 0 || height <= 0 || nodes.length === 0) {
       return;

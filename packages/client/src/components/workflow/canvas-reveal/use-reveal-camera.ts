@@ -1,7 +1,8 @@
 import {
+  useNodesStore,
   useReactFlow,
-  useStore as useFlowStore,
-  useStoreApi,
+  useReactFlowStoreApi,
+  useViewportStore,
 } from "@xyflow/react";
 import { useAtomValue, useStore } from "jotai";
 import { useRef } from "react";
@@ -42,16 +43,18 @@ export function useRevealCamera(input: {
   onMoveEnd: () => void;
 } {
   const store = useStore();
-  const flowStore = useStoreApi();
+  const flowStore = useReactFlowStoreApi();
   const { getNodesBounds, getViewport, setViewport } = useReactFlow<
     WorkflowNode,
     WorkflowEdge
   >();
   const isMobile = useIsMobile();
-  const isSized = useFlowStore((state) => state.width > 0 && state.height > 0);
+  const isSized = useViewportStore(
+    (state) => state.width > 0 && state.height > 0
+  );
   const request = useAtomValue(revealPlacementRequestAtom);
   const address = useAtomValue(activeWorkspaceAddressAtom);
-  const isRequestHeld = useFlowStore((state) =>
+  const isRequestHeld = useNodesStore((state) =>
     (request?.nodeIds ?? []).every((id) => state.nodeLookup.has(id))
   );
   const answeredSequenceRef = useRef(0);
@@ -73,7 +76,7 @@ export function useRevealCamera(input: {
     ].join("|"),
     () => {
       const placement = store.get(revealPlacementRequestAtom);
-      const { width, height } = flowStore.getState();
+      const { width, height } = flowStore.viewportStore.getState();
       const active = store.get(activeWorkspaceAddressAtom);
       if (
         placement === null ||
@@ -125,7 +128,7 @@ export function useRevealCamera(input: {
       if (target === null) {
         return;
       }
-      const { width, height } = flowStore.getState();
+      const { width, height } = flowStore.viewportStore.getState();
       const rests = sameWorldCamera(
         worldCameraFromViewport(getViewport(), { width, height }),
         target

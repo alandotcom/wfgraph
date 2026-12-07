@@ -1,4 +1,4 @@
-import { useReactFlow, useStoreApi } from "@xyflow/react";
+import { useReactFlow, useReactFlowStoreApi } from "@xyflow/react";
 import { useAtomValue, useStore } from "jotai";
 import { useRef } from "react";
 import { compact } from "es-toolkit/array";
@@ -55,7 +55,7 @@ export function useOpeningCamera(input: {
   graphNodes: readonly WorkflowNode[];
 }): (placement: OpeningPlacement) => boolean {
   const store = useStore();
-  const flowStore = useStoreApi();
+  const flowStore = useReactFlowStoreApi();
   const { getNodesBounds, setViewport } = useReactFlow();
   const graphUpdate = useAtomValue(workflowGraphUpdateAtom);
   const workflowId = useAtomValue(currentWorkflowIdAtom);
@@ -81,7 +81,7 @@ export function useOpeningCamera(input: {
   };
 
   const place = (placement: OpeningPlacement): boolean => {
-    const { width, height } = flowStore.getState();
+    const { width, height } = flowStore.viewportStore.getState();
     if (width <= 0 || height <= 0 || input.paintedNodes.length === 0) {
       return false;
     }

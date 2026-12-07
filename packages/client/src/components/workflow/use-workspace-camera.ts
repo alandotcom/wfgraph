@@ -1,8 +1,8 @@
 import {
   getNodesBounds,
   useReactFlow,
-  useStore as useFlowStore,
-  useStoreApi,
+  useReactFlowStoreApi,
+  useViewportStore,
 } from "@xyflow/react";
 import { useAtomValue, useStore } from "jotai";
 import { useRef } from "react";
@@ -88,12 +88,12 @@ export function useWorkspaceCamera(input: {
   onMoveEnd: () => void;
 } {
   const store = useStore();
-  const flowStore = useStoreApi();
+  const flowStore = useReactFlowStoreApi();
   const { getViewport, setViewport } = useReactFlow();
   const address = useAtomValue(activeWorkspaceAddressAtom);
   const formFactor: FormFactor = useIsMobile() ? "mobile" : "desktop";
   const slotKey = `${workspaceAddressId(address)}|${formFactor}`;
-  const canvasSizeKey = useFlowStore(
+  const canvasSizeKey = useViewportStore(
     (state) => `${state.width}x${state.height}`
   );
   const shownRef = useRef<ShownCamera | null>(null);
@@ -106,7 +106,7 @@ export function useWorkspaceCamera(input: {
   const handledSizeRef = useRef<CanvasSize | null>(null);
 
   const canvasSize = () => {
-    const { width, height } = flowStore.getState();
+    const { width, height } = flowStore.viewportStore.getState();
     return width > 0 && height > 0 ? { width, height } : null;
   };
 

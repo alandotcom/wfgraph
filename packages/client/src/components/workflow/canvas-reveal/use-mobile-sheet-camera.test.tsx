@@ -2,7 +2,8 @@ import { act, render } from "@testing-library/react";
 import {
   ReactFlowProvider,
   type ReactFlowState,
-  useStoreApi,
+  type ReactFlowStoreApi,
+  useReactFlowStoreApi,
 } from "@xyflow/react";
 import { createStore, Provider as JotaiProvider, useAtomValue } from "jotai";
 import { useRef } from "react";
@@ -52,13 +53,10 @@ function renderSheetCamera() {
   store.set(loadWorkflowGraphAtom, { nodes, edges: [] });
   showWorkspaceRoute(store, {});
 
-  let flow: {
-    getState: () => ReactFlowState;
-    setState: (state: Partial<ReactFlowState>) => void;
-  } | null = null;
+  let flow: ReactFlowStoreApi | null = null;
 
   function Harness() {
-    flow = useStoreApi();
+    flow = useReactFlowStoreApi();
     const sheet = useRef<HTMLDivElement>(null);
     const state = useAtomValue(mobileRevealAtom);
     useMobileSheetCamera({ state, sheet });
@@ -96,10 +94,10 @@ function renderSheetCamera() {
     }
     return flow;
   };
-  flowState().setState({
+  flowState().optionsStore.setState({
     panZoom: {
       setViewport: vi.fn(async (viewport: Viewport) => {
-        flowState().setState({
+        flowState().viewportStore.setState({
           transform: [viewport.x, viewport.y, viewport.zoom],
         });
         return { k: viewport.zoom, x: viewport.x, y: viewport.y };

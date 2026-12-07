@@ -4,7 +4,12 @@ import { getViewportForBounds } from "@xyflow/react";
 import { COMPACT_TITLE_MIN_PX } from "#src/components/flow-elements/compact-card";
 
 export const WORKFLOW_CANVAS_MIN_ZOOM = 0.025;
-export const WORKFLOW_FIT_VIEW_PADDING = 0.2;
+/**
+ * Fit view's margin on each side, as a share of the canvas. It is the margin
+ * React Flow 12 left for a unitless padding of 0.2, which fitted the graph
+ * into 1 / 1.2 of the canvas: 0.2 / (2 * 1.2) of it on each side.
+ */
+export const WORKFLOW_FIT_VIEW_PADDING = "8.333%";
 export const WORKFLOW_FIT_VIEW_MAX_ZOOM = 1;
 
 /**

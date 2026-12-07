@@ -4,7 +4,8 @@ import {
   type Node,
   ReactFlowProvider,
   type ReactFlowState,
-  useStoreApi,
+  type ReactFlowStoreApi,
+  useReactFlowStoreApi,
 } from "@xyflow/react";
 import { createStore, Provider as JotaiProvider } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -45,11 +46,11 @@ function renderFitView(
 ) {
   const mounted: {
     fit?: (duration: number) => void;
-    flow?: { setState: (state: Partial<ReactFlowState>) => void };
+    flow?: ReactFlowStoreApi;
   } = {};
 
   function Harness() {
-    mounted.flow = useStoreApi();
+    mounted.flow = useReactFlowStoreApi();
     mounted.fit = useFitView();
     return null;
   }
@@ -71,7 +72,7 @@ function renderFitView(
     throw new Error("the hook did not mount");
   }
   const moves: { viewport: Viewport; duration: number | undefined }[] = [];
-  flow.setState({
+  flow.optionsStore.setState({
     panZoom: {
       setViewport: vi.fn(
         async (viewport: Viewport, options?: { duration?: number }) => {

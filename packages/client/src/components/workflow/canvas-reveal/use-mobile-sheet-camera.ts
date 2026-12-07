@@ -1,4 +1,4 @@
-import { useReactFlow, useStoreApi } from "@xyflow/react";
+import { useReactFlow, useReactFlowStoreApi } from "@xyflow/react";
 import { useAtomValue } from "jotai";
 import { type RefObject, useRef } from "react";
 import { useAfterPaint } from "#src/hooks/effects";
@@ -33,7 +33,7 @@ export function useMobileSheetCamera(input: {
   sheet: RefObject<HTMLElement | null>;
 }): void {
   const flow = useReactFlow<WorkflowNode, WorkflowEdge>();
-  const flowStore = useStoreApi();
+  const flowStore = useReactFlowStoreApi();
   const { addressId } = useAtomValue(canvasRevealAtom);
   const shownRef = useRef<MobileSheetCameraSlot | null>(null);
   const { state } = input;
@@ -53,7 +53,7 @@ export function useMobileSheetCamera(input: {
     const step = mobileSheetCameraStep({ shown: shownRef.current, next });
     shownRef.current = next;
     const sheet = input.sheet.current;
-    const { width, height } = flowStore.getState();
+    const { width, height } = flowStore.viewportStore.getState();
     if (step === "keep" || !state || !sheet || width <= 0) {
       return;
     }
