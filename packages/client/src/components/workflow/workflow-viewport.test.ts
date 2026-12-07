@@ -84,7 +84,7 @@ describe("workflow viewport policy", () => {
         usable: { x: 0, y: 0, ...canvas },
         graphBounds: bounds,
       });
-      // Fit view over the whole canvas is React Flow's own fit, at 20%
+      // Fit view over the whole canvas is React Flow's own fit, at Fit view's
       // padding and no higher than 100%.
       expect(viewport).toEqual(
         getViewportForBounds(
@@ -93,7 +93,7 @@ describe("workflow viewport policy", () => {
           canvas.height,
           WORKFLOW_CANVAS_MIN_ZOOM,
           1,
-          0.2
+          WORKFLOW_FIT_VIEW_PADDING
         )
       );
       const left = viewport.x + bounds.x * viewport.zoom;

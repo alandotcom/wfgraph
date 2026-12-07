@@ -6,7 +6,7 @@
  * test stub installed before recording starts.
  */
 
-import type { ReactFlowState } from "@xyflow/react";
+import type { ReactFlowStoreApi } from "@xyflow/react";
 import { expect } from "vitest";
 
 type Viewport = { x: number; y: number; zoom: number };
@@ -18,8 +18,8 @@ export type CameraMove = {
   interpolate: "smooth" | "linear";
 };
 
-/** React Flow's store, as `useStoreApi` answers it. */
-type FlowStore = { getState: () => ReactFlowState };
+/** React Flow's options store, as `useReactFlowStoreApi` answers it. */
+type FlowStore = Pick<ReactFlowStoreApi, "optionsStore">;
 
 /**
  * Start recording the camera moves of `flow`. Clear `moves` (set its length to
@@ -27,7 +27,7 @@ type FlowStore = { getState: () => ReactFlowState };
  * call names none, is `smooth`.
  */
 export function recordCameraMotion(flow: FlowStore): { moves: CameraMove[] } {
-  const panZoom = flow.getState().panZoom;
+  const panZoom = flow.optionsStore.getState().panZoom;
   if (!panZoom) {
     throw new Error("React Flow has not created its pan and zoom handler");
   }

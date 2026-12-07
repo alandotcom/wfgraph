@@ -1,10 +1,12 @@
 import {
   ConnectionMode,
+  type EdgeChangeset,
   MiniMap,
+  type NodeChangeset,
   type NodeMouseHandler,
   useInternalNode,
   useReactFlow,
-  useStoreApi,
+  useReactFlowStoreApi,
   useUpdateNodeInternals,
 } from "@xyflow/react";
 import {
@@ -24,7 +26,7 @@ import {
 import { Canvas } from "#src/components/flow-elements/canvas";
 import { Connection } from "#src/components/flow-elements/connection";
 import { Controls } from "#src/components/flow-elements/controls";
-import "@xyflow/react/dist/style.css";
+import "@xyflow/react/style.css";
 
 import { Edge, InsertStepSlot } from "#src/components/flow-elements/edge";
 import {
@@ -237,17 +239,17 @@ export function WorkflowCanvas() {
       }),
     [currentWorkflowId, workspaceView, resolvedWorkspacePresentation]
   );
-  const reactFlowStore = useStoreApi<WorkflowNode, WorkflowEdge>();
+  const reactFlowStore = useReactFlowStoreApi<WorkflowNode, WorkflowEdge>();
   const updateNodeInternals = useUpdateNodeInternals();
   const synchronizeGraph = () => {
-    const state = reactFlowStore.getState();
+    const { setNodes, setEdges } = reactFlowStore.optionsStore.getState();
     return synchronizeCanvasGraph({
       nodes: accessibleGraph.nodes,
       edges: accessibleGraph.edges,
-      currentNodes: state.nodes,
-      currentEdges: state.edges,
-      setNodes: state.setNodes,
-      setEdges: state.setEdges,
+      currentNodes: reactFlowStore.nodesStore.getState().nodes,
+      currentEdges: reactFlowStore.edgesStore.getState().edges,
+      setNodes,
+      setEdges,
     });
   };
   /**
@@ -537,10 +539,12 @@ export function WorkflowCanvas() {
   // React Flow still ends a Draft drag the editing lock interrupted, and the
   // store has to see that end to close the drag, though it takes nothing else.
   const onLockedNodesChange = useCallback(
-    (changes: Parameters<typeof onNodesChange>[0]) => {
-      const settled = changes.filter(
-        (change) => change.type === "position" && change.dragging === false
-      );
+    (changes: NodeChangeset<WorkflowNode>) => {
+      const settled = changes
+        .toArray()
+        .filter(
+          (change) => change.type === "position" && change.dragging === false
+        );
       if (settled.length > 0) {
         onNodesChange(settled);
       }
@@ -549,23 +553,26 @@ export function WorkflowCanvas() {
   );
 
   const handleNodesChange = useCallback(
-    (changes: Parameters<typeof onNodesChange>[0]) => {
+    (changes: NodeChangeset<WorkflowNode>) => {
       if (graphEditingLocked) {
         return;
       }
       onNodesChange(
-        withoutProjectedDimensions(changes, canvasGraph.projectedNodeIds)
+        withoutProjectedDimensions(
+          changes.toArray(),
+          canvasGraph.projectedNodeIds
+        )
       );
     },
     [canvasGraph.projectedNodeIds, graphEditingLocked, onNodesChange]
   );
 
   const handleEdgesChange = useCallback(
-    (changes: Parameters<typeof onEdgesChange>[0]) => {
+    (changes: EdgeChangeset) => {
       if (graphEditingLocked) {
         return;
       }
-      onEdgesChange(changes);
+      onEdgesChange(changes.toArray());
     },
     [graphEditingLocked, onEdgesChange]
   );

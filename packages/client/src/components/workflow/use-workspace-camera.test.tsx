@@ -3,7 +3,8 @@ import {
   getNodesBounds,
   ReactFlowProvider,
   type ReactFlowState,
-  useStoreApi,
+  type ReactFlowStoreApi,
+  useReactFlowStoreApi,
 } from "@xyflow/react";
 import { createStore, Provider as JotaiProvider, useAtomValue } from "jotai";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -69,14 +70,11 @@ function renderCamera(
   showWorkspaceRoute(store, {});
 
   const moves: Viewport[] = [];
-  let flow: {
-    getState: () => ReactFlowState;
-    setState: (state: Partial<ReactFlowState>) => void;
-  } | null = null;
+  let flow: ReactFlowStoreApi | null = null;
   let camera: ReturnType<typeof useWorkspaceCamera> | null = null;
 
   function Harness() {
-    flow = useStoreApi();
+    flow = useReactFlowStoreApi();
     const painted = useAtomValue(canvasGraphAtom);
     camera = useWorkspaceCamera({
       isCanvasPlaced: () => true,
@@ -102,11 +100,11 @@ function renderCamera(
     }
     return flow;
   };
-  flowState().setState({
+  flowState().optionsStore.setState({
     panZoom: {
       setViewport: vi.fn(async (viewport: Viewport) => {
         moves.push(viewport);
-        flowState().setState({
+        flowState().viewportStore.setState({
           transform: [viewport.x, viewport.y, viewport.zoom],
         });
         return { k: viewport.zoom, x: viewport.x, y: viewport.y };
@@ -126,7 +124,7 @@ function renderCamera(
     /** A person panning to `viewport`, ending the move. */
     pan: async (viewport: Viewport) => {
       await act(async () => {
-        flowState().setState({
+        flowState().viewportStore.setState({
           transform: [viewport.x, viewport.y, viewport.zoom],
         });
         camera?.onMoveEnd();
@@ -155,7 +153,7 @@ function renderCamera(
      */
     measureCanvas: async (size: CanvasSize) => {
       await act(async () => {
-        flowState().setState(size);
+        flowState().viewportStore.setState(size);
       });
     },
     /**
@@ -165,11 +163,11 @@ function renderCamera(
     resizeAndMeasure: async (width: number, size: CanvasSize) => {
       await act(async () => {
         setViewportWidth(width);
-        flowState().setState(size);
+        flowState().viewportStore.setState(size);
       });
     },
     viewport: (): Viewport => {
-      const [x, y, zoom] = flowState().getState().transform;
+      const [x, y, zoom] = flowState().viewportStore.getState().transform;
       return { x, y, zoom };
     },
   };

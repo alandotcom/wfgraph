@@ -274,7 +274,7 @@ function FlowCanvas() {
         deleteKeyCode={["Backspace", "Delete"]}
         edges={[]}
         nodes={nodes}
-        onNodesChange={onNodesChange}
+        onNodesChange={(changes) => onNodesChange(changes.toArray())}
       />
       <button onClick={() => setMenu("pane")} type="button">
         Open canvas menu

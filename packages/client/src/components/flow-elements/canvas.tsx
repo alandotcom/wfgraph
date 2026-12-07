@@ -2,13 +2,13 @@ import {
   Background,
   ReactFlow,
   type ReactFlowProps,
-  useStore,
+  useViewportStore,
 } from "@xyflow/react";
 import type { ReactNode } from "react";
 import { omitUndefined } from "@wfgraph/shared/utils/omit-undefined";
 import { useAfterCommit } from "#src/hooks/effects";
 import type { WorkflowNode } from "#src/lib/workflow-graph-types";
-import "@xyflow/react/dist/style.css";
+import "@xyflow/react/style.css";
 
 // Every node on this canvas is a workflow node, so React Flow's node generic
 // is pinned here. Callbacks such as onNodesChange then hand their consumers a
@@ -38,7 +38,7 @@ type CanvasProps = {
  * exactly the case that was wrong.
  */
 function ZoomPublisher() {
-  const zoom = useStore((state) => state.transform[2]);
+  const zoom = useViewportStore((state) => state.transform[2]);
 
   useAfterCommit(zoom, () => {
     document.documentElement.style.setProperty("--rf-zoom", String(zoom));
@@ -56,6 +56,13 @@ export const Canvas = ({ children, ...props }: CanvasProps) => {
       // Inspector never reach, and the camera keeps cards 24px clear of it.
       attributionPosition="top-center"
       deleteKeyCode={["Backspace", "Delete"]}
+      // React Flow 13 raises a selected edge above the cards by default; the
+      // editor keeps 12's order, where cards always draw over edges.
+      elevateEdgesOnSelect={false}
+      // React Flow 13 follows the page's theme class, where 12 drew its light
+      // palette unless told otherwise. The editor's canvas was designed on
+      // that light palette in both themes, so it stays forced on.
+      forceColorMode="light"
       // Group needs a multi-select; xyflow defaults this to Meta/Control only.
       multiSelectionKeyCode={["Meta", "Control", "Shift"]}
       panActivationKeyCode={null}

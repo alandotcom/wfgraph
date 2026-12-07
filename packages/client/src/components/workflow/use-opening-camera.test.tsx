@@ -4,7 +4,8 @@ import {
   getViewportForBounds,
   ReactFlowProvider,
   type ReactFlowState,
-  useStoreApi,
+  type ReactFlowStoreApi,
+  useReactFlowStoreApi,
 } from "@xyflow/react";
 import { createStore, Provider as JotaiProvider, useAtomValue } from "jotai";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -115,15 +116,12 @@ async function renderOpeningCamera(input: {
   }
   showWorkspaceRoute(store, input.search);
 
-  let flow: {
-    getState: () => ReactFlowState;
-    setState: (state: Partial<ReactFlowState>) => void;
-  } | null = null;
+  let flow: ReactFlowStoreApi | null = null;
   let place: ReturnType<typeof useOpeningCamera> | null = null;
   let painted: WorkflowNode[] = [];
 
   function Harness() {
-    flow = useStoreApi();
+    flow = useReactFlowStoreApi();
     painted = useAtomValue(canvasGraphAtom).nodes;
     place = useOpeningCamera({
       paintedNodes: painted,
@@ -155,18 +153,18 @@ async function renderOpeningCamera(input: {
   };
   // React Flow holds the painted nodes, as the canvas installs them before it
   // places the camera.
-  flowState().getState().setNodes(painted);
-  flowState().setState({
+  flowState().optionsStore.getState().setNodes(painted);
+  flowState().optionsStore.setState({
     panZoom: {
       setViewport: vi.fn(async (viewport: Viewport) => {
-        flowState().setState({
+        flowState().viewportStore.setState({
           transform: [viewport.x, viewport.y, viewport.zoom],
         });
         return { k: viewport.zoom, x: viewport.x, y: viewport.y };
       }),
     } as unknown as ReactFlowState["panZoom"],
   });
-  const [x, y, zoom] = flowState().getState().transform;
+  const [x, y, zoom] = flowState().viewportStore.getState().transform;
   const start = { x, y, zoom };
   const motion = recordCameraMotion(flowState());
 
@@ -204,7 +202,7 @@ async function renderOpeningCamera(input: {
       });
     },
     viewport: (): Viewport => {
-      const [vx, vy, vzoom] = flowState().getState().transform;
+      const [vx, vy, vzoom] = flowState().viewportStore.getState().transform;
       return { x: vx, y: vy, zoom: vzoom };
     },
   };

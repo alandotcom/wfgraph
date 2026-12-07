@@ -47,7 +47,7 @@ catalog:
   "@standard-schema/spec": ^1.1.0
   "@testing-library/react": ^16.3.3
   "@types/react": ^19.3.3
-  "@xyflow/react": ^12.12.1
+  "@xyflow/react": ^13.0.3
   # The cron matcher behind a Lifecycle Rule's schedules, in
   # packages/shared/src/lifecycle/cron-schedule.ts. Shared declares it for its
   # source and core for the bundle that source is inlined into.

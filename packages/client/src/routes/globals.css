@@ -530,10 +530,9 @@
    padding that pulls the card inward from the wrapper's edges. The wrapper is
    positioning alone here, so each of those defaults is handed back.
 
-   `.react-flow` is in the selector to outrank the library's own rule: React
-   Flow's stylesheet is imported by the canvas module rather than by `main.tsx`,
-   so it lands after this file and wins every tie. The `--xy-*` variables need
-   no such help, since a value set on the element is what the library's own
+   React Flow 13 puts its stylesheet in `@layer xyflow`, and an unlayered rule
+   in this file outranks every layered one, so these win whatever order the
+   two stylesheets load in. The `--xy-*` variables are what the library's own
    `border`, `background-color` and `box-shadow` declarations read. */
 .react-flow .react-flow__node-group {
   --xy-node-border: none;
@@ -595,12 +594,13 @@
   color: color-mix(in oklch, var(--foreground) 50%, transparent) !important;
 }
 
-/* React Flow pane cursor */
-.react-flow__pane {
+/* React Flow pane cursor. React Flow 13 draws the pane's cursor on its
+   `::before`, so the cursor is not inherited by everything inside the pane. */
+.react-flow__pane::before {
   cursor: grab !important;
 }
 
-.react-flow__pane:active {
+.react-flow__pane:active::before {
   cursor: grabbing !important;
 }
 

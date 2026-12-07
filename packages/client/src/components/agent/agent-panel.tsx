@@ -5,7 +5,7 @@
  * floats inside the canvas box, so nothing it does changes the canvas's size.
  */
 
-import { useStore as useFlowStore, useStoreApi } from "@xyflow/react";
+import { useReactFlowStoreApi, useViewportStore } from "@xyflow/react";
 import { useAtom, useAtomValue, useSetAtom, useStore } from "jotai";
 import { type KeyboardEvent, type ReactNode, useRef, useState } from "react";
 import { cn } from "@wfgraph/shared/utils";
@@ -97,8 +97,8 @@ function useOutlineReach(): number {
  */
 export function useAgentPanelHiddenByReview(): boolean {
   const isMobile = useIsMobile();
-  const width = useFlowStore((state) => state.width);
-  const height = useFlowStore((state) => state.height);
+  const width = useViewportStore((state) => state.width);
+  const height = useViewportStore((state) => state.height);
   const corner = useAtomValue(agentPanelCornerAtom);
   const reviewSheetShown = useAtomValue(isReviewSheetShownAtom);
   const outlineReach = useOutlineReach();
@@ -158,10 +158,10 @@ export function AgentPanelFrame({
   children: ReactNode;
 }) {
   const store = useStore();
-  const flowStore = useStoreApi();
+  const flowStore = useReactFlowStoreApi();
   const canvas = {
-    width: useFlowStore((state) => state.width),
-    height: useFlowStore((state) => state.height),
+    width: useViewportStore((state) => state.width),
+    height: useViewportStore((state) => state.height),
   };
   const inspectorCovered = useAtomValue(inspectorCoveredWidthAtom);
   const reviewSheetShown = useAtomValue(isReviewSheetShownAtom);
@@ -171,7 +171,7 @@ export function AgentPanelFrame({
   // The panel's layout as of now rather than as of the last render, which a
   // release reads before the render that draws it.
   const layoutNow = () => {
-    const { width, height } = flowStore.getState();
+    const { width, height } = flowStore.viewportStore.getState();
     return agentPanelLayout({
       canvas: { width, height },
       corner: store.get(agentPanelCornerAtom),

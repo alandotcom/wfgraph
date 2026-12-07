@@ -1,4 +1,4 @@
-import { Handle, Position, useStore } from "@xyflow/react";
+import { Handle, Position, useViewportStore } from "@xyflow/react";
 import {
   Ban,
   Check,
@@ -406,7 +406,7 @@ export const NodeDescription = ({
  * frames between.
  */
 export function useCardTier(): CardTier {
-  return useStore((state) => cardTierAtZoom(state.transform[2]));
+  return useViewportStore((state) => cardTierAtZoom(state.transform[2]));
 }
 
 /**
@@ -414,7 +414,7 @@ export function useCardTier(): CardTier {
  * the captions and labels that only the full card has room to show.
  */
 export function useCompactCard(): boolean {
-  return useStore((state) => cardTierAtZoom(state.transform[2]) !== "full");
+  return useViewportStore((state) => cardTierAtZoom(state.transform[2]) !== "full");
 }
 
 /** The type size of a card's lead row at each tier, in canvas pixels. */

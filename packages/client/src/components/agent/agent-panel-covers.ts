@@ -6,7 +6,7 @@
  * camera will rest, so a change made while the camera moves reads the same.
  */
 
-import { useStoreApi } from "@xyflow/react";
+import { useReactFlowStoreApi } from "@xyflow/react";
 import { useSetAtom, useStore } from "jotai";
 import { canvasRevealAtom } from "#src/components/workflow/canvas-reveal/canvas-reveal-state";
 import {
@@ -56,7 +56,7 @@ export function usePanelCovers(input: {
   canvasBox: () => Element | null;
 }): PanelCovers {
   const store = useStore();
-  const flowStore = useStoreApi();
+  const flowStore = useReactFlowStoreApi();
   const requestPlacement = useSetAtom(requestRevealPlacementAtom);
 
   // Where a card drawn at a box will sit once the camera's move toward a
@@ -69,7 +69,7 @@ export function usePanelCovers(input: {
     if (target === null) {
       return undefined;
     }
-    const { transform, width, height } = flowStore.getState();
+    const { transform, width, height } = flowStore.viewportStore.getState();
     const [x, y, zoom] = transform;
     const settled = viewportFromWorldCamera(target, { width, height });
     const origin = canvasBox.getBoundingClientRect();
