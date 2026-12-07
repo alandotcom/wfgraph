@@ -804,7 +804,9 @@ describe("defineAction with Arktype schemas", () => {
     const fields = action.outputFields ?? [];
     expect(fields.length).toBe(2);
     expect(fields.find((f) => f.path === "name")?.type).toBe("string");
-    expect(fields.find((f) => f.path === "dateStr")?.type).toBe("string");
+    // Arktype 3 declares `string.date` as `format: "date-time"`, which the
+    // codec reads as a timestamp.
+    expect(fields.find((f) => f.path === "dateStr")?.type).toBe("timestamp");
   });
 
   it("derives outputFields from an Arktype output schema with nullable fields", () => {

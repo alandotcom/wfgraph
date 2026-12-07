@@ -51,10 +51,10 @@ catalog:
   # The cron matcher behind a Lifecycle Rule's schedules, in
   # packages/shared/src/lifecycle/cron-schedule.ts. Shared declares it for its
   # source and core for the bundle that source is inlined into.
-  croner: ^11.0.1
+  croner: ^11.1.0
   # The second foreign Standard Schema library the schema tests are written
   # against, beside zod below.
-  arktype: ^2.2.10
+  arktype: ^3.0.4
   effect: 4.2.1
   es-toolkit: ^1.53.2
   # The property-based testing library. Core's reliability campaign and the
@@ -75,14 +75,14 @@ catalog:
   # `catalog:` inside peerDependencies at pack and publish time, the same as it
   # does in the other three dependency blocks.
   inngest: ^4.27.0
-  postgres: ^4.1.1
+  postgres: ^4.2.0
   react: 19.3.1
   react-dom: 19.3.1
   tsx: ^4.23.15
   # The RFC 9562 generator behind `generateId` in @wfgraph/shared. Its `v7()` is
   # the only export the repository calls.
   uuid: ^14.0.3
-  vite: ^8.4.0
+  vite: ^8.4.1
   # The root suite and the model-backed evals in packages/evals run on one copy,
   # because the eval layer there is built on Vitest's fixture and reporter APIs.
   vitest: ^5.1.2

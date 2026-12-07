@@ -206,17 +206,15 @@ export function useCanvasConnections(input: {
       }
       const sourceNodeId = gesture.nodeId;
       const fromSource = gesture.handleType === "source";
-      if (
-        !(
-          fromSource ||
-          isValidConnection({
-            source: "__new_node__",
-            target: sourceNodeId,
-            sourceHandle: null,
-            targetHandle: null,
-          })
-        )
-      ) {
+      if (!(
+        fromSource ||
+        isValidConnection({
+          source: "__new_node__",
+          target: sourceNodeId,
+          sourceHandle: null,
+          targetHandle: null,
+        })
+      )) {
         return;
       }
 
