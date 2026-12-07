@@ -3,10 +3,10 @@
   "baseline": "2ec22c2376318a680e50571755501e8e612ffb42",
   "items": {
     "skill:packages/core/skills/wfgraph-core/SKILL.md": {
-      "fingerprint": "5e91326f88042e1edb6e40624f0ebfb3ba706530c6593874ea812940ff6d72d6",
+      "fingerprint": "8f57f828d344bdced5c3a9a906cef9aef432eed4f17dd2fd6a7e80ccf2ad4db7",
       "snapshot": {
         "README.md": "5f892a1af0314742b9fff202057bf97b99bf8eab5181d1dbe6243ae857da3297",
-        "docs/embedding.md": "e40a58f5655b116b5ef455a535e6028e492a6b865ffb54477cf8ea06affd95f1",
+        "docs/embedding.md": "4a125920a3e6e736f5f580a26eb4c6f5ae9266040ef48eaf3eb435f3b8d43c78",
         "packages/core/skills/wfgraph-core/SKILL.md": "653f65cc0e19f3ebaa97caf6494c81b8d91dc4cc25be86a85230f3509829fcfe",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
         "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "10627a3914ecc90a0e90c1ee741e3c7eb03f1d28055bb55e13da677c2b8c2084",
@@ -15,12 +15,12 @@
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc",
         "packages/core/skills/wfgraph-core/integrations/SKILL.md": "ea2a062a0fd7f183c00007b481e38e6de64e8b1c4b76d6d48ddae765b91b1cef",
         "packages/core/skills/wfgraph-core/mcp/SKILL.md": "9ef9cc1122f4e8154b0b70b02674e5546c00869765498423f3921ad7e08df1c6",
-        "packages/core/skills/wfgraph-core/observability/SKILL.md": "9e556ba2a7371800e01c9d06dd2a92c8e9f55b73e5dbc2ca8540456959dc7f0b"
+        "packages/core/skills/wfgraph-core/observability/SKILL.md": "0cdd2aaa2e49634ac677a7d7c5638237299d87dbbd47eab68516d73e26fefe51"
       },
-      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
       "outcome": "no-change",
-      "reason": "This skill's subject is untouched; docs/embedding.md only updated the build-agent apiKey row and provider exports rows.",
-      "evidence": ["docs/embedding.md"]
+      "reason": "A wording pass on two sentences in docs/embedding.md: the Tracing section says an install listing one @opentelemetry/api copy at 1.10 or later is set up correctly, and the Sentry section names the @opentelemetry/api copy that @sentry/node resolves. This skill cites none of the Tracing, Sentry or Any other backend sections, so its guidance is unaffected.",
+      "evidence": ["git diff a2f42c50 -- docs/embedding.md"]
     },
     "skill:packages/core/skills/wfgraph-core/events/SKILL.md": {
       "fingerprint": "13c32b7096ee573305bfcb31e99446c9bf1ea13f64f5c3ec9eed98c797b0c903",
@@ -38,17 +38,17 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/host-actions/SKILL.md": {
-      "fingerprint": "292e9b30ffc9f67e758da29e98bc56b1297cab768d08967205d6a5712b3b8df4",
+      "fingerprint": "4f273dcb279c7406647104cdc8b3627a917aeac116fcc85888bf3d106d2ca928",
       "snapshot": {
-        "docs/embedding.md": "e40a58f5655b116b5ef455a535e6028e492a6b865ffb54477cf8ea06affd95f1",
+        "docs/embedding.md": "4a125920a3e6e736f5f580a26eb4c6f5ae9266040ef48eaf3eb435f3b8d43c78",
         "docs/integrations.md": "7a00925bb0b4c7f0b15c8533e6b0416e8a7db774081c7fc98996137e54cb5657",
         "packages/client/src/lib/test-run-skip.ts": "f1fe8451622dc9eb782d1192eec96b26e89e9c27059acc32411d80e204d56e5f",
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc"
       },
-      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
       "outcome": "no-change",
-      "reason": "This skill's subject is untouched; docs/embedding.md only updated the build-agent apiKey row and provider exports rows.",
-      "evidence": ["docs/embedding.md"]
+      "reason": "A wording pass on two sentences in docs/embedding.md: the Tracing section says an install listing one @opentelemetry/api copy at 1.10 or later is set up correctly, and the Sentry section names the @opentelemetry/api copy that @sentry/node resolves. This skill cites none of the Tracing, Sentry or Any other backend sections, so its guidance is unaffected.",
+      "evidence": ["git diff a2f42c50 -- docs/embedding.md"]
     },
     "skill:packages/core/skills/wfgraph-core/integrations/SKILL.md": {
       "fingerprint": "eaad32b2a9e967e8f7423d17958d4fe0d63e01f1ff9f8ef540f4262b645d4d16",
@@ -70,25 +70,25 @@
       ]
     },
     "skill:packages/plugins/skills/wfgraph-plugins/SKILL.md": {
-      "fingerprint": "8e0d5a53d3fc90578b933511a298f0df750bfa716d689e88288ada9a050b739d",
+      "fingerprint": "258b1948819c4f622aff0e502a7aac8c45009eb241327207520c1bdd8387c79c",
       "snapshot": {
-        "docs/embedding.md": "e40a58f5655b116b5ef455a535e6028e492a6b865ffb54477cf8ea06affd95f1",
+        "docs/embedding.md": "4a125920a3e6e736f5f580a26eb4c6f5ae9266040ef48eaf3eb435f3b8d43c78",
         "packages/plugins/README.md": "30c8b45b5bd662156cf0875cbe5ddcadae94871f2993388da154383bbd2ad2de",
         "packages/plugins/skills/wfgraph-plugins/SKILL.md": "f5e1bf6047f8205bb673c5fd22711bd61b7bf1b24e37e11b68cd3f8b45e4ec7f"
       },
-      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
       "outcome": "no-change",
-      "reason": "This skill's subject is untouched; docs/embedding.md only updated the build-agent apiKey row and provider exports rows.",
-      "evidence": ["docs/embedding.md"]
+      "reason": "A wording pass on two sentences in docs/embedding.md: the Tracing section says an install listing one @opentelemetry/api copy at 1.10 or later is set up correctly, and the Sentry section names the @opentelemetry/api copy that @sentry/node resolves. This skill cites none of the Tracing, Sentry or Any other backend sections, so its guidance is unaffected.",
+      "evidence": ["git diff a2f42c50 -- docs/embedding.md"]
     },
     "planning:_artifacts": {
-      "fingerprint": "c43b5c83b96f05dfbf1cd3813064a44b8bad1087af5b0907ff821030eb85cb3e",
+      "fingerprint": "a77e506b64e3060440785fd852d8f27708eb37903c020dd639b747c957857841",
       "snapshot": {
         "README.md": "5f892a1af0314742b9fff202057bf97b99bf8eab5181d1dbe6243ae857da3297",
-        "_artifacts/domain_map.yaml": "49c5e866eea43dbfc59b9a78d2230ae91ca01076c7ecd927cac80ae28f17c69a",
-        "_artifacts/skill_spec.md": "f45a86c6083dae4b757ea2e3ec6755b88d61f0abda212443191650bab4bf259d",
+        "_artifacts/domain_map.yaml": "8db8eb450b8b646c0e90a9714b23a160ad9369c3134d9ae80d53a23aad537f9a",
+        "_artifacts/skill_spec.md": "e053dd26ee1e7c1a6aaf7dfae71ac77799456fc2478fd5226295d875b92a0028",
         "_artifacts/skill_tree.yaml": "e0d70cb7b535bb55c8132dc2b70c86bba7d9eb0814a8ca0091810fae84b444b9",
-        "docs/embedding.md": "e40a58f5655b116b5ef455a535e6028e492a6b865ffb54477cf8ea06affd95f1",
+        "docs/embedding.md": "4a125920a3e6e736f5f580a26eb4c6f5ae9266040ef48eaf3eb435f3b8d43c78",
         "docs/events.md": "ec1aba5049e0679f23bc94e4113dca694e322d645e12a57f01ff805c59d4e76c",
         "docs/integrations.md": "7a00925bb0b4c7f0b15c8533e6b0416e8a7db774081c7fc98996137e54cb5657",
         "packages/agent/src/tools/test-run-behavior.ts": "d9b1b69db202391c5d5447895bf30b9fc2c33fd0e6b1dc2553baf12db486eeb6",
@@ -101,7 +101,7 @@
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc",
         "packages/core/skills/wfgraph-core/integrations/SKILL.md": "ea2a062a0fd7f183c00007b481e38e6de64e8b1c4b76d6d48ddae765b91b1cef",
         "packages/core/skills/wfgraph-core/mcp/SKILL.md": "9ef9cc1122f4e8154b0b70b02674e5546c00869765498423f3921ad7e08df1c6",
-        "packages/core/skills/wfgraph-core/observability/SKILL.md": "9e556ba2a7371800e01c9d06dd2a92c8e9f55b73e5dbc2ca8540456959dc7f0b",
+        "packages/core/skills/wfgraph-core/observability/SKILL.md": "0cdd2aaa2e49634ac677a7d7c5638237299d87dbbd47eab68516d73e26fefe51",
         "packages/core/src/backend/agent/config.ts": "7d3ca108e272651fa588b46a355b90741c149ebebdaf832bdef24ea68126768c",
         "packages/core/src/backend/agent/mcp-http.ts": "eb64621d16127a927adbfaca3d011cd02f6918f8ca3f3acac702e412e8d84dd4",
         "packages/core/src/backend/agent/mcp-server.ts": "14e4d54e4dd9841cbedf878a364335ace257d7de754dc392af494bb4015b0d09",
@@ -122,12 +122,11 @@
         "packages/plugins/skills/wfgraph-plugins/SKILL.md": "f5e1bf6047f8205bb673c5fd22711bd61b7bf1b24e37e11b68cd3f8b45e4ec7f",
         "packages/shared/src/authorization/operations.ts": "189a61d3f9979abd4843ef0b1038ebda56ddc9823c8550369848163024e54323"
       },
-      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
       "outcome": "updated",
-      "reason": "Synced and formatted _artifacts/skill_tree.yaml with the updated build-agent skill description.",
+      "reason": "domain_map.yaml and skill_spec.md record the TracerProvider pattern, the API 1.9 failure mode, and a history entry superseding the Batch 3 decision that kept the API on ^1.9.1; skill_tree.yaml is unchanged because the observability description, purpose, sources and requires are unchanged. A wording pass on two sentences in docs/embedding.md: the Tracing section says an install listing one @opentelemetry/api copy at 1.10 or later is set up correctly, and the Sentry section names the @opentelemetry/api copy that @sentry/node resolves. The records stay accurate after it.",
       "evidence": [
-        "_artifacts/skill_tree.yaml",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+        "git diff a2f42c50 -- _artifacts docs/embedding.md; pnpm run skills:validate passed"
       ]
     },
     "source:.changeset/skill-activation-descriptions.md": {
@@ -144,17 +143,17 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/auth/SKILL.md": {
-      "fingerprint": "caa19f45a4575ad9d4f353014b91cfd0683729eb72d8cb3643192061df30bd4b",
+      "fingerprint": "2f810a537c1bb51d9e23d7660b9ee2f5b950bc08e418b42eee6121e77d81d334",
       "snapshot": {
-        "docs/embedding.md": "e40a58f5655b116b5ef455a535e6028e492a6b865ffb54477cf8ea06affd95f1",
+        "docs/embedding.md": "4a125920a3e6e736f5f580a26eb4c6f5ae9266040ef48eaf3eb435f3b8d43c78",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
         "packages/core/src/backend/lib/http/authorize.ts": "99fb36e0b7819afbf6165cab930cdff057806adf0dd47e84c0ca0cfeb8cec656",
         "packages/shared/src/authorization/operations.ts": "189a61d3f9979abd4843ef0b1038ebda56ddc9823c8550369848163024e54323"
       },
-      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
       "outcome": "no-change",
-      "reason": "This skill's subject is untouched; docs/embedding.md only updated the build-agent apiKey row and provider exports rows.",
-      "evidence": ["docs/embedding.md"]
+      "reason": "A wording pass on two sentences in docs/embedding.md: the Tracing section says an install listing one @opentelemetry/api copy at 1.10 or later is set up correctly, and the Sentry section names the @opentelemetry/api copy that @sentry/node resolves. This skill cites none of the Tracing, Sentry or Any other backend sections, so its guidance is unaffected.",
+      "evidence": ["git diff a2f42c50 -- docs/embedding.md"]
     },
     "source:packages/evals/src/skills/auth/access-policy.test.ts": {
       "fingerprint": "3ee0533adfeac10df9fefff86d8615bebf429b7b1a61076fcf0440caab43de0d",
@@ -182,18 +181,20 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/observability/SKILL.md": {
-      "fingerprint": "5457aaaf77c9edb3984b2f0edc48ec6c2f706eef467e52fc8d340b198c4e3d27",
+      "fingerprint": "52b49a9ac1765aa24b49fb1d0334f5f9023aba16e030c033d0d8fe51248189c9",
       "snapshot": {
-        "docs/embedding.md": "e40a58f5655b116b5ef455a535e6028e492a6b865ffb54477cf8ea06affd95f1",
-        "packages/core/skills/wfgraph-core/observability/SKILL.md": "9e556ba2a7371800e01c9d06dd2a92c8e9f55b73e5dbc2ca8540456959dc7f0b",
+        "docs/embedding.md": "4a125920a3e6e736f5f580a26eb4c6f5ae9266040ef48eaf3eb435f3b8d43c78",
+        "packages/core/skills/wfgraph-core/observability/SKILL.md": "0cdd2aaa2e49634ac677a7d7c5638237299d87dbbd47eab68516d73e26fefe51",
         "packages/core/src/backend/lib/log-config.ts": "aeb4f336e561854ea2f0f0f4da0324fd7db8fde0ba260ebd393b0c0eeed20e77",
         "packages/core/src/backend/lib/telemetry.ts": "fd42027f8e51654d9f4eead7de20e6a04d73e59b1781402ff307c215852246be",
         "packages/core/src/logging.ts": "64f9709517fa60f431ff35ed41b13f7cb945c6d47d99f399ec2de3872eaaef06"
       },
-      "head": "8cb66856761509eda4b65e557750691ee776853e",
-      "outcome": "no-change",
-      "reason": "This skill's subject is untouched; docs/embedding.md only updated the build-agent apiKey row and provider exports rows.",
-      "evidence": ["docs/embedding.md"]
+      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
+      "outcome": "updated",
+      "reason": "@effect/opentelemetry 4.2.1 peers on @opentelemetry/api >=1.10.0 and the 3.x SDK, where @opentelemetry/sdk-trace replaces sdk-trace-base and sdk-trace-node and TracerProvider has no register(). Procedure step 3 and the never-registered mistake build a TracerProvider and call trace.setGlobalTracerProvider, and a new HIGH mistake covers a provider registered through API 1.9, which the API 1.10 global registry answers with a no-op. A wording pass on two sentences in docs/embedding.md: the Tracing section says an install listing one @opentelemetry/api copy at 1.10 or later is set up correctly, and the Sentry section names the @opentelemetry/api copy that @sentry/node resolves. Both restate the requirement the skill already carries.",
+      "evidence": [
+        "npm view @effect/opentelemetry@4.2.1 peerDependencies; opentelemetry-js doc/3.x/migration-guide.md; @opentelemetry/api 1.10.0 dist/internal/global-utils.mjs and semver.mjs; packages/evals/src/skills/observability/tracing.test.ts passes its 3 cases on @opentelemetry/sdk-trace 3.1.2 and API 1.10.0; pnpm run skills:validate passed. The API 1.9 mistake has no executable check (one API copy in the workspace). Discovery and a fresh consumer session are unverified."
+      ]
     },
     "source:packages/evals/src/skills/observability/logging.test.ts": {
       "fingerprint": "f7b9e4046cfb3c14d3e427344152b7e5c4b475bd530b856e7e1e993bf6476543",
@@ -209,42 +210,39 @@
       ]
     },
     "source:packages/evals/src/skills/observability/tracing.test.ts": {
-      "fingerprint": "1983730bcc59738e487d1380c2fa38522d1ac362e7d308ec76bcd97c5ad0bd10",
+      "fingerprint": "9204e8d5f3ed10e3b5ec83b2561e42c0df5be759e1fcbaf510b280fcdbe1ccb8",
       "snapshot": {
-        "packages/evals/src/skills/observability/tracing.test.ts": "ada89d4486864b109e244ca54d6fb42bd3690b2b4ac1ad1d56c0e935020297dd"
+        "packages/evals/src/skills/observability/tracing.test.ts": "7c201bfbc54402930de1298495988f97f124c8dcd24f4ef6af40f20be3c975fe"
       },
-      "head": "807145b543fe5563175a5e6d0975b3ec8c862c81",
-      "outcome": "out-of-scope",
-      "reason": "An executable task check or its shared fixture (decision 5). It grades the guidance and is no source of it, so no skill reads it.",
+      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
+      "outcome": "updated",
+      "reason": "The observability task check builds its in-memory provider from TracerProvider in @opentelemetry/sdk-trace 3.x, matching the provider the updated skill and manual teach.",
       "evidence": [
-        "packages/evals/src/skills/observability/tracing.test.ts",
-        "pnpm exec vitest run --project node packages/evals/src/skills: tracing (3 cases) and logging (3 cases) passed; the unregistered provider fails at 'no wfgraph.workflow.execution span for the run', the configuration with no wfgraph entry fails at 'no wfgraph start-up record', and the logger option on top of the host configuration leaves the host sink empty"
+        "pnpm run test passed, including the three tracing.test.ts cases"
       ]
     },
     "source:pnpm-workspace.yaml": {
-      "fingerprint": "c7e6d8c26148b7472f56169e675f41b4a838dea671538a83cd1c582fe22d8e83",
+      "fingerprint": "13890edddb024340558f7a33c36113de226685960898685dc92104339928573c",
       "snapshot": {
-        "pnpm-workspace.yaml": "14039f097884e85e7e7f0260c4065bdcc9845297b6aecbcb25b75155a63327be"
+        "pnpm-workspace.yaml": "40478eb1470d2398d81d52f2a4dd4233d77a16b18ae3400ec1eb1675e6e77cc2"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
-      "outcome": "out-of-scope",
-      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
-      "evidence": [
-        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; pnpm-workspace.yaml is none of their sources."
-      ]
+      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
+      "outcome": "no-change",
+      "reason": "The catalog moves effect and @effect/* to 4.2.1, @opentelemetry/api to ^1.10.0 and @opentelemetry/sdk-trace-base to @opentelemetry/sdk-trace ^3.1.2, removes the override holding the API at ~1.9.1, and adds minimumReleaseAgeExclude entries. The skill guidance this affects is recorded on the observability item; no other skill names these versions.",
+      "evidence": ["git diff a2f42c50 -- pnpm-workspace.yaml"]
     },
     "skill:packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": {
-      "fingerprint": "c969d91c43b16ced0f76aa79f9b30d819b2587e76c048aa6d21549b05ab3a2d0",
+      "fingerprint": "35e86cd68dcee501d3cbb47ed9129e6eb8b04b2aa3533869fa9a0cc47997619e",
       "snapshot": {
-        "docs/embedding.md": "e40a58f5655b116b5ef455a535e6028e492a6b865ffb54477cf8ea06affd95f1",
+        "docs/embedding.md": "4a125920a3e6e736f5f580a26eb4c6f5ae9266040ef48eaf3eb435f3b8d43c78",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
         "packages/core/src/backend/persistence/hyperdrive-postgres.ts": "4acc325d7987dfc59635a5a6deb2529b9bcebcc8e2f67fc7a79a5538f822173a",
         "packages/core/src/backend/worker.ts": "b8130c59d3f831e0fbf03a0f81be482206a08e46277e0ac5169d9f7586aa35d3"
       },
-      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
       "outcome": "no-change",
-      "reason": "This skill's subject is untouched; docs/embedding.md only updated the build-agent apiKey row and provider exports rows.",
-      "evidence": ["docs/embedding.md"]
+      "reason": "A wording pass on two sentences in docs/embedding.md: the Tracing section says an install listing one @opentelemetry/api copy at 1.10 or later is set up correctly, and the Sentry section names the @opentelemetry/api copy that @sentry/node resolves. This skill cites none of the Tracing, Sentry or Any other backend sections, so its guidance is unaffected.",
+      "evidence": ["git diff a2f42c50 -- docs/embedding.md"]
     },
     "source:packages/evals/src/skills/cloudflare-worker/hyperdrive.pg.test.ts": {
       "fingerprint": "cc7599f1637d2993b948d3e4600eaf434e6b2298e4821136ed54c0d1b63ea320",
@@ -3059,9 +3057,9 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/build-agent/SKILL.md": {
-      "fingerprint": "8a214987c8a91a6ac7d09bfdfb144282091b651d8167a49c0e23e43724ac37b8",
+      "fingerprint": "8c7cad676218d8040418659fd863f3286eeded1f02243ac6cb5c4949530d166d",
       "snapshot": {
-        "docs/embedding.md": "e40a58f5655b116b5ef455a535e6028e492a6b865ffb54477cf8ea06affd95f1",
+        "docs/embedding.md": "4a125920a3e6e736f5f580a26eb4c6f5ae9266040ef48eaf3eb435f3b8d43c78",
         "packages/agent/src/tools/test-run-behavior.ts": "d9b1b69db202391c5d5447895bf30b9fc2c33fd0e6b1dc2553baf12db486eeb6",
         "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "10627a3914ecc90a0e90c1ee741e3c7eb03f1d28055bb55e13da677c2b8c2084",
         "packages/core/src/backend/agent/config.ts": "7d3ca108e272651fa588b46a355b90741c149ebebdaf832bdef24ea68126768c",
@@ -3072,27 +3070,24 @@
         "packages/core/src/backend/agent/runner.ts": "013bfd4d1d0c30df1e97cdee68cc392f04739ae823dfe2aaad1c0f4897e78cca",
         "packages/core/src/backend/agent/tool-permissions.ts": "7c80e78c59404efef2d58432ff757c2c34a251fe37069839f72db94a67414a5d"
       },
-      "head": "8cb66856761509eda4b65e557750691ee776853e",
-      "outcome": "updated",
-      "reason": "Updated the build-agent skill description to mention executor and the Agent button/panel wording, and noted that QuickJS is the default interpreter.",
-      "evidence": [
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md",
-        "docs/embedding.md"
-      ]
+      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
+      "outcome": "no-change",
+      "reason": "A wording pass on two sentences in docs/embedding.md: the Tracing section says an install listing one @opentelemetry/api copy at 1.10 or later is set up correctly, and the Sentry section names the @opentelemetry/api copy that @sentry/node resolves. This skill cites none of the Tracing, Sentry or Any other backend sections, so its guidance is unaffected.",
+      "evidence": ["git diff a2f42c50 -- docs/embedding.md"]
     },
     "skill:packages/core/skills/wfgraph-core/mcp/SKILL.md": {
-      "fingerprint": "8bdf64db4fa328723acede8d69b205e00c45b0f0eeb699799bbd8d93ecddd7ed",
+      "fingerprint": "41ae1b09c673d127c9017640549680dd2357318a4926f3d5127c14432642f90d",
       "snapshot": {
-        "docs/embedding.md": "e40a58f5655b116b5ef455a535e6028e492a6b865ffb54477cf8ea06affd95f1",
+        "docs/embedding.md": "4a125920a3e6e736f5f580a26eb4c6f5ae9266040ef48eaf3eb435f3b8d43c78",
         "packages/core/skills/wfgraph-core/mcp/SKILL.md": "9ef9cc1122f4e8154b0b70b02674e5546c00869765498423f3921ad7e08df1c6",
         "packages/core/src/backend/agent/mcp-http.ts": "eb64621d16127a927adbfaca3d011cd02f6918f8ca3f3acac702e412e8d84dd4",
         "packages/core/src/backend/agent/mcp-server.ts": "14e4d54e4dd9841cbedf878a364335ace257d7de754dc392af494bb4015b0d09",
         "packages/core/src/mcp.ts": "d333f50179ef656eb25ddde62d59f9548c8ee2c12a8f59c4157b2adb2a74d416"
       },
-      "head": "8cb66856761509eda4b65e557750691ee776853e",
+      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
       "outcome": "no-change",
-      "reason": "This skill's subject is untouched; docs/embedding.md only updated the build-agent apiKey row and provider exports rows.",
-      "evidence": ["docs/embedding.md"]
+      "reason": "A wording pass on two sentences in docs/embedding.md: the Tracing section says an install listing one @opentelemetry/api copy at 1.10 or later is set up correctly, and the Sentry section names the @opentelemetry/api copy that @sentry/node resolves. This skill cites none of the Tracing, Sentry or Any other backend sections, so its guidance is unaffected.",
+      "evidence": ["git diff a2f42c50 -- docs/embedding.md"]
     },
     "source:.agents/behaviors/workflow-authoring/BEHAVIOR.md": {
       "fingerprint": "a9593fc154a998f98c5a0ae696eeee810b317bcbe9119d69bf1532fdd447285a",
@@ -15237,6 +15232,18 @@
       "reason": "Test harness code only; no published skill teaches or depends on it.",
       "evidence": [
         "test-setup.ts is a test setup or test-support file reached by no package entry."
+      ]
+    },
+    "source:packages/core/src/backend/lib/effect/span-test-support.ts": {
+      "fingerprint": "c5d38d4cf6cdd0e3ef451bb589c0d07892e997c7da390431c07ea9fff681e433",
+      "snapshot": {
+        "packages/core/src/backend/lib/effect/span-test-support.ts": "deeef1a3e572a119f84647b9fd92811b876dc0c816567cbfa0ce4984ab703309"
+      },
+      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
+      "outcome": "no-change",
+      "reason": "Test support moves from BasicTracerProvider in @opentelemetry/sdk-trace-base to TracerProvider in @opentelemetry/sdk-trace and passes the exporter as { exporter }. It is reachable from no published entry and teaches an adopter nothing.",
+      "evidence": [
+        "git diff a2f42c50 -- packages/core/src/backend/lib/effect/span-test-support.ts; pnpm run test passed (572 files)"
       ]
     }
   }

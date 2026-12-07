@@ -736,9 +736,18 @@ skills:
       - mistake: A tracer provider that is never registered
         mechanism: Workflow Graph reads only the global OpenTelemetry API and takes no provider option, so an unregistered provider receives nothing.
         wrong_pattern: |
-          new NodeTracerProvider({ spanProcessors: [processor] }) with no register()
+          new TracerProvider({ spanProcessors: [processor] }) with no trace.setGlobalTracerProvider(provider)
         correct_pattern: |
-          provider.register(), or trace.setGlobalTracerProvider(provider)
+          trace.setGlobalTracerProvider(provider)
+        source: alandotcom/wfgraph:docs/embedding.md (Tracing)
+        priority: HIGH
+        status: active
+      - mistake: A provider registered through OpenTelemetry API 1.9
+        mechanism: Workflow Graph reads the provider through @opentelemetry/api 1.10, and the API's global registry answers a reader whose minor version is newer than the registering copy with a no-op, so a host on the OpenTelemetry JS SDK 2.x exports its own spans and none of Workflow Graph's.
+        wrong_pattern: |
+          new NodeTracerProvider(...) from @opentelemetry/sdk-trace-node, or any SDK 2.x package, which requires @opentelemetry/api below 1.10
+        correct_pattern: |
+          TracerProvider from @opentelemetry/sdk-trace 3.x, registered through @opentelemetry/api 1.10 or later
         source: alandotcom/wfgraph:docs/embedding.md (Tracing)
         priority: HIGH
         status: active

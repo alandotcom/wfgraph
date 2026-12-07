@@ -61,8 +61,9 @@ one warning naming the three fixes, and spans are no-ops.
    logs under `wfgraph` too, so a migration job sets logging up first.
    Result: the runner's "Worker loop stopped" record and the migration job's
    records reach the same place as the app's.
-3. **Register a tracer provider on the global API.** Either call `register()`
-   on the `NodeTracerProvider` the manual builds, call
+3. **Register a tracer provider on the global API, through
+   `@opentelemetry/api` 1.10 or later.** Either pass the `TracerProvider` from
+   `@opentelemetry/sdk-trace` (SDK 3.x) that the manual builds to
    `trace.setGlobalTracerProvider(provider)` from `@opentelemetry/api`, or call
    `Sentry.init` from `@sentry/node`, which registers Sentry's provider.
    Workflow Graph resolves the provider once per span, so registering before or
@@ -166,13 +167,30 @@ Source: alandotcom/wfgraph:docs/embedding.md (Logging)
 
 ### HIGH A tracer provider that is never registered
 
-Wrong: `new NodeTracerProvider({ spanProcessors: [processor] })` with no
-`register()` call, or a provider handed to Workflow Graph some other way.
+Wrong: `new TracerProvider({ spanProcessors: [processor] })` with no
+`trace.setGlobalTracerProvider(provider)` call, or a provider handed to
+Workflow Graph some other way.
 
-Correct: `provider.register()`, or `trace.setGlobalTracerProvider(provider)`.
+Correct: `trace.setGlobalTracerProvider(provider)`.
 
 Workflow Graph takes no provider option and reads only the global API, so its
 spans stay no-ops and the exporter receives nothing.
+
+Source: alandotcom/wfgraph:docs/embedding.md (Tracing)
+
+### HIGH A provider registered through OpenTelemetry API 1.9
+
+Wrong: `NodeTracerProvider` from `@opentelemetry/sdk-trace-node`, or any other
+OpenTelemetry JS SDK 2.x package, which requires `@opentelemetry/api` below
+1.10.
+
+Correct: `TracerProvider` from `@opentelemetry/sdk-trace` 3.x, registered
+through `@opentelemetry/api` 1.10 or later, with `npm ls @opentelemetry/api`
+listing no copy below 1.10.
+
+Workflow Graph reads the provider through API 1.10, and the global API answers
+a reader whose minor version is newer than the registering copy with a no-op.
+The host's own spans still export while every Workflow Graph span is dropped.
 
 Source: alandotcom/wfgraph:docs/embedding.md (Tracing)
 

@@ -2041,6 +2041,15 @@ onto whichever provider `@opentelemetry/api` answers with. That provider is reso
 per span, so a host may register before or after `createWfGraphApp`, and a host that
 registers nothing gets no-op spans.
 
+The host registers its provider through `@opentelemetry/api` 1.10 or later, the API
+version the OpenTelemetry JS SDK 3.x packages use. Workflow Graph reads the provider
+through API 1.10, and the API's global registry answers with a no-op when the reading
+copy's minor version is newer than the version of the copy that registered the provider.
+A host that registers through API 1.9, which every SDK 2.x package requires, therefore
+gets no Workflow Graph spans while its own spans still export. `npm ls @opentelemetry/api`
+lists every copy of the API an install holds, and an install that lists one copy, at 1.10
+or later, is set up correctly.
+
 Every span name below is a stable contract, and all of them arrive under the
 `wfgraph-workflows` instrumentation scope. Four come from the engine, one per unit
 of work inside a run:
@@ -2089,7 +2098,9 @@ carries the trace context from one pass to the next.
 ### Sentry
 
 `@sentry/node` puts its own tracer provider on the global OpenTelemetry API, which is the
-one Workflow Graph's spans open on. Initialising Sentry is the whole of the trace setup:
+one Workflow Graph's spans open on. The copy of `@opentelemetry/api` that `@sentry/node`
+resolves must also be 1.10 or later, because Sentry registers its provider through that
+copy. Initialising Sentry is the whole of the trace setup:
 
 ```ts
 import * as Sentry from "@sentry/node";
@@ -2124,20 +2135,22 @@ the records locally.
 Register a provider on the global API and the spans follow it:
 
 ```ts
-import {
-  BatchSpanProcessor,
-  NodeTracerProvider,
-} from "@opentelemetry/sdk-trace-node";
+import { trace } from "@opentelemetry/api";
+import { BatchSpanProcessor, TracerProvider } from "@opentelemetry/sdk-trace";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 
-new NodeTracerProvider({
-  spanProcessors: [new BatchSpanProcessor(new OTLPTraceExporter())],
-}).register();
+const provider = new TracerProvider({
+  spanProcessors: [
+    new BatchSpanProcessor({ exporter: new OTLPTraceExporter() }),
+  ],
+});
+trace.setGlobalTracerProvider(provider);
 ```
 
-`OTEL_EXPORTER_OTLP_ENDPOINT` names the collector. Workflow Graph requests the
-`wfgraph-workflows` instrumentation scope from the global tracer provider. The host's
-`Resource` describes the service.
+`OTEL_EXPORTER_OTLP_ENDPOINT` names the collector. `@opentelemetry/sdk-trace` reads no
+environment variables of its own, so a sampler or span limits go in the `TracerProvider`
+options. Workflow Graph requests the `wfgraph-workflows` instrumentation scope from the
+global tracer provider. The host's `Resource` describes the service.
 
 ## API endpoints
 

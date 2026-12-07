@@ -13,11 +13,11 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { trace } from "@opentelemetry/api";
 import {
-  BasicTracerProvider,
   InMemorySpanExporter,
   type ReadableSpan,
   SimpleSpanProcessor,
-} from "@opentelemetry/sdk-trace-base";
+  TracerProvider,
+} from "@opentelemetry/sdk-trace";
 import { trustWfGraphUpstream } from "@wfgraph/core";
 import {
   type FinishedRun,
@@ -29,8 +29,8 @@ import {
 /** A provider whose spans land in memory, and the exporter that holds them. */
 function inMemoryProvider() {
   const exporter = new InMemorySpanExporter();
-  const provider = new BasicTracerProvider({
-    spanProcessors: [new SimpleSpanProcessor(exporter)],
+  const provider = new TracerProvider({
+    spanProcessors: [new SimpleSpanProcessor({ exporter })],
   });
   return { exporter, provider };
 }
@@ -47,7 +47,7 @@ afterEach(() => {
  */
 async function traceOneRun(
   exporter: InMemorySpanExporter,
-  provider: BasicTracerProvider,
+  provider: TracerProvider,
   afterOpen: () => void = () => undefined
 ): Promise<{ run: FinishedRun; spans: readonly ReadableSpan[] }> {
   await using app = await openHost({ auth: trustWfGraphUpstream() });

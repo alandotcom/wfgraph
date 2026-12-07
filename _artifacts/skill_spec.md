@@ -170,14 +170,15 @@ Each failure mode comes from the Common Mistakes section of the skill that owns 
 | 4   | A runner beside the Worker             | HIGH     | docs/embedding.md (Run the loop in its own process) | wfgraph-core |
 | 5   | The Queue's default batch timeout      | MEDIUM   | docs/embedding.md (Wake runs through a Queue)       | none         |
 
-### observability (4 failure modes)
+### observability (5 failure modes)
 
-| #   | Mistake                                      | Priority | Source                      | Cross-skill? |
-| --- | -------------------------------------------- | -------- | --------------------------- | ------------ |
-| 1   | A LogTape configuration with no wfgraph sink | HIGH     | docs/embedding.md (Logging) | none         |
-| 2   | A second LogTape configuration               | HIGH     | docs/embedding.md (Logging) | none         |
-| 3   | A tracer provider that is never registered   | HIGH     | docs/embedding.md (Tracing) | none         |
-| 4   | One trace per run                            | MEDIUM   | docs/embedding.md (Tracing) | none         |
+| #   | Mistake                                             | Priority | Source                      | Cross-skill? |
+| --- | --------------------------------------------------- | -------- | --------------------------- | ------------ |
+| 1   | A LogTape configuration with no wfgraph sink        | HIGH     | docs/embedding.md (Logging) | none         |
+| 2   | A second LogTape configuration                      | HIGH     | docs/embedding.md (Logging) | none         |
+| 3   | A tracer provider that is never registered          | HIGH     | docs/embedding.md (Tracing) | none         |
+| 4   | A provider registered through OpenTelemetry API 1.9 | HIGH     | docs/embedding.md (Tracing) | none         |
+| 5   | One trace per run                                   | MEDIUM   | docs/embedding.md (Tracing) | none         |
 
 ### events (7 failure modes)
 
@@ -976,6 +977,35 @@ sources, apart from the source checks each later batch records.
   `docs/embedding.md` paragraphs, which none of them cites.
 - Checks: `intent validate` and `intent maintainer check`, recorded in the
   review state.
+
+### Effect 4.2 and the OpenTelemetry JS SDK 3.x (packages at 4.3.0, branch chore/effect-4.2, base a2f42c50)
+
+- Effect and the `@effect/*` packages move from 4.1.7 to 4.2.1.
+  `@effect/opentelemetry` 4.2 peers on `@opentelemetry/api` `>=1.10.0 <2` and
+  on the 3.x SDK, where `@opentelemetry/sdk-trace` replaces
+  `@opentelemetry/sdk-trace-base`, `-node` and `-web`, and `TracerProvider`
+  replaces `BasicTracerProvider` and `NodeTracerProvider`, with no
+  `register()` method.
+- Decision: the catalog moves `@opentelemetry/api` to `^1.10.0` and replaces
+  `@opentelemetry/sdk-trace-base` with `@opentelemetry/sdk-trace` `^3.1.2`,
+  and the workspace override that held the API to the 1.9 line is removed.
+  This supersedes the Batch 3 decision that kept the API on `^1.9.1` because
+  `@opentelemetry/sdk-trace-base` 2.x peered below 1.10.
+- observability: procedure step 3 and the "never registered" mistake build a
+  `TracerProvider` and call `trace.setGlobalTracerProvider`. A new HIGH mistake,
+  a provider registered through API 1.9, records the reason a host must be on
+  API 1.10: the global registry in `@opentelemetry/api` 1.10
+  (`dist/internal/global-utils.mjs` and `semver.mjs`) answers a reader whose
+  minor version is newer than the registering copy with a no-op. The manual's
+  "Tracing", "Sentry" and "Any other backend" sections say the same.
+  `metadata.library_version` stays at its value, since no package version
+  changes on this branch.
+- Checks: `packages/evals/src/skills/observability/tracing.test.ts` runs the
+  three tracing cases on `TracerProvider` from `@opentelemetry/sdk-trace`
+  3.1.2 and API 1.10.0. The API 1.9 mistake has no executable check, because
+  the workspace installs one copy of the API; it rests on the API source named
+  in the observability entry. Discovery and a fresh consumer session are
+  unverified.
 
 ### Remaining work
 
