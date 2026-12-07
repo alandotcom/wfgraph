@@ -19,7 +19,7 @@
     "effect": "catalog:",
     "es-toolkit": "catalog:",
     "graphology": "catalog:",
-    "tailwind-merge": "^3.7.1",
+    "tailwind-merge": "^3.7.3",
     "uuid": "catalog:"
   },
   "devDependencies": {

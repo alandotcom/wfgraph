@@ -16,7 +16,7 @@
 #
 # Template variables (replaced by `intent setup`):
 #   wfgraph — the label review reminders show for the published @wfgraph/* packages
-#   b9f205d69ba2bec93954508ff76281ae2178062c # v0.5.6 — the immutable commit packaged with this Intent release
+#   ecfcc5a541873c5b0dd95413967cf4ead8f4167c # v0.5.7 — the immutable commit packaged with this Intent release
 #
 # node-version is passed to both jobs because the reusable workflows default to
 # Node 22 and the root package.json engines field requires Node 24.
@@ -36,7 +36,7 @@ jobs:
     if: github.event_name == 'pull_request'
     permissions:
       contents: read
-    uses: TanStack/intent/.github/workflows/check-skills.yml@b9f205d69ba2bec93954508ff76281ae2178062c # v0.5.6
+    uses: TanStack/intent/.github/workflows/check-skills.yml@ecfcc5a541873c5b0dd95413967cf4ead8f4167c # v0.5.7
     with:
       artifacts: "_artifacts"
       repair: true
@@ -44,17 +44,17 @@ jobs:
       # The reusable workflow installs this repository with `pnpm install
       # --ignore-scripts`, and pnpm 11 then links no `.bin/intent`. Keep this at
       # the @tanstack/intent version pnpm-lock.yaml pins.
-      intent-version: "0.5.6"
+      intent-version: "0.5.7"
 
   review:
     if: github.event_name != 'pull_request'
     permissions:
       contents: read
-    uses: TanStack/intent/.github/workflows/review-skills.yml@b9f205d69ba2bec93954508ff76281ae2178062c # v0.5.6
+    uses: TanStack/intent/.github/workflows/review-skills.yml@ecfcc5a541873c5b0dd95413967cf4ead8f4167c # v0.5.7
     with:
       package-label: "wfgraph"
       node-version: "24"
-      intent-version: "0.5.6"
+      intent-version: "0.5.7"
 
   publish-review:
     needs: review
@@ -62,4 +62,4 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    uses: TanStack/intent/.github/workflows/publish-skill-review.yml@b9f205d69ba2bec93954508ff76281ae2178062c # v0.5.6
+    uses: TanStack/intent/.github/workflows/publish-skill-review.yml@ecfcc5a541873c5b0dd95413967cf4ead8f4167c # v0.5.7

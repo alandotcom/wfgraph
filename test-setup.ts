@@ -108,6 +108,53 @@ if (nativeAnimate) {
   };
 }
 
+// A browser calls an event handler property with the event's target as `this`.
+// happy-dom 21 calls an `Animation`'s `onfinish`, `oncancel` and `onremove`
+// unbound, and motion 15's pooled WAAPI path reads its track off `this` in
+// `onfinish`, so a finishing animation throws. Each setter binds the handler
+// to its animation. The probe below skips the shim once happy-dom binds it.
+if (globalThis.Animation && !animationHandlersBindTarget()) {
+  for (const name of ["onfinish", "oncancel", "onremove"] as const) {
+    const descriptor = findAccessor(Animation.prototype, name);
+    // oxlint-disable-next-line typescript/unbound-method -- the setter is reached through `Reflect.apply` with the animation it was called on.
+    const setHandler = descriptor?.set;
+    if (descriptor === undefined || setHandler === undefined) continue;
+    Object.defineProperty(Animation.prototype, name, {
+      ...descriptor,
+      set(this: Animation, handler: unknown) {
+        Reflect.apply(setHandler, this, [
+          typeof handler === "function" ? handler.bind(this) : handler,
+        ]);
+      },
+    });
+  }
+}
+
+function findAccessor(
+  prototype: object | null,
+  name: string
+): PropertyDescriptor | undefined {
+  for (
+    let current = prototype;
+    current;
+    current = Object.getPrototypeOf(current)
+  ) {
+    const descriptor = Object.getOwnPropertyDescriptor(current, name);
+    if (descriptor) return descriptor;
+  }
+  return undefined;
+}
+
+function animationHandlersBindTarget(): boolean {
+  const animation = new Animation();
+  const receivers: unknown[] = [];
+  animation.onfinish = function recordReceiver(this: unknown) {
+    receivers.push(this);
+  };
+  animation.dispatchEvent(new Event("finish"));
+  return receivers[0] === animation;
+}
+
 afterEach(() => {
   cleanup();
   document.body.innerHTML = "";

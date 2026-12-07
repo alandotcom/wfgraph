@@ -120,11 +120,11 @@
     "es-toolkit": "catalog:",
     "graphology": "catalog:",
     "postgres": "catalog:",
-    "quickjs-wasi": "3.7.0",
+    "quickjs-wasi": "3.7.1",
     "uuid": "catalog:"
   },
   "devDependencies": {
-    "@cloudflare/codemode": "0.5.6",
+    "@cloudflare/codemode": "0.5.7",
     "@fastify/middie": "^9.4.0",
     "@inngest/test": "^1.0.0",
     "@modelcontextprotocol/client": "2.4.0",
@@ -138,7 +138,7 @@
     "fastify": "^5.12.8",
     "hono": "catalog:",
     "inngest": "catalog:",
-    "wrangler": "4.166.0",
+    "wrangler": "4.171.0",
     "zod": "catalog:"
   },
   "peerDependencies": {

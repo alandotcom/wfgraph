@@ -148,9 +148,9 @@ function getEdgeWeight(edge: WorkflowEdge): number {
 }
 
 function getLayoutSpacing(availableWidth?: number): LayoutSpacing {
-  if (
-    !(typeof availableWidth === "number" && Number.isFinite(availableWidth))
-  ) {
+  if (!(
+    typeof availableWidth === "number" && Number.isFinite(availableWidth)
+  )) {
     return { nodeSpacing: NODE_SPACING, rankSpacing: RANK_SPACING };
   }
 
