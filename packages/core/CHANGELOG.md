@@ -1,5 +1,15 @@
 # @wfgraph/core
 
+## 4.4.0
+
+### Minor Changes
+
+- [`fb31ec1`](https://github.com/alandotcom/wfgraph/commit/fb31ec16c087e8d00c5864af1835d95983083fb2) Thanks [@alandotcom](https://github.com/alandotcom)! - `@wfgraph/core` and `@wfgraph/plugins` now depend on `effect` 4.2.1, and `@wfgraph/core` on the `@effect/*` packages at 4.2.1. OpenTelemetry moves to `@opentelemetry/api` 1.10 and the 3.x SDK, so a host that sends Workflow Graph's spans to its own tracer provider must register that provider through `@opentelemetry/api` 1.10 or later, which the SDK 3.x packages such as `@opentelemetry/sdk-trace` use.
+
+### Patch Changes
+
+- [#369](https://github.com/alandotcom/wfgraph/pull/369) [`3ad16cf`](https://github.com/alandotcom/wfgraph/commit/3ad16cf70a8d5871d05a666a74fc5b0d90824112) Thanks [@alandotcom](https://github.com/alandotcom)! - Raise the floors of runtime dependencies to their current releases: `postgres` 4.2, `croner` 11.1, `quickjs-wasi` 3.7.1, `svix` 2.11.2 and `tailwind-merge` 3.7.3. `postgres` 4.2 no longer captures a stack for a query that succeeds, and `croner` 11.1 fixes day-of-month lists with `LW` and day lists that begin with `*`.
+
 ## 4.3.0
 
 ### Minor Changes

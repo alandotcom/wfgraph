@@ -1,5 +1,9 @@
 # @wfgraph/shared
 
+## 4.4.0
+
+No changes in this release.
+
 ## 4.3.0
 
 No changes in this release.
