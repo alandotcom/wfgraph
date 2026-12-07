@@ -1,5 +1,11 @@
 # @wfgraph/plugins
 
+## 4.4.0
+
+### Patch Changes
+
+- [#369](https://github.com/alandotcom/wfgraph/pull/369) [`3ad16cf`](https://github.com/alandotcom/wfgraph/commit/3ad16cf70a8d5871d05a666a74fc5b0d90824112) Thanks [@alandotcom](https://github.com/alandotcom)! - Raise the floors of runtime dependencies to their current releases: `postgres` 4.2, `croner` 11.1, `quickjs-wasi` 3.7.1, `svix` 2.11.2 and `tailwind-merge` 3.7.3. `postgres` 4.2 no longer captures a stack for a query that succeeds, and `croner` 11.1 fixes day-of-month lists with `LW` and day lists that begin with `*`.
+
 ## 4.3.0
 
 No changes in this release.

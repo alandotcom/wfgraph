@@ -1,5 +1,11 @@
 # @wfgraph/client
 
+## 4.4.0
+
+### Patch Changes
+
+- [#369](https://github.com/alandotcom/wfgraph/pull/369) [`855d95a`](https://github.com/alandotcom/wfgraph/commit/855d95a5cad1646c3476981a0483fd87e961ccdd) Thanks [@alandotcom](https://github.com/alandotcom)! - The editor is built on React Flow 13. The canvas keeps the light palette, card-over-edge stacking and Fit view margin it had on React Flow 12.
+
 ## 4.3.0
 
 ### Minor Changes
