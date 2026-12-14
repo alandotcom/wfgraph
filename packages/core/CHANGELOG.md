@@ -1,5 +1,11 @@
 # @wfgraph/core
 
+## 4.5.0
+
+### Minor Changes
+
+- [#370](https://github.com/alandotcom/wfgraph/pull/370) [`f91a831`](https://github.com/alandotcom/wfgraph/commit/f91a831449d3462e91aeb39176a2ab3eabce0195) Thanks [@alandotcom](https://github.com/alandotcom)! - `hono` is a peer dependency at `^5.0.2`, so a host moves to Hono 5 with this release. Workflow Graph uses no API Hono 5 removed or changed. Runtime dependencies move to `@modelcontextprotocol/server` 2.5.0, the oRPC 2.0.0-beta.55 packages, `postgres` 4.3, `es-toolkit` 1.54 and `@dagrejs/dagre` 3.1.5.
+
 ## 4.4.0
 
 ### Minor Changes
