@@ -3,10 +3,10 @@
   "baseline": "2ec22c2376318a680e50571755501e8e612ffb42",
   "items": {
     "skill:packages/core/skills/wfgraph-core/SKILL.md": {
-      "fingerprint": "8f57f828d344bdced5c3a9a906cef9aef432eed4f17dd2fd6a7e80ccf2ad4db7",
+      "fingerprint": "7fb317c0ce27c33cf2dd9437a0de1eabf81dd6a39bc6cdf821f8808b310af42d",
       "snapshot": {
         "README.md": "5f892a1af0314742b9fff202057bf97b99bf8eab5181d1dbe6243ae857da3297",
-        "docs/embedding.md": "4a125920a3e6e736f5f580a26eb4c6f5ae9266040ef48eaf3eb435f3b8d43c78",
+        "docs/embedding.md": "6f49a8bc42ebb677c8aba48f7b8d4bddc75f68720324a3d68339418e79a3c4f1",
         "packages/core/skills/wfgraph-core/SKILL.md": "653f65cc0e19f3ebaa97caf6494c81b8d91dc4cc25be86a85230f3509829fcfe",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
         "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "10627a3914ecc90a0e90c1ee741e3c7eb03f1d28055bb55e13da677c2b8c2084",
@@ -17,10 +17,13 @@
         "packages/core/skills/wfgraph-core/mcp/SKILL.md": "9ef9cc1122f4e8154b0b70b02674e5546c00869765498423f3921ad7e08df1c6",
         "packages/core/skills/wfgraph-core/observability/SKILL.md": "0cdd2aaa2e49634ac677a7d7c5638237299d87dbbd47eab68516d73e26fefe51"
       },
-      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
+      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
       "outcome": "no-change",
-      "reason": "A wording pass on two sentences in docs/embedding.md: the Tracing section says an install listing one @opentelemetry/api copy at 1.10 or later is set up correctly, and the Sentry section names the @opentelemetry/api copy that @sentry/node resolves. This skill cites none of the Tracing, Sentry or Any other backend sections, so its guidance is unaffected.",
-      "evidence": ["git diff a2f42c50 -- docs/embedding.md"]
+      "reason": "docs/embedding.md now names the hono peer range ^5.0.2 and inngest ^4.27.0. The skill says hono is a peer dependency without naming a version, so it stays correct.",
+      "evidence": [
+        "git diff b7685fd -- docs/embedding.md",
+        "packages/core/skills/wfgraph-core/SKILL.md"
+      ]
     },
     "skill:packages/core/skills/wfgraph-core/events/SKILL.md": {
       "fingerprint": "13c32b7096ee573305bfcb31e99446c9bf1ea13f64f5c3ec9eed98c797b0c903",
@@ -38,17 +41,17 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/host-actions/SKILL.md": {
-      "fingerprint": "4f273dcb279c7406647104cdc8b3627a917aeac116fcc85888bf3d106d2ca928",
+      "fingerprint": "a88511c66611f2861da27305cd71b3f47fd7b2ca22e0101b30b71c9a6eabf3ad",
       "snapshot": {
-        "docs/embedding.md": "4a125920a3e6e736f5f580a26eb4c6f5ae9266040ef48eaf3eb435f3b8d43c78",
+        "docs/embedding.md": "6f49a8bc42ebb677c8aba48f7b8d4bddc75f68720324a3d68339418e79a3c4f1",
         "docs/integrations.md": "7a00925bb0b4c7f0b15c8533e6b0416e8a7db774081c7fc98996137e54cb5657",
         "packages/client/src/lib/test-run-skip.ts": "f1fe8451622dc9eb782d1192eec96b26e89e9c27059acc32411d80e204d56e5f",
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc"
       },
-      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
-      "outcome": "no-change",
-      "reason": "A wording pass on two sentences in docs/embedding.md: the Tracing section says an install listing one @opentelemetry/api copy at 1.10 or later is set up correctly, and the Sentry section names the @opentelemetry/api copy that @sentry/node resolves. This skill cites none of the Tracing, Sentry or Any other backend sections, so its guidance is unaffected.",
-      "evidence": ["git diff a2f42c50 -- docs/embedding.md"]
+      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
+      "outcome": "out-of-scope",
+      "reason": "The only change in docs/embedding.md is the peer-range versions line for hono and inngest, which this skill does not cover.",
+      "evidence": ["git diff b7685fd -- docs/embedding.md"]
     },
     "skill:packages/core/skills/wfgraph-core/integrations/SKILL.md": {
       "fingerprint": "eaad32b2a9e967e8f7423d17958d4fe0d63e01f1ff9f8ef540f4262b645d4d16",
@@ -70,25 +73,25 @@
       ]
     },
     "skill:packages/plugins/skills/wfgraph-plugins/SKILL.md": {
-      "fingerprint": "258b1948819c4f622aff0e502a7aac8c45009eb241327207520c1bdd8387c79c",
+      "fingerprint": "fd0c35188d55294673f58735599324ac8691744cd644a8d60490ea2837ff1926",
       "snapshot": {
-        "docs/embedding.md": "4a125920a3e6e736f5f580a26eb4c6f5ae9266040ef48eaf3eb435f3b8d43c78",
+        "docs/embedding.md": "6f49a8bc42ebb677c8aba48f7b8d4bddc75f68720324a3d68339418e79a3c4f1",
         "packages/plugins/README.md": "30c8b45b5bd662156cf0875cbe5ddcadae94871f2993388da154383bbd2ad2de",
         "packages/plugins/skills/wfgraph-plugins/SKILL.md": "f5e1bf6047f8205bb673c5fd22711bd61b7bf1b24e37e11b68cd3f8b45e4ec7f"
       },
-      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
-      "outcome": "no-change",
-      "reason": "A wording pass on two sentences in docs/embedding.md: the Tracing section says an install listing one @opentelemetry/api copy at 1.10 or later is set up correctly, and the Sentry section names the @opentelemetry/api copy that @sentry/node resolves. This skill cites none of the Tracing, Sentry or Any other backend sections, so its guidance is unaffected.",
-      "evidence": ["git diff a2f42c50 -- docs/embedding.md"]
+      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
+      "outcome": "out-of-scope",
+      "reason": "The only change in docs/embedding.md is the peer-range versions line for hono and inngest, which this skill does not cover.",
+      "evidence": ["git diff b7685fd -- docs/embedding.md"]
     },
     "planning:_artifacts": {
-      "fingerprint": "a77e506b64e3060440785fd852d8f27708eb37903c020dd639b747c957857841",
+      "fingerprint": "6419febb015b3d2b092a36046fb5e5cf13ed1608ab385cde094d957db5296652",
       "snapshot": {
         "README.md": "5f892a1af0314742b9fff202057bf97b99bf8eab5181d1dbe6243ae857da3297",
         "_artifacts/domain_map.yaml": "8db8eb450b8b646c0e90a9714b23a160ad9369c3134d9ae80d53a23aad537f9a",
         "_artifacts/skill_spec.md": "e053dd26ee1e7c1a6aaf7dfae71ac77799456fc2478fd5226295d875b92a0028",
         "_artifacts/skill_tree.yaml": "e0d70cb7b535bb55c8132dc2b70c86bba7d9eb0814a8ca0091810fae84b444b9",
-        "docs/embedding.md": "4a125920a3e6e736f5f580a26eb4c6f5ae9266040ef48eaf3eb435f3b8d43c78",
+        "docs/embedding.md": "6f49a8bc42ebb677c8aba48f7b8d4bddc75f68720324a3d68339418e79a3c4f1",
         "docs/events.md": "ec1aba5049e0679f23bc94e4113dca694e322d645e12a57f01ff805c59d4e76c",
         "docs/integrations.md": "7a00925bb0b4c7f0b15c8533e6b0416e8a7db774081c7fc98996137e54cb5657",
         "packages/agent/src/tools/test-run-behavior.ts": "d9b1b69db202391c5d5447895bf30b9fc2c33fd0e6b1dc2553baf12db486eeb6",
@@ -122,12 +125,10 @@
         "packages/plugins/skills/wfgraph-plugins/SKILL.md": "f5e1bf6047f8205bb673c5fd22711bd61b7bf1b24e37e11b68cd3f8b45e4ec7f",
         "packages/shared/src/authorization/operations.ts": "189a61d3f9979abd4843ef0b1038ebda56ddc9823c8550369848163024e54323"
       },
-      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
-      "outcome": "updated",
-      "reason": "domain_map.yaml and skill_spec.md record the TracerProvider pattern, the API 1.9 failure mode, and a history entry superseding the Batch 3 decision that kept the API on ^1.9.1; skill_tree.yaml is unchanged because the observability description, purpose, sources and requires are unchanged. A wording pass on two sentences in docs/embedding.md: the Tracing section says an install listing one @opentelemetry/api copy at 1.10 or later is set up correctly, and the Sentry section names the @opentelemetry/api copy that @sentry/node resolves. The records stay accurate after it.",
-      "evidence": [
-        "git diff a2f42c50 -- _artifacts docs/embedding.md; pnpm run skills:validate passed"
-      ]
+      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
+      "outcome": "no-change",
+      "reason": "The only change in docs/embedding.md is the peer-range versions line for hono and inngest, which this planning record does not cover.",
+      "evidence": ["git diff b7685fd -- docs/embedding.md"]
     },
     "source:.changeset/skill-activation-descriptions.md": {
       "fingerprint": "29663a0b9cb91e8ef3bc2e8a3d1c1ce4408390528deec93cf2bebfc1f0dee648",
@@ -143,17 +144,17 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/auth/SKILL.md": {
-      "fingerprint": "2f810a537c1bb51d9e23d7660b9ee2f5b950bc08e418b42eee6121e77d81d334",
+      "fingerprint": "5b9c09b2416c68ba56b5fd472cf15ff24c7c7d3e18a196c769eb5a75c79f629a",
       "snapshot": {
-        "docs/embedding.md": "4a125920a3e6e736f5f580a26eb4c6f5ae9266040ef48eaf3eb435f3b8d43c78",
+        "docs/embedding.md": "6f49a8bc42ebb677c8aba48f7b8d4bddc75f68720324a3d68339418e79a3c4f1",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
         "packages/core/src/backend/lib/http/authorize.ts": "99fb36e0b7819afbf6165cab930cdff057806adf0dd47e84c0ca0cfeb8cec656",
         "packages/shared/src/authorization/operations.ts": "189a61d3f9979abd4843ef0b1038ebda56ddc9823c8550369848163024e54323"
       },
-      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
-      "outcome": "no-change",
-      "reason": "A wording pass on two sentences in docs/embedding.md: the Tracing section says an install listing one @opentelemetry/api copy at 1.10 or later is set up correctly, and the Sentry section names the @opentelemetry/api copy that @sentry/node resolves. This skill cites none of the Tracing, Sentry or Any other backend sections, so its guidance is unaffected.",
-      "evidence": ["git diff a2f42c50 -- docs/embedding.md"]
+      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
+      "outcome": "out-of-scope",
+      "reason": "The only change in docs/embedding.md is the peer-range versions line for hono and inngest, which this skill does not cover.",
+      "evidence": ["git diff b7685fd -- docs/embedding.md"]
     },
     "source:packages/evals/src/skills/auth/access-policy.test.ts": {
       "fingerprint": "3ee0533adfeac10df9fefff86d8615bebf429b7b1a61076fcf0440caab43de0d",
@@ -181,20 +182,18 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/observability/SKILL.md": {
-      "fingerprint": "52b49a9ac1765aa24b49fb1d0334f5f9023aba16e030c033d0d8fe51248189c9",
+      "fingerprint": "5c96f95cfae5acebd5570dc18568418a6b7404be0c67b1520a1fad10a3a2c67c",
       "snapshot": {
-        "docs/embedding.md": "4a125920a3e6e736f5f580a26eb4c6f5ae9266040ef48eaf3eb435f3b8d43c78",
+        "docs/embedding.md": "6f49a8bc42ebb677c8aba48f7b8d4bddc75f68720324a3d68339418e79a3c4f1",
         "packages/core/skills/wfgraph-core/observability/SKILL.md": "0cdd2aaa2e49634ac677a7d7c5638237299d87dbbd47eab68516d73e26fefe51",
         "packages/core/src/backend/lib/log-config.ts": "aeb4f336e561854ea2f0f0f4da0324fd7db8fde0ba260ebd393b0c0eeed20e77",
         "packages/core/src/backend/lib/telemetry.ts": "fd42027f8e51654d9f4eead7de20e6a04d73e59b1781402ff307c215852246be",
         "packages/core/src/logging.ts": "64f9709517fa60f431ff35ed41b13f7cb945c6d47d99f399ec2de3872eaaef06"
       },
-      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
-      "outcome": "updated",
-      "reason": "@effect/opentelemetry 4.2.1 peers on @opentelemetry/api >=1.10.0 and the 3.x SDK, where @opentelemetry/sdk-trace replaces sdk-trace-base and sdk-trace-node and TracerProvider has no register(). Procedure step 3 and the never-registered mistake build a TracerProvider and call trace.setGlobalTracerProvider, and a new HIGH mistake covers a provider registered through API 1.9, which the API 1.10 global registry answers with a no-op. A wording pass on two sentences in docs/embedding.md: the Tracing section says an install listing one @opentelemetry/api copy at 1.10 or later is set up correctly, and the Sentry section names the @opentelemetry/api copy that @sentry/node resolves. Both restate the requirement the skill already carries.",
-      "evidence": [
-        "npm view @effect/opentelemetry@4.2.1 peerDependencies; opentelemetry-js doc/3.x/migration-guide.md; @opentelemetry/api 1.10.0 dist/internal/global-utils.mjs and semver.mjs; packages/evals/src/skills/observability/tracing.test.ts passes its 3 cases on @opentelemetry/sdk-trace 3.1.2 and API 1.10.0; pnpm run skills:validate passed. The API 1.9 mistake has no executable check (one API copy in the workspace). Discovery and a fresh consumer session are unverified."
-      ]
+      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
+      "outcome": "out-of-scope",
+      "reason": "The only change in docs/embedding.md is the peer-range versions line for hono and inngest, which this skill does not cover.",
+      "evidence": ["git diff b7685fd -- docs/embedding.md"]
     },
     "source:packages/evals/src/skills/observability/logging.test.ts": {
       "fingerprint": "f7b9e4046cfb3c14d3e427344152b7e5c4b475bd530b856e7e1e993bf6476543",
@@ -222,27 +221,27 @@
       ]
     },
     "source:pnpm-workspace.yaml": {
-      "fingerprint": "630ded13aa1a2eb80fd66f7f0bd724db8edc9e41923442d942f3efe83f12ab7f",
+      "fingerprint": "d53b39c015aca0226aedeb6c36c74563c0f17580a6ab5a5b4bdc626f1c991d7e",
       "snapshot": {
-        "pnpm-workspace.yaml": "04646daba49383aec3e3fbab3a0252f6a71072b1d1dd5a5a257705c7538e703c"
+        "pnpm-workspace.yaml": "374c546873c46f049d58c1de213b477e0fc76fbbdc34fd0a26f23d5433618666"
       },
-      "head": "51e971d5456c9627822cdaedec134b451f17996d",
+      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
       "outcome": "out-of-scope",
-      "reason": "Catalog version bumps (arktype, croner, postgres, vite, @xyflow/react). No skill teaches these versions or a changed API of them.",
-      "evidence": ["git diff fb31ec16 -- pnpm-workspace.yaml"]
+      "reason": "Catalog version bumps (hono ^5.0.2, @orpc/* 2.0.0-beta.55, es-toolkit, postgres, tsx, vite, arktype, @xyflow/react). No skill teaches these versions or an API of them that changed.",
+      "evidence": ["git diff b7685fd -- pnpm-workspace.yaml"]
     },
     "skill:packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": {
-      "fingerprint": "35e86cd68dcee501d3cbb47ed9129e6eb8b04b2aa3533869fa9a0cc47997619e",
+      "fingerprint": "7f1fb293f2648b1a5e39043d5049cc3800b85276f327a2164e90aa35b55fbb9e",
       "snapshot": {
-        "docs/embedding.md": "4a125920a3e6e736f5f580a26eb4c6f5ae9266040ef48eaf3eb435f3b8d43c78",
+        "docs/embedding.md": "6f49a8bc42ebb677c8aba48f7b8d4bddc75f68720324a3d68339418e79a3c4f1",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
         "packages/core/src/backend/persistence/hyperdrive-postgres.ts": "4acc325d7987dfc59635a5a6deb2529b9bcebcc8e2f67fc7a79a5538f822173a",
         "packages/core/src/backend/worker.ts": "b8130c59d3f831e0fbf03a0f81be482206a08e46277e0ac5169d9f7586aa35d3"
       },
-      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
-      "outcome": "no-change",
-      "reason": "A wording pass on two sentences in docs/embedding.md: the Tracing section says an install listing one @opentelemetry/api copy at 1.10 or later is set up correctly, and the Sentry section names the @opentelemetry/api copy that @sentry/node resolves. This skill cites none of the Tracing, Sentry or Any other backend sections, so its guidance is unaffected.",
-      "evidence": ["git diff a2f42c50 -- docs/embedding.md"]
+      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
+      "outcome": "out-of-scope",
+      "reason": "The only change in docs/embedding.md is the peer-range versions line for hono and inngest, which this skill does not cover.",
+      "evidence": ["git diff b7685fd -- docs/embedding.md"]
     },
     "source:packages/evals/src/skills/cloudflare-worker/hyperdrive.pg.test.ts": {
       "fingerprint": "cc7599f1637d2993b948d3e4600eaf434e6b2298e4821136ed54c0d1b63ea320",
@@ -3059,9 +3058,9 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/build-agent/SKILL.md": {
-      "fingerprint": "8c7cad676218d8040418659fd863f3286eeded1f02243ac6cb5c4949530d166d",
+      "fingerprint": "04fba52bc2cad32a8ac005eb88d35c236c749d69838423b964b505c7b9120365",
       "snapshot": {
-        "docs/embedding.md": "4a125920a3e6e736f5f580a26eb4c6f5ae9266040ef48eaf3eb435f3b8d43c78",
+        "docs/embedding.md": "6f49a8bc42ebb677c8aba48f7b8d4bddc75f68720324a3d68339418e79a3c4f1",
         "packages/agent/src/tools/test-run-behavior.ts": "d9b1b69db202391c5d5447895bf30b9fc2c33fd0e6b1dc2553baf12db486eeb6",
         "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "10627a3914ecc90a0e90c1ee741e3c7eb03f1d28055bb55e13da677c2b8c2084",
         "packages/core/src/backend/agent/config.ts": "7d3ca108e272651fa588b46a355b90741c149ebebdaf832bdef24ea68126768c",
@@ -3072,24 +3071,24 @@
         "packages/core/src/backend/agent/runner.ts": "013bfd4d1d0c30df1e97cdee68cc392f04739ae823dfe2aaad1c0f4897e78cca",
         "packages/core/src/backend/agent/tool-permissions.ts": "7c80e78c59404efef2d58432ff757c2c34a251fe37069839f72db94a67414a5d"
       },
-      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
-      "outcome": "no-change",
-      "reason": "A wording pass on two sentences in docs/embedding.md: the Tracing section says an install listing one @opentelemetry/api copy at 1.10 or later is set up correctly, and the Sentry section names the @opentelemetry/api copy that @sentry/node resolves. This skill cites none of the Tracing, Sentry or Any other backend sections, so its guidance is unaffected.",
-      "evidence": ["git diff a2f42c50 -- docs/embedding.md"]
+      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
+      "outcome": "out-of-scope",
+      "reason": "The only change in docs/embedding.md is the peer-range versions line for hono and inngest, which this skill does not cover.",
+      "evidence": ["git diff b7685fd -- docs/embedding.md"]
     },
     "skill:packages/core/skills/wfgraph-core/mcp/SKILL.md": {
-      "fingerprint": "41ae1b09c673d127c9017640549680dd2357318a4926f3d5127c14432642f90d",
+      "fingerprint": "64e36062b8844ca57fcfdcf266cbdc2d9846b037a0b53f536a86cffcb26afb82",
       "snapshot": {
-        "docs/embedding.md": "4a125920a3e6e736f5f580a26eb4c6f5ae9266040ef48eaf3eb435f3b8d43c78",
+        "docs/embedding.md": "6f49a8bc42ebb677c8aba48f7b8d4bddc75f68720324a3d68339418e79a3c4f1",
         "packages/core/skills/wfgraph-core/mcp/SKILL.md": "9ef9cc1122f4e8154b0b70b02674e5546c00869765498423f3921ad7e08df1c6",
         "packages/core/src/backend/agent/mcp-http.ts": "eb64621d16127a927adbfaca3d011cd02f6918f8ca3f3acac702e412e8d84dd4",
         "packages/core/src/backend/agent/mcp-server.ts": "14e4d54e4dd9841cbedf878a364335ace257d7de754dc392af494bb4015b0d09",
         "packages/core/src/mcp.ts": "d333f50179ef656eb25ddde62d59f9548c8ee2c12a8f59c4157b2adb2a74d416"
       },
-      "head": "a2f42c503dec86322e484721af1a48c155e61a5a",
-      "outcome": "no-change",
-      "reason": "A wording pass on two sentences in docs/embedding.md: the Tracing section says an install listing one @opentelemetry/api copy at 1.10 or later is set up correctly, and the Sentry section names the @opentelemetry/api copy that @sentry/node resolves. This skill cites none of the Tracing, Sentry or Any other backend sections, so its guidance is unaffected.",
-      "evidence": ["git diff a2f42c50 -- docs/embedding.md"]
+      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
+      "outcome": "out-of-scope",
+      "reason": "The only change in docs/embedding.md is the peer-range versions line for hono and inngest, which this skill does not cover.",
+      "evidence": ["git diff b7685fd -- docs/embedding.md"]
     },
     "source:.agents/behaviors/workflow-authoring/BEHAVIOR.md": {
       "fingerprint": "a9593fc154a998f98c5a0ae696eeee810b317bcbe9119d69bf1532fdd447285a",
