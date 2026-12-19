@@ -221,14 +221,16 @@
       ]
     },
     "source:pnpm-workspace.yaml": {
-      "fingerprint": "d53b39c015aca0226aedeb6c36c74563c0f17580a6ab5a5b4bdc626f1c991d7e",
+      "fingerprint": "4199b92ecf411989fb49d47d38f0317ce14a7964db4a2428cf92f66219c92cea",
       "snapshot": {
-        "pnpm-workspace.yaml": "374c546873c46f049d58c1de213b477e0fc76fbbdc34fd0a26f23d5433618666"
+        "pnpm-workspace.yaml": "d753c35d10738821c815afc6a4cef7aaa22963905388c222d710d5e3275a2997"
       },
-      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
-      "outcome": "out-of-scope",
-      "reason": "Catalog version bumps (hono ^5.0.2, @orpc/* 2.0.0-beta.55, es-toolkit, postgres, tsx, vite, arktype, @xyflow/react). No skill teaches these versions or an API of them that changed.",
-      "evidence": ["git diff b7685fd -- pnpm-workspace.yaml"]
+      "head": "24fccaf481875188091644ec8dc52fe8472bab0c",
+      "outcome": "no-change",
+      "reason": "The pnpm-workspace.yaml diff adds exact release-age exceptions for the root Effect compiler patch and its platform binaries only. The root package.json and pnpm-lock.yaml update development tooling; no adopter workflow, skill source mapping or planning record changes. The frozen install, patched TypeScript 7.1.2 version check, type-check, build and validation of all ten published skills passed.",
+      "evidence": [
+        "Changed: pnpm-workspace.yaml at 24fccaf481875188091644ec8dc52fe8472bab0c"
+      ]
     },
     "skill:packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": {
       "fingerprint": "7f1fb293f2648b1a5e39043d5049cc3800b85276f327a2164e90aa35b55fbb9e",

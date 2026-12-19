@@ -97,8 +97,8 @@ pnpm run fix          # oxfmt, must leave the tree clean
 Do not leave the repo with a failing check. `pnpm run lint` printing nothing means it
 passed; oxlint has no summary line on success.
 
-**Type-check, lint and the editor run on tsrs**, a Rust port of the TypeScript 7 compiler
-that tracks the TypeScript 7.1 beta. `effect-tsgo tsrs` runs the Effect-patched build
+**Type-check, lint and the editor run on tsrs**, a Rust port of the TypeScript compiler.
+`effect-tsgo tsrs` runs the Effect-patched build
 `@effect/tsgo` ships for the installed `tsrs` version, so the two pins move together: a `tsrs`
 that release does not ship falls back to an older tsrs. `prepare` patches the installed tsrs
 with that same build, which is the language server `.vscode/settings.json` starts through

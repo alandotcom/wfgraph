@@ -39,7 +39,7 @@
   "devDependencies": {
     "@changesets/changelog-github": "2.0.1",
     "@changesets/cli": "3.2.0",
-    "@effect/tsgo": "0.78.0",
+    "@effect/tsgo": "0.79.0",
     "@effect/vitest": "catalog:",
     "@oxlint/plugins": "^1.97.0",
     "@tanstack/intent": "^0.5.7",
@@ -60,9 +60,9 @@
     "oxlint": "^1.97.0",
     "pkg-pr-new": "^0.0.95",
     "tsdown": "0.23.9",
-    "tsrs": "7.1.0-rc.3",
+    "tsrs": "7.1.0",
     "tsx": "catalog:",
-    "typescript": "^7.0.2",
+    "typescript": "^7.1.2",
     "vite": "catalog:",
     "vitest": "catalog:"
   },
