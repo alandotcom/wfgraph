@@ -1007,6 +1007,17 @@ sources, apart from the source checks each later batch records.
   in the observability entry. Discovery and a fresh consumer session are
   unverified.
 
+### Node 26 minimum (packages at 4.5.0, base ddad082e)
+
+- The published packages' `engines.node` moved from `>=24` to `>=26`.
+  `docs/embedding.md` states the Node host prerequisite before installation,
+  and the wfgraph-core skill points to it. The skill tree tracks
+  `packages/core/package.json` as evidence for the prerequisite. The host
+  installation command and mounting procedure remain valid.
+- Checks: the packed core passed its install and SQLite smoke test on
+  Node 26.15.1, and Intent validated all ten skills. No fresh agent session
+  was run for this prerequisite pointer.
+
 ### Remaining work
 
 1. Add discovery prompts for every skill, and executable task checks for

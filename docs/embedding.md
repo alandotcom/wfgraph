@@ -4,6 +4,8 @@ How to mount Workflow Graph in a host application: `createWfGraphApp`, the edito
 
 `createWfGraphApp` returns a fetch handler: `(request: Request) => Promise<Response>`.
 
+Node hosts require Node 26 or newer.
+
 ```bash
 pnpm add @wfgraph/core @wfgraph/client @wfgraph/plugins hono
 ```

@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-sudo corepack enable
-corepack install
 pnpm install --frozen-lockfile
 
 if [[ ! -f .env.local ]]; then

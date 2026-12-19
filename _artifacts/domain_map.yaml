@@ -78,6 +78,7 @@ skills:
       - wfWorker and wfHyperdrive (one routing line; the deployment lives in cloudflare-worker)
       - createWfGraphInngestFunctions
     tasks:
+      - Check the supported Node version before installing Workflow Graph in a Node host.
       - Mount createWfGraphApp in a Node HTTP, Express or Fastify server with createRequestListener, or hand wfgraph.fetch to a fetch-native runtime.
       - Serve the editor by passing clientBundle from @wfgraph/client, including under a sub-path set with basePath.
       - Supply the required auth function, and the 64-character hex encryption key once extensions.integrations declares an integration.

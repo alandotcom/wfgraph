@@ -67,9 +67,9 @@ end-to-end example and ask the user to confirm it before implementation.
 
 ## Package management
 
-pnpm only, at the version the root `packageManager` field names (`corepack enable` gets
-it). Never npm, yarn, or `bun install`. Node runs everything, and `engines` names Node 24
-as the floor. Trying Workflow Graph inside another app is `pnpm link <path-to>/packages/core` after
+Use only pnpm at the version in the root `packageManager` field. If you use Corepack,
+install it separately from Node. `engines.node` defines the minimum Node version.
+Trying Workflow Graph inside another app is `pnpm link <path-to>/packages/core` after
 a build, since the published entries point at `dist`.
 
 **`#src/` means this package's own `src`, never another's.** It is a Node subpath import,
@@ -722,5 +722,5 @@ The app refuses to start without `INTEGRATION_ENCRYPTION_KEY` (64-char hex). Put
 ### Cloud VM gotchas
 
 - The live PostgreSQL suite wants `docker compose up -d` and `WFGRAPH_TEST_DATABASE_URL`; without them `pnpm run test:postgres` skips every case.
-- **Node 24 or newer is required** (`engines` is `>=24`). `.node-version` selects Node 24 as the repository default, but newer supported versions do not require a version switch.
+- Use `.node-version` to select the repository's default Node version.
 - For driving a real workflow run on the local stack (not vitest), use `.claude/skills/live-run/SKILL.md`.

@@ -46,7 +46,7 @@ persists to a file:
 import { wfSqlite } from "@wfgraph/core/sqlite";
 ```
 
-Runs on Node 24 with PostgreSQL 15 or newer or native SQLite. A host that sends Events with
+Runs on Node 26 or newer with PostgreSQL 15 or newer or native SQLite. A host that sends Events with
 `inngest.send` adds `inngest` and registers the forwarders from `@wfgraph/core/inngest`. Add
 [`@wfgraph/client`](https://www.npmjs.com/package/@wfgraph/client) for the visual editor and
 [`@wfgraph/plugins`](https://www.npmjs.com/package/@wfgraph/plugins) for the built-in

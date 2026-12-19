@@ -48,3 +48,7 @@ is gone.
   `mock.module` still applies has to be checked against vitest's isolation settings before
   the existing `beforeAll`/`afterAll` guards are removed.
 - Bun's speed on installs and test runs is given up. This is the price of one platform.
+
+## Amendment (2026-12-19)
+
+Node 26 replaced Node 24 as the development, CI, and published runtime minimum.

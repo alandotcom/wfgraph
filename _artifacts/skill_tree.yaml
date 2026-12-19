@@ -42,6 +42,7 @@ skills:
     sources:
       - alandotcom/wfgraph:README.md
       - alandotcom/wfgraph:docs/embedding.md
+      - package.json
     requires: []
   - name: events
     slug: events

@@ -1,6 +1,6 @@
 {
   "name": "Workflow Graph",
-  "image": "mcr.microsoft.com/devcontainers/javascript-node:24-bookworm",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:26-bookworm",
   "forwardPorts": [5173],
   "portsAttributes": {
     "5173": {

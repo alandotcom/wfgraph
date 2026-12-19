@@ -46,7 +46,7 @@
     "@testing-library/dom": "^10.4.2",
     "@testing-library/react": "catalog:",
     "@types/d3-hierarchy": "^3.1.7",
-    "@types/node": "^24.19.5",
+    "@types/node": "26.6.1",
     "@types/react": "catalog:",
     "@types/react-dom": "^19.3.0",
     "concurrently": "^10.1.0",
@@ -67,7 +67,7 @@
     "vitest": "catalog:"
   },
   "engines": {
-    "node": ">=24"
+    "node": ">=26"
   },
   "packageManager": "pnpm@11.17.0"
 }

@@ -32,6 +32,7 @@ metadata:
 sources:
   - alandotcom/wfgraph:README.md
   - alandotcom/wfgraph:docs/embedding.md
+  - package.json
 ---
 
 # Workflow Graph — core
@@ -42,6 +43,8 @@ import. Pass Events, actions, and integrations in `extensions`.
 Copy-paste the mount from `README.md` ("Embed in your app") and the option
 table from `docs/embedding.md`. This skill is the failure modes around that
 mount, not a second copy of it.
+
+For a Node host, check the runtime prerequisite in `docs/embedding.md` before installing.
 
 ```bash
 pnpm add @wfgraph/core @wfgraph/client @wfgraph/plugins hono

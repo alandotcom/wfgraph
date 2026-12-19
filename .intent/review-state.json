@@ -3,11 +3,12 @@
   "baseline": "2ec22c2376318a680e50571755501e8e612ffb42",
   "items": {
     "skill:packages/core/skills/wfgraph-core/SKILL.md": {
-      "fingerprint": "7fb317c0ce27c33cf2dd9437a0de1eabf81dd6a39bc6cdf821f8808b310af42d",
+      "fingerprint": "112fef79cef617fd7e7dceeee853ace626a1bead4dc82963c3a550edd47da29d",
       "snapshot": {
-        "README.md": "5f892a1af0314742b9fff202057bf97b99bf8eab5181d1dbe6243ae857da3297",
-        "docs/embedding.md": "6f49a8bc42ebb677c8aba48f7b8d4bddc75f68720324a3d68339418e79a3c4f1",
-        "packages/core/skills/wfgraph-core/SKILL.md": "653f65cc0e19f3ebaa97caf6494c81b8d91dc4cc25be86a85230f3509829fcfe",
+        "README.md": "d4f174082d9f1561c051339dd67757f7a0156655291b63999e6f5db9d7f79c8c",
+        "docs/embedding.md": "c693e13b017536bb2f53e6718ae0fea8458fca9efa1d2ffc14e3de530f6e48c0",
+        "packages/core/package.json": "0dfce8e60774b4bb61bb6542b5f7984cbda66811bc04662e5606fb2b250ab4a9",
+        "packages/core/skills/wfgraph-core/SKILL.md": "4a3f0f787742ac011fa51cff26bf2bf19c2e7bf63a74fafb8f5bbf8a141bc404",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
         "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "10627a3914ecc90a0e90c1ee741e3c7eb03f1d28055bb55e13da677c2b8c2084",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
@@ -17,12 +18,16 @@
         "packages/core/skills/wfgraph-core/mcp/SKILL.md": "9ef9cc1122f4e8154b0b70b02674e5546c00869765498423f3921ad7e08df1c6",
         "packages/core/skills/wfgraph-core/observability/SKILL.md": "0cdd2aaa2e49634ac677a7d7c5638237299d87dbbd47eab68516d73e26fefe51"
       },
-      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
-      "outcome": "no-change",
-      "reason": "docs/embedding.md now names the hono peer range ^5.0.2 and inngest ^4.27.0. The skill says hono is a peer dependency without naming a version, so it stays correct.",
+      "head": "ddad082ee70726764bee4e19593c8ae8c7ddfda2",
+      "outcome": "updated",
+      "reason": "Node hosts now require Node 26 or newer. The core skill sends adopters to the prerequisite in the embedding manual before they install Workflow Graph.",
       "evidence": [
-        "git diff b7685fd -- docs/embedding.md",
-        "packages/core/skills/wfgraph-core/SKILL.md"
+        "packages/core/package.json (engines.node >=26)",
+        "docs/embedding.md",
+        "packages/core/skills/wfgraph-core/SKILL.md",
+        "pnpm run skills:validate: ten skills passed",
+        "pnpm run package:smoke: packed installation and SQLite migrations passed on Node 26.15.1",
+        "No fresh agent session for the prerequisite pointer"
       ]
     },
     "skill:packages/core/skills/wfgraph-core/events/SKILL.md": {
@@ -41,17 +46,20 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/host-actions/SKILL.md": {
-      "fingerprint": "a88511c66611f2861da27305cd71b3f47fd7b2ca22e0101b30b71c9a6eabf3ad",
+      "fingerprint": "947078eff6a438e941c4ef749689f74684faad77a73f63737db251dddb5428fd",
       "snapshot": {
-        "docs/embedding.md": "6f49a8bc42ebb677c8aba48f7b8d4bddc75f68720324a3d68339418e79a3c4f1",
+        "docs/embedding.md": "c693e13b017536bb2f53e6718ae0fea8458fca9efa1d2ffc14e3de530f6e48c0",
         "docs/integrations.md": "7a00925bb0b4c7f0b15c8533e6b0416e8a7db774081c7fc98996137e54cb5657",
         "packages/client/src/lib/test-run-skip.ts": "f1fe8451622dc9eb782d1192eec96b26e89e9c27059acc32411d80e204d56e5f",
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc"
       },
-      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
-      "outcome": "out-of-scope",
-      "reason": "The only change in docs/embedding.md is the peer-range versions line for hono and inngest, which this skill does not cover.",
-      "evidence": ["git diff b7685fd -- docs/embedding.md"]
+      "head": "ddad082ee70726764bee4e19593c8ae8c7ddfda2",
+      "outcome": "no-change",
+      "reason": "The embedding manual adds one Node host installation prerequisite in its introduction. The sections and behavior this skill teaches are unchanged; the core skill owns the prerequisite.",
+      "evidence": [
+        "git diff ddad082e -- docs/embedding.md",
+        "packages/core/skills/wfgraph-core/host-actions/SKILL.md"
+      ]
     },
     "skill:packages/core/skills/wfgraph-core/integrations/SKILL.md": {
       "fingerprint": "eaad32b2a9e967e8f7423d17958d4fe0d63e01f1ff9f8ef540f4262b645d4d16",
@@ -73,30 +81,34 @@
       ]
     },
     "skill:packages/plugins/skills/wfgraph-plugins/SKILL.md": {
-      "fingerprint": "fd0c35188d55294673f58735599324ac8691744cd644a8d60490ea2837ff1926",
+      "fingerprint": "59dd5a24537e797fac47efed85be3d6e1bf60d9dea4e36da876d6f79dd66412e",
       "snapshot": {
-        "docs/embedding.md": "6f49a8bc42ebb677c8aba48f7b8d4bddc75f68720324a3d68339418e79a3c4f1",
+        "docs/embedding.md": "c693e13b017536bb2f53e6718ae0fea8458fca9efa1d2ffc14e3de530f6e48c0",
         "packages/plugins/README.md": "30c8b45b5bd662156cf0875cbe5ddcadae94871f2993388da154383bbd2ad2de",
         "packages/plugins/skills/wfgraph-plugins/SKILL.md": "f5e1bf6047f8205bb673c5fd22711bd61b7bf1b24e37e11b68cd3f8b45e4ec7f"
       },
-      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
-      "outcome": "out-of-scope",
-      "reason": "The only change in docs/embedding.md is the peer-range versions line for hono and inngest, which this skill does not cover.",
-      "evidence": ["git diff b7685fd -- docs/embedding.md"]
+      "head": "ddad082ee70726764bee4e19593c8ae8c7ddfda2",
+      "outcome": "no-change",
+      "reason": "The embedding manual adds one Node host installation prerequisite in its introduction. The sections and behavior this skill teaches are unchanged; the core skill owns the prerequisite.",
+      "evidence": [
+        "git diff ddad082e -- docs/embedding.md",
+        "packages/plugins/skills/wfgraph-plugins/SKILL.md"
+      ]
     },
     "planning:_artifacts": {
-      "fingerprint": "6419febb015b3d2b092a36046fb5e5cf13ed1608ab385cde094d957db5296652",
+      "fingerprint": "683a6765b2eb99d076819cb9a161e93d2e57a41dd789b21503f585d56c048f46",
       "snapshot": {
-        "README.md": "5f892a1af0314742b9fff202057bf97b99bf8eab5181d1dbe6243ae857da3297",
-        "_artifacts/domain_map.yaml": "8db8eb450b8b646c0e90a9714b23a160ad9369c3134d9ae80d53a23aad537f9a",
-        "_artifacts/skill_spec.md": "e053dd26ee1e7c1a6aaf7dfae71ac77799456fc2478fd5226295d875b92a0028",
-        "_artifacts/skill_tree.yaml": "e0d70cb7b535bb55c8132dc2b70c86bba7d9eb0814a8ca0091810fae84b444b9",
-        "docs/embedding.md": "6f49a8bc42ebb677c8aba48f7b8d4bddc75f68720324a3d68339418e79a3c4f1",
+        "README.md": "d4f174082d9f1561c051339dd67757f7a0156655291b63999e6f5db9d7f79c8c",
+        "_artifacts/domain_map.yaml": "f5065d6d2a80b4b87c031348efa607d0c40ab7c00fa2927dbe39d0cf70654ff6",
+        "_artifacts/skill_spec.md": "bf62478fd9fa45b7fa477a64c5b51db34891070b9d5ec5ffe44c14d7ab30d41e",
+        "_artifacts/skill_tree.yaml": "14601dc26de1a3f924cee3146ddd96b74953fdb561f013eefa7f7f5ae86d9b98",
+        "docs/embedding.md": "c693e13b017536bb2f53e6718ae0fea8458fca9efa1d2ffc14e3de530f6e48c0",
         "docs/events.md": "ec1aba5049e0679f23bc94e4113dca694e322d645e12a57f01ff805c59d4e76c",
         "docs/integrations.md": "7a00925bb0b4c7f0b15c8533e6b0416e8a7db774081c7fc98996137e54cb5657",
         "packages/agent/src/tools/test-run-behavior.ts": "d9b1b69db202391c5d5447895bf30b9fc2c33fd0e6b1dc2553baf12db486eeb6",
         "packages/client/src/lib/test-run-skip.ts": "f1fe8451622dc9eb782d1192eec96b26e89e9c27059acc32411d80e204d56e5f",
-        "packages/core/skills/wfgraph-core/SKILL.md": "653f65cc0e19f3ebaa97caf6494c81b8d91dc4cc25be86a85230f3509829fcfe",
+        "packages/core/package.json": "0dfce8e60774b4bb61bb6542b5f7984cbda66811bc04662e5606fb2b250ab4a9",
+        "packages/core/skills/wfgraph-core/SKILL.md": "4a3f0f787742ac011fa51cff26bf2bf19c2e7bf63a74fafb8f5bbf8a141bc404",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
         "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "10627a3914ecc90a0e90c1ee741e3c7eb03f1d28055bb55e13da677c2b8c2084",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
@@ -125,10 +137,15 @@
         "packages/plugins/skills/wfgraph-plugins/SKILL.md": "f5e1bf6047f8205bb673c5fd22711bd61b7bf1b24e37e11b68cd3f8b45e4ec7f",
         "packages/shared/src/authorization/operations.ts": "189a61d3f9979abd4843ef0b1038ebda56ddc9823c8550369848163024e54323"
       },
-      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
-      "outcome": "no-change",
-      "reason": "The only change in docs/embedding.md is the peer-range versions line for hono and inngest, which this planning record does not cover.",
-      "evidence": ["git diff b7685fd -- docs/embedding.md"]
+      "head": "ddad082ee70726764bee4e19593c8ae8c7ddfda2",
+      "outcome": "updated",
+      "reason": "The map records the Node host prerequisite check, the spec records the Node 26 change and verification, and the tree identifies the engine declaration as a source for the core skill.",
+      "evidence": [
+        "_artifacts/domain_map.yaml",
+        "_artifacts/skill_spec.md",
+        "_artifacts/skill_tree.yaml",
+        "packages/core/package.json"
+      ]
     },
     "source:.changeset/skill-activation-descriptions.md": {
       "fingerprint": "29663a0b9cb91e8ef3bc2e8a3d1c1ce4408390528deec93cf2bebfc1f0dee648",
@@ -144,17 +161,20 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/auth/SKILL.md": {
-      "fingerprint": "5b9c09b2416c68ba56b5fd472cf15ff24c7c7d3e18a196c769eb5a75c79f629a",
+      "fingerprint": "8057cefa581ae4f4a1f94ba1c8985465fdb08ad6bedcd77ab4582081579643f8",
       "snapshot": {
-        "docs/embedding.md": "6f49a8bc42ebb677c8aba48f7b8d4bddc75f68720324a3d68339418e79a3c4f1",
+        "docs/embedding.md": "c693e13b017536bb2f53e6718ae0fea8458fca9efa1d2ffc14e3de530f6e48c0",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
         "packages/core/src/backend/lib/http/authorize.ts": "99fb36e0b7819afbf6165cab930cdff057806adf0dd47e84c0ca0cfeb8cec656",
         "packages/shared/src/authorization/operations.ts": "189a61d3f9979abd4843ef0b1038ebda56ddc9823c8550369848163024e54323"
       },
-      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
-      "outcome": "out-of-scope",
-      "reason": "The only change in docs/embedding.md is the peer-range versions line for hono and inngest, which this skill does not cover.",
-      "evidence": ["git diff b7685fd -- docs/embedding.md"]
+      "head": "ddad082ee70726764bee4e19593c8ae8c7ddfda2",
+      "outcome": "no-change",
+      "reason": "The embedding manual adds one Node host installation prerequisite in its introduction. The sections and behavior this skill teaches are unchanged; the core skill owns the prerequisite.",
+      "evidence": [
+        "git diff ddad082e -- docs/embedding.md",
+        "packages/core/skills/wfgraph-core/auth/SKILL.md"
+      ]
     },
     "source:packages/evals/src/skills/auth/access-policy.test.ts": {
       "fingerprint": "3ee0533adfeac10df9fefff86d8615bebf429b7b1a61076fcf0440caab43de0d",
@@ -182,18 +202,21 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/observability/SKILL.md": {
-      "fingerprint": "5c96f95cfae5acebd5570dc18568418a6b7404be0c67b1520a1fad10a3a2c67c",
+      "fingerprint": "1caccdd51f7875f244492292b82c49a85472d6df73cbd0ddffe0ff4ea66362c1",
       "snapshot": {
-        "docs/embedding.md": "6f49a8bc42ebb677c8aba48f7b8d4bddc75f68720324a3d68339418e79a3c4f1",
+        "docs/embedding.md": "c693e13b017536bb2f53e6718ae0fea8458fca9efa1d2ffc14e3de530f6e48c0",
         "packages/core/skills/wfgraph-core/observability/SKILL.md": "0cdd2aaa2e49634ac677a7d7c5638237299d87dbbd47eab68516d73e26fefe51",
         "packages/core/src/backend/lib/log-config.ts": "aeb4f336e561854ea2f0f0f4da0324fd7db8fde0ba260ebd393b0c0eeed20e77",
         "packages/core/src/backend/lib/telemetry.ts": "fd42027f8e51654d9f4eead7de20e6a04d73e59b1781402ff307c215852246be",
         "packages/core/src/logging.ts": "64f9709517fa60f431ff35ed41b13f7cb945c6d47d99f399ec2de3872eaaef06"
       },
-      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
-      "outcome": "out-of-scope",
-      "reason": "The only change in docs/embedding.md is the peer-range versions line for hono and inngest, which this skill does not cover.",
-      "evidence": ["git diff b7685fd -- docs/embedding.md"]
+      "head": "ddad082ee70726764bee4e19593c8ae8c7ddfda2",
+      "outcome": "no-change",
+      "reason": "The embedding manual adds one Node host installation prerequisite in its introduction. The sections and behavior this skill teaches are unchanged; the core skill owns the prerequisite.",
+      "evidence": [
+        "git diff ddad082e -- docs/embedding.md",
+        "packages/core/skills/wfgraph-core/observability/SKILL.md"
+      ]
     },
     "source:packages/evals/src/skills/observability/logging.test.ts": {
       "fingerprint": "f7b9e4046cfb3c14d3e427344152b7e5c4b475bd530b856e7e1e993bf6476543",
@@ -233,17 +256,20 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": {
-      "fingerprint": "7f1fb293f2648b1a5e39043d5049cc3800b85276f327a2164e90aa35b55fbb9e",
+      "fingerprint": "a6db87bfec5402630cfca8068ddebecdb658da75b0e1b7a5b2f4226c4c10ff68",
       "snapshot": {
-        "docs/embedding.md": "6f49a8bc42ebb677c8aba48f7b8d4bddc75f68720324a3d68339418e79a3c4f1",
+        "docs/embedding.md": "c693e13b017536bb2f53e6718ae0fea8458fca9efa1d2ffc14e3de530f6e48c0",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
         "packages/core/src/backend/persistence/hyperdrive-postgres.ts": "4acc325d7987dfc59635a5a6deb2529b9bcebcc8e2f67fc7a79a5538f822173a",
         "packages/core/src/backend/worker.ts": "b8130c59d3f831e0fbf03a0f81be482206a08e46277e0ac5169d9f7586aa35d3"
       },
-      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
-      "outcome": "out-of-scope",
-      "reason": "The only change in docs/embedding.md is the peer-range versions line for hono and inngest, which this skill does not cover.",
-      "evidence": ["git diff b7685fd -- docs/embedding.md"]
+      "head": "ddad082ee70726764bee4e19593c8ae8c7ddfda2",
+      "outcome": "no-change",
+      "reason": "The embedding manual adds one Node host installation prerequisite in its introduction. The sections and behavior this skill teaches are unchanged; the core skill owns the prerequisite.",
+      "evidence": [
+        "git diff ddad082e -- docs/embedding.md",
+        "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md"
+      ]
     },
     "source:packages/evals/src/skills/cloudflare-worker/hyperdrive.pg.test.ts": {
       "fingerprint": "cc7599f1637d2993b948d3e4600eaf434e6b2298e4821136ed54c0d1b63ea320",
@@ -3060,9 +3086,9 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/build-agent/SKILL.md": {
-      "fingerprint": "04fba52bc2cad32a8ac005eb88d35c236c749d69838423b964b505c7b9120365",
+      "fingerprint": "f57fa88a3d1c1959c0b04e178abf78231bd5e5ce2c83098c32908ad49b381689",
       "snapshot": {
-        "docs/embedding.md": "6f49a8bc42ebb677c8aba48f7b8d4bddc75f68720324a3d68339418e79a3c4f1",
+        "docs/embedding.md": "c693e13b017536bb2f53e6718ae0fea8458fca9efa1d2ffc14e3de530f6e48c0",
         "packages/agent/src/tools/test-run-behavior.ts": "d9b1b69db202391c5d5447895bf30b9fc2c33fd0e6b1dc2553baf12db486eeb6",
         "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "10627a3914ecc90a0e90c1ee741e3c7eb03f1d28055bb55e13da677c2b8c2084",
         "packages/core/src/backend/agent/config.ts": "7d3ca108e272651fa588b46a355b90741c149ebebdaf832bdef24ea68126768c",
@@ -3073,24 +3099,30 @@
         "packages/core/src/backend/agent/runner.ts": "013bfd4d1d0c30df1e97cdee68cc392f04739ae823dfe2aaad1c0f4897e78cca",
         "packages/core/src/backend/agent/tool-permissions.ts": "7c80e78c59404efef2d58432ff757c2c34a251fe37069839f72db94a67414a5d"
       },
-      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
-      "outcome": "out-of-scope",
-      "reason": "The only change in docs/embedding.md is the peer-range versions line for hono and inngest, which this skill does not cover.",
-      "evidence": ["git diff b7685fd -- docs/embedding.md"]
+      "head": "ddad082ee70726764bee4e19593c8ae8c7ddfda2",
+      "outcome": "no-change",
+      "reason": "The embedding manual adds one Node host installation prerequisite in its introduction. The sections and behavior this skill teaches are unchanged; the core skill owns the prerequisite.",
+      "evidence": [
+        "git diff ddad082e -- docs/embedding.md",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+      ]
     },
     "skill:packages/core/skills/wfgraph-core/mcp/SKILL.md": {
-      "fingerprint": "64e36062b8844ca57fcfdcf266cbdc2d9846b037a0b53f536a86cffcb26afb82",
+      "fingerprint": "9cbd1682e254cc8ca055e3bd1aa8c5aa803dee2bfb76b26e3b09ddfeb6feee52",
       "snapshot": {
-        "docs/embedding.md": "6f49a8bc42ebb677c8aba48f7b8d4bddc75f68720324a3d68339418e79a3c4f1",
+        "docs/embedding.md": "c693e13b017536bb2f53e6718ae0fea8458fca9efa1d2ffc14e3de530f6e48c0",
         "packages/core/skills/wfgraph-core/mcp/SKILL.md": "9ef9cc1122f4e8154b0b70b02674e5546c00869765498423f3921ad7e08df1c6",
         "packages/core/src/backend/agent/mcp-http.ts": "eb64621d16127a927adbfaca3d011cd02f6918f8ca3f3acac702e412e8d84dd4",
         "packages/core/src/backend/agent/mcp-server.ts": "14e4d54e4dd9841cbedf878a364335ace257d7de754dc392af494bb4015b0d09",
         "packages/core/src/mcp.ts": "d333f50179ef656eb25ddde62d59f9548c8ee2c12a8f59c4157b2adb2a74d416"
       },
-      "head": "34ba7c01006b61630ae2005dabe3e67e18ac0cbf",
-      "outcome": "out-of-scope",
-      "reason": "The only change in docs/embedding.md is the peer-range versions line for hono and inngest, which this skill does not cover.",
-      "evidence": ["git diff b7685fd -- docs/embedding.md"]
+      "head": "ddad082ee70726764bee4e19593c8ae8c7ddfda2",
+      "outcome": "no-change",
+      "reason": "The embedding manual adds one Node host installation prerequisite in its introduction. The sections and behavior this skill teaches are unchanged; the core skill owns the prerequisite.",
+      "evidence": [
+        "git diff ddad082e -- docs/embedding.md",
+        "packages/core/skills/wfgraph-core/mcp/SKILL.md"
+      ]
     },
     "source:.agents/behaviors/workflow-authoring/BEHAVIOR.md": {
       "fingerprint": "a9593fc154a998f98c5a0ae696eeee810b317bcbe9119d69bf1532fdd447285a",
@@ -3905,17 +3937,17 @@
       ]
     },
     "source:packages/core/README.md": {
-      "fingerprint": "c0d825d3ee94bf088203f188f40a7c90f7bd3ea09466a65c6a6a085dac0b682e",
+      "fingerprint": "8b9a4e1789d5718440920709bbc85d5d476f300678a82c3ea10357233aaf2e2d",
       "snapshot": {
-        "packages/core/README.md": "ebdf2ef2701e6870b9d83bc22529b27f50cedde42da8686afb55ce56fb45ebbb"
+        "packages/core/README.md": "c8ddc7251695e080675476a8497e0c122bed714c5ef7eb830e6d7bc3e4ffa77f"
       },
-      "head": "55e6fcd6979bdd7ce68bac866d2bc7a1ed284757",
-      "outcome": "no-change",
-      "reason": "The example host and the core package README now show auth as a bare function, the MCP authorization option and a host action that checks runMode and is marked sideEffect. Skills point to these files for copy-paste forms and never repeat them, and the skills now state the same contracts.",
+      "head": "ddad082ee70726764bee4e19593c8ae8c7ddfda2",
+      "outcome": "out-of-scope",
+      "reason": "The npm package README repeats the same Node host prerequisite covered by the updated embedding manual and core skill.",
       "evidence": [
-        "Source range 270446ee..777cdf25 with its 107 changesets; skills reviewed at 55e6fcd6",
-        "Read the example and README diffs against the updated skill text",
-        "pnpm run skills:validate passed for ten skills; pnpm exec vitest run packages/evals/src/skills passed (31 passed, 3 skipped without WFGRAPH_TEST_DATABASE_URL); fresh-consumer and discovery checks unverified, no isolated agent session was available"
+        "packages/core/README.md",
+        "docs/embedding.md",
+        "packages/core/package.json"
       ]
     },
     "source:packages/core/drizzle-sqlite/20261111153213_run_list_indexes_and_run_checks/migration.sql": {
@@ -15254,6 +15286,74 @@
       "reason": "Editor internals of @wfgraph/client moved to the @xyflow/react 13 API (split store hooks, changesets, Fit view padding in percent, layered stylesheet) with v12's look kept. Maintainer decision 2 gives @wfgraph/client no skill, and an adopter only passes the client bundle, whose contract did not change.",
       "evidence": [
         "git diff fb31ec16 -- packages/client/src/components/workflow/camera-motion-test-support.ts"
+      ]
+    },
+    "source:.devcontainer/devcontainer.json": {
+      "fingerprint": "65851604eaa719c420e905bbc69b1f852213fa34adba07274f349c8dc9d81110",
+      "snapshot": {
+        ".devcontainer/devcontainer.json": "080feef82df42c0639bb1137f52e86398cd787cbcd1348f29db32259172cc8e9"
+      },
+      "head": "ddad082ee70726764bee4e19593c8ae8c7ddfda2",
+      "outcome": "out-of-scope",
+      "reason": "The devcontainer image selects the contributor runtime and does not change the adopter install or embedding procedure.",
+      "evidence": [
+        ".devcontainer/devcontainer.json",
+        ".devcontainer/setup.sh",
+        "Ran the 26-bookworm image as its node user: Node 26.13.1 and pnpm 11.17.0 with the workspace manifest."
+      ]
+    },
+    "source:.devcontainer/setup.sh": {
+      "fingerprint": "b4382a41da563013cbf400b1154dd969d34acd9374f7bf3c0b819d7239000c7a",
+      "snapshot": {
+        ".devcontainer/setup.sh": "0e409faace544525dd37d92e07d1f0fd86754d2057527ac221b7dcdd636d0272"
+      },
+      "head": "ddad082ee70726764bee4e19593c8ae8c7ddfda2",
+      "outcome": "out-of-scope",
+      "reason": "The new image supplies pnpm directly, so contributor setup no longer initializes Corepack. This does not change adopter guidance.",
+      "evidence": [
+        ".devcontainer/devcontainer.json",
+        ".devcontainer/setup.sh",
+        "Ran the 26-bookworm image as its node user: Node 26.13.1 and pnpm 11.17.0 with the workspace manifest."
+      ]
+    },
+    "source:.node-version": {
+      "fingerprint": "3d238a23387d2f70a6f0e65f6b1db16639bcf93eb2a6f212955fd099d465e86b",
+      "snapshot": {
+        ".node-version": "fa4afca117cdb9a27ddbf624d5a07f2a0e98472837d0d91eeeea64f4babdc13e"
+      },
+      "head": "ddad082ee70726764bee4e19593c8ae8c7ddfda2",
+      "outcome": "out-of-scope",
+      "reason": "The contributor and CI runtime pin is not adopter guidance. The published Node host prerequisite is documented in the core skill’s linked manual.",
+      "evidence": [
+        ".node-version",
+        ".github/workflows/pr-checks.yml",
+        "docs/embedding.md"
+      ]
+    },
+    "source:docs/adr/0003-leave-bun-for-node-pnpm-vite-and-vitest.md": {
+      "fingerprint": "09cdc6e1020748b84b27a06e0568f8a5f7df9603f10f01996855bfd2fab4a636",
+      "snapshot": {
+        "docs/adr/0003-leave-bun-for-node-pnpm-vite-and-vitest.md": "fe8a56d62037b3290682d30b097f5ea9a1d1a6dae457ae0a9e5c44ba2b6d6f4e"
+      },
+      "head": "ddad082ee70726764bee4e19593c8ae8c7ddfda2",
+      "outcome": "out-of-scope",
+      "reason": "The ADR records the already reviewed change to the Node runtime floor and adds no adopter instructions.",
+      "evidence": [
+        "docs/adr/0003-leave-bun-for-node-pnpm-vite-and-vitest.md",
+        "packages/core/package.json"
+      ]
+    },
+    "source:packages/core/src/node.ts": {
+      "fingerprint": "b25d9b6db1c38413424fe3552908027af46b32c08d593da4ce68ba53dc1e0335",
+      "snapshot": {
+        "packages/core/src/node.ts": "daacea5adb97729d874024cb81fb91b5efecb23ce231f4a4bf7492dbcd35f166"
+      },
+      "head": "ddad082ee70726764bee4e19593c8ae8c7ddfda2",
+      "outcome": "out-of-scope",
+      "reason": "The adapter doc comment no longer advertises the underlying adapter’s lower Node floor. Its function signature and mounting behavior are unchanged.",
+      "evidence": [
+        "git diff ddad082e -- packages/core/src/node.ts",
+        "docs/embedding.md"
       ]
     }
   }

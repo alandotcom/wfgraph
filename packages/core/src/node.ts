@@ -92,8 +92,7 @@ export type WfGraphRequestListener = (
  * Hand the result to `http.createServer`, to `app.use(path, listener)` in
  * Express, or to the same call in Fastify once `@fastify/middie` is registered.
  * Whatever path the host mounts it at has to be the one passed to
- * `createWfGraphApp` as `basePath`. Node 20 or newer, which is what the underlying
- * adapter requires.
+ * `createWfGraphApp` as `basePath`.
  */
 export function createRequestListener(
   wfgraph: WfGraphApp,

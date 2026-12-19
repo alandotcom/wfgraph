@@ -20,7 +20,7 @@ forwarders from `@wfgraph/core/inngest`.
 
 ## Run locally
 
-Prerequisites: Node 24 and pnpm (see `packageManager` in `package.json`).
+Prerequisites: Node 26 or newer and pnpm (see `packageManager` in `package.json`).
 
 ```bash
 # Install
