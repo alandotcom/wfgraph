@@ -352,7 +352,9 @@ Effect logging annotations replaced the logger threaded through the traversal, a
 `Effect.withSpan` replaced the Promise span helper. Both bridge to the host's existing
 logtape and OpenTelemetry configuration. Action dispatch is Effect-native too:
 `Effect.uninterruptible` covers the assembled step, while the Promise adapter that remains
-inside `step.run` is the durability boundary ADR-0004 requires.
+inside `step.run` is the durability boundary
+[ADR-0004 in Git](https://github.com/alandotcom/wfgraph/blob/0afbac4e84870ca5d90492e1c5394b9eb565bbed/docs/adr/0004-keep-inngest-as-the-durable-workflow-substrate.md)
+required at the time.
 
 Inngest suspension sets four limits on that Effect program. A per-invocation action surface
 cannot be a memoized Layer; finalizers above a suspension are not an end-of-run mechanism;

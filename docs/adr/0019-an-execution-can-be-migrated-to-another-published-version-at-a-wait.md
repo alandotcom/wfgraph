@@ -14,7 +14,8 @@ readers resolve node ids against that pinned graph. A published edit therefore
 reached new runs only. A run that had already parked on a Wait ran the old
 version's definitions when it woke, however long it had left to wait.
 
-ADR-0011 made each waiting branch a durable run of its own, so a parked branch
+[ADR-0011 in Git](https://github.com/alandotcom/wfgraph/blob/0afbac4e84870ca5d90492e1c5394b9eb565bbed/docs/adr/0011-a-waiting-branch-is-a-durable-run-of-its-own.md)
+made each waiting branch a durable run of its own, so a parked branch
 is addressable while it waits. The park itself was `step.sleep`. Inngest decides
 when a sleeping invocation resumes, so nothing outside the run could reach it,
 and a schedule change could not shorten or lengthen a park already registered.

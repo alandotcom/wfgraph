@@ -1,6 +1,7 @@
 # Lifecycle Rules replace the Routing Policy
 
-The Routing Policy (ADR 0001) mapped every Event Type to Start, Replace,
+The Routing Policy ([ADR-0001 in Git](https://github.com/alandotcom/wfgraph/blob/0afbac4e84870ca5d90492e1c5394b9eb565bbed/docs/adr/0001-routing-policy-owned-by-workflow-builder.md))
+mapped every Event Type to Start, Replace,
 Cancel, or Ignore. In use, the four verbs hid three rules the editor never
 showed: a resume won over a start, an Ignore still woke waits, and Replace
 compressed "cancel the entity's runs, then start a new one" into a word with
@@ -94,7 +95,8 @@ workflow of its own.
 "Hard-kill cancellation mid-step" was rejected above because killing the durable
 run where it stands loses the memoized context the Canceled Branch is built on.
 That reasoning holds for the run. It does not reach a waiting branch, which
-ADR-0011 made a durable run of its own: the work behind a Wait now sits in an
+[ADR-0011 in Git](https://github.com/alandotcom/wfgraph/blob/0afbac4e84870ca5d90492e1c5394b9eb565bbed/docs/adr/0011-a-waiting-branch-is-a-durable-run-of-its-own.md)
+made a durable run of its own: the work behind a Wait now sits in an
 invocation that the run's own boundary reads cannot stop.
 
 A Cancel Event therefore kills those invocations, on an event distinct from the

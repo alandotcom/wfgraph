@@ -2187,16 +2187,16 @@
       ]
     },
     "source:.claude/skills/verify-durable-executor/SKILL.md": {
-      "fingerprint": "f9a41698a999586dc8832e552b06435d943e9961a1df9398e1c81bcf57d4a9c2",
+      "fingerprint": "1250ad43c818cb40886f552ce726a9e3ded2a32f9bb7365a29021037df29c292",
       "snapshot": {
-        ".claude/skills/verify-durable-executor/SKILL.md": "23732a17ea5d9e25f0b968c9fc09af5c3761243aa0bafaf943a854454bbc28ab"
+        ".claude/skills/verify-durable-executor/SKILL.md": "4bf7e0af2a7f449eeaa487f04855129bbe0c6cb2a55842b34ecd18ace05441e8"
       },
-      "head": "f44f7bdddcec0391ded96ce53381ed2f387f8dc6",
+      "head": "0afbac4e84870ca5d90492e1c5394b9eb565bbed",
       "outcome": "out-of-scope",
-      "reason": "The repository-internal verify-durable-executor skill now runs its TLA+ models with everystate@0.4.1 in place of tla-ts@0.0.8. No published skill names the executor models or their checker.",
+      "reason": "The contributor verification skill cites the current executor ADR for sibling Waits and their Join. Model behavior and published skills did not change.",
       "evidence": [
         ".claude/skills/verify-durable-executor/SKILL.md",
-        "skills grep for tla-ts, everystate, TLA+ and verify-durable at f44f7bdd finds none in packages/core/skills or packages/plugins/skills"
+        "docs/adr/0021-workflow-runs-execute-on-an-executor-in-the-application-database.md"
       ]
     },
     "source:.claude/skills/verify-durable-executor/model/DurableExecutor.tla": {
@@ -3206,16 +3206,16 @@
       ]
     },
     "source:docs/adr/0020-host-resolved-entity-eligibility-controls-execution-admission.md": {
-      "fingerprint": "9c48af61c5b7376967dc9bdaa9923c74b65711bd8addefb39357b5145fe66811",
+      "fingerprint": "5e612ab285f9cfc2a5e8351317334cc1c52e10ab1b4b576bf16547626f2a387f",
       "snapshot": {
-        "docs/adr/0020-host-resolved-entity-eligibility-controls-execution-admission.md": "446ac3041af61137b88e93e141efc077c1b1f242667ecdd59712199d80d507ea"
+        "docs/adr/0020-host-resolved-entity-eligibility-controls-execution-admission.md": "70ad7a8b1c94a1f64ca818c6f44fa0398a8c9878304585ce23682bc6b2ead12d"
       },
-      "head": "c85dd0c67c6d59de810e196d319b04361849524d",
+      "head": "0afbac4e84870ca5d90492e1c5394b9eb565bbed",
       "outcome": "out-of-scope",
-      "reason": "Repository internals of the Condition Source change: the node-qualified rule form and its compile in packages/shared, the engine's node root, the shared-path warning and the not-upstream blocker, the editor's field picker and issues list, the build agent's set_condition and reference diagnosis, and the evals that grade them. The adopter-visible contract they implement is taught by docs/embedding.md and the mcp skill, recorded on those items; CONTEXT.md and ADR-0020 are the repository's own vocabulary and decision record, which no published skill reads.",
+      "reason": "This surviving decision can still cite its predecessor through a pinned Git link. No current contract or published skill claim changed.",
       "evidence": [
-        "a56e9507..c85dd0c6 on branch t3/qualified-condition-fields",
-        "_artifacts/skill_tree.yaml"
+        "git diff 0afbac4e -- docs/adr/0020-host-resolved-entity-eligibility-controls-execution-admission.md",
+        "Verified the pinned archive links with git cat-file"
       ]
     },
     "source:docs/adr/0022-events-arrive-through-an-inbox-in-the-application-database.md": {
@@ -7188,15 +7188,17 @@
       ]
     },
     "source:packages/evals/AGENTS.md": {
-      "fingerprint": "0088e2854dde1d49e70a4de994deff11ed38d048d7cb70917eaee13a65eeacf0",
+      "fingerprint": "da1e5419f21193cd24af89245b90e201fa6f2467d63e7c96cff44aa95885496b",
       "snapshot": {
-        "packages/evals/AGENTS.md": "0694702822d1b77437ef763c00b043f42614f3b2b14bc5e3bdbae6431b7f61ec"
+        "packages/evals/AGENTS.md": "531299eef7617b78249a565225a8b7ca506a8fd9d192382f3354a37d27b50101"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
+      "head": "0afbac4e84870ca5d90492e1c5394b9eb565bbed",
       "outcome": "out-of-scope",
-      "reason": "Test, eval, build tooling, domain vocabulary or decision record that no published skill teaches.",
+      "reason": "This contributor instruction change scopes repository guidance for coding agents. Published adopter tasks and manuals are unchanged.",
       "evidence": [
-        "packages/core/skills and packages/plugins/skills cover host embedding, events, integrations, the build agent option and the Worker; packages/evals/AGENTS.md is none of their sources."
+        "packages/evals/AGENTS.md",
+        "AGENTS.md",
+        "Verified the shared instruction links and default context budget"
       ]
     },
     "source:packages/evals/src/agent/harness.test.ts": {
@@ -8282,15 +8284,16 @@
       "evidence": ["template-config.test.ts and draft-node.test.ts passed"]
     },
     "source:docs/adr/0002-effect-v4-beta-with-a-promise-seam-at-the-embedder-surfaces.md": {
-      "fingerprint": "dc877e0a46a659713ab640cd81f662af33abdc51e6868a989d0b8898a08e0c3c",
+      "fingerprint": "2cdfb3190c0206ed27e3236154f006f7ab0beaf2ec9589d2bccbee983f7dcb96",
       "snapshot": {
-        "docs/adr/0002-effect-v4-beta-with-a-promise-seam-at-the-embedder-surfaces.md": "f69f38f811389bb84e8896d34f5a7f1c78179ae7e0d31fe4710e45e176ede0be"
+        "docs/adr/0002-effect-v4-beta-with-a-promise-seam-at-the-embedder-surfaces.md": "fce93ba40099e1cfabe538ef8172106cb5c76d39037941d944b8b6e42f267005"
       },
-      "head": "718ca8a4f2c5271ac147a6f99ebe6211d87b83c9",
+      "head": "0afbac4e84870ca5d90492e1c5394b9eb565bbed",
       "outcome": "out-of-scope",
-      "reason": "An ADR amendment dated 2026-11-25 recording why Linear and Clerk moved onto callExternal and why each integration got its own entry. ADRs hold decision history for maintainers; the skills teach the resulting contract from docs/embedding.md and packages/plugins/README.md, which wfgraph-plugins already reflects.",
+      "reason": "This surviving decision can still cite its predecessor through a pinned Git link. No current contract or published skill claim changed.",
       "evidence": [
-        "git diff origin/main...718ca8a4 -- docs/adr/0002-effect-v4-beta-with-a-promise-seam-at-the-embedder-surfaces.md"
+        "git diff 0afbac4e -- docs/adr/0002-effect-v4-beta-with-a-promise-seam-at-the-embedder-surfaces.md",
+        "Verified the pinned archive links with git cat-file"
       ]
     },
     "source:knip.ts": {
@@ -8423,15 +8426,17 @@
       ]
     },
     "source:packages/plugins/src/AGENTS.md": {
-      "fingerprint": "934ba85d53cbbabc34b8362f0716b2cd5c88794154fe040a481fbc84d2dc656d",
+      "fingerprint": "64a0e27219aad01533fd4023aef4d76e6c423f56878e4fc51191976a2f047253",
       "snapshot": {
-        "packages/plugins/src/AGENTS.md": "a121161aa46ab0d9624dc4b324145911b20095380d07bb43bdd13fcbc69e7dc0"
+        "packages/plugins/src/AGENTS.md": "7449cba44051553b90a95c8f49fbb6ea37a2553a7a23f1322e1a7cfd8dded4fc"
       },
-      "head": "17dd12471097ae1ebc6fe2eb1e0b0ddd9428fa83",
-      "outcome": "no-change",
-      "reason": "ExternalTransport is now FetchHttpClient.layer as is: effect 4.1.6+ reads globalThis.fetch per request without resolving the Fetch reference's cached default, so the explicit per-call provider was redundant. Same type and per-request behaviour from @wfgraph/core/plugin; skills grep for ExternalTransport, FetchHttpClient and fetch stubbing finds none in packages/core/skills or packages/plugins/skills.",
+      "head": "0afbac4e84870ca5d90492e1c5394b9eb565bbed",
+      "outcome": "out-of-scope",
+      "reason": "This contributor instruction change scopes repository guidance for coding agents. Published adopter tasks and manuals are unchanged.",
       "evidence": [
-        "Changed: packages/plugins/src/AGENTS.md at 17dd12471097ae1ebc6fe2eb1e0b0ddd9428fa83"
+        "packages/plugins/src/AGENTS.md",
+        "AGENTS.md",
+        "Verified the shared instruction links and default context budget"
       ]
     },
     "source:packages/plugins/src/clerk/clerk-users.test.ts": {
@@ -15354,6 +15359,142 @@
       "evidence": [
         "git diff ddad082e -- packages/core/src/node.ts",
         "docs/embedding.md"
+      ]
+    },
+    "source:critique-a-01-editor.png": {
+      "fingerprint": "f75e99ea3b8de1fcdb1c816422c6485c77181fb80ec5115d30bbc2b75786fd6e",
+      "snapshot": {
+        "critique-a-01-editor.png": null
+      },
+      "head": "0afbac4e84870ca5d90492e1c5394b9eb565bbed",
+      "outcome": "out-of-scope",
+      "reason": "This root screenshot had no repository references and is not included in the published packages.",
+      "evidence": [
+        "git grep for critique-a-01-editor.png found no references before removal",
+        "Published package files allowlists"
+      ]
+    },
+    "source:docs/adr/0001-routing-policy-owned-by-workflow-builder.md": {
+      "fingerprint": "c5dd141cd896bab441a9c8d0aeb8ac1f242215e08516dba96805de195bf227ad",
+      "snapshot": {
+        "docs/adr/0001-routing-policy-owned-by-workflow-builder.md": null
+      },
+      "head": "0afbac4e84870ca5d90492e1c5394b9eb565bbed",
+      "outcome": "out-of-scope",
+      "reason": "A fully superseded decision was removed from the current ADR directory. Its replacement links to the original in Git and the adopter contract is unchanged.",
+      "evidence": [
+        "0afbac4e:docs/adr/0001-routing-policy-owned-by-workflow-builder.md",
+        "docs/adr/0007-lifecycle-rules-replace-the-routing-policy.md",
+        "Verified the pinned archive link with git cat-file"
+      ]
+    },
+    "source:docs/adr/0004-keep-inngest-as-the-durable-workflow-substrate.md": {
+      "fingerprint": "37e8869aa90ea6a430e9ca9b55694456cac487533dfecdfcc17c22bc48589965",
+      "snapshot": {
+        "docs/adr/0004-keep-inngest-as-the-durable-workflow-substrate.md": null
+      },
+      "head": "0afbac4e84870ca5d90492e1c5394b9eb565bbed",
+      "outcome": "out-of-scope",
+      "reason": "A fully superseded decision was removed from the current ADR directory. Its replacement links to the original in Git and the adopter contract is unchanged.",
+      "evidence": [
+        "0afbac4e:docs/adr/0004-keep-inngest-as-the-durable-workflow-substrate.md",
+        "docs/adr/0021-workflow-runs-execute-on-an-executor-in-the-application-database.md",
+        "Verified the pinned archive link with git cat-file"
+      ]
+    },
+    "source:docs/adr/0007-lifecycle-rules-replace-the-routing-policy.md": {
+      "fingerprint": "a24a610aeecd62b26a67f30179da1e7c5e07c233572d27fd819c2b3b34baa02e",
+      "snapshot": {
+        "docs/adr/0007-lifecycle-rules-replace-the-routing-policy.md": "feb66c79cf3c88da8d7da12aa3d26a7be727ada68a32009becdf9c6cf77e1a1a"
+      },
+      "head": "0afbac4e84870ca5d90492e1c5394b9eb565bbed",
+      "outcome": "out-of-scope",
+      "reason": "This surviving decision can still cite its predecessor through a pinned Git link. No current contract or published skill claim changed.",
+      "evidence": [
+        "git diff 0afbac4e -- docs/adr/0007-lifecycle-rules-replace-the-routing-policy.md",
+        "Verified the pinned archive links with git cat-file"
+      ]
+    },
+    "source:docs/adr/0011-a-waiting-branch-is-a-durable-run-of-its-own.md": {
+      "fingerprint": "9f0aae4e7a3afe909c1fa45987692084b64a1dfe23007c37e0d657c50bb7bb96",
+      "snapshot": {
+        "docs/adr/0011-a-waiting-branch-is-a-durable-run-of-its-own.md": null
+      },
+      "head": "0afbac4e84870ca5d90492e1c5394b9eb565bbed",
+      "outcome": "out-of-scope",
+      "reason": "A fully superseded decision was removed from the current ADR directory. Its replacement links to the original in Git and the adopter contract is unchanged.",
+      "evidence": [
+        "0afbac4e:docs/adr/0011-a-waiting-branch-is-a-durable-run-of-its-own.md",
+        "docs/adr/0021-workflow-runs-execute-on-an-executor-in-the-application-database.md",
+        "Verified the pinned archive link with git cat-file"
+      ]
+    },
+    "source:docs/adr/0019-an-execution-can-be-migrated-to-another-published-version-at-a-wait.md": {
+      "fingerprint": "d89748ad9c0c2b3f040cef3b1476e7e8366c7803e87f09694ae1ada25be23c6c",
+      "snapshot": {
+        "docs/adr/0019-an-execution-can-be-migrated-to-another-published-version-at-a-wait.md": "bf335dc69ec0fea0b4e9ab6d48a87a2bde059114b28dc0b012004b6afdd58e92"
+      },
+      "head": "0afbac4e84870ca5d90492e1c5394b9eb565bbed",
+      "outcome": "out-of-scope",
+      "reason": "This surviving decision can still cite its predecessor through a pinned Git link. No current contract or published skill claim changed.",
+      "evidence": [
+        "git diff 0afbac4e -- docs/adr/0019-an-execution-can-be-migrated-to-another-published-version-at-a-wait.md",
+        "Verified the pinned archive links with git cat-file"
+      ]
+    },
+    "source:docs/adr/0021-workflow-runs-execute-on-an-executor-in-the-application-database.md": {
+      "fingerprint": "587babab344c5b7f404f1953be8f25cc79ea31a75371b55db52b307d599e54ed",
+      "snapshot": {
+        "docs/adr/0021-workflow-runs-execute-on-an-executor-in-the-application-database.md": "14fd9ff619f4b6a12705e0bcdcfbf073dd97d99ef86881d44cf6d3879f945111"
+      },
+      "head": "0afbac4e84870ca5d90492e1c5394b9eb565bbed",
+      "outcome": "out-of-scope",
+      "reason": "This surviving decision can still cite its predecessor through a pinned Git link. No current contract or published skill claim changed.",
+      "evidence": [
+        "git diff 0afbac4e -- docs/adr/0021-workflow-runs-execute-on-an-executor-in-the-application-database.md",
+        "Verified the pinned archive links with git cat-file"
+      ]
+    },
+    "source:packages/client/AGENTS.md": {
+      "fingerprint": "099bfae1dc4c73e03124da88ff02334ea6142f6860344dc1774dc77d6963de34",
+      "snapshot": {
+        "packages/client/AGENTS.md": "1644660e21ec8584bfad9519ef1eef64ea17372f22f94f4507a6a68a6e47d609"
+      },
+      "head": "0afbac4e84870ca5d90492e1c5394b9eb565bbed",
+      "outcome": "out-of-scope",
+      "reason": "This contributor instruction change scopes repository guidance for coding agents. Published adopter tasks and manuals are unchanged.",
+      "evidence": [
+        "packages/client/AGENTS.md",
+        "AGENTS.md",
+        "Verified the shared instruction links and default context budget"
+      ]
+    },
+    "source:packages/core/AGENTS.md": {
+      "fingerprint": "22c2ab2ac28e4efe25868b0dbf88897b1d2d4f502ecea91013f610107441d4b2",
+      "snapshot": {
+        "packages/core/AGENTS.md": "3f4e1247d66dabd14e8aaf1feab20ba50a1aa0dd85e5e6191efd86fc8d73cae3"
+      },
+      "head": "0afbac4e84870ca5d90492e1c5394b9eb565bbed",
+      "outcome": "out-of-scope",
+      "reason": "This contributor instruction change scopes repository guidance for coding agents. Published adopter tasks and manuals are unchanged.",
+      "evidence": [
+        "packages/core/AGENTS.md",
+        "AGENTS.md",
+        "Verified the shared instruction links and default context budget"
+      ]
+    },
+    "source:packages/plugins/src/CLAUDE.md": {
+      "fingerprint": "890bb7a30b9f47d6741e1a7baf99051c3383f3fea1d5bdc611cfe6f31b85a210",
+      "snapshot": {
+        "packages/plugins/src/CLAUDE.md": null
+      },
+      "head": "0afbac4e84870ca5d90492e1c5394b9eb565bbed",
+      "outcome": "out-of-scope",
+      "reason": "This contributor instruction change scopes repository guidance for coding agents. Published adopter tasks and manuals are unchanged.",
+      "evidence": [
+        "packages/plugins/src/CLAUDE.md",
+        "AGENTS.md",
+        "Verified the shared instruction links and default context budget"
       ]
     }
   }

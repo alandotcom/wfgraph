@@ -145,8 +145,8 @@ Lifecycle --Started--> Wait A --+
            --Canceled--> Wait C --> Outlet (an action)
 ```
 
-The two parallel Waits are the case ADR-0011 exists for, and the Join behind
-both is the case it leaves open. Entity Eligibility may refuse the work below a
+The parallel Waits resolve independently, and the Join runs only after both
+branches finish (ADR-0021). Entity Eligibility may refuse the work below a
 woken Wait or the Join, which claims an Exit. A Cancel Event claims the run and
 routes it to the Canceled outlet, whose own Wait parks like any other. A Join
 whose retries run out fails its node, and the run goes on. About 19,400 states.

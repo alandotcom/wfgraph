@@ -5,8 +5,9 @@ Date: 2026-09-10
 ## Status
 
 Accepted. This decision extends ADR-0007's Lifecycle Rules, ADR-0008's assembled
-catalog, ADR-0011's branch coordination, ADR-0012's version pinning, ADR-0016's
-admission model, and ADR-0019's Migration preflight.
+catalog, the branch coordination in
+[ADR-0011 in Git](https://github.com/alandotcom/wfgraph/blob/0afbac4e84870ca5d90492e1c5394b9eb565bbed/docs/adr/0011-a-waiting-branch-is-a-durable-run-of-its-own.md),
+ADR-0012's version pinning, ADR-0016's admission model, and ADR-0019's Migration preflight.
 
 ## Context
 

@@ -4,7 +4,11 @@ Date: 2026-11-05
 
 ## Status
 
-Accepted. This decision supersedes ADR-0004 and amends ADR-0011 and ADR-0015.
+Accepted. This decision supersedes
+[ADR-0004 in Git](https://github.com/alandotcom/wfgraph/blob/0afbac4e84870ca5d90492e1c5394b9eb565bbed/docs/adr/0004-keep-inngest-as-the-durable-workflow-substrate.md)
+and
+[ADR-0011 in Git](https://github.com/alandotcom/wfgraph/blob/0afbac4e84870ca5d90492e1c5394b9eb565bbed/docs/adr/0011-a-waiting-branch-is-a-durable-run-of-its-own.md).
+It amends ADR-0015.
 
 ## Context
 
