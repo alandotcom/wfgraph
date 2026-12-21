@@ -1,5 +1,15 @@
 # @wfgraph/core
 
+## 4.6.0
+
+### Minor Changes
+
+- [`0afbac4`](https://github.com/alandotcom/wfgraph/commit/0afbac4e84870ca5d90492e1c5394b9eb565bbed) Thanks [@alandotcom](https://github.com/alandotcom)! - Require Node.js 26 or newer for @wfgraph/core, @wfgraph/client, and @wfgraph/plugins. Upgrade the Node.js version used to install and run Workflow Graph before updating these packages.
+
+### Patch Changes
+
+- [#373](https://github.com/alandotcom/wfgraph/pull/373) [`12fa3f7`](https://github.com/alandotcom/wfgraph/commit/12fa3f76e6c5931c4d878b508b36b213474f9df3) Thanks [@alandotcom](https://github.com/alandotcom)! - The `hono` peer range is now `^5.0.3` and the optional `inngest` peer range is now `^4.28.1`. Runtime dependencies move to `@modelcontextprotocol/server` 2.6.0, `quickjs-wasi` 3.10.0, `@hono/node-server` 2.1.13 and `croner` 11.2.
+
 ## 4.5.0
 
 ### Minor Changes
