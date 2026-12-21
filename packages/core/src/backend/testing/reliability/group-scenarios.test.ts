@@ -17,8 +17,8 @@ import {
   record,
 } from "#src/backend/testing/reliability/fixtures";
 
-test("every generated Group is one the editor forms and Publish accepts", () => {
-  fc.assert(
+test("every generated Group is one the editor forms and Publish accepts", async () => {
+  await fc.assert(
     fc.property(groupScenarios, (scenario) => {
       const built = buildGroupScenario(scenario);
       for (const layout of GROUP_LAYOUTS) {

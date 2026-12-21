@@ -160,8 +160,8 @@ function isMembership(field: WorkflowFieldChange): boolean {
 }
 
 describe("classifyWorkflowComparison laws", () => {
-  it("puts every change to a node that is a Group frame on each side holding it in Organization alone", () => {
-    fc.assert(
+  it("puts every change to a node that is a Group frame on each side holding it in Organization alone", async () => {
+    await fc.assert(
       fc.property(comparisonArbitrary, ({ payload, sidesById }) => {
         const categories = classifyWorkflowComparison(payload);
 
@@ -179,8 +179,8 @@ describe("classifyWorkflowComparison laws", () => {
     );
   });
 
-  it("puts an added or removed node that is not a Group frame on every side in Behavior alone, whatever fields it records", () => {
-    fc.assert(
+  it("puts an added or removed node that is not a Group frame on every side in Behavior alone, whatever fields it records", async () => {
+    await fc.assert(
       fc.property(comparisonArbitrary, ({ payload, sidesById }) => {
         const categories = classifyWorkflowComparison(payload);
 
@@ -199,8 +199,8 @@ describe("classifyWorkflowComparison laws", () => {
     );
   });
 
-  it("puts a modified step that records only its Group membership in Organization and never in Behavior", () => {
-    fc.assert(
+  it("puts a modified step that records only its Group membership in Organization and never in Behavior", async () => {
+    await fc.assert(
       fc.property(comparisonArbitrary, ({ payload, sidesById }) => {
         const categories = classifyWorkflowComparison(payload);
 
@@ -221,8 +221,8 @@ describe("classifyWorkflowComparison laws", () => {
     );
   });
 
-  it("puts a modified step in Behavior exactly when it records no field or a field other than its membership", () => {
-    fc.assert(
+  it("puts a modified step in Behavior exactly when it records no field or a field other than its membership", async () => {
+    await fc.assert(
       fc.property(comparisonArbitrary, ({ payload, sidesById }) => {
         const categories = classifyWorkflowComparison(payload);
 
@@ -243,8 +243,8 @@ describe("classifyWorkflowComparison laws", () => {
     );
   });
 
-  it("puts every node change in at least one category", () => {
-    fc.assert(
+  it("puts every node change in at least one category", async () => {
+    await fc.assert(
       fc.property(comparisonArbitrary, ({ payload }) => {
         const categories = classifyWorkflowComparison(payload);
 
@@ -258,8 +258,8 @@ describe("classifyWorkflowComparison laws", () => {
     );
   });
 
-  it("touches a category exactly when a node change does, and Behavior also when any edge changed", () => {
-    fc.assert(
+  it("touches a category exactly when a node change does, and Behavior also when any edge changed", async () => {
+    await fc.assert(
       fc.property(comparisonArbitrary, ({ payload }) => {
         const categories = classifyWorkflowComparison(payload);
         const nodes = [...categories.nodes.values()];
@@ -274,7 +274,7 @@ describe("classifyWorkflowComparison laws", () => {
     );
   });
 
-  it("classifies the changes in two parts the way it classifies them together", () => {
+  it("classifies the changes in two parts the way it classifies them together", async () => {
     const inputArbitrary = comparisonArbitrary.chain((comparison) =>
       fc.record({
         comparison: fc.constant(comparison),
@@ -282,7 +282,7 @@ describe("classifyWorkflowComparison laws", () => {
         edgeSplit: fc.nat(comparison.payload.edgeChanges.length),
       })
     );
-    fc.assert(
+    await fc.assert(
       fc.property(inputArbitrary, ({ comparison, nodeSplit, edgeSplit }) => {
         const { payload } = comparison;
         const parts = [
@@ -316,7 +316,7 @@ describe("classifyWorkflowComparison laws", () => {
 });
 
 describe("nodeChangeCategories laws", () => {
-  it("does not depend on the order a change records its fields in", () => {
+  it("does not depend on the order a change records its fields in", async () => {
     const inputArbitrary = fc
       .record({
         nodeId: fc.constantFrom(...NODE_IDS),
@@ -336,7 +336,7 @@ describe("nodeChangeCategories laws", () => {
           }),
         })
       );
-    fc.assert(
+    await fc.assert(
       fc.property(inputArbitrary, ({ input, reordered }) => {
         const { groupFrame, ...change } = input;
 
@@ -352,11 +352,11 @@ describe("nodeChangeCategories laws", () => {
 });
 
 describe("isGroupFrameChange laws", () => {
-  it("answers the same with the two graphs swapped", () => {
+  it("answers the same with the two graphs swapped", async () => {
     const side = fc.option(fc.constantFrom("group", "action", "lifecycle"), {
       nil: undefined,
     });
-    fc.assert(
+    await fc.assert(
       fc.property(side, side, (before, after) => {
         expect(isGroupFrameChange({ before, after })).toBe(
           isGroupFrameChange({ before: after, after: before })

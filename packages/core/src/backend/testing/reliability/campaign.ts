@@ -30,20 +30,20 @@ export async function checkScenarios<S>(input: {
   shrinkTimeMs?: number | undefined;
 }): Promise<ScenarioCheck> {
   const activeTrials = new Set<Promise<void>>();
-  const property = fc.asyncProperty(input.arbitrary, (value) => {
+  const property = fc.property(input.arbitrary, (value) => {
     const trial = input.execute(value);
     activeTrials.add(trial);
     return trial.finally(() => {
       activeTrials.delete(trial);
     });
   });
-  const initialResult = await fc.check(property, {
+  const initialResult = await runProperty(property, {
     ...input.parameters,
     endOnFailure: true,
   });
   let replayResult: ScenarioResult = initialResult;
   if (initialResult.failed && initialResult.counterexamplePath !== null) {
-    replayResult = await fc.check(property, {
+    replayResult = await runProperty(property, {
       ...input.parameters,
       numRuns: 1,
       path: initialResult.counterexamplePath,
@@ -65,6 +65,38 @@ export async function checkScenarios<S>(input: {
     reproduced,
     interrupted: replayResult.interrupted,
   };
+}
+
+/**
+ * fast-check 5 has no `check`. A capturing plugin replaces the default reporter,
+ * and a plugin that throws after the details exist (a failing interrupt) reports
+ * through those details rather than the rejection.
+ */
+async function runProperty<Ts>(
+  property: fc.Property<Ts>,
+  parameters: fc.Parameters<Ts>
+): Promise<fc.RunDetails<Ts>> {
+  let details: fc.RunDetails<Ts> | undefined;
+  try {
+    await fc.assert(property, {
+      ...parameters,
+      noDefaultPlugins: true,
+      plugins: [
+        () => ({
+          onAllRunsComplete: (runDetails) => {
+            details = runDetails;
+          },
+        }),
+        ...(parameters.plugins ?? []),
+      ],
+    });
+  } catch (error) {
+    if (details === undefined) throw error;
+  }
+  if (details === undefined) {
+    throw new Error("fast-check completed without run details");
+  }
+  return details;
 }
 
 export async function withCleanup<A extends { close: () => Promise<void> }>(

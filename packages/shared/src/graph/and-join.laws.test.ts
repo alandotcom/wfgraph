@@ -263,8 +263,8 @@ function multiIncomingIds(graph: Graph): string[] {
 }
 
 describe("andJoinRefusalReason laws", () => {
-  it("finds a join at exactly each node with more than one incoming edge, and refuses nothing without one", () => {
-    fc.assert(
+  it("finds a join at exactly each node with more than one incoming edge, and refuses nothing without one", async () => {
+    await fc.assert(
       fc.property(workflowArbitrary, (graph) => {
         const joinIds = andJoinArms(graph).map((join) => join.joinNodeId);
 
@@ -276,7 +276,7 @@ describe("andJoinRefusalReason laws", () => {
     );
   });
 
-  it("refuses a graph in any node or edge order exactly when it refuses it in one", () => {
+  it("refuses a graph in any node or edge order exactly when it refuses it in one", async () => {
     const inputArbitrary = workflowArbitrary.chain((graph) =>
       fc.record({
         graph: fc.constant(graph),
@@ -290,7 +290,7 @@ describe("andJoinRefusalReason laws", () => {
         }),
       })
     );
-    fc.assert(
+    await fc.assert(
       fc.property(inputArbitrary, ({ graph, reordered }) => {
         expect(andJoinRefusalReason(reordered) === null).toBe(
           andJoinRefusalReason(graph) === null
@@ -299,14 +299,14 @@ describe("andJoinRefusalReason laws", () => {
     );
   });
 
-  it("answers the same when any steps are disabled", () => {
+  it("answers the same when any steps are disabled", async () => {
     const inputArbitrary = workflowArbitrary.chain((graph) =>
       fc.record({
         graph: fc.constant(graph),
         disabled: fc.subarray(graph.nodes.map((node) => node.id)),
       })
     );
-    fc.assert(
+    await fc.assert(
       fc.property(inputArbitrary, ({ graph, disabled }) => {
         const nodes = graph.nodes.map((node) =>
           disabled.includes(node.id)
@@ -321,7 +321,7 @@ describe("andJoinRefusalReason laws", () => {
     );
   });
 
-  it("answers a graph beside a disconnected fragment with the graph's refusal, or else the fragment's", () => {
+  it("answers a graph beside a disconnected fragment with the graph's refusal, or else the fragment's", async () => {
     const prefixed = (graph: Graph, prefix: string): Graph => ({
       nodes: graph.nodes.map((node) => ({
         ...node,
@@ -333,7 +333,7 @@ describe("andJoinRefusalReason laws", () => {
         target: `${prefix}${item.target}`,
       })),
     });
-    fc.assert(
+    await fc.assert(
       fc.property(
         workflowArbitrary,
         graphArbitrary({ entry: false }),
@@ -352,7 +352,7 @@ describe("andJoinRefusalReason laws", () => {
     );
   });
 
-  it("answers the same after a fresh step is added behind any node by one edge", () => {
+  it("answers the same after a fresh step is added behind any node by one edge", async () => {
     const inputArbitrary = workflowArbitrary.chain((graph) =>
       fc.record({
         graph: fc.constant(graph),
@@ -360,7 +360,7 @@ describe("andJoinRefusalReason laws", () => {
         second: fc.boolean(),
       })
     );
-    fc.assert(
+    await fc.assert(
       fc.property(inputArbitrary, ({ graph, from, second }) => {
         const leaf = workflowNode({ id: "new-leaf", kind: "step" });
 
@@ -377,8 +377,8 @@ describe("andJoinRefusalReason laws", () => {
     );
   });
 
-  it("answers the same after two plain arms from one outlet of a reachable node are joined", () => {
-    fc.assert(
+  it("answers the same after two plain arms from one outlet of a reachable node are joined", async () => {
+    await fc.assert(
       fc.property(
         workflowWithReachableNode,
         armLength,
@@ -409,13 +409,13 @@ describe("andJoinRefusalReason laws", () => {
     );
   });
 
-  it("refuses joining the two outlets of one exclusive split, wherever the split sits", () => {
+  it("refuses joining the two outlets of one exclusive split, wherever the split sits", async () => {
     const splitArbitrary = fc.constantFrom(
       "condition" as const,
       "eventSplit" as const,
       "lifecycle" as const
     );
-    fc.assert(
+    await fc.assert(
       fc.property(
         workflowWithReachableNode,
         splitArbitrary,
@@ -461,7 +461,7 @@ describe("andJoinRefusalReason laws", () => {
     );
   });
 
-  it("refuses a join with a Wait anywhere on one of its arms", () => {
+  it("refuses a join with a Wait anywhere on one of its arms", async () => {
     const inputArbitrary = fc
       .tuple(armLength, armLength)
       .chain(([leftLength, rightLength]) =>
@@ -471,7 +471,7 @@ describe("andJoinRefusalReason laws", () => {
           waitAt: fc.nat(leftLength - 1),
         })
       );
-    fc.assert(
+    await fc.assert(
       fc.property(
         workflowWithReachableNode,
         inputArbitrary,
@@ -508,8 +508,8 @@ describe("andJoinRefusalReason laws", () => {
 
   // The Wait sits above a fork into two of the three arms, so it is on an arm:
   // the third arm's predecessor has not run through it.
-  it("refuses a join with a Wait that some but not all of its arms run through", () => {
-    fc.assert(
+  it("refuses a join with a Wait that some but not all of its arms run through", async () => {
+    await fc.assert(
       fc.property(
         workflowWithReachableNode,
         fc.tuple(armLength, armLength, armLength),
@@ -550,8 +550,8 @@ describe("andJoinRefusalReason laws", () => {
     );
   });
 
-  it("refuses a join with a branch no run can reach", () => {
-    fc.assert(
+  it("refuses a join with a branch no run can reach", async () => {
+    await fc.assert(
       fc.property(
         workflowWithReachableNode,
         armLength,
@@ -584,8 +584,8 @@ describe("andJoinRefusalReason laws", () => {
     );
   });
 
-  it("refuses every graph in which a join's arms hold a Wait", () => {
-    fc.assert(
+  it("refuses every graph in which a join's arms hold a Wait", async () => {
+    await fc.assert(
       fc.property(workflowArbitrary, (graph) => {
         const nodeById = new Map(graph.nodes.map((node) => [node.id, node]));
         const waitOnArm = andJoinArms(graph).some((join) =>
