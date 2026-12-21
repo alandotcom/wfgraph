@@ -238,8 +238,8 @@ const dropParent: ReleaseMember<WorkflowNode> = ({ member }) =>
   omit(member, ["parentId"]);
 
 describe("dissolveGroups laws", () => {
-  it("removes exactly the Group frames groupIds names and keeps every other node in order", () => {
-    fc.assert(
+  it("removes exactly the Group frames groupIds names and keeps every other node in order", async () => {
+    await fc.assert(
       fc.property(dissolutionArbitrary, (input) => {
         const frames = removedFrames(input);
 
@@ -254,8 +254,8 @@ describe("dissolveGroups laws", () => {
     );
   });
 
-  it("builds each member of a removed frame with releaseMember and keeps every other node as given", () => {
-    fc.assert(
+  it("builds each member of a removed frame with releaseMember and keeps every other node as given", async () => {
+    await fc.assert(
       fc.property(dissolutionArbitrary, (input) => {
         const frames = removedFrames(input);
         // A Map, because generated ids include prototype member names.
@@ -284,8 +284,8 @@ describe("dissolveGroups laws", () => {
     );
   });
 
-  it("releases a member at the Group canvas position with its id and data and no parentId", () => {
-    fc.assert(
+  it("releases a member at the Group canvas position with its id and data and no parentId", async () => {
+    await fc.assert(
       fc.property(dissolutionArbitrary, (input) => {
         const dissolved = nodeById(dissolveAtCanvasPosition(input));
 
@@ -301,8 +301,8 @@ describe("dissolveGroups laws", () => {
     );
   });
 
-  it("moves the members of one frame together, by one equal step count down and right", () => {
-    fc.assert(
+  it("moves the members of one frame together, by one equal step count down and right", async () => {
+    await fc.assert(
       fc.property(dissolutionArbitrary, (input) => {
         const frames = removedFrames(input);
         const dissolved = nodeById(dissolveAtCanvasPosition(input));
@@ -333,8 +333,8 @@ describe("dissolveGroups laws", () => {
     );
   });
 
-  it("leaves no released member's card overlapping a card outside its own frame", () => {
-    fc.assert(
+  it("leaves no released member's card overlapping a card outside its own frame", async () => {
+    await fc.assert(
       fc.property(dissolutionArbitrary, (input) => {
         const frameByReleasedId = new Map(
           releasedMembers(input).map((member) => [member.id, member.parentId])
@@ -355,8 +355,8 @@ describe("dissolveGroups laws", () => {
     );
   });
 
-  it("changes nothing when it dissolves the same Group ids a second time", () => {
-    fc.assert(
+  it("changes nothing when it dissolves the same Group ids a second time", async () => {
+    await fc.assert(
       fc.property(dissolutionArbitrary, (input) => {
         const once = dissolveAtCanvasPosition(input);
 
@@ -365,7 +365,7 @@ describe("dissolveGroups laws", () => {
     );
   });
 
-  it("answers the given array when groupIds names no Group frame", () => {
+  it("answers the given array when groupIds names no Group frame", async () => {
     const inputArbitrary = nodesArbitrary.chain((nodes) =>
       fc.record({
         nodes: fc.constant(nodes),
@@ -379,18 +379,18 @@ describe("dissolveGroups laws", () => {
           .map((ids): ReadonlySet<string> => new Set(ids)),
       })
     );
-    fc.assert(
+    await fc.assert(
       fc.property(inputArbitrary, (input) => {
         expect(dissolveAtCanvasPosition(input)).toBe(input.nodes);
       })
     );
   });
 
-  it("dissolves in two passes what it dissolves in one pass over both sets of Group ids", () => {
+  it("dissolves in two passes what it dissolves in one pass over both sets of Group ids", async () => {
     const inputArbitrary = nodesArbitrary.chain((nodes) =>
       fc.tuple(fc.constant(nodes), groupIdsFor(nodes), groupIdsFor(nodes))
     );
-    fc.assert(
+    await fc.assert(
       fc.property(inputArbitrary, ([nodes, first, second]) => {
         const twoPasses = dissolveGroups({
           nodes: dissolveGroups({
@@ -415,8 +415,8 @@ describe("dissolveGroups laws", () => {
 });
 
 describe("repairGroups laws", () => {
-  it("refuses a graph whole exactly when its Group structure is refused", () => {
-    fc.assert(
+  it("refuses a graph whole exactly when its Group structure is refused", async () => {
+    await fc.assert(
       fc.property(nodesArbitrary, edgesArbitrary, (nodes, edges) => {
         const reason = groupStructureRefusalReason({ nodes, edges });
 
@@ -435,8 +435,8 @@ describe("repairGroups laws", () => {
     );
   });
 
-  it("dissolves each undersized Group and leaves a graph the Group rules accept with none undersized", () => {
-    fc.assert(
+  it("dissolves each undersized Group and leaves a graph the Group rules accept with none undersized", async () => {
+    await fc.assert(
       fc.property(structuredGraphArbitrary, ({ nodes, edges }) => {
         const repair = repairGroups({
           nodes,
@@ -457,8 +457,8 @@ describe("repairGroups laws", () => {
     );
   });
 
-  it("dissolves nothing and answers the same array when repairing a repaired graph", () => {
-    fc.assert(
+  it("dissolves nothing and answers the same array when repairing a repaired graph", async () => {
+    await fc.assert(
       fc.property(structuredGraphArbitrary, ({ nodes, edges }) => {
         const first = repairGroups({
           nodes,

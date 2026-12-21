@@ -37,7 +37,7 @@ catalog:
   # API, so both packages name the API and the SDK. @effect/opentelemetry
   # names API 1.10 and the 3.x SDK as its peers.
   "@opentelemetry/api": ^1.10.0
-  "@opentelemetry/sdk-trace": ^3.1.2
+  "@opentelemetry/sdk-trace": ^3.2.0
   "@orpc/client": 2.0.0-beta.55
   "@orpc/contract": 2.0.0-beta.55
   "@orpc/effect": 2.0.0-beta.55
@@ -46,27 +46,27 @@ catalog:
   "@orpc/tanstack-query": 2.0.0-beta.55
   "@standard-schema/spec": ^1.1.0
   "@testing-library/react": ^16.3.3
-  "@types/react": ^19.3.3
+  "@types/react": ^19.3.4
   "@xyflow/react": ^13.1.0
   # The cron matcher behind a Lifecycle Rule's schedules, in
   # packages/shared/src/lifecycle/cron-schedule.ts. Shared declares it for its
   # source and core for the bundle that source is inlined into.
-  croner: ^11.1.0
+  croner: ^11.2.0
   # The second foreign Standard Schema library the schema tests are written
   # against, beside zod below.
-  arktype: ^3.0.6
+  arktype: ^3.0.11
   effect: 4.2.1
   es-toolkit: ^1.54.0
   # The property-based testing library. Core's reliability campaign and the
   # graph laws in packages/shared generate their inputs with it.
-  fast-check: 4.11.0
+  fast-check: 5.0.1
   graphology: ^0.26.0
   # The router @wfgraph/core builds its own app on, declared there as a peer
   # dependency for the same reason inngest is, and named here for the same
   # reason: the peer range and the version the workspace resolves have to agree.
   # @hono/node-server names `hono: ^4` as its own peer, so it binds to whichever
   # copy this range resolves.
-  hono: ^5.0.2
+  hono: ^5.0.3
   # @wfgraph/core declares this as an optional peer dependency that only its
   # `@wfgraph/core/inngest` entry imports, so a host on Inngest installs the SDK
   # and picks the version inside this range. Core's own devDependency resolves
@@ -74,7 +74,7 @@ catalog:
   # to agree; writing it once here is what makes that so. pnpm rewrites
   # `catalog:` inside peerDependencies at pack and publish time, the same as it
   # does in the other three dependency blocks.
-  inngest: ^4.27.0
+  inngest: ^4.28.1
   postgres: ^4.3.0
   react: 19.3.1
   react-dom: 19.3.1
@@ -82,7 +82,7 @@ catalog:
   # The RFC 9562 generator behind `generateId` in @wfgraph/shared. Its `v7()` is
   # the only export the repository calls.
   uuid: ^14.0.3
-  vite: ^8.4.2
+  vite: ^8.4.4
   # The root suite and the model-backed evals in packages/evals run on one copy,
   # because the eval layer there is built on Vitest's fixture and reporter APIs.
   vitest: ^5.1.2
