@@ -103,7 +103,7 @@
     "@effect/ai-openrouter": "catalog:",
     "@effect/opentelemetry": "catalog:",
     "@effect/sql-sqlite-node": "catalog:",
-    "@hono/node-server": "^2.1.13",
+    "@hono/node-server": "^2.2.0",
     "@logtape/logtape": "catalog:",
     "@marcbachmann/cel-js": "catalog:",
     "@modelcontextprotocol/server": "2.6.0",
@@ -120,12 +120,12 @@
     "es-toolkit": "catalog:",
     "graphology": "catalog:",
     "postgres": "catalog:",
-    "quickjs-wasi": "3.10.0",
+    "quickjs-wasi": "3.11.0",
     "uuid": "catalog:"
   },
   "devDependencies": {
-    "@cloudflare/codemode": "0.5.10",
-    "@fastify/middie": "^9.4.0",
+    "@cloudflare/codemode": "0.5.11",
+    "@fastify/middie": "^9.4.1",
     "@inngest/test": "^1.0.0",
     "@modelcontextprotocol/client": "2.6.0",
     "@opentelemetry/sdk-trace": "catalog:",
@@ -138,7 +138,7 @@
     "fastify": "^5.12.10",
     "hono": "catalog:",
     "inngest": "catalog:",
-    "wrangler": "4.176.0",
+    "wrangler": "4.177.0",
     "zod": "catalog:"
   },
   "peerDependencies": {

@@ -296,12 +296,8 @@ return "not refused";`,
     });
   });
 
-  // QuickJS recursion inside the interpreter runs out of V8's native stack
-  // before QuickJS's own guard trips, and V8 raises a RangeError out of the
-  // WebAssembly call rather than a JSException. Where the stack runs out
-  // depends on how deep the test runner's own stack already is: the host
-  // case ends either in the interpreter or in the host callback, and both
-  // say the code nests too deeply.
+  // QuickJS's stack guard raises a RangeError inside the interpreter before
+  // V8's native stack runs out, so a script can also catch it and carry on.
   it.each([
     [
       "serializes a value nested 50,000 levels",
@@ -333,6 +329,22 @@ return "not refused";`,
       expect(outcome.error).toContain("too deeply");
     }
   );
+
+  it("names the line that recursed too deep", async () => {
+    const outcome = await runScript({
+      source: "const x = 1;\nfunction down() { return 1 + down(); }\ndown();",
+    });
+    expect(outcome.error).toMatch(/^Line 2: RangeError: .* too deeply /u);
+  });
+
+  it("lets code catch running out of stack and carry on", async () => {
+    const outcome = await runScript({
+      source:
+        'function down() { return 1 + down(); }\ntry { down(); } catch (error) { await host.ping(); return "carried on"; }',
+      fns: { ping: answering(null) },
+    });
+    expect(outcome).toEqual({ result: "carried on" });
+  });
 
   // A deployed Cloudflare Worker does not advance Date.now() while a request
   // runs, so the check budget is all that stops a loop of host calls there.

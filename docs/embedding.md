@@ -1948,7 +1948,7 @@ Read these once:
 - **A mount under a sub-path takes `basePath`.** Workflow Graph builds its API prefix, the
   `<base href>` of the SPA, and each asset URL from it. A host that mounts at `/workflows`
   and omits it gets a client that requests its assets from the root.
-- **`hono` is a peer dependency**, at `^5.0.3`, and `inngest` is an optional one, at
+- **`hono` is a peer dependency**, at `^5.0.6`, and `inngest` is an optional one, at
   `^4.28.1`. Your application installs `hono` and owns its version; Workflow Graph builds
   its own Hono app inside, and `createWfGraphApp` answers with `fetch`, `basePath`,
   `events`, `workflows`, `health`, `dispose`, and `[Symbol.asyncDispose]` alone, so Hono appears
