@@ -200,6 +200,28 @@ function scriptLine(stack: string | undefined): number | undefined {
   return match?.[1] === undefined ? undefined : Number(match[1]);
 }
 
+/**
+ * What a script that ran out of stack is told. QuickJS's own stack guard
+ * normally trips first and raises a `RangeError` the script can catch, for
+ * JavaScript recursion and for built-ins such as `JSON.stringify` walking a
+ * deep value alike. A host already deep in its own stack can still run out
+ * inside the interpreter, and V8 then raises its `RangeError` out of the
+ * WebAssembly call.
+ */
+const TOO_DEEP =
+  "The script nested its calls or values too deeply for the interpreter's stack. Replace deep recursion with a loop, and keep values flatter.";
+
+/** The sentence a run that exhausted V8's native stack answers, where no script line is known. */
+const STACK_OVERFLOW = `RangeError: ${TOO_DEEP}`;
+
+/** Whether an error is V8 running out of native stack. */
+function isNativeStackOverflow(error: unknown): boolean {
+  return error instanceof RangeError && error.message.includes("call stack");
+}
+
+/** The message QuickJS gives the `RangeError` its stack guard raises. */
+const GUEST_STACK_OVERFLOW = "Maximum call stack size exceeded";
+
 /** An error as the `error` sentence names it: its line, its name unless plain `Error`, and its message. */
 function errorSentence(failure: {
   readonly name: string;
@@ -208,27 +230,14 @@ function errorSentence(failure: {
 }): string {
   const line = scriptLine(failure.stack);
   const where = line === undefined ? "" : `Line ${line}: `;
+  const message =
+    failure.name === "RangeError" && failure.message === GUEST_STACK_OVERFLOW
+      ? TOO_DEEP
+      : failure.message;
   const what =
-    failure.name === "Error"
-      ? failure.message
-      : `${failure.name}: ${failure.message}`;
+    failure.name === "Error" ? message : `${failure.name}: ${message}`;
   return `${where}${what}`;
 }
-
-/** Whether an error is V8 running out of native stack. */
-function isNativeStackOverflow(error: unknown): boolean {
-  return error instanceof RangeError && error.message.includes("call stack");
-}
-
-/**
- * The sentence a run that exhausted V8's native stack answers. Recursion
- * inside the interpreter, such as `JSON.stringify` of an array nested a few
- * thousand levels deep or a JavaScript function calling itself 100,000
- * times, runs out of V8's stack before QuickJS's own stack guard trips, and
- * V8 raises a `RangeError` out of the WebAssembly call.
- */
-const STACK_OVERFLOW =
-  "RangeError: The script nested its calls or values too deeply for the interpreter's stack. Replace deep recursion with a loop, and keep values flatter.";
 
 /**
  * The most characters of returned text, or of a returned value as JSON, a
