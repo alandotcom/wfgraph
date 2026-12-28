@@ -128,8 +128,8 @@ throws or reaches a limit changes nothing. A provider function's `executor`
 option takes any object with Cloudflare Code Mode's `Executor` shape, such as
 `DynamicWorkerExecutor`, and programs then run there, under that executor's
 time and memory limits. On `wfWorker` the provider entry needs no
-extra configuration, and it adds a 623 KiB WebAssembly module and about
-110 KiB of JavaScript to the Worker's upload.
+extra configuration, and it adds a 660 KiB WebAssembly module and about
+130 KiB of JavaScript to the Worker's upload.
 
 ### What a turn costs and logs
 

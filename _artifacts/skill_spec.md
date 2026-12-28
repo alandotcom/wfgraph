@@ -1018,6 +1018,16 @@ sources, apart from the source checks each later batch records.
   Node 26.15.1, and Intent validated all ten skills. No fresh agent session
   was run for this prerequisite pointer.
 
+### quickjs-wasi 3.11 (packages at 4.5.0, base 8c2a9c1b)
+
+- quickjs-wasi moved from 3.10.0 to 3.11.0. Its `.wasm` module is 660 KiB and
+  its JavaScript half bundles to 128 KiB, so build-agent and
+  `docs/embedding.md` now say a provider entry adds a 660 KiB module and about
+  130 KiB of JavaScript to a Worker's upload.
+- Checks: both sizes were measured from the installed package, the script half
+  with esbuild. `scripts/plugins/worker-bundle.test.ts` passes under its
+  existing ceilings. No fresh agent session was run.
+
 ### Remaining work
 
 1. Add discovery prompts for every skill, and executable task checks for

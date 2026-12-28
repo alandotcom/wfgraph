@@ -38,8 +38,8 @@ const ADDED_KIB_CEILING: Record<string, number> = {
  * The most bytes, in KiB, that each provider entry's `workerd` build may add to
  * a Worker bundle on top of `@wfgraph/core/worker`, which a Worker host
  * imports beside it. Each row holds the provider's Effect package and about
- * 105 KiB of QuickJS's JavaScript half; the interpreter itself is a separate
- * `.wasm` module of about 623 KiB, which wrangler uploads beside the bundle
+ * 128 KiB of QuickJS's JavaScript half; the interpreter itself is a separate
+ * `.wasm` module of about 660 KiB, which wrangler uploads beside the bundle
  * and this test does not count. Each ceiling sits about 25 percent over the size measured when it
  * was set.
  */

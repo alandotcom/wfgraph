@@ -712,7 +712,7 @@ Each provider function takes these options:
 
 - **A Worker host needs no extra configuration.** On `wfWorker`, the provider entry runs
   the same interpreter, which wrangler uploads as a WebAssembly module beside the Worker.
-  A provider entry adds that 623 KiB module and about 110 KiB of JavaScript to the
+  A provider entry adds that 660 KiB module and about 130 KiB of JavaScript to the
   upload, and a host that imports no provider entry uploads none of it.
 - **Each endpoint streams.** Every request is a streaming request with function tools, so a
   gateway in front of a provider must pass server-sent events through and accept a
