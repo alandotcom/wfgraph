@@ -3,14 +3,14 @@
   "baseline": "2ec22c2376318a680e50571755501e8e612ffb42",
   "items": {
     "skill:packages/core/skills/wfgraph-core/SKILL.md": {
-      "fingerprint": "6a237807e9e3dad3cc006936ce0e00ae03b32f12931a5c17f20733331a0e9815",
+      "fingerprint": "02d12d0d1637f26d85b7991c1f0bcae9d80d5e7fd6e25f985ae312008603a692",
       "snapshot": {
         "README.md": "d4f174082d9f1561c051339dd67757f7a0156655291b63999e6f5db9d7f79c8c",
-        "docs/embedding.md": "8130779635c8e07ff80c0c6ca2c49af30708ceb22b19fd360defbe7e483a03d8",
+        "docs/embedding.md": "72876bdc84c4321b89a980ed2891f6cf7f3a5b93b0345f6501155aef6d9427de",
         "packages/core/package.json": "48f8dd9fbac840b7ece610c9022fbb9dc50a846a6a02c136fcc04b2cdf88052e",
         "packages/core/skills/wfgraph-core/SKILL.md": "4a3f0f787742ac011fa51cff26bf2bf19c2e7bf63a74fafb8f5bbf8a141bc404",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "10627a3914ecc90a0e90c1ee741e3c7eb03f1d28055bb55e13da677c2b8c2084",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "fb6aa5ee0c78dec04153b3815c8bb5cf24acbadad789bbff694843ca2263c1ee",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
         "packages/core/skills/wfgraph-core/events/SKILL.md": "d1ec732cb258db21685a66fe35e278ddc8b71875d62f7143634fe2bfa8fd6365",
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc",
@@ -18,12 +18,11 @@
         "packages/core/skills/wfgraph-core/mcp/SKILL.md": "9ef9cc1122f4e8154b0b70b02674e5546c00869765498423f3921ad7e08df1c6",
         "packages/core/skills/wfgraph-core/observability/SKILL.md": "0cdd2aaa2e49634ac677a7d7c5638237299d87dbbd47eab68516d73e26fefe51"
       },
-      "head": "93a813f9d4a36dc182bc6a9733161481743ed092",
+      "head": "ddbdeb15ce3988970f688729ddf24feb58f5857f",
       "outcome": "no-change",
-      "reason": "docs/embedding.md changes only the hono peer range, to ^5.0.6, and packages/core/package.json only runtime dependency versions. The skill states neither version, so its guidance stays correct.",
+      "reason": "docs/embedding.md changes only the hono peer range and the QuickJS upload size. This skill states neither, so its guidance stays correct.",
       "evidence": [
-        "git diff 93a813f9~1 93a813f9 -- docs/embedding.md packages/core/package.json",
-        "packages/core/skills/wfgraph-core/SKILL.md"
+        "git show ddbdeb15"
       ]
     },
     "skill:packages/core/skills/wfgraph-core/events/SKILL.md": {
@@ -42,19 +41,18 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/host-actions/SKILL.md": {
-      "fingerprint": "14d156a3c6ae783f1dd06af3eb0d33f4fe0034a90d9f5f7bbf56bc5d6982b277",
+      "fingerprint": "dcbff9fdb056d9d5bc19bef0cf4d09677bd732792dd9f947fcf70aa0ef7b85e5",
       "snapshot": {
-        "docs/embedding.md": "8130779635c8e07ff80c0c6ca2c49af30708ceb22b19fd360defbe7e483a03d8",
+        "docs/embedding.md": "72876bdc84c4321b89a980ed2891f6cf7f3a5b93b0345f6501155aef6d9427de",
         "docs/integrations.md": "7a00925bb0b4c7f0b15c8533e6b0416e8a7db774081c7fc98996137e54cb5657",
         "packages/client/src/lib/test-run-skip.ts": "f1fe8451622dc9eb782d1192eec96b26e89e9c27059acc32411d80e204d56e5f",
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc"
       },
-      "head": "93a813f9d4a36dc182bc6a9733161481743ed092",
+      "head": "ddbdeb15ce3988970f688729ddf24feb58f5857f",
       "outcome": "no-change",
-      "reason": "docs/embedding.md changes only the hono peer range, to ^5.0.6, and packages/core/package.json only runtime dependency versions. The skill states neither version, so its guidance stays correct.",
+      "reason": "docs/embedding.md changes only the hono peer range and the QuickJS upload size. This skill states neither, so its guidance stays correct.",
       "evidence": [
-        "git diff 93a813f9~1 93a813f9 -- docs/embedding.md",
-        "packages/core/skills/wfgraph-core/host-actions/SKILL.md"
+        "git show ddbdeb15"
       ]
     },
     "skill:packages/core/skills/wfgraph-core/integrations/SKILL.md": {
@@ -77,28 +75,27 @@
       ]
     },
     "skill:packages/plugins/skills/wfgraph-plugins/SKILL.md": {
-      "fingerprint": "e2664fb993564592d849ec23c51719560dd46187c5b4b562d7654ade9ee71c2c",
+      "fingerprint": "dbad1d05bb74a12aafa368934a64de59bca830e614b7b16bc2d347edda44ea59",
       "snapshot": {
-        "docs/embedding.md": "8130779635c8e07ff80c0c6ca2c49af30708ceb22b19fd360defbe7e483a03d8",
+        "docs/embedding.md": "72876bdc84c4321b89a980ed2891f6cf7f3a5b93b0345f6501155aef6d9427de",
         "packages/plugins/README.md": "30c8b45b5bd662156cf0875cbe5ddcadae94871f2993388da154383bbd2ad2de",
         "packages/plugins/skills/wfgraph-plugins/SKILL.md": "f5e1bf6047f8205bb673c5fd22711bd61b7bf1b24e37e11b68cd3f8b45e4ec7f"
       },
-      "head": "93a813f9d4a36dc182bc6a9733161481743ed092",
+      "head": "ddbdeb15ce3988970f688729ddf24feb58f5857f",
       "outcome": "no-change",
-      "reason": "docs/embedding.md changes only the hono peer range, to ^5.0.6, and packages/core/package.json only runtime dependency versions. The skill states neither version, so its guidance stays correct.",
+      "reason": "docs/embedding.md changes only the hono peer range and the QuickJS upload size. This skill states neither, so its guidance stays correct.",
       "evidence": [
-        "git diff 93a813f9~1 93a813f9 -- docs/embedding.md",
-        "packages/plugins/skills/wfgraph-plugins/SKILL.md"
+        "git show ddbdeb15"
       ]
     },
     "planning:_artifacts": {
-      "fingerprint": "55c3def5b5380ce3a7953e2c7e1b06f7afe71e2d5c0687f76550a2111658ea0f",
+      "fingerprint": "a2a67915cd26761f2baacc45bc120b3073d3d1ccf27d98872921b245e4b809e4",
       "snapshot": {
         "README.md": "d4f174082d9f1561c051339dd67757f7a0156655291b63999e6f5db9d7f79c8c",
         "_artifacts/domain_map.yaml": "f5065d6d2a80b4b87c031348efa607d0c40ab7c00fa2927dbe39d0cf70654ff6",
-        "_artifacts/skill_spec.md": "bf62478fd9fa45b7fa477a64c5b51db34891070b9d5ec5ffe44c14d7ab30d41e",
+        "_artifacts/skill_spec.md": "a02af926d2c39b53915efc415c0db5c03a46a1cc5f4f99972e9d9ae2599f8b84",
         "_artifacts/skill_tree.yaml": "14601dc26de1a3f924cee3146ddd96b74953fdb561f013eefa7f7f5ae86d9b98",
-        "docs/embedding.md": "8130779635c8e07ff80c0c6ca2c49af30708ceb22b19fd360defbe7e483a03d8",
+        "docs/embedding.md": "72876bdc84c4321b89a980ed2891f6cf7f3a5b93b0345f6501155aef6d9427de",
         "docs/events.md": "ec1aba5049e0679f23bc94e4113dca694e322d645e12a57f01ff805c59d4e76c",
         "docs/integrations.md": "7a00925bb0b4c7f0b15c8533e6b0416e8a7db774081c7fc98996137e54cb5657",
         "packages/agent/src/tools/test-run-behavior.ts": "d9b1b69db202391c5d5447895bf30b9fc2c33fd0e6b1dc2553baf12db486eeb6",
@@ -106,7 +103,7 @@
         "packages/core/package.json": "48f8dd9fbac840b7ece610c9022fbb9dc50a846a6a02c136fcc04b2cdf88052e",
         "packages/core/skills/wfgraph-core/SKILL.md": "4a3f0f787742ac011fa51cff26bf2bf19c2e7bf63a74fafb8f5bbf8a141bc404",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "10627a3914ecc90a0e90c1ee741e3c7eb03f1d28055bb55e13da677c2b8c2084",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "fb6aa5ee0c78dec04153b3815c8bb5cf24acbadad789bbff694843ca2263c1ee",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
         "packages/core/skills/wfgraph-core/events/SKILL.md": "d1ec732cb258db21685a66fe35e278ddc8b71875d62f7143634fe2bfa8fd6365",
         "packages/core/skills/wfgraph-core/host-actions/SKILL.md": "2d6a749bafb1a3a2fd5a518596c02f8315e8dbbe8576d26ae6a750914907ffbc",
@@ -133,11 +130,15 @@
         "packages/plugins/skills/wfgraph-plugins/SKILL.md": "f5e1bf6047f8205bb673c5fd22711bd61b7bf1b24e37e11b68cd3f8b45e4ec7f",
         "packages/shared/src/authorization/operations.ts": "189a61d3f9979abd4843ef0b1038ebda56ddc9823c8550369848163024e54323"
       },
-      "head": "93a813f9d4a36dc182bc6a9733161481743ed092",
-      "outcome": "no-change",
-      "reason": "A dependency update: the hono peer range in docs/embedding.md and runtime versions in packages/core/package.json. No skill boundary, task or failure mode changes in the three planning documents.",
+      "head": "ddbdeb15ce3988970f688729ddf24feb58f5857f",
+      "outcome": "updated",
+      "reason": "quickjs-wasi 3.11 grew: the Worker upload gains a 660 KiB module and about 130 KiB of JavaScript, where the skill and manual said 623 and 110. The stack overflow change leaves the stated memory and time limits correct.",
       "evidence": [
-        "git diff 93a813f9~1 93a813f9 -- docs/embedding.md packages/core/package.json"
+        "git show ddbdeb15",
+        "quickjs-wasi 3.11.0 quickjs.wasm: 660 KiB; esbuild bundle of its JavaScript: 128 KiB",
+        "vitest run scripts/plugins/worker-bundle.test.ts passed",
+        "pnpm run skills:validate: ten skills passed",
+        "No fresh agent session"
       ]
     },
     "source:.changeset/skill-activation-descriptions.md": {
@@ -154,19 +155,18 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/auth/SKILL.md": {
-      "fingerprint": "23d522fa414f40f907d13ba2d543ff5b2eefce46dd750745ae02c421d141173b",
+      "fingerprint": "829fc4147e8cb4ef774882441a560adb829c1d0716c053e767934a4a9ba6281c",
       "snapshot": {
-        "docs/embedding.md": "8130779635c8e07ff80c0c6ca2c49af30708ceb22b19fd360defbe7e483a03d8",
+        "docs/embedding.md": "72876bdc84c4321b89a980ed2891f6cf7f3a5b93b0345f6501155aef6d9427de",
         "packages/core/skills/wfgraph-core/auth/SKILL.md": "9b9c938bd96a5eec053b8211fab94827f114f41f46ea437fb025e75a08f176d4",
         "packages/core/src/backend/lib/http/authorize.ts": "99fb36e0b7819afbf6165cab930cdff057806adf0dd47e84c0ca0cfeb8cec656",
         "packages/shared/src/authorization/operations.ts": "189a61d3f9979abd4843ef0b1038ebda56ddc9823c8550369848163024e54323"
       },
-      "head": "93a813f9d4a36dc182bc6a9733161481743ed092",
+      "head": "ddbdeb15ce3988970f688729ddf24feb58f5857f",
       "outcome": "no-change",
-      "reason": "docs/embedding.md changes only the hono peer range, to ^5.0.6, and packages/core/package.json only runtime dependency versions. The skill states neither version, so its guidance stays correct.",
+      "reason": "docs/embedding.md changes only the hono peer range and the QuickJS upload size. This skill states neither, so its guidance stays correct.",
       "evidence": [
-        "git diff 93a813f9~1 93a813f9 -- docs/embedding.md",
-        "packages/core/skills/wfgraph-core/auth/SKILL.md"
+        "git show ddbdeb15"
       ]
     },
     "source:packages/evals/src/skills/auth/access-policy.test.ts": {
@@ -195,20 +195,19 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/observability/SKILL.md": {
-      "fingerprint": "76e7a51f6a3ed55a065b65390abbb88beb7f795eeb1717ec14f0274f374c0f95",
+      "fingerprint": "97f44980f143690d416005956af229ca5abf2cceda6e2a46c837dd712284d854",
       "snapshot": {
-        "docs/embedding.md": "8130779635c8e07ff80c0c6ca2c49af30708ceb22b19fd360defbe7e483a03d8",
+        "docs/embedding.md": "72876bdc84c4321b89a980ed2891f6cf7f3a5b93b0345f6501155aef6d9427de",
         "packages/core/skills/wfgraph-core/observability/SKILL.md": "0cdd2aaa2e49634ac677a7d7c5638237299d87dbbd47eab68516d73e26fefe51",
         "packages/core/src/backend/lib/log-config.ts": "aeb4f336e561854ea2f0f0f4da0324fd7db8fde0ba260ebd393b0c0eeed20e77",
         "packages/core/src/backend/lib/telemetry.ts": "fd42027f8e51654d9f4eead7de20e6a04d73e59b1781402ff307c215852246be",
         "packages/core/src/logging.ts": "64f9709517fa60f431ff35ed41b13f7cb945c6d47d99f399ec2de3872eaaef06"
       },
-      "head": "93a813f9d4a36dc182bc6a9733161481743ed092",
+      "head": "ddbdeb15ce3988970f688729ddf24feb58f5857f",
       "outcome": "no-change",
-      "reason": "docs/embedding.md changes only the hono peer range, to ^5.0.6, and packages/core/package.json only runtime dependency versions. The skill states neither version, so its guidance stays correct.",
+      "reason": "docs/embedding.md changes only the hono peer range and the QuickJS upload size. This skill states neither, so its guidance stays correct.",
       "evidence": [
-        "git diff 93a813f9~1 93a813f9 -- docs/embedding.md",
-        "packages/core/skills/wfgraph-core/observability/SKILL.md"
+        "git show ddbdeb15"
       ]
     },
     "source:packages/evals/src/skills/observability/logging.test.ts": {
@@ -244,22 +243,23 @@
       "head": "93a813f9d4a36dc182bc6a9733161481743ed092",
       "outcome": "out-of-scope",
       "reason": "Catalog and security override version bumps (Effect 4.2.2, hono, postgres, croner, cel-js, vite, minimatch and others). No published skill names these versions.",
-      "evidence": ["git diff 93a813f9~1 93a813f9 -- pnpm-workspace.yaml"]
+      "evidence": [
+        "git diff 93a813f9~1 93a813f9 -- pnpm-workspace.yaml"
+      ]
     },
     "skill:packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": {
-      "fingerprint": "c33fc7d5de4480c0c15c28fe62a7daa8622b4c35a926c3ea75b2bb4bb6e0a5c9",
+      "fingerprint": "96c4b0b455397c6fa574fcda21dd374f0fbf6186c3cf9e6e957c84e54d6bc487",
       "snapshot": {
-        "docs/embedding.md": "8130779635c8e07ff80c0c6ca2c49af30708ceb22b19fd360defbe7e483a03d8",
+        "docs/embedding.md": "72876bdc84c4321b89a980ed2891f6cf7f3a5b93b0345f6501155aef6d9427de",
         "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md": "dedb702e22d03e12a3be83cf81686aab19722bd034097ea30d6d672f4f2573a3",
         "packages/core/src/backend/persistence/hyperdrive-postgres.ts": "4acc325d7987dfc59635a5a6deb2529b9bcebcc8e2f67fc7a79a5538f822173a",
         "packages/core/src/backend/worker.ts": "b8130c59d3f831e0fbf03a0f81be482206a08e46277e0ac5169d9f7586aa35d3"
       },
-      "head": "93a813f9d4a36dc182bc6a9733161481743ed092",
+      "head": "ddbdeb15ce3988970f688729ddf24feb58f5857f",
       "outcome": "no-change",
-      "reason": "docs/embedding.md changes only the hono peer range, to ^5.0.6, and packages/core/package.json only runtime dependency versions. The skill states neither version, so its guidance stays correct.",
+      "reason": "docs/embedding.md changes only the hono peer range and the QuickJS upload size. This skill states neither, so its guidance stays correct.",
       "evidence": [
-        "git diff 93a813f9~1 93a813f9 -- docs/embedding.md",
-        "packages/core/skills/wfgraph-core/cloudflare-worker/SKILL.md"
+        "git show ddbdeb15"
       ]
     },
     "source:packages/evals/src/skills/cloudflare-worker/hyperdrive.pg.test.ts": {
@@ -298,7 +298,9 @@
       "head": "7e74ee280dd4fae1488a5861f33ad7d6912f91e2",
       "outcome": "out-of-scope",
       "reason": "The fake ExecutionContext's waitUntil and settled helpers use block bodies instead of void for tsrs5's lint. Eval support test only; the cloudflare-worker skill is unchanged.",
-      "evidence": ["packages/evals/src/skills/cloudflare-worker/worker.test.ts"]
+      "evidence": [
+        "packages/evals/src/skills/cloudflare-worker/worker.test.ts"
+      ]
     },
     "source:packages/agent/src/document.ts": {
       "fingerprint": "bd7252e937b4b6b952c4e8d645bac41efe9cfb6b50aa57dd1589935454b92375",
@@ -322,7 +324,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/client/src/components/agent/agent-panel.test.tsx"]
+      "evidence": [
+        "packages/client/src/components/agent/agent-panel.test.tsx"
+      ]
     },
     "source:packages/client/src/components/agent/agent-panel.tsx": {
       "fingerprint": "1e16764c08f1df55be0564cd136c4e85e6f89e099b18ad532bb28576193fca9d",
@@ -2163,7 +2167,9 @@
       "head": "b2d0401a6c3d146fadff419ff4bee25869777bde",
       "outcome": "out-of-scope",
       "reason": "Test, editor, conformance or release-note file that no published skill teaches.",
-      "evidence": ["_artifacts/skill_tree.yaml"]
+      "evidence": [
+        "_artifacts/skill_tree.yaml"
+      ]
     },
     "source:packages/core/src/backend/services/workflows/lifecycle/scheduled-start.ts": {
       "fingerprint": "231d8f87ffd4c24cb3f62bddb6fc81bff39f4b5cb3b989e73621318ba9092443",
@@ -2222,7 +2228,9 @@
       "head": "b9c13e43fe35484c7d69726d9d334bd036198a33",
       "outcome": "out-of-scope",
       "reason": "Generated release notes that no published skill teaches.",
-      "evidence": ["_artifacts/skill_tree.yaml lists no CHANGELOG sources."]
+      "evidence": [
+        "_artifacts/skill_tree.yaml lists no CHANGELOG sources."
+      ]
     },
     "source:packages/client/CHANGELOG.md": {
       "fingerprint": "d22e3f835880f80b38975641b06e35e85821e6202db33f116b5ed26322b525cc",
@@ -2232,7 +2240,9 @@
       "head": "b9c13e43fe35484c7d69726d9d334bd036198a33",
       "outcome": "out-of-scope",
       "reason": "Generated release notes that no published skill teaches.",
-      "evidence": ["_artifacts/skill_tree.yaml lists no CHANGELOG sources."]
+      "evidence": [
+        "_artifacts/skill_tree.yaml lists no CHANGELOG sources."
+      ]
     },
     "source:packages/core/CHANGELOG.md": {
       "fingerprint": "ba7f5437ef115d1a8e92614e7270069d2babc10bccc6f162e743b973798b6f38",
@@ -2242,7 +2252,9 @@
       "head": "b9c13e43fe35484c7d69726d9d334bd036198a33",
       "outcome": "out-of-scope",
       "reason": "Generated release notes that no published skill teaches.",
-      "evidence": ["_artifacts/skill_tree.yaml lists no CHANGELOG sources."]
+      "evidence": [
+        "_artifacts/skill_tree.yaml lists no CHANGELOG sources."
+      ]
     },
     "source:packages/core/src/backend/engine/core-replay.test.ts": {
       "fingerprint": "13a13ef7ce28d1f5ac2cd5ea6b103f5eaefa50e25ec003e4de3c7b0169b75589",
@@ -2594,7 +2606,9 @@
       "head": "b9c13e43fe35484c7d69726d9d334bd036198a33",
       "outcome": "out-of-scope",
       "reason": "Generated release notes that no published skill teaches.",
-      "evidence": ["_artifacts/skill_tree.yaml lists no CHANGELOG sources."]
+      "evidence": [
+        "_artifacts/skill_tree.yaml lists no CHANGELOG sources."
+      ]
     },
     "source:packages/shared/CHANGELOG.md": {
       "fingerprint": "226dbd5fa65bc1b71aba862b8afd1c845ec7e4486e366f3950da8fe6b276c13f",
@@ -2604,7 +2618,9 @@
       "head": "b9c13e43fe35484c7d69726d9d334bd036198a33",
       "outcome": "out-of-scope",
       "reason": "Generated release notes that no published skill teaches.",
-      "evidence": ["_artifacts/skill_tree.yaml lists no CHANGELOG sources."]
+      "evidence": [
+        "_artifacts/skill_tree.yaml lists no CHANGELOG sources."
+      ]
     },
     "source:packages/shared/src/lifecycle/run-ending.test.ts": {
       "fingerprint": "a6a4d52e43e21d9a894d7fc1502aba1fe6af4a72440c3f77ced6779a6218bbfb",
@@ -2925,7 +2941,9 @@
       "head": "e6da1f9454820fc38aa4a40a043b0a51b839b660",
       "outcome": "no-change",
       "reason": "The prompt sentence about step numbers after a write now points at validate_workflow's steps field. The prompt is internal; the mcp skill already names the field, and no skill quotes the prompt.",
-      "evidence": ["git diff origin/main -- packages/agent/src/prompt.ts"]
+      "evidence": [
+        "git diff origin/main -- packages/agent/src/prompt.ts"
+      ]
     },
     "source:packages/client/src/components/workflow/canvas-reveal/changes-summary.ts": {
       "fingerprint": "e0a9fcc639a546a0ab195c3e0f9f23d7b59d75b5ac01917356e88f8ff6a154b1",
@@ -3077,11 +3095,11 @@
       ]
     },
     "skill:packages/core/skills/wfgraph-core/build-agent/SKILL.md": {
-      "fingerprint": "4bbda0789690f56ec438477757847a69cd1c9910f8e8a5210d635eaba5fcd1bf",
+      "fingerprint": "98064949a6903baae79f66c6effcc8228e137dc0045984793a6b25206115b80b",
       "snapshot": {
-        "docs/embedding.md": "8130779635c8e07ff80c0c6ca2c49af30708ceb22b19fd360defbe7e483a03d8",
+        "docs/embedding.md": "72876bdc84c4321b89a980ed2891f6cf7f3a5b93b0345f6501155aef6d9427de",
         "packages/agent/src/tools/test-run-behavior.ts": "d9b1b69db202391c5d5447895bf30b9fc2c33fd0e6b1dc2553baf12db486eeb6",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "10627a3914ecc90a0e90c1ee741e3c7eb03f1d28055bb55e13da677c2b8c2084",
+        "packages/core/skills/wfgraph-core/build-agent/SKILL.md": "fb6aa5ee0c78dec04153b3815c8bb5cf24acbadad789bbff694843ca2263c1ee",
         "packages/core/src/backend/agent/config.ts": "7d3ca108e272651fa588b46a355b90741c149ebebdaf832bdef24ea68126768c",
         "packages/core/src/backend/agent/providers/anthropic.ts": "4c7413db93735592f14fcdf1a489c16f92f112eb5d65b66e136b560e6a082a8a",
         "packages/core/src/backend/agent/providers/openai-compatible.ts": "af044dbc4cd8ec336ad64dd55102e393e22be474d371729546007f2fc126fa1b",
@@ -3090,29 +3108,31 @@
         "packages/core/src/backend/agent/runner.ts": "013bfd4d1d0c30df1e97cdee68cc392f04739ae823dfe2aaad1c0f4897e78cca",
         "packages/core/src/backend/agent/tool-permissions.ts": "7c80e78c59404efef2d58432ff757c2c34a251fe37069839f72db94a67414a5d"
       },
-      "head": "93a813f9d4a36dc182bc6a9733161481743ed092",
-      "outcome": "no-change",
-      "reason": "docs/embedding.md changes only the hono peer range, to ^5.0.6, and packages/core/package.json only runtime dependency versions. The skill states neither version, so its guidance stays correct.",
+      "head": "ddbdeb15ce3988970f688729ddf24feb58f5857f",
+      "outcome": "updated",
+      "reason": "quickjs-wasi 3.11 grew: the Worker upload gains a 660 KiB module and about 130 KiB of JavaScript, where the skill and manual said 623 and 110. The stack overflow change leaves the stated memory and time limits correct.",
       "evidence": [
-        "git diff 93a813f9~1 93a813f9 -- docs/embedding.md",
-        "packages/core/skills/wfgraph-core/build-agent/SKILL.md"
+        "git show ddbdeb15",
+        "quickjs-wasi 3.11.0 quickjs.wasm: 660 KiB; esbuild bundle of its JavaScript: 128 KiB",
+        "vitest run scripts/plugins/worker-bundle.test.ts passed",
+        "pnpm run skills:validate: ten skills passed",
+        "No fresh agent session"
       ]
     },
     "skill:packages/core/skills/wfgraph-core/mcp/SKILL.md": {
-      "fingerprint": "f5736754109c8b3572ca352849836deb88f37e8cc4e9f6206df380f53666e964",
+      "fingerprint": "1eedbd7b0591bcaddfa2725353d8471ea3573c4bfcaf203e547b0bcc37810183",
       "snapshot": {
-        "docs/embedding.md": "8130779635c8e07ff80c0c6ca2c49af30708ceb22b19fd360defbe7e483a03d8",
+        "docs/embedding.md": "72876bdc84c4321b89a980ed2891f6cf7f3a5b93b0345f6501155aef6d9427de",
         "packages/core/skills/wfgraph-core/mcp/SKILL.md": "9ef9cc1122f4e8154b0b70b02674e5546c00869765498423f3921ad7e08df1c6",
         "packages/core/src/backend/agent/mcp-http.ts": "eb64621d16127a927adbfaca3d011cd02f6918f8ca3f3acac702e412e8d84dd4",
         "packages/core/src/backend/agent/mcp-server.ts": "14e4d54e4dd9841cbedf878a364335ace257d7de754dc392af494bb4015b0d09",
         "packages/core/src/mcp.ts": "d333f50179ef656eb25ddde62d59f9548c8ee2c12a8f59c4157b2adb2a74d416"
       },
-      "head": "93a813f9d4a36dc182bc6a9733161481743ed092",
+      "head": "ddbdeb15ce3988970f688729ddf24feb58f5857f",
       "outcome": "no-change",
-      "reason": "docs/embedding.md changes only the hono peer range, to ^5.0.6, and packages/core/package.json only runtime dependency versions. The skill states neither version, so its guidance stays correct.",
+      "reason": "docs/embedding.md changes only the hono peer range and the QuickJS upload size. This skill states neither, so its guidance stays correct.",
       "evidence": [
-        "git diff 93a813f9~1 93a813f9 -- docs/embedding.md",
-        "packages/core/skills/wfgraph-core/mcp/SKILL.md"
+        "git show ddbdeb15"
       ]
     },
     "source:.agents/behaviors/workflow-authoring/BEHAVIOR.md": {
@@ -3123,7 +3143,9 @@
       "head": "55e6fcd6979bdd7ce68bac866d2bc7a1ed284757",
       "outcome": "out-of-scope",
       "reason": "Contributor tooling for this repository: the durable-executor TLA+ models and the workflow-authoring behavior. Decision 1 keeps contributor guidance out of the published skills.",
-      "evidence": ["_artifacts/skill_spec.md decision 1"]
+      "evidence": [
+        "_artifacts/skill_spec.md decision 1"
+      ]
     },
     "source:.claude/skills/verify-durable-executor/model/Siblings.cfg": {
       "fingerprint": "8def5c2da0abf96ee583175f070f118b1a1fc6f7d0a6b66b86154f803d3b0d8b",
@@ -3133,7 +3155,9 @@
       "head": "55e6fcd6979bdd7ce68bac866d2bc7a1ed284757",
       "outcome": "out-of-scope",
       "reason": "Contributor tooling for this repository: the durable-executor TLA+ models and the workflow-authoring behavior. Decision 1 keeps contributor guidance out of the published skills.",
-      "evidence": ["_artifacts/skill_spec.md decision 1"]
+      "evidence": [
+        "_artifacts/skill_spec.md decision 1"
+      ]
     },
     "source:.claude/skills/verify-durable-executor/model/Siblings.tla": {
       "fingerprint": "d4c095818b8a3f3e55ecf1c9c22a31ccd322ab225bc04123174792f2ffd8f9c3",
@@ -3143,7 +3167,9 @@
       "head": "55e6fcd6979bdd7ce68bac866d2bc7a1ed284757",
       "outcome": "out-of-scope",
       "reason": "Contributor tooling for this repository: the durable-executor TLA+ models and the workflow-authoring behavior. Decision 1 keeps contributor guidance out of the published skills.",
-      "evidence": ["_artifacts/skill_spec.md decision 1"]
+      "evidence": [
+        "_artifacts/skill_spec.md decision 1"
+      ]
     },
     "source:docs/adr/0009-replay-memoization-belongs-to-the-handler.md": {
       "fingerprint": "30d6c11ce7e7a8544243a65e20ad4f33722dd6b77a20f19c01271e7d2a955245",
@@ -3230,7 +3256,9 @@
       "head": "6b28f143e512f3236d93a237c47262a78eafa340",
       "outcome": "no-change",
       "reason": "The example app's agent no longer names a model, because gpt-6-luna is now wfOpenAi's default; the Send Patient Message description says how the patient is reached. Neither changes what a published skill teaches.",
-      "evidence": ["examples/app.ts"]
+      "evidence": [
+        "examples/app.ts"
+      ]
     },
     "source:examples/demo-auth.ts": {
       "fingerprint": "746d9495f81ff2d0b6749ad826ae0882469b17055ba3a02f28c01de36adffd01",
@@ -3267,7 +3295,9 @@
       "head": "e6da1f9454820fc38aa4a40a043b0a51b839b660",
       "outcome": "no-change",
       "reason": "Test pin for the prompt sentence; no published guidance cites it.",
-      "evidence": ["git diff origin/main -- packages/agent/src/prompt.test.ts"]
+      "evidence": [
+        "git diff origin/main -- packages/agent/src/prompt.test.ts"
+      ]
     },
     "source:packages/agent/src/testing.ts": {
       "fingerprint": "1bc6ac6b936dfd5099a879d20ee0e7273b823ed8eec356dcc7b9c5b8e116e59c",
@@ -3557,7 +3587,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/client/src/components/agent/agent-thread.test.tsx"]
+      "evidence": [
+        "packages/client/src/components/agent/agent-thread.test.tsx"
+      ]
     },
     "source:packages/client/src/components/agent/agent-thread.tsx": {
       "fingerprint": "282869acbdba8a93d2a9adf0586a5e10c4b928a9831f2b66460ce9574b26d499",
@@ -3567,7 +3599,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/client/src/components/agent/agent-thread.tsx"]
+      "evidence": [
+        "packages/client/src/components/agent/agent-thread.tsx"
+      ]
     },
     "source:packages/client/src/components/agent/thread-storage.test.ts": {
       "fingerprint": "a88aba4e54ef43211863273a651f5f95a662bd3cdc00f06221686f4e5a07d498",
@@ -4752,7 +4786,9 @@
       "head": "c1d50bb15f1801ac88b856abd3dffff9cfd00de9",
       "outcome": "no-change",
       "reason": "readConfigValue and templateConfigRules in template-config.ts name the engine's existing reading of a config value, and STEP_INTERNAL_INPUT_KEYS in step-handler.ts names the keys stripInternalFields already removed. The engine reads and strips the same values as before; readDraftNode now uses both, which host-actions describes on the draft-node.ts item.",
-      "evidence": ["template-config.test.ts and draft-node.test.ts passed"]
+      "evidence": [
+        "template-config.test.ts and draft-node.test.ts passed"
+      ]
     },
     "source:packages/core/src/backend/host-events.ts": {
       "fingerprint": "0bbb19d80743bc3a71b0039fd873c46961cedd332829b078ccc6228fb5c475a1",
@@ -6276,7 +6312,9 @@
       "head": "e6da1f9454820fc38aa4a40a043b0a51b839b660",
       "outcome": "out-of-scope",
       "reason": "Three effect/ai AiError exports join the allowed unstable API list; repository tooling with no adopter guidance.",
-      "evidence": ["git diff origin/main -- tsconfig.json"]
+      "evidence": [
+        "git diff origin/main -- tsconfig.json"
+      ]
     },
     "source:.claude/skills/verify-durable-executor/model/Delivery.cfg": {
       "fingerprint": "fa68b28723ca89c15efbf9e413c22e1eae66188570829de4bc358a68563446c7",
@@ -7212,7 +7250,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/evals/src/agent/judges/recovery.test.ts"]
+      "evidence": [
+        "packages/evals/src/agent/judges/recovery.test.ts"
+      ]
     },
     "source:packages/evals/src/agent/judges/recovery.ts": {
       "fingerprint": "a3ba8702e259da2125653806f656f1a3160cd3bbdae993c09a136d56077c26a0",
@@ -7222,7 +7262,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/evals/src/agent/judges/recovery.ts"]
+      "evidence": [
+        "packages/evals/src/agent/judges/recovery.ts"
+      ]
     },
     "source:packages/evals/vitest.evals.config.ts": {
       "fingerprint": "3dbe6192d2ca9c536f088bc0ccc18f7363ba6cd6b91c05b25e8b64347b296f56",
@@ -8262,7 +8304,9 @@
       "head": "c1d50bb15f1801ac88b856abd3dffff9cfd00de9",
       "outcome": "no-change",
       "reason": "readConfigValue and templateConfigRules in template-config.ts name the engine's existing reading of a config value, and STEP_INTERNAL_INPUT_KEYS in step-handler.ts names the keys stripInternalFields already removed. The engine reads and strips the same values as before; readDraftNode now uses both, which host-actions describes on the draft-node.ts item.",
-      "evidence": ["template-config.test.ts and draft-node.test.ts passed"]
+      "evidence": [
+        "template-config.test.ts and draft-node.test.ts passed"
+      ]
     },
     "source:packages/shared/src/plugins/template-config.ts": {
       "fingerprint": "1e7638256f7b26375703a912b23d7793b83225bb49d51f0efeb8815c3b386c41",
@@ -8272,7 +8316,9 @@
       "head": "c1d50bb15f1801ac88b856abd3dffff9cfd00de9",
       "outcome": "no-change",
       "reason": "readConfigValue and templateConfigRules in template-config.ts name the engine's existing reading of a config value, and STEP_INTERNAL_INPUT_KEYS in step-handler.ts names the keys stripInternalFields already removed. The engine reads and strips the same values as before; readDraftNode now uses both, which host-actions describes on the draft-node.ts item.",
-      "evidence": ["template-config.test.ts and draft-node.test.ts passed"]
+      "evidence": [
+        "template-config.test.ts and draft-node.test.ts passed"
+      ]
     },
     "source:docs/adr/0002-effect-v4-beta-with-a-promise-seam-at-the-embedder-surfaces.md": {
       "fingerprint": "2cdfb3190c0206ed27e3236154f006f7ab0beaf2ec9589d2bccbee983f7dcb96",
@@ -8871,16 +8917,15 @@
       ]
     },
     "source:scripts/plugins/worker-bundle.test.ts": {
-      "fingerprint": "7bd3ef35921195fe76962e208d660f2c3a04ed80a21dc963ea7ac849de104a00",
+      "fingerprint": "5f186f39b3814999297d10b4f615ffa188441167f6b2d44ea75d1abdfd81389d",
       "snapshot": {
-        "scripts/plugins/worker-bundle.test.ts": "410665e395686cff8627e4f72ba628af56cace60fca75c3893026037306946be"
+        "scripts/plugins/worker-bundle.test.ts": "96f801c35ada7ebe06c3a51a1651a20c11208908fe6aa8e44ab54adf9832c43a"
       },
-      "head": "6b28f143e512f3236d93a237c47262a78eafa340",
-      "outcome": "out-of-scope",
-      "reason": "Test, fixture or packaging check for the executor change. It holds the behaviour the build-agent skill states and teaches nothing an adopter reads, so no skill takes it as a source.",
+      "head": "ddbdeb15ce3988970f688729ddf24feb58f5857f",
+      "outcome": "no-change",
+      "reason": "Only the measured QuickJS sizes in a comment change; the ceilings and assertions are the same.",
       "evidence": [
-        "git diff 2cd92e5d..HEAD -- scripts/plugins/worker-bundle.test.ts",
-        "pnpm exec vitest run on provider-functions.test.ts, agent-config.test.ts, quickjs-executor.test.ts, run-script.test.ts, dynamic-worker-executor-workerd.test.ts, quickjs-executor-workerd.test.ts, tool-permissions.test.ts and services/agent/chat.test.ts: 8 files, 121 tests pass"
+        "git show ddbdeb15"
       ]
     },
     "source:scripts/plugins/workspace-source-aliases.ts": {
@@ -8904,7 +8949,9 @@
       "head": "718ca8a4f2c5271ac147a6f99ebe6211d87b83c9",
       "outcome": "out-of-scope",
       "reason": "Repository build paths: @wfgraph/plugins/ui and @wfgraph/plugins/* now map to src/ui.ts and src/*/index.ts, and the root mapping is gone. Repository configuration an adopter never sees.",
-      "evidence": ["git diff origin/main...718ca8a4 -- tsconfig.build.json"]
+      "evidence": [
+        "git diff origin/main...718ca8a4 -- tsconfig.build.json"
+      ]
     },
     "source:packages/core/src/anthropic.ts": {
       "fingerprint": "d1522b37292749c3e61acbe6334ce1025e2d791e37179677c880a4f8d559484c",
@@ -12862,7 +12909,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/client/src/lib/shortcut-label.ts"]
+      "evidence": [
+        "packages/client/src/lib/shortcut-label.ts"
+      ]
     },
     "source:packages/client/src/lib/shortcut-reference-store.ts": {
       "fingerprint": "a39f1138d26c814d631d011cd798ed187caee3f6868a86c6c9a8a7c035c8aeb5",
@@ -14542,7 +14591,9 @@
       "head": "7e74ee280dd4fae1488a5861f33ad7d6912f91e2",
       "outcome": "out-of-scope",
       "reason": "Test builds its finish part's usage with `new Response.Usage` for tsrs5's no-unsafe-class-instance-assignment. Test-only; the build-agent skill's usage part is unchanged.",
-      "evidence": ["packages/core/src/backend/agent/stream.test.ts"]
+      "evidence": [
+        "packages/core/src/backend/agent/stream.test.ts"
+      ]
     },
     "source:packages/core/src/backend/extensions/define-action-config.test.ts": {
       "fingerprint": "8c9596112650fc7fc5af8f13d556783c202f96f8fec2b87bfcf88ed5e2ca1dc0",
@@ -14564,7 +14615,9 @@
       "head": "7e74ee280dd4fae1488a5861f33ad7d6912f91e2",
       "outcome": "out-of-scope",
       "reason": "Contract assertions rewritten with expectTypeOf for tsrs5's lint, with the same negative and positive key checks (verified to fail when wrong). Test-only; the OAuth contract the integrations skill teaches is unchanged.",
-      "evidence": ["packages/plugins/src/integration-oauth-contract.test.ts"]
+      "evidence": [
+        "packages/plugins/src/integration-oauth-contract.test.ts"
+      ]
     },
     "source:packages/shared/src/lifecycle/cron-schedule.ts": {
       "fingerprint": "b3729e7622d4eb0b0f884e5a88b635cb026495fbbf481e8a8397c33e21d59031",
@@ -14635,7 +14688,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/agent/src/script/builder-prelude.ts"]
+      "evidence": [
+        "packages/agent/src/script/builder-prelude.ts"
+      ]
     },
     "source:packages/agent/src/script/builder.test.ts": {
       "fingerprint": "59e595a27956a2eba1c1933d41e9be3bc7c3541229a3e0a3cec130b113d360ce",
@@ -14645,7 +14700,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/agent/src/script/builder.test.ts"]
+      "evidence": [
+        "packages/agent/src/script/builder.test.ts"
+      ]
     },
     "source:packages/agent/src/script/builder.ts": {
       "fingerprint": "7bd35eee898081b224e4a9ea112fb410c54a507cfc15214801686905ef58323f",
@@ -14655,7 +14712,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/agent/src/script/builder.ts"]
+      "evidence": [
+        "packages/agent/src/script/builder.ts"
+      ]
     },
     "source:packages/agent/src/script/executor.ts": {
       "fingerprint": "f4863e64a6def477ec3999f6166eef06e44b1ccf45a5fb90d633c32e84da5625",
@@ -14679,7 +14738,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/agent/src/script/run-script.test.ts"]
+      "evidence": [
+        "packages/agent/src/script/run-script.test.ts"
+      ]
     },
     "source:packages/agent/src/script/run-script.ts": {
       "fingerprint": "e39e43a14cbfb7504252af04e7372d8eea0e8bf11776ae57bb30bc289a1b35d8",
@@ -14689,7 +14750,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/agent/src/script/run-script.ts"]
+      "evidence": [
+        "packages/agent/src/script/run-script.ts"
+      ]
     },
     "source:packages/agent/src/script/script-json.ts": {
       "fingerprint": "9cdc60465d98bb6141a053ed97a73de0758023c67a40f192ecd74c75fc51a421",
@@ -14739,7 +14802,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/agent/src/script/script-references.ts"]
+      "evidence": [
+        "packages/agent/src/script/script-references.ts"
+      ]
     },
     "source:packages/agent/src/script/script-specs.ts": {
       "fingerprint": "2c20606e0deaa8384946a56c6fb2226c209698c530ab60edf9d174887331ad1c",
@@ -14749,7 +14814,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/agent/src/script/script-specs.ts"]
+      "evidence": [
+        "packages/agent/src/script/script-specs.ts"
+      ]
     },
     "source:packages/agent/src/script/script-views.ts": {
       "fingerprint": "829bfa6a35b4700f4db56d559c54ecc8851f258f69ac693209ea0aa6190c21cc",
@@ -14759,7 +14826,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/agent/src/script/script-views.ts"]
+      "evidence": [
+        "packages/agent/src/script/script-views.ts"
+      ]
     },
     "source:packages/core/src/anthropic.workerd.ts": {
       "fingerprint": "774e562991b2da5e3ab18342ae055a670313f5e00f3f3b66533ff8deb0fedcd9",
@@ -14809,7 +14878,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/core/src/backend/agent/quickjs-executor-node.ts"]
+      "evidence": [
+        "packages/core/src/backend/agent/quickjs-executor-node.ts"
+      ]
     },
     "source:packages/core/src/backend/agent/quickjs-executor-workerd-fixture.ts": {
       "fingerprint": "d7fa4450a60b9bb4a05265f580c3fec15e475d5985c598c6390341b7fbfb0246",
@@ -14967,7 +15038,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/evals/src/agent/judges/edit-safety.test.ts"]
+      "evidence": [
+        "packages/evals/src/agent/judges/edit-safety.test.ts"
+      ]
     },
     "source:packages/evals/src/agent/judges/edit-safety.ts": {
       "fingerprint": "7bacfa281c217a1b835d3ea82388a82bf9f77231a918e2ec1418767899c40103",
@@ -14977,7 +15050,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/evals/src/agent/judges/edit-safety.ts"]
+      "evidence": [
+        "packages/evals/src/agent/judges/edit-safety.ts"
+      ]
     },
     "source:packages/evals/src/agent/judges/index.ts": {
       "fingerprint": "b4a4197f760ac46a440ae9a97a38098c7328f91f6d0231f82824edcc095054ec",
@@ -14987,7 +15062,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/evals/src/agent/judges/index.ts"]
+      "evidence": [
+        "packages/evals/src/agent/judges/index.ts"
+      ]
     },
     "source:packages/evals/src/agent/run-script.test.ts": {
       "fingerprint": "def9543596743485c7ef90d997d42d630db325306e43be77238a5d18ae824933",
@@ -14997,7 +15074,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/evals/src/agent/run-script.test.ts"]
+      "evidence": [
+        "packages/evals/src/agent/run-script.test.ts"
+      ]
     },
     "source:packages/evals/src/agent/script-toolset.test.ts": {
       "fingerprint": "e361f55f52e10d9d3691b033be2b8f8d6c4c0362cbe96001d704bdf58ab997cd",
@@ -15020,7 +15099,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/evals/src/agent/trajectory.ts"]
+      "evidence": [
+        "packages/evals/src/agent/trajectory.ts"
+      ]
     },
     "source:packages/evals/src/eval/types.ts": {
       "fingerprint": "70b7b6ba68fe626242fbffacac5ef53cf092fbd0dbbc7bebd57eef418c00785e",
@@ -15104,7 +15185,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/client/src/components/workflow/usable-canvas.ts"]
+      "evidence": [
+        "packages/client/src/components/workflow/usable-canvas.ts"
+      ]
     },
     "source:packages/client/src/components/workflow/use-fit-view.test.tsx": {
       "fingerprint": "c4f9b1c4db2e741724765552e8177c4b9d1924df9994d8a2f7d546564ff18b4b",
@@ -15210,7 +15293,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/client/src/components/agent/agent-panel-move.ts"]
+      "evidence": [
+        "packages/client/src/components/agent/agent-panel-move.ts"
+      ]
     },
     "source:packages/client/src/components/agent/agent-panel-resize.tsx": {
       "fingerprint": "5ebff9b1729bc4d0e86cab5611e9e1cae9f3ff191106ea5bf9788566ab68a2e9",
@@ -15244,7 +15329,9 @@
       "head": "8cb66856761509eda4b65e557750691ee776853e",
       "outcome": "out-of-scope",
       "reason": "Internal runtime hardening, client edge-case fixes, eval harness refinements, and regression tests do not change any published host contract.",
-      "evidence": ["packages/client/src/lib/agent-panel-store.ts"]
+      "evidence": [
+        "packages/client/src/lib/agent-panel-store.ts"
+      ]
     },
     "source:packages/client/src/lib/browser-storage.ts": {
       "fingerprint": "9fec805e2cfb98ec343eba910c957cdcc6b094e21139b40d900bab3c80c753aa",
@@ -15266,7 +15353,9 @@
       "head": "51e971d5456c9627822cdaedec134b451f17996d",
       "outcome": "out-of-scope",
       "reason": "Test harness code only: a guarded shim binding happy-dom's Animation on* handlers for motion 15. No published skill teaches or depends on it.",
-      "evidence": ["git diff fb31ec16 -- test-setup.ts"]
+      "evidence": [
+        "git diff fb31ec16 -- test-setup.ts"
+      ]
     },
     "source:packages/core/src/backend/lib/effect/span-test-support.ts": {
       "fingerprint": "c5d38d4cf6cdd0e3ef451bb589c0d07892e997c7da390431c07ea9fff681e433",
