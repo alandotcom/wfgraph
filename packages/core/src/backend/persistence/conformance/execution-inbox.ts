@@ -1,7 +1,8 @@
 /**
  * The executions aggregate's event inbox: what an arrival writes, which resend
  * is a duplicate, what the poll schedules, how a delivery settles under its
- * owner token, and what the retention sweep deletes.
+ * owner token, which arrivals a parked Wait reads back, and what the retention
+ * sweep deletes.
  *
  * A case that settles a delivery leases its schedule row with one SQL update
  * that sets the owner token, so the case holds a fence with a token it chose.
@@ -13,14 +14,21 @@ import {
   ExecutionRepo,
   type NewInboxEvent,
 } from "#src/backend/services/executions/repo";
-import type {
-  CaseDatabase,
-  PersistenceTestRegistry,
+import type { RunArrivalCursor } from "#src/backend/services/executions/repo/contracts";
+import {
+  type CaseDatabase,
+  type ConformanceConnection,
+  notYetDue,
+  type PersistenceTestRegistry,
+  seedPublishedWorkflow,
+  setTimestamp,
+  statementAtTicks,
 } from "#src/backend/persistence/conformance/support";
 import {
   T0,
   at,
   leaseDelivery,
+  openRun,
   refusalOf,
 } from "#src/backend/persistence/conformance/schedule-support";
 
@@ -44,6 +52,63 @@ function send(input: NewInboxEvent, now: Date = T0) {
     const executions = yield* ExecutionRepo;
     return yield* executions.insertInboxEvent({ ...input, now });
   });
+}
+
+/**
+ * Stores settled arrivals of `appointment/booked`, each received `tick` of the
+ * backend's smallest time steps after `T0`.
+ */
+function insertDelivered(
+  database: CaseDatabase,
+  arrivals: readonly { id: string; tick: number }[]
+): Promise<void> {
+  return database.execute(
+    statementAtTicks(T0, (instantAt) => {
+      const rows = arrivals.map(
+        ({ id, tick }) =>
+          `('${id}', '${BOOKED}', '{}', 'delivered', ${instantAt(tick)}, ${instantAt(tick)})`
+      );
+      return `insert into workflow_event_inbox (id, name, data, status, received_at, settled_at) values ${rows.join(", ")}`;
+    })
+  );
+}
+
+function deleteInboxRow(database: CaseDatabase, id: string): Promise<void> {
+  return database.execute(
+    `delete from workflow_event_inbox where id = '${id}'`
+  );
+}
+
+/**
+ * The ids of each page of a run's arrivals, read two at a time until a page
+ * comes back short. `betweenPages` runs after each full page, with the id of
+ * the page's last arrival.
+ */
+function arrivalPages(
+  connection: ConformanceConnection,
+  executionId: string,
+  betweenPages: (lastId: string) => Promise<void>
+): Promise<string[][]> {
+  return connection.run(
+    Effect.gen(function* () {
+      const executions = yield* ExecutionRepo;
+      const pages: string[][] = [];
+      let after: RunArrivalCursor | undefined;
+      while (true) {
+        const rows = yield* executions.listArrivalsSinceRunStart({
+          executionId,
+          names: [BOOKED],
+          limit: 2,
+          after,
+        });
+        pages.push(rows.map((row) => row.id));
+        const last = rows.at(-1);
+        if (last === undefined || rows.length < 2) return pages;
+        yield* Effect.promise(() => betweenPages(last.id));
+        after = last;
+      }
+    })
+  );
 }
 
 /** Sends one new arrival and answers its fence's two ids. */
@@ -552,6 +617,82 @@ export function describeExecutionInboxConformance({
       expect(settled.schedule).toBeNull();
       expect(settled.memo).toEqual([]);
       expect(settled.finishedAgain).toBe("LeaseLost");
+    });
+
+    it("pages a run's arrivals by time received and then id, each exactly once, when a page ends between two received at one instant and its last row is swept", async () => {
+      const database = await openDatabase();
+      const connection = await database.open();
+      await seedPublishedWorkflow(connection);
+      const executionId = await connection.run(openRun);
+      await setTimestamp(database, {
+        table: "workflow_executions",
+        column: "started_at",
+        where: `id = '${executionId}'`,
+        at: T0,
+      });
+      // In the order the pages answer them.
+      await insertDelivered(database, [
+        { id: "e", tick: 1 },
+        { id: "c", tick: 2 },
+        { id: "d", tick: 2 },
+        { id: "f", tick: 2 },
+        { id: "a", tick: 3 },
+        { id: "b", tick: 3 },
+        { id: "g", tick: 4 },
+      ]);
+
+      const pages = await arrivalPages(connection, executionId, (lastId) =>
+        deleteInboxRow(database, lastId)
+      );
+
+      expect(pages).toEqual([["e", "c"], ["d", "f"], ["a", "b"], ["g"]]);
+    });
+
+    it("answers every later arrival of a run when its start Event's row is swept between two pages", async () => {
+      const database = await openDatabase();
+      const connection = await database.open();
+      await seedPublishedWorkflow(connection);
+      await insertDelivered(database, [
+        { id: "start", tick: 0 },
+        { id: "a", tick: 1 },
+        { id: "b", tick: 2 },
+        { id: "c", tick: 3 },
+        { id: "d", tick: 4 },
+        { id: "e", tick: 5 },
+      ]);
+      const executionId = await connection.run(
+        Effect.gen(function* () {
+          const executions = yield* ExecutionRepo;
+          const started = yield* executions.startForEntity({
+            execution: {
+              workflowId: "wf_1",
+              workflowVersionId: "ver_1",
+              startSource: "event",
+              startEventName: BOOKED,
+              deliveryId: "start",
+              runMode: "live",
+              input: {},
+            },
+            concurrency: "unlimited",
+            ...notYetDue,
+          });
+          if (started.status !== "started") throw new Error("Start refused");
+          return started.execution.id;
+        })
+      );
+      // The start's delivery opened the run after all five had arrived.
+      await setTimestamp(database, {
+        table: "workflow_executions",
+        column: "started_at",
+        where: `id = '${executionId}'`,
+        at: at(1_000),
+      });
+
+      const pages = await arrivalPages(connection, executionId, () =>
+        deleteInboxRow(database, "start")
+      );
+
+      expect(pages).toEqual([["a", "b"], ["c", "d"], ["e"]]);
     });
 
     it("sweeps settled rows that arrived before the window, a batch at a time, and never a pending one", async () => {

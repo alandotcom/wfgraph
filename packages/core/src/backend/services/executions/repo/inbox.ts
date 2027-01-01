@@ -27,6 +27,7 @@ import type {
 import type {
   DeliveryFence,
   RunArrival,
+  RunArrivalCursor,
   InboxEvent,
   InboxInsert,
   NewInboxEvent,
@@ -102,10 +103,14 @@ export type InboxRepoMethods = {
     inboxId: string
   ) => Effect.Effect<InboxEvent | null, DatabaseError>;
   /**
-   * The arrivals a Wait parking now in run `executionId` may have missed:
-   * `delivered` inbox rows recorded under one of `names`, received no earlier
-   * than the run's start (its start Event's inbox row, or its start time when
-   * no Event started it or that row is gone), oldest first, at most `limit`.
+   * One page of the arrivals a Wait parking now in run `executionId` may have
+   * missed: `delivered` inbox rows recorded under one of `names`, oldest first
+   * with ties broken by id, at most `limit`. Without `after`, the page begins
+   * at the run's start: its start Event's `received_at`, or its start time when
+   * no Event started it or that Event's row is gone. With `after`, the last
+   * arrival of the previous page, the page begins just past that arrival and
+   * the run's start is not read. `after` is compared by value, so the sweep may
+   * delete its row, or the start Event's, between two pages.
    * The run's own start and Cancel arrivals are left out, and so is every
    * arrival a Wait of the run was already woken by, so one arrival never
    * resumes a run twice.
@@ -114,6 +119,7 @@ export type InboxRepoMethods = {
     executionId: string;
     names: readonly string[];
     limit: number;
+    after?: RunArrivalCursor | undefined;
   }) => Effect.Effect<RunArrival[], DatabaseError>;
 };
 
@@ -375,6 +381,7 @@ export function makeInboxMethods(
             name: workflowEventInbox.name,
             data: workflowEventInbox.data,
             connectionId: workflowEventInbox.connectionId,
+            receivedAtText: sql<string>`${workflowEventInbox.receivedAt}::text`,
           })
           .from(workflowEventInbox)
           .where(
@@ -383,17 +390,25 @@ export function makeInboxMethods(
               sql`${workflowEventInbox.status} <> 'pending'`,
               eq(workflowEventInbox.status, "delivered"),
               inArray(workflowEventInbox.name, [...input.names]),
-              // A scalar subquery, so the run's start bounds the index range.
-              gte(
-                workflowEventInbox.receivedAt,
-                db
-                  .select({
-                    since: sql`coalesce(${start.receivedAt}, ${workflowExecutions.startedAt})`,
-                  })
-                  .from(workflowExecutions)
-                  .leftJoin(start, eq(start.id, workflowExecutions.deliveryId))
-                  .where(eq(workflowExecutions.id, input.executionId))
-              ),
+              // The one lower bound of the index range. The cursor is one row
+              // comparison, and its instant is bound as text, which keeps a
+              // driver from parsing it into a `Date`. The run's start is a
+              // scalar subquery.
+              input.after
+                ? sql`(${workflowEventInbox.receivedAt}, ${workflowEventInbox.id}) > (${input.after.receivedAtText}::text::timestamp, ${input.after.id})`
+                : gte(
+                    workflowEventInbox.receivedAt,
+                    db
+                      .select({
+                        since: sql`coalesce(${start.receivedAt}, ${workflowExecutions.startedAt})`,
+                      })
+                      .from(workflowExecutions)
+                      .leftJoin(
+                        start,
+                        eq(start.id, workflowExecutions.deliveryId)
+                      )
+                      .where(eq(workflowExecutions.id, input.executionId))
+                  ),
               notExists(
                 db
                   .select({ id: workflowExecutions.id })

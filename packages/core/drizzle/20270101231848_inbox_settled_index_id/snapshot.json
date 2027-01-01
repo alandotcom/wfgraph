@@ -1,0 +1,58 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "b758ddb9-e791-4985-be96-73a0216c054e",
+  "prevIds": [
+    "aa6bf36c-6dd5-499b-9685-ed2e167a4bf8"
+  ],
+  "footprints": [
+    {
+      "statementType": "recreate_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "workflow_event_inbox",
+        "workflow_event_inbox_settled_idx"
+      ],
+      "writes": [
+        "s|idx|public.workflow_event_inbox_settled_idx",
+        "n|idx|public.workflow_event_inbox_settled_idx",
+        "e|idx|public.workflow_event_inbox_settled_idx",
+        "n|rel|public.workflow_event_inbox_settled_idx"
+      ],
+      "reads": [
+        "n|tbl|public.workflow_event_inbox",
+        "n|sch|public",
+        "n|col|public.workflow_event_inbox.received_at",
+        "n|col|public.workflow_event_inbox.id"
+      ],
+      "sharedWrites": [],
+      "sqlHash": "cc27821960976ecc"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "indexes\u0000[\"public\",\"workflow_event_inbox_settled_idx\"]",
+      "set": {
+        "columns": [
+          {
+            "value": "received_at",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ]
+      }
+    }
+  ]
+}

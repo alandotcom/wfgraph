@@ -306,6 +306,7 @@ export function makeSqliteInboxMethods(
             name: workflowEventInbox.name,
             data: workflowEventInbox.data,
             connectionId: workflowEventInbox.connectionId,
+            receivedAtText: sql<string>`cast(${workflowEventInbox.receivedAt} as text)`,
           })
           .from(workflowEventInbox)
           .where(
@@ -314,17 +315,23 @@ export function makeSqliteInboxMethods(
               sql`${workflowEventInbox.status} <> 'pending'`,
               eq(workflowEventInbox.status, "delivered"),
               inArray(workflowEventInbox.name, [...input.names]),
-              // A scalar subquery, so the run's start bounds the index range.
-              gte(
-                workflowEventInbox.receivedAt,
-                database
-                  .select({
-                    since: sql`coalesce(${start.receivedAt}, ${workflowExecutions.startedAt})`,
-                  })
-                  .from(workflowExecutions)
-                  .leftJoin(start, eq(start.id, workflowExecutions.deliveryId))
-                  .where(eq(workflowExecutions.id, input.executionId))
-              ),
+              // The one lower bound of the index range. The cursor is one row
+              // comparison, and the run's start is a scalar subquery.
+              input.after
+                ? sql`(${workflowEventInbox.receivedAt}, ${workflowEventInbox.id}) > (cast(${input.after.receivedAtText} as integer), ${input.after.id})`
+                : gte(
+                    workflowEventInbox.receivedAt,
+                    database
+                      .select({
+                        since: sql`coalesce(${start.receivedAt}, ${workflowExecutions.startedAt})`,
+                      })
+                      .from(workflowExecutions)
+                      .leftJoin(
+                        start,
+                        eq(start.id, workflowExecutions.deliveryId)
+                      )
+                      .where(eq(workflowExecutions.id, input.executionId))
+                  ),
               notExists(
                 database
                   .select({ id: workflowExecutions.id })
