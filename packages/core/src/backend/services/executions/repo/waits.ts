@@ -521,11 +521,10 @@ export function makeWaitsMethods(
           .where(
             and(
               eq(workflowWaitStates.workflowId, input.workflowId),
-              // The partial btree on `(workflow_id, id)` reads this
-              // workflow's parked rows in page order from `afterId`, and the
-              // containment test is rechecked on each. The status test is a
-              // literal so a generic plan can still match it to the partial
-              // indexes' predicate.
+              // The btree on `(workflow_id, status, id)` reads this workflow's
+              // parked rows from `afterId`, and the containment test is
+              // rechecked on each. The status test is a literal so a generic
+              // plan can still match it to the partial GIN index's predicate.
               arrayContains(workflowWaitStates.subscribedEvents, [
                 input.eventName,
               ]),

@@ -687,13 +687,16 @@ export const workflowWaitStates = pgTable(
     // The other half of that question. GIN has no leading column, so the
     // containment test alone returns every waiting row subscribed to the Event
     // across every workflow. The delivery pages through one workflow's parked
-    // rows in id order, and `id` here lets each page start where the last one
-    // ended and read the rows in that order, rechecking the containment test
-    // on each, where a bitmap over this workflow's rows would read and sort
-    // all of them for every page.
-    index("workflow_wait_states_waiting_by_workflow_idx")
-      .on(table.workflowId, table.id)
-      .where(sql`${table.status} = 'waiting'`),
+    // rows in id order, which these columns bound. The index covers every status
+    // because deleting a workflow makes PostgreSQL look up its Wait rows in any
+    // status. An index on `workflow_id` alone serves that lookup, but the
+    // planner then combines it with the GIN index and reads every waiting row
+    // subscribed to the Event for each page.
+    index("workflow_wait_states_workflow_status_id_idx").on(
+      table.workflowId,
+      table.status,
+      table.id
+    ),
   ]
 );
 
