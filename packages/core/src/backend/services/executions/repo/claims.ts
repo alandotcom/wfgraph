@@ -28,9 +28,9 @@ import { recordAuditEventsWrite } from "#src/backend/services/executions/repo/au
 import {
   findCancelReceivedNoEarlier,
   lockCancelScope,
-  receivedAtOf,
 } from "#src/backend/services/executions/repo/cancel-order";
 import {
+  arrivalInstant,
   cancelScopeLockKeys,
   startedNoLaterThan,
 } from "#src/backend/services/executions/repo/cancel-order-policy";
@@ -337,7 +337,6 @@ async function requestCancelForEntityWrite(
   input: CancelInput
 ): Promise<CanceledOutletClaim[]> {
   const claimable = cancelClaimable(workflowExecutions, input);
-  let receivedAt: Date | null = null;
   const produced = await wakeExecutions(
     db,
     {
@@ -347,24 +346,17 @@ async function requestCancelForEntityWrite(
           tx,
           cancelScopeLockKeys(input.workflowId, input, "every")
         );
-        receivedAt = await receivedAtOf(tx, input.deliveryId);
         const candidates = await tx
           .select({ id: workflowExecutions.id })
           .from(workflowExecutions)
           .where(
             and(
               claimable,
-              receivedAt === null
-                ? undefined
-                : startedNoLaterThan(
-                    workflowExecutions,
-                    {
-                      table: workflowEventInbox,
-                      id: workflowEventInbox.id,
-                      receivedAt: workflowEventInbox.receivedAt,
-                    },
-                    receivedAt
-                  )
+              startedNoLaterThan(
+                workflowExecutions,
+                workflowEventInbox,
+                input.deliveryId
+              )
             )
           );
         return candidates.map((row) => row.id);
@@ -381,7 +373,7 @@ async function requestCancelForEntityWrite(
           entityType: input.entityType,
           entityId: input.entityId,
           entityValue: input.entityValue,
-          receivedAt,
+          receivedAt: arrivalInstant(workflowEventInbox, input.deliveryId),
         })
         .onConflictDoNothing()
         .returning({ deliveryId: workflowCancelDecisions.deliveryId });

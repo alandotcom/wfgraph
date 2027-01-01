@@ -18,15 +18,6 @@ import {
 } from "#src/backend/persistence/sqlite/schema";
 import { recordAuditEventsWrite } from "#src/backend/persistence/sqlite/executions/audit";
 
-/** When the inbox row `inboxId` was received, in epoch milliseconds, or null. */
-export function receivedAtOf(database: SqliteExecutor, inboxId: string) {
-  return database
-    .select({ receivedAt: workflowEventInbox.receivedAt })
-    .from(workflowEventInbox)
-    .where(eq(workflowEventInbox.id, inboxId))
-    .pipe(Effect.map(([arrival]) => arrival?.receivedAt ?? null));
-}
-
 /**
  * Claims the run an Event start just opened for the earliest Cancel decision
  * of its workflow and Entity received no earlier than its start Event, as
@@ -39,13 +30,15 @@ export function claimForCancelDeliveredFirst(
 ) {
   return Effect.gen(function* () {
     if (run.deliveryId === null) return;
-    const startReceivedAt = yield* receivedAtOf(database, run.deliveryId);
-    if (startReceivedAt === null) return;
-    const later = cancelReceivedNoEarlier(workflowCancelDecisions, {
-      workflowId: run.workflowId,
-      run,
-      startReceivedAt,
-    });
+    const later = cancelReceivedNoEarlier(
+      workflowCancelDecisions,
+      workflowEventInbox,
+      {
+        workflowId: run.workflowId,
+        run,
+        startDeliveryId: run.deliveryId,
+      }
+    );
     if (later === undefined) return;
     const [decision] = yield* database
       .select({

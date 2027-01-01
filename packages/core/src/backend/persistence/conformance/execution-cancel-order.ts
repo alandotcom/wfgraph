@@ -13,8 +13,10 @@ import {
   ExecutionRepo,
 } from "#src/backend/services/executions/repo";
 import {
+  type CaseDatabase,
   type PersistenceTestRegistry,
   notYetDue,
+  statementAtTicks,
 } from "#src/backend/persistence/conformance/support";
 import {
   T0,
@@ -109,8 +111,50 @@ const canceled = {
 };
 const untouched = { claim: null, pending: null, requested: 0 };
 
+/**
+ * Inserts a start and a Cancel Event received at the given ticks of
+ * `statementAtTicks`, the way a host writes inbox rows with its own SQL, and
+ * answers what became of the run in each delivery order. Each order has its
+ * own Entity and its own two inbox rows.
+ */
+async function deliverInBothOrders(
+  database: CaseDatabase,
+  input: { startTick: number; cancelTick: number }
+) {
+  const connection = await seeded(await database.open());
+  const reason = JSON.stringify(CANCEL_REASON);
+  await database.execute(
+    statementAtTicks(
+      T0,
+      (instantAt) => `
+        insert into workflow_event_inbox (id, name, data, received_at) values
+          ('start_a', 'appointment/booked', '{}', ${instantAt(input.startTick)}),
+          ('cancel_a', 'appointment/cancelled', '${reason}', ${instantAt(input.cancelTick)}),
+          ('start_b', 'appointment/booked', '{}', ${instantAt(input.startTick)}),
+          ('cancel_b', 'appointment/cancelled', '${reason}', ${instantAt(input.cancelTick)})`
+    )
+  );
+  return connection.run(
+    Effect.gen(function* () {
+      const entityA = { entityValue: "appointment_a" };
+      const runA = yield* start("start_a", at(1_000), entityA);
+      yield* cancel("cancel_a", at(2_000), entityA);
+
+      const entityB = { entityValue: "appointment_b" };
+      yield* cancel("cancel_b", at(1_000), entityB);
+      const runB = yield* start("start_b", at(2_000), entityB);
+
+      return {
+        startDeliveredFirst: yield* cancelOf(runA),
+        cancelDeliveredFirst: yield* cancelOf(runB),
+      };
+    })
+  );
+}
+
 export function describeExecutionCancelOrderConformance({
   openConnection,
+  openDatabase,
 }: PersistenceTestRegistry): void {
   describe("Cancel Events and starts by arrival order", () => {
     it("claims a run whose start was received before the Cancel Event, whichever the executor delivers first", async () => {
@@ -215,29 +259,57 @@ export function describeExecutionCancelOrderConformance({
       expect(result.legacy).toEqual(canceled);
     });
 
-    it("claims a run received at the same instant as the Cancel Event in either order, and a run no Event started", async () => {
+    it("claims a run no Event started, though it opened after the Cancel Event was received", async () => {
       const connection = await seeded(await openConnection());
       const result = await connection.run(
         Effect.gen(function* () {
-          const startArrival = yield* arrive("appointment/booked", T0);
           const cancelArrival = yield* arrive("appointment/cancelled", T0);
-          yield* cancel(cancelArrival, at(10));
-          const sameInstant = yield* start(startArrival, at(20));
-          // A manual run opened after the Cancel was received has no arrival
-          // to compare, so a later Cancel claims it as it always did.
-          const manual = yield* start(undefined, at(30));
-          const laterCancel = yield* arrive("appointment/cancelled", T0);
-          const claims = yield* cancel(laterCancel, at(40));
-          return {
-            sameInstant: yield* cancelOf(sameInstant),
-            claims: claims.map((claim) => claim.executionId),
-            manual,
-          };
+          const manual = yield* start(undefined, at(10));
+          const claims = yield* cancel(cancelArrival, at(20));
+          return { claims: claims.map((claim) => claim.executionId), manual };
         })
       );
 
-      expect(result.sameInstant).toEqual(canceled);
       expect(result.claims).toEqual([result.manual]);
+    });
+
+    // A host that inserts both Events in one transaction gives them one
+    // `received_at`, because PostgreSQL's `now()` default is the transaction's
+    // start time.
+    it("claims a run whose start was received at the same instant as the Cancel Event, whichever the executor delivers first", async () => {
+      const result = await deliverInBothOrders(await openDatabase(), {
+        startTick: 2,
+        cancelTick: 2,
+      });
+
+      expect(result).toEqual({
+        startDeliveredFirst: canceled,
+        cancelDeliveredFirst: canceled,
+      });
+    });
+
+    it("claims a run whose start was received one tick before the Cancel Event, whichever the executor delivers first", async () => {
+      const result = await deliverInBothOrders(await openDatabase(), {
+        startTick: 1,
+        cancelTick: 2,
+      });
+
+      expect(result).toEqual({
+        startDeliveredFirst: canceled,
+        cancelDeliveredFirst: canceled,
+      });
+    });
+
+    it("leaves alone a run whose start was received one tick after the Cancel Event, whichever the executor delivers first", async () => {
+      const result = await deliverInBothOrders(await openDatabase(), {
+        startTick: 3,
+        cancelTick: 2,
+      });
+
+      expect(result).toEqual({
+        startDeliveredFirst: untouched,
+        cancelDeliveredFirst: untouched,
+      });
     });
   });
 }

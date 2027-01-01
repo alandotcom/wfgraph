@@ -39,8 +39,10 @@ import {
   workflowExecutions,
   workflowWaitStates,
 } from "#src/backend/persistence/sqlite/schema";
-import { receivedAtOf } from "#src/backend/persistence/sqlite/executions/cancel-order";
-import { startedNoLaterThan } from "#src/backend/services/executions/repo/cancel-order-policy";
+import {
+  arrivalInstant,
+  startedNoLaterThan,
+} from "#src/backend/services/executions/repo/cancel-order-policy";
 import { recordAuditEventsWrite } from "#src/backend/persistence/sqlite/executions/audit";
 import { sqliteWaitState } from "#src/backend/persistence/sqlite/executions/rows";
 import { notExitClaimed } from "#src/backend/persistence/sqlite/executions/runs";
@@ -190,7 +192,6 @@ function requestCancelForEntityWrite(
     database,
     input.now,
     Effect.gen(function* (): Effect.fn.Return<CancelClaimWrite, unknown> {
-      const receivedAt = yield* receivedAtOf(database, input.deliveryId);
       const decided = yield* database
         .insert(workflowCancelDecisions)
         .values({
@@ -201,7 +202,7 @@ function requestCancelForEntityWrite(
           entityType: input.entityType,
           entityId: input.entityId,
           entityValue: input.entityValue,
-          receivedAt,
+          receivedAt: arrivalInstant(workflowEventInbox, input.deliveryId),
         })
         .onConflictDoNothing()
         .returning({ deliveryId: workflowCancelDecisions.deliveryId });
@@ -231,17 +232,11 @@ function requestCancelForEntityWrite(
         .where(
           and(
             cancelClaimable(workflowExecutions, input),
-            receivedAt === null
-              ? undefined
-              : startedNoLaterThan(
-                  workflowExecutions,
-                  {
-                    table: workflowEventInbox,
-                    id: workflowEventInbox.id,
-                    receivedAt: workflowEventInbox.receivedAt,
-                  },
-                  receivedAt
-                )
+            startedNoLaterThan(
+              workflowExecutions,
+              workflowEventInbox,
+              input.deliveryId
+            )
           )
         )
         .returning({ id: workflowExecutions.id });

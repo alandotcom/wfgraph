@@ -12,17 +12,18 @@
  * and claims the run for that Cancel. Each backend runs the statements inside
  * its own transaction; PostgreSQL serializes the two sides on the Entity with
  * `cancelScopeLockKeys`, and SQLite's one writer serializes them already.
+ *
+ * Both sides name an arrival by its inbox row's id and read its instant in a
+ * subquery (`arrivalInstant`). PostgreSQL keeps the instant to the microsecond
+ * and a JavaScript `Date` to the millisecond, so an instant read into the
+ * process and bound again could compare as earlier than the row it came from.
  */
 
 import { type Column, type SQL, sql, type Table } from "drizzle-orm";
-import {
-  type BoundInstant,
-  instantOf,
-} from "#src/backend/services/executions/repo/release-policy";
 import type { ExecutionEntitySelector } from "#src/backend/services/executions/repo/contracts";
 
-/** The inbox columns the rule reads an arrival's instant from. */
-type ArrivalInbox = { table: Table; id: Column; receivedAt: Column };
+/** Either backend's inbox table, with the columns the rule reads. */
+type ArrivalInbox = Table & { id: Column; receivedAt: Column };
 
 /** A run's identity, in whichever forms it carries. */
 type RunEntity = {
@@ -32,15 +33,25 @@ type RunEntity = {
 };
 
 /**
- * Whether a Cancel Event received at `cancelReceivedAt` may claim this run by
- * arrival order: no inbox row names the run's delivery with a later arrival.
+ * When the inbox row `inboxId` was received, as a scalar subquery that is NULL
+ * when there is no such row.
+ */
+export function arrivalInstant(inbox: ArrivalInbox, inboxId: string): SQL {
+  return sql`(select ${inbox.receivedAt} from ${inbox} where ${inbox.id} = ${inboxId})`;
+}
+
+/**
+ * Whether the Cancel Event delivered under `cancelDeliveryId` may claim this
+ * run by arrival order: no inbox row names the run's delivery with a later
+ * arrival. The Cancel's own inbox row exists, because the decision row the
+ * same transaction inserts for this Cancel references it.
  */
 export function startedNoLaterThan(
   run: { deliveryId: Column },
   inbox: ArrivalInbox,
-  cancelReceivedAt: BoundInstant
+  cancelDeliveryId: string
 ): SQL {
-  return sql`not exists (select 1 from ${inbox.table} where ${inbox.id} = ${run.deliveryId} and ${inbox.receivedAt} > ${instantOf(inbox.receivedAt, cancelReceivedAt)})`;
+  return sql`not exists (select 1 from ${inbox} where ${inbox.id} = ${run.deliveryId} and ${inbox.receivedAt} > ${arrivalInstant(inbox, cancelDeliveryId)})`;
 }
 
 /** The decision row columns a start's lookup reads. */
@@ -83,13 +94,15 @@ function ownForm(
 
 /**
  * Whether this Cancel decision claims a run opened just now in `workflowId`
- * for `run`'s Entity, whose start Event was received at `startReceivedAt`:
+ * for `run`'s Entity by the start Event delivered under `startDeliveryId`:
  * the decision names that Entity in the run's own form and was received no
- * earlier than the start. Undefined for a run that names no Entity.
+ * earlier than the start. No decision matches when the start's inbox row is
+ * gone. Undefined for a run that names no Entity.
  */
 export function cancelReceivedNoEarlier(
   decisions: DecisionColumns,
-  input: { workflowId: string; run: RunEntity; startReceivedAt: BoundInstant }
+  inbox: ArrivalInbox,
+  input: { workflowId: string; run: RunEntity; startDeliveryId: string }
 ): SQL | undefined {
   const form = ownForm(input.run);
   if (form === undefined) return undefined;
@@ -97,7 +110,7 @@ export function cancelReceivedNoEarlier(
     form.kind === "typed"
       ? sql`${decisions.entityType} = ${form.entityType} and ${decisions.entityId} = ${form.entityId}`
       : sql`${decisions.entityValue} = ${form.entityValue}`;
-  return sql`(${decisions.workflowId} = ${input.workflowId} and ${entity} and ${decisions.eventName} is not null and ${decisions.receivedAt} >= ${instantOf(decisions.receivedAt, input.startReceivedAt)})`;
+  return sql`(${decisions.workflowId} = ${input.workflowId} and ${entity} and ${decisions.eventName} is not null and ${decisions.receivedAt} >= ${arrivalInstant(inbox, input.startDeliveryId)})`;
 }
 
 /** The lock key of one identity form of an Entity in one workflow. */
