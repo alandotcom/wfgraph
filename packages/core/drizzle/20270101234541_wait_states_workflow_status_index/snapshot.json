@@ -1,0 +1,98 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "aac8d9b4-b6c0-46d6-96aa-191110e31c88",
+  "prevIds": [
+    "b758ddb9-e791-4985-be96-73a0216c054e"
+  ],
+  "footprints": [
+    {
+      "statementType": "drop_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "workflow_wait_states",
+        "workflow_wait_states_waiting_by_workflow_idx"
+      ],
+      "writes": [
+        "s|idx|public.workflow_wait_states_waiting_by_workflow_idx",
+        "n|idx|public.workflow_wait_states_waiting_by_workflow_idx",
+        "e|idx|public.workflow_wait_states_waiting_by_workflow_idx",
+        "n|rel|public.workflow_wait_states_waiting_by_workflow_idx"
+      ],
+      "reads": [
+        "e|tbl|public.workflow_wait_states",
+        "n|sch|public",
+        "e|col|public.workflow_wait_states.workflow_id",
+        "e|col|public.workflow_wait_states.id"
+      ],
+      "sharedWrites": []
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "workflow_wait_states",
+        "workflow_wait_states_workflow_status_id_idx"
+      ],
+      "writes": [
+        "s|idx|public.workflow_wait_states_workflow_status_id_idx",
+        "n|idx|public.workflow_wait_states_workflow_status_id_idx",
+        "e|idx|public.workflow_wait_states_workflow_status_id_idx",
+        "n|rel|public.workflow_wait_states_workflow_status_id_idx"
+      ],
+      "reads": [
+        "n|tbl|public.workflow_wait_states",
+        "n|sch|public",
+        "n|col|public.workflow_wait_states.workflow_id",
+        "n|col|public.workflow_wait_states.status",
+        "n|col|public.workflow_wait_states.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "workflow_wait_states",
+        "name": "workflow_wait_states_workflow_status_id_idx",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "workflow_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "status",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "drop",
+      "key": "indexes\u0000[\"public\",\"workflow_wait_states_waiting_by_workflow_idx\"]"
+    }
+  ]
+}
