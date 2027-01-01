@@ -99,36 +99,26 @@ export async function lockEventStart(
   }
 }
 
-/** When the inbox row `inboxId` was received, or null when there is none. */
-export async function receivedAtOf(
-  db: WfGraphDatabase | WfGraphTransaction,
-  inboxId: string
-): Promise<Date | null> {
-  const [arrival] = await db
-    .select({ receivedAt: workflowEventInbox.receivedAt })
-    .from(workflowEventInbox)
-    .where(eq(workflowEventInbox.id, inboxId));
-  return arrival?.receivedAt ?? null;
-}
-
 /**
  * The earliest Cancel decision of a run's workflow and Entity received no
  * earlier than the run's start Event, with that Cancel Event's payload, or
- * undefined when none is recorded, the run names no Entity, or no Event
- * started it.
+ * undefined when none is recorded, the run names no Entity, no Event started
+ * it, or its start's inbox row is gone.
  */
 export async function findCancelReceivedNoEarlier(
   db: WfGraphDatabase | WfGraphTransaction,
   run: WorkflowExecution
 ) {
   if (run.deliveryId === null || run.deliveryId === undefined) return undefined;
-  const startReceivedAt = await receivedAtOf(db, run.deliveryId);
-  if (startReceivedAt === null) return undefined;
-  const later = cancelReceivedNoEarlier(workflowCancelDecisions, {
-    workflowId: run.workflowId,
-    run,
-    startReceivedAt,
-  });
+  const later = cancelReceivedNoEarlier(
+    workflowCancelDecisions,
+    workflowEventInbox,
+    {
+      workflowId: run.workflowId,
+      run,
+      startDeliveryId: run.deliveryId,
+    }
+  );
   if (later === undefined) return undefined;
   const [decision] = await db
     .select({

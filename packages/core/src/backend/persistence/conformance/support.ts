@@ -153,6 +153,26 @@ export function setTimestamp(
   });
 }
 
+/**
+ * One statement per backend from one `build`, for a case about instants closer
+ * together than a `Date` can tell apart. `build` gets `instantAt`, which
+ * answers the SQL for the instant `tick` steps after `base`. A step is the
+ * smallest the backend stores: a microsecond on PostgreSQL, a millisecond on
+ * SQLite.
+ */
+export function statementAtTicks(
+  base: Date,
+  build: (instantAt: (tick: number) => string) => string
+): SqlStatement {
+  return {
+    postgresql: build(
+      (tick) =>
+        `timestamp '${base.toISOString()}' + ${tick} * interval '1 microsecond'`
+    ),
+    sqlite: build((tick) => String(base.getTime() + tick)),
+  };
+}
+
 export type PersistenceTestRegistry = {
   /** A fresh database and the one connection most cases need. */
   readonly openConnection: () => Promise<ConformanceConnection>;
