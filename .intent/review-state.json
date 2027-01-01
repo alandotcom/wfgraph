@@ -980,15 +980,15 @@
       ]
     },
     "source:packages/core/src/backend/lib/db/schema.ts": {
-      "fingerprint": "882b2e29d85ec12cdfb3548b3abb7c2b99c76625655a051bdcdd1587016e7205",
+      "fingerprint": "c64801aab936922896c4884e2cb5c7e66408f9a49019ac1f444b92999b2fa8c2",
       "snapshot": {
-        "packages/core/src/backend/lib/db/schema.ts": "60cf94073a2822742501a87b6dd19c26e7d8c1cff359bd6b8d71626eb533dc5d"
+        "packages/core/src/backend/lib/db/schema.ts": "be68c3358a37877547fd8631af22d341a67d50554382441e74f020b5ca839572"
       },
-      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "head": "d7e2bd6bd67e515a16dc0fcde6a0eba777ecba9d",
       "outcome": "no-change",
-      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
+      "reason": "The index on workflow_wait_states and its migration are internal to the PostgreSQL backend; no published skill describes them.",
       "evidence": [
-        "Changed: packages/core/src/backend/lib/db/schema.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
+        "Changed: packages/core/src/backend/lib/db/schema.ts at d7e2bd6bd67e515a16dc0fcde6a0eba777ecba9d"
       ]
     },
     "source:packages/core/src/backend/persistence/conformance/execution-fencing.ts": {
@@ -5390,17 +5390,15 @@
       ]
     },
     "source:packages/core/src/backend/services/executions/repo/waits.ts": {
-      "fingerprint": "a78fe6887d693178b1e191928cddc31af561153da7ba0f129d64a229d7ba387e",
+      "fingerprint": "285cde1e3d26856dac9039066f340992d7962b637fd3b59a5db22a02f85bb5a6",
       "snapshot": {
-        "packages/core/src/backend/services/executions/repo/waits.ts": "e1278c45f4dfa0e7ad20c2f863d3346f39cd89b30930464ce927f5872f010eff"
+        "packages/core/src/backend/services/executions/repo/waits.ts": "286cf8efd9c8163f024a224a437fcac6811c966ed496e1b90918e748bafc1018"
       },
-      "head": "55e6fcd6979bdd7ce68bac866d2bc7a1ed284757",
-      "outcome": "out-of-scope",
-      "reason": "Engine, executor, persistence and service internals and their migrations: per-branch Arriving Events, routes decided once, run-log rows without memo steps, lease clocks and expiry charging, fence backoff, run-ending checks, cursor precision, indexes, shared stream pollers, batched history deletes and the conformance and replay suites. Their effects reach adopters only through contracts the skills already state or through `pnpm run db:migrate` and migrateWfGraphDatabase, which the skills already prescribe; none adds a configuration, call or failure a host handles.",
+      "head": "d7e2bd6bd67e515a16dc0fcde6a0eba777ecba9d",
+      "outcome": "no-change",
+      "reason": "The index on workflow_wait_states and its migration are internal to the PostgreSQL backend; no published skill describes them.",
       "evidence": [
-        "Source range 270446ee..777cdf25 with its 107 changesets; skills reviewed at 55e6fcd6",
-        "_artifacts/skill_tree.yaml lists no engine, executor, persistence or service source",
-        "The changesets for these files name no new option or export"
+        "Changed: packages/core/src/backend/services/executions/repo/waits.ts at d7e2bd6bd67e515a16dc0fcde6a0eba777ecba9d"
       ]
     },
     "source:packages/core/src/backend/services/integrations/cipher.test.ts": {
@@ -15543,6 +15541,30 @@
       "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
         "Changed: packages/core/src/backend/services/workflows/lifecycle/resume-waits.test.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
+      ]
+    },
+    "source:packages/core/drizzle/20270101234541_wait_states_workflow_status_index/migration.sql": {
+      "fingerprint": "0607dd74b1e015039e2a2b84ba483364e7a85d65418ca9471eebdf098e36e2f5",
+      "snapshot": {
+        "packages/core/drizzle/20270101234541_wait_states_workflow_status_index/migration.sql": "c90ec3619572efe9e7a49df9a9c2b85161fa2a3c4bc5e4c9f80c2c5473ae7bd2"
+      },
+      "head": "d7e2bd6bd67e515a16dc0fcde6a0eba777ecba9d",
+      "outcome": "no-change",
+      "reason": "The index on workflow_wait_states and its migration are internal to the PostgreSQL backend; no published skill describes them.",
+      "evidence": [
+        "Changed: packages/core/drizzle/20270101234541_wait_states_workflow_status_index/migration.sql at d7e2bd6bd67e515a16dc0fcde6a0eba777ecba9d"
+      ]
+    },
+    "source:packages/core/drizzle/20270101234541_wait_states_workflow_status_index/snapshot.json": {
+      "fingerprint": "bf5f6b15e9dfb4f181d14c78f9e769cabe3e3d68f2f121fb128e04d9c0f918da",
+      "snapshot": {
+        "packages/core/drizzle/20270101234541_wait_states_workflow_status_index/snapshot.json": "314ac88d300ad3867e4fdae592cea21ad48e037e9d09765cc192f5872fcb3d22"
+      },
+      "head": "d7e2bd6bd67e515a16dc0fcde6a0eba777ecba9d",
+      "outcome": "no-change",
+      "reason": "The index on workflow_wait_states and its migration are internal to the PostgreSQL backend; no published skill describes them.",
+      "evidence": [
+        "Changed: packages/core/drizzle/20270101234541_wait_states_workflow_status_index/snapshot.json at d7e2bd6bd67e515a16dc0fcde6a0eba777ecba9d"
       ]
     }
   }
