@@ -298,5 +298,26 @@ arrivals out. A pending row is left to its delivery, which offers it to every Wa
 when it scans, and a failed row is left to the resend that reopens it. A Wait that parks
 while an arrival's delivery is between its candidate scan and its finish is still offered
 that arrival by neither. A Migration's re-park catches up on nothing, since the run was
-parked throughout. The read uses the settled index from the run's start, since the inbox
-table's indexes are part of what a host's SQL contract leaves alone.
+parked throughout. The read uses the settled index, which is the executor's own and outside
+the host's SQL contract.
+
+### Addition: The park reads every page until a match
+
+Date: 2027-01-01
+
+The park reads the run's arrivals a page at a time, in `(received_at, id)` order, until one
+matches, a page comes back short, or something else resolves the Wait. The number of pages
+has no cap, deliberately. Any cap leaves a Wait parked when enough arrivals for other
+Entities precede the one it waits for, and no delivery offers that arrival again.
+
+The first page begins at the run's start. Each later page begins just past the last arrival
+of the page before it, compared by value, so the retention sweep may delete that arrival or
+the run's start arrival while the park reads. The settled index holds `(received_at, id)`
+for these pages: a host that inserts a batch in one transaction gives every row one
+`received_at`, and the `id` lets a page seek past the rows of that instant already read.
+
+One limit remains. The whole scan runs inside the durable step that prepares the park, and
+its position is held in memory. A Worker tick whose time budget runs out during the scan
+counts a failure against that step, and the next pass starts the scan again from the run's
+start. A scan that never fits in the budget spends the step's retries, which fails the Wait
+node. The run then ends as failed, or as canceled when the Wait is behind the Canceled outlet.

@@ -477,15 +477,27 @@ export type RepinOutcome =
 
 /**
  * An arrival a parked Wait may have missed, as `listArrivalsSinceRunStart`
- * reads it: the inbox row's id, the name it was recorded under, its data and
- * its Connection.
+ * reads it: the inbox row's id, the name it was recorded under, its data, its
+ * Connection and when it was received.
  */
 export type RunArrival = {
   id: string;
   name: string;
   data: JsonObject;
   connectionId: string | null;
+  /**
+   * The row's `received_at` as text its own backend wrote, which only that
+   * backend reads back. It holds the stored instant exactly, where a `Date`
+   * would drop the microseconds PostgreSQL stores.
+   */
+  receivedAtText: string;
 };
+
+/**
+ * Where a page of `listArrivalsSinceRunStart` ended: the place of its last
+ * arrival in the order the pages are read in.
+ */
+export type RunArrivalCursor = Pick<RunArrival, "id" | "receivedAtText">;
 
 /**
  * One row of `workflow_executions`, as the Runs view and the engine see it.

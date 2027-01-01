@@ -14,9 +14,9 @@ const LEGACY_SCHEMA_FINGERPRINTS = new Map([
 ]);
 const CURRENT_SCHEMA_FINGERPRINTS = new Set([
   // A database created by all generated migrations.
-  "e388143e78d42f38484b6c094a8b3f092649d5b82e4e7b6c15c33c23e8268750",
+  "b1a2a7f626e6e95a1f65ced27c513825f02bd92c03cefcd8a0c4c929c71778e9",
   // An adopted version-6 or version-7 database keeps its original table DDL.
-  "07a0e2acb85fb59e13c0de5c99243be658dc6ce2552be8710d828d1413622d35",
+  "bc049397ab775a2d44a9dbe1b06df1acca01db4ceaa5ac24047ab4385ecf3272",
 ]);
 const EXPECTED_TABLES = [
   "integrations",

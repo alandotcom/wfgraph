@@ -476,4 +476,14 @@ export const sqliteMigrations = [
     hash: "37bfe06cc2cd3d14353a59865a1fd92a074d3493d304bb676de68cda26af477f",
     name: "20261111171948_cancel_decision_arrival",
   },
+  {
+    sql: [
+      "DROP INDEX `inbox_settled_idx`;",
+      "\nCREATE INDEX `inbox_settled_idx` ON `workflow_event_inbox` (`received_at`,`id`) WHERE \"workflow_event_inbox\".\"status\" <> 'pending';",
+    ],
+    bps: true,
+    folderMillis: 1798845529000,
+    hash: "4d03abfdeebc040059e00c36d987487df7045c7ae42096a369a6acb47b440f88",
+    name: "20270101231849_inbox_settled_index_id",
+  },
 ] satisfies readonly MigrationMeta[];

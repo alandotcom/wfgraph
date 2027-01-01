@@ -431,10 +431,13 @@ export const workflowEventInbox = sqliteTable(
     index("inbox_unscheduled_idx")
       .on(table.receivedAt, table.id)
       .where(sql`${table.status} = 'pending' and ${table.scheduledAt} is null`),
-    // The retention sweep's question. SQLite uses it only because
-    // `sweepableInbox` states this predicate as written.
+    // Two questions. The retention sweep asks for settled rows past the window,
+    // and a parking Wait asks for the arrivals since its run started, a page at
+    // a time in (received_at, id) order. SQLite uses the index only because
+    // `sweepableInbox` and `listArrivalsSinceRunStart` state this predicate as
+    // written.
     index("inbox_settled_idx")
-      .on(table.receivedAt)
+      .on(table.receivedAt, table.id)
       .where(sql`${table.status} <> 'pending'`),
     check(
       "workflow_event_inbox_status_check",

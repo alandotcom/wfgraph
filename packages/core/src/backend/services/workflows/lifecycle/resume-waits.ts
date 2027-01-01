@@ -15,9 +15,12 @@ import { readCompiledWaitSubscriptions } from "#src/backend/engine/wait-match";
 import { ExecutionDriver } from "#src/backend/services/executions/driver";
 import { ExecutionRepo } from "#src/backend/services/executions/repo";
 import { Extensions } from "#src/backend/lib/effect/extensions";
+import type { ExtensionSet } from "#src/backend/extensions/extension-set";
 import { uniq } from "es-toolkit/array";
 import type {
   ParkWake,
+  RunArrival,
+  RunArrivalCursor,
   WorkflowWaitState,
 } from "#src/backend/services/executions/repo/contracts";
 import type { JsonObject } from "@wfgraph/shared/types/json";
@@ -337,8 +340,39 @@ const resumeOneWait = Effect.fn("resumeOneWait")(function* (input: {
   }
 });
 
-/** How many missed arrivals one park reads back before it gives up. */
-const CATCH_UP_LIMIT = 100;
+/**
+ * How many arrivals a park that is catching up reads at once. The park reads as
+ * many pages as it takes: a cap on them would leave a Wait parked behind
+ * unrelated arrivals (ADR-0022, "A Wait catches up on an arrival it missed").
+ */
+const CATCH_UP_PAGE_SIZE = 100;
+
+/**
+ * The first of `arrivals` that `waitState` waits for, with the name of the
+ * Event it is, or undefined when none is. Each arrival is resolved to its Event
+ * as its delivery resolved it, and offered to the row's own subscriptions.
+ */
+function firstMatchingArrival(input: {
+  waitState: WaitDeliveryCandidate;
+  arrivals: readonly RunArrival[];
+  resolveArrival: ExtensionSet["resolveArrival"];
+}): { arrival: RunArrival; eventName: string } | undefined {
+  const { waitState } = input;
+  for (const arrival of input.arrivals) {
+    const resolved = input.resolveArrival(arrival);
+    if (resolved.kind !== "event") continue;
+    const eventName = resolved.event.name;
+    if (!waitState.subscribedEvents?.includes(eventName)) continue;
+    const { matched } = waitStateMatches({
+      waitState,
+      eventType: eventName,
+      payload: arrival.data,
+      connectionId: arrival.connectionId ?? undefined,
+    });
+    if (matched) return { arrival, eventName };
+  }
+  return undefined;
+}
 
 /**
  * Wakes an event-mode Wait that just parked with an arrival it missed: one
@@ -348,11 +382,11 @@ const CATCH_UP_LIMIT = 100;
  * The arrivals are the run's since its start (`listArrivalsSinceRunStart`),
  * which leaves out the run's own start and Cancel arrivals and every arrival
  * that already woke a Wait of the run, so an arrival never resumes a run it
- * started, a run it canceled, or a second Wait of one run. Each is resolved to
- * the Event it is, as its delivery resolved it, and offered to the row's own
- * subscriptions and match in arrival order; the first that matches claims the
- * park the way a delivery's claim does. A pending arrival is left to its own
- * delivery, which offers it to every Wait parked when it scans.
+ * started, a run it canceled, or a second Wait of one run. They are read in
+ * arrival order, a page at a time, until one matches, none is left, or
+ * something else resolves the Wait. The first that matches claims the park the
+ * way a delivery's claim does. A pending arrival is left to its own delivery,
+ * which offers it to every Wait parked when it scans.
  */
 export const catchUpParkedWait = Effect.fn("catchUpParkedWait")(function* (
   waitStateId: string
@@ -378,34 +412,42 @@ export const catchUpParkedWait = Effect.fn("catchUpParkedWait")(function* (
       return event === undefined ? [name] : [name, event.source.event];
     })
   );
-  const arrivals = yield* repo.listArrivalsSinceRunStart({
-    executionId: waitState.executionId,
-    names,
-    limit: CATCH_UP_LIMIT,
-  });
-  for (const arrival of arrivals) {
-    const match = extensions.resolveArrival(arrival);
-    if (match.kind !== "event" || !subscribed.includes(match.event.name)) {
-      continue;
-    }
-    const { matched } = waitStateMatches({
+  let after: RunArrivalCursor | undefined;
+  while (true) {
+    const arrivals = yield* repo.listArrivalsSinceRunStart({
+      executionId: waitState.executionId,
+      names,
+      limit: CATCH_UP_PAGE_SIZE,
+      after,
+    });
+    const match = firstMatchingArrival({
       waitState,
-      eventType: match.event.name,
-      payload: arrival.data,
-      connectionId: arrival.connectionId ?? undefined,
+      arrivals,
+      resolveArrival: extensions.resolveArrival,
     });
-    if (!matched) continue;
-    const claimed = yield* driver.resolvePark({
-      target: {
-        kind: "wait_state",
-        waitStateId,
-        token: waitState.resumeToken,
-        eventName: match.event.name,
-        deliveryId: arrival.id,
-      },
-      payload: arrival.data,
-    });
-    return claimed !== null;
+    if (match !== undefined) {
+      const claimed = yield* driver.resolvePark({
+        target: {
+          kind: "wait_state",
+          waitStateId,
+          token: waitState.resumeToken,
+          eventName: match.eventName,
+          deliveryId: match.arrival.id,
+        },
+        payload: match.arrival.data,
+      });
+      return claimed !== null;
+    }
+    if (arrivals.length < CATCH_UP_PAGE_SIZE) return false;
+    after = arrivals.at(-1);
+    // Something else, such as the delivery of a newer arrival, may have resolved
+    // the Wait while this page was read. No later match could then claim it.
+    const current = yield* repo.findWaitStateById(waitStateId);
+    if (
+      current?.status !== "waiting" ||
+      current.resumeToken !== waitState.resumeToken
+    ) {
+      return false;
+    }
   }
-  return false;
 });

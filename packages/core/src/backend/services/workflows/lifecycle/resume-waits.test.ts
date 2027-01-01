@@ -1,6 +1,9 @@
-import { Effect, Layer } from "effect";
+import { Effect, Layer, Schema } from "effect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { defineEvent } from "#src/backend/extensions/define-event";
+import { assembleExtensions } from "#src/backend/extensions/extension-set";
 import type { AppLogger } from "#src/backend/lib/effect/app-logger";
+import { makeExtensionsLayer } from "#src/backend/lib/effect/extensions";
 import {
   makeRecordingLogger,
   SilentAppLoggerLayer,
@@ -13,8 +16,14 @@ import {
 } from "#src/backend/services/executions/driver";
 import { getAppLogger } from "#src/backend/lib/logger";
 import type { ExecutionRepo } from "#src/backend/services/executions/repo";
-import type { WorkflowWaitState } from "#src/backend/services/executions/repo/contracts";
-import { resumeWaitsMatchingEvent } from "#src/backend/services/workflows/lifecycle/resume-waits";
+import type {
+  RunArrival,
+  WorkflowWaitState,
+} from "#src/backend/services/executions/repo/contracts";
+import {
+  catchUpParkedWait,
+  resumeWaitsMatchingEvent,
+} from "#src/backend/services/workflows/lifecycle/resume-waits";
 import type { JsonObject } from "@wfgraph/shared/types/json";
 
 const { loggerErrorMock } = vi.hoisted(() => ({
@@ -966,4 +975,72 @@ describe("resumeWaitsMatchingEvent", () => {
       expect(result).toBe(0);
     });
   });
+});
+
+describe("catchUpParkedWait", () => {
+  const extensions = makeExtensionsLayer(
+    assembleExtensions({
+      events: [
+        defineEvent({
+          name: "event.update",
+          schema: Schema.Struct({ key: Schema.String }),
+          correlationPath: "key",
+        }),
+      ],
+    })
+  );
+
+  function arrival(id: string, key: string): RunArrival {
+    return {
+      id,
+      name: "event.update",
+      data: { key },
+      connectionId: null,
+      receivedAtText: "0",
+    };
+  }
+
+  it.each([
+    { moved: "woken", change: { status: "resuming" as const } },
+    { moved: "parked again", change: { resumeToken: "token_newer" } },
+  ])(
+    "claims nothing for a Wait $moved by something else while it read, though a later page holds a match",
+    async ({ change }) => {
+      const parked = createPersistedWaitState("1", "exec_1", {
+        subscriptions: [
+          {
+            event: "event.update",
+            match: { expression: 'payload.key == "mine"', timestampPaths: [] },
+          },
+        ],
+      });
+      let current = parked;
+      const resolvePark =
+        vi.fn<ExecutionDriver["Service"]["resolvePark"]>(claimedPark);
+      const caughtUp = await Effect.runPromise(
+        catchUpParkedWait(parked.id).pipe(
+          Effect.provide(
+            Layer.mergeAll(
+              extensions,
+              stubExecutionRepo({
+                findWaitStateById: () => Effect.sync(() => current),
+                listArrivalsSinceRunStart: ({ limit, after }) =>
+                  Effect.sync(() => {
+                    if (after !== undefined) return [arrival("late", "mine")];
+                    current = { ...parked, ...change };
+                    return Array.from({ length: limit }, (_, index) =>
+                      arrival(`other_${index}`, "other")
+                    );
+                  }),
+              }),
+              stubExecutionDriver({ resolvePark })
+            )
+          )
+        )
+      );
+
+      expect(caughtUp).toBe(false);
+      expect(resolvePark).not.toHaveBeenCalled();
+    }
+  );
 });

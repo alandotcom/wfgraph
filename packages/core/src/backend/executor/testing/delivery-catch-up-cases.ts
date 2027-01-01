@@ -76,6 +76,32 @@ function parkedOn(harness: DeliveryHarness, executionId: string) {
   );
 }
 
+/**
+ * Inserts 1,000 settled arrivals of `CANCEL_EVENT` for another appointment, all
+ * received at `receivedAt`, a timestamp literal of the backend it runs on.
+ */
+function insertForAnotherAppointment(receivedAt: string): string {
+  const rows = Array.from(
+    { length: 1_000 },
+    (_, index) =>
+      `('other_${index}', '${CANCEL_EVENT}', '{"appointmentId":"appt_other"}', 'delivered', ${receivedAt}, ${receivedAt}, ${receivedAt})`
+  );
+  return `insert into workflow_event_inbox (id, name, data, status, received_at, settled_at, scheduled_at) values ${rows.join(", ")}`;
+}
+
+/**
+ * Stores 1,000 arrivals for another appointment, all received at the harness's
+ * current time, as the rows of a batch that a host inserts in one transaction
+ * are. The rows are written directly, because delivering each one takes a pass.
+ */
+function deliveredForAnotherAppointment(harness: DeliveryHarness) {
+  const now = harness.now();
+  return harness.database.execute({
+    postgresql: insertForAnotherAppointment(`'${now.toISOString()}'`),
+    sqlite: insertForAnotherAppointment(String(now.getTime())),
+  });
+}
+
 export function describeDeliveryCatchUpCases(
   open: () => Promise<DeliveryHarness>
 ): void {
@@ -104,6 +130,30 @@ export function describeDeliveryCatchUpCases(
     await harness.drain();
 
     const run = await harness.runOf("wf_waits", start.inboxId);
+    expect(harness.marks()).toEqual(["after"]);
+    expect(run?.status).toBe("completed");
+  });
+
+  it("wakes a Wait at its park with an Event delivered behind a thousand of the same name for another appointment", async () => {
+    const harness = await open();
+    await harness.publish("wf_busy", waitsAfterStart(CANCEL_EVENT));
+    const start = await harness.send({
+      name: START_EVENT,
+      data: { appointmentId: "appt_42" },
+    });
+    // The start's delivery opens the run, which no pass has run yet.
+    await harness.passOnce();
+    harness.advance(1_000);
+    await deliveredForAnotherAppointment(harness);
+    harness.advance(1_000);
+    await harness.send({
+      name: CANCEL_EVENT,
+      data: { appointmentId: "appt_42" },
+    });
+    await harness.passOnce();
+    await harness.drain();
+
+    const run = await harness.runOf("wf_busy", start.inboxId);
     expect(harness.marks()).toEqual(["after"]);
     expect(run?.status).toBe("completed");
   });

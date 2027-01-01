@@ -787,11 +787,15 @@ export const workflowEventInbox = pgTable(
     index("workflow_event_inbox_unscheduled_idx")
       .on(table.receivedAt, table.id)
       .where(sql`${table.status} = 'pending' and ${table.scheduledAt} is null`),
-    // The retention sweep's question: settled rows past the window.
-    // `sweepableInbox` states this predicate as written. Like the unscheduled
-    // index, this one is the executor's own and outside the host contract.
+    // Two questions. The retention sweep asks for settled rows past the window,
+    // and a parking Wait asks for the arrivals since its run started, a page at
+    // a time in (received_at, id) order. `id` is in the index so a page that
+    // begins among rows received at one instant seeks past the ones already
+    // read. `sweepableInbox` and `listArrivalsSinceRunStart` state this
+    // predicate as written. Like the unscheduled index, this one is the
+    // executor's own and outside the host contract.
     index("workflow_event_inbox_settled_idx")
-      .on(table.receivedAt)
+      .on(table.receivedAt, table.id)
       .where(sql`${table.status} <> 'pending'`),
   ]
 );
