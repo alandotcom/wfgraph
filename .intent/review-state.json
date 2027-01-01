@@ -980,16 +980,15 @@
       ]
     },
     "source:packages/core/src/backend/lib/db/schema.ts": {
-      "fingerprint": "c299fc1663615fd9e46904bf9b29d99742c496f9962cf9ed23f861f0d1ff9feb",
+      "fingerprint": "882b2e29d85ec12cdfb3548b3abb7c2b99c76625655a051bdcdd1587016e7205",
       "snapshot": {
-        "packages/core/src/backend/lib/db/schema.ts": "dd1cbdc6689313ca86254e7cc23997dd81fe7ae4740452917367f7290b0e5a10"
+        "packages/core/src/backend/lib/db/schema.ts": "60cf94073a2822742501a87b6dd19c26e7d8c1cff359bd6b8d71626eb533dc5d"
       },
-      "head": "c128d5b9636f52750bc21166c81b69b168d890f5",
-      "outcome": "out-of-scope",
-      "reason": "Generated migrations and schema for three additive changes. The documented host INSERT into workflow_event_inbox is unchanged, and the core skill already tells a PostgreSQL host to run migrations through @wfgraph/core/migrate.",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        "git log 0570e6c6^..HEAD for the path",
-        "pnpm run test, test:postgres and test:reliability pass at HEAD"
+        "Changed: packages/core/src/backend/lib/db/schema.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:packages/core/src/backend/persistence/conformance/execution-fencing.ts": {
@@ -1753,42 +1752,39 @@
       ]
     },
     "source:packages/core/src/backend/persistence/sqlite/generated-migrations.ts": {
-      "fingerprint": "0b1f0e5b1e627d5bab447afa68dda1c54147996f671327cdc1ed23d32a1f9009",
+      "fingerprint": "230103ba38feef2d325392b27457a13af6ae74a98da89776f5cf0f6619ee7df9",
       "snapshot": {
-        "packages/core/src/backend/persistence/sqlite/generated-migrations.ts": "7b79d4fb9ef2873c9900f50dc40e00dbbfd4426ae14ea0299241d41198945f7a"
+        "packages/core/src/backend/persistence/sqlite/generated-migrations.ts": "c9dd1082db32c88793ac681f8c6968a32e49212734cd5c6385ffe157f75109d1"
       },
-      "head": "c128d5b9636f52750bc21166c81b69b168d890f5",
-      "outcome": "out-of-scope",
-      "reason": "Generated migrations and schema for three additive changes. The documented host INSERT into workflow_event_inbox is unchanged, and the core skill already tells a PostgreSQL host to run migrations through @wfgraph/core/migrate.",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        "git log 0570e6c6^..HEAD for the path",
-        "pnpm run test, test:postgres and test:reliability pass at HEAD"
+        "Changed: packages/core/src/backend/persistence/sqlite/generated-migrations.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:packages/core/src/backend/persistence/sqlite/migrations.ts": {
-      "fingerprint": "f09120577a7e265d4b1c042bc5e4037c90fe598f4eba0fc3547cc6604dc3573f",
+      "fingerprint": "eb39daaa9d410cba5b13c90dc31321c8e5120b282d8954458633c96f7038e2a8",
       "snapshot": {
-        "packages/core/src/backend/persistence/sqlite/migrations.ts": "c46b7c445450eb6923b6cdc6dccaa966c45851c24c1edafc675440478043ebc6"
+        "packages/core/src/backend/persistence/sqlite/migrations.ts": "56872ef66a5d5da8d009b6bea4081bd8a93d0ce7d0ed30f7f2d2f28b1c023157"
       },
-      "head": "c128d5b9636f52750bc21166c81b69b168d890f5",
-      "outcome": "out-of-scope",
-      "reason": "Generated migrations and schema for three additive changes. The documented host INSERT into workflow_event_inbox is unchanged, and the core skill already tells a PostgreSQL host to run migrations through @wfgraph/core/migrate.",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        "git log 0570e6c6^..HEAD for the path",
-        "pnpm run test, test:postgres and test:reliability pass at HEAD"
+        "Changed: packages/core/src/backend/persistence/sqlite/migrations.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:packages/core/src/backend/persistence/sqlite/schema.ts": {
-      "fingerprint": "44fcff477427ceb66ad019d090478db3d111c8ff11f232d988c51f1f4d1ac31a",
+      "fingerprint": "c26f1b390abd0dd686e7fb3efe7de13b3a9f7255df33c4c71729229b91345745",
       "snapshot": {
-        "packages/core/src/backend/persistence/sqlite/schema.ts": "9abb1b228ba6ebb66a167d86f3a1316673c1af4a7fdf8aaf043941e8b022e963"
+        "packages/core/src/backend/persistence/sqlite/schema.ts": "ce2ca52e9b00369dc711ef65aeca59877847021aca14168ad9eb0c0e7ed1bef3"
       },
-      "head": "c128d5b9636f52750bc21166c81b69b168d890f5",
-      "outcome": "out-of-scope",
-      "reason": "Generated migrations and schema for three additive changes. The documented host INSERT into workflow_event_inbox is unchanged, and the core skill already tells a PostgreSQL host to run migrations through @wfgraph/core/migrate.",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        "git log 0570e6c6^..HEAD for the path",
-        "pnpm run test, test:postgres and test:reliability pass at HEAD"
+        "Changed: packages/core/src/backend/persistence/sqlite/schema.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:packages/shared/src/lifecycle/execution-schedule.ts": {
@@ -2063,16 +2059,15 @@
       ]
     },
     "source:packages/core/src/backend/services/executions/repo/contracts.ts": {
-      "fingerprint": "2f5233cd97e0db4f3742465d5d9cb07b97260d21cbf36a6767cbd1145d098d2d",
+      "fingerprint": "9452a667a73f2140768c3c42e27980f102edccf29b85a5cf474d8fdde5c8d3c6",
       "snapshot": {
-        "packages/core/src/backend/services/executions/repo/contracts.ts": "25284222bdeb4b15b7adb16525adc3d86d7b8a024684109010882ec43fe43d9f"
+        "packages/core/src/backend/services/executions/repo/contracts.ts": "7651e1e2764fec3ebf48d87640996f8d01904c47a28b5aaa46b35333d8c19403"
       },
-      "head": "0e28c68d7e2a767dfd41d2efe9ac71cf6d600490",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
       "outcome": "no-change",
-      "reason": "Server contract changes: workflow.continueWait (run.manage), entity on runs, waitType on waits, and the run list behind them. No skill teaches RPC response shapes, which the served OpenAPI document carries, and the auth skill grants run.manage by permission and routes to WfGraphOperationIds for the operation list.",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        "git diff 3b99bc72..0e28c68d -- packages/core/src/backend/services/executions/repo/contracts.ts",
-        "docs/embedding.md (permission table lists workflow.continueWait)"
+        "Changed: packages/core/src/backend/services/executions/repo/contracts.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:packages/core/src/backend/services/workflows/lifecycle/concurrency.test.ts": {
@@ -2164,16 +2159,15 @@
       ]
     },
     "source:.claude/skills/verify-durable-executor/SKILL.md": {
-      "fingerprint": "1250ad43c818cb40886f552ce726a9e3ded2a32f9bb7365a29021037df29c292",
+      "fingerprint": "86ee7e980ecbed1ee790ba8ae95c87aa2b555e3a065ef665406161102c6e50ea",
       "snapshot": {
-        ".claude/skills/verify-durable-executor/SKILL.md": "4bf7e0af2a7f449eeaa487f04855129bbe0c6cb2a55842b34ecd18ace05441e8"
+        ".claude/skills/verify-durable-executor/SKILL.md": "0151684443247c7cde95b0121b03c18d8fcba4c059ec12875a169cc5cc875778"
       },
-      "head": "0afbac4e84870ca5d90492e1c5394b9eb565bbed",
-      "outcome": "out-of-scope",
-      "reason": "The contributor verification skill cites the current executor ADR for sibling Waits and their Join. Model behavior and published skills did not change.",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        ".claude/skills/verify-durable-executor/SKILL.md",
-        "docs/adr/0021-workflow-runs-execute-on-an-executor-in-the-application-database.md"
+        "Changed: .claude/skills/verify-durable-executor/SKILL.md at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:.claude/skills/verify-durable-executor/model/DurableExecutor.tla": {
@@ -2363,15 +2357,15 @@
       ]
     },
     "source:packages/core/src/backend/persistence/conformance/support.ts": {
-      "fingerprint": "93aba1c54d1d7a309a28c686079d9f23534044cd51fca9729c5c36347c7c82cf",
+      "fingerprint": "b4bf9f5f2fb8f50ff8b6cd2ac4875469b849edeefe2584fa265266dd40679574",
       "snapshot": {
-        "packages/core/src/backend/persistence/conformance/support.ts": "3bfd2cabb02d1b6dbf4093b0af998c01d87a535793d06a07e8d5a4356400cc1a"
+        "packages/core/src/backend/persistence/conformance/support.ts": "49063081b679cacfb40683e953b2e44c52eaf1b676d966e4d94c5685cb59b10d"
       },
-      "head": "b9c13e43fe35484c7d69726d9d334bd036198a33",
-      "outcome": "out-of-scope",
-      "reason": "Run-ending internals and their tests, which no published skill teaches.",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        "_artifacts/skill_tree.yaml sources cover authorization, logging and the Worker entry; none of the run-ending files are listed."
+        "Changed: packages/core/src/backend/persistence/conformance/support.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:packages/core/src/backend/persistence/persistence-conformance-test-support.ts": {
@@ -3196,16 +3190,15 @@
       ]
     },
     "source:docs/adr/0022-events-arrive-through-an-inbox-in-the-application-database.md": {
-      "fingerprint": "8b98a3e2f0ef9b7ad4e017fa9762c4c6022f1f88709d0d82494fa28d2a83e1cf",
+      "fingerprint": "0d384a95a715d4c03f07acdf51129cb55a6e147fdf2e7a7ecd6c10d3ee282293",
       "snapshot": {
-        "docs/adr/0022-events-arrive-through-an-inbox-in-the-application-database.md": "e5a4b2afaf645193468b8825e9c3d24742d6ee02adcbaf09738f13a9b56ff78c"
+        "docs/adr/0022-events-arrive-through-an-inbox-in-the-application-database.md": "aa2ae2d86280c7abfeb9e35c75ae4ecd84ccef31eefecaedc09ea6cc651ee2b4"
       },
-      "head": "c128d5b9636f52750bc21166c81b69b168d890f5",
-      "outcome": "out-of-scope",
-      "reason": "Contributor material: TLA+ models, an ADR amendment and domain vocabulary. Published skills carry adopter guidance only, and the adopter-visible rules these describe are in the wfgraph-core skill.",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        "git log 0570e6c6^..HEAD for the path",
-        "pnpm run test, test:postgres and test:reliability pass at HEAD"
+        "Changed: docs/adr/0022-events-arrive-through-an-inbox-in-the-application-database.md at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:examples/app.ts": {
@@ -4987,16 +4980,15 @@
       ]
     },
     "source:packages/core/src/backend/persistence/sqlite/executions/claims.ts": {
-      "fingerprint": "a27f99dec00b4c52f58b2068637a5d2379b7cc97e17ead39b91140210a14da0d",
+      "fingerprint": "fd39d7dada44f404de9979711a310d4ea295268d336971891e0ce360094b0cc5",
       "snapshot": {
-        "packages/core/src/backend/persistence/sqlite/executions/claims.ts": "805c17c5be5ccd1c8b0c451d1b4948922635834852b16db51eb817bbb4f952d4"
+        "packages/core/src/backend/persistence/sqlite/executions/claims.ts": "b07c47f94fe9238f4835a291d559de1dbd7774c6f4f11659c44d8369a706cda7"
       },
-      "head": "c128d5b9636f52750bc21166c81b69b168d890f5",
-      "outcome": "out-of-scope",
-      "reason": "Executor, engine and persistence internals behind the Cancel arrival-order rule, the Wait catch-up rule, the settled delivery state and the inbox poll marker. The two adopter-visible rules are in the wfgraph-core skill, and the rest is unobservable to a host.",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        "git log 0570e6c6^..HEAD for the path",
-        "pnpm run test, test:postgres and test:reliability pass at HEAD"
+        "Changed: packages/core/src/backend/persistence/sqlite/executions/claims.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:packages/core/src/backend/persistence/sqlite/executions/executor-state.ts": {
@@ -5278,16 +5270,15 @@
       ]
     },
     "source:packages/core/src/backend/services/executions/repo/claims.ts": {
-      "fingerprint": "d8db472bcf0665daa5ab4334ca3177adfdae11e9e93aa2bea6967ca321406915",
+      "fingerprint": "9778ee098fe45eb8c768b629fb5fe56a165fb79f3758f61b974b887dea76dff3",
       "snapshot": {
-        "packages/core/src/backend/services/executions/repo/claims.ts": "338ab6a25dda50026d03b4d15d8b59760b3d3a0bacb326b8130cdd2d17424b83"
+        "packages/core/src/backend/services/executions/repo/claims.ts": "7d73a1311533d00fddcfc33cc7e019fc60f334fed0c6507e2c541d1e596bff73"
       },
-      "head": "878e9d88c0b8eb29851b405ba047a7bf19383831",
-      "outcome": "out-of-scope",
-      "reason": "Repository internals of the Cancel claim fix. The adopter-visible rule, a Cancel follows arrival order, is unchanged and already in the wfgraph-core skill.",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        "git log 3fa8dc9e..HEAD for the path",
-        "pnpm run test passes at HEAD"
+        "Changed: packages/core/src/backend/services/executions/repo/claims.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:packages/core/src/backend/services/executions/repo/cron.ts": {
@@ -6515,94 +6506,87 @@
       ]
     },
     "source:packages/core/src/backend/executor/testing/delivery-catch-up-cases.ts": {
-      "fingerprint": "3cee95490e1105ed7fe22eb35437e40ecdf06e465e3aeafc05e7036202152f22",
+      "fingerprint": "3a1bd72a90796078ed625a4bd0a170ab751d147f542d7eb2ab3e9b2a7aa10dbc",
       "snapshot": {
-        "packages/core/src/backend/executor/testing/delivery-catch-up-cases.ts": "f4ac4f215e78ea01abbc70ce56532e5cdfb19fee286039791d3c87020aa0c409"
+        "packages/core/src/backend/executor/testing/delivery-catch-up-cases.ts": "e81cf3411bb0066084426d1f1c1cb963c49aa98985cf23f3db4fd496c241f507"
       },
-      "head": "c128d5b9636f52750bc21166c81b69b168d890f5",
-      "outcome": "out-of-scope",
-      "reason": "Executor, engine and persistence internals behind the Cancel arrival-order rule, the Wait catch-up rule, the settled delivery state and the inbox poll marker. The two adopter-visible rules are in the wfgraph-core skill, and the rest is unobservable to a host.",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        "git log 0570e6c6^..HEAD for the path",
-        "pnpm run test, test:postgres and test:reliability pass at HEAD"
+        "Changed: packages/core/src/backend/executor/testing/delivery-catch-up-cases.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:packages/core/src/backend/persistence/conformance/execution-cancel-order.ts": {
-      "fingerprint": "f5069f8e315ab18a1517ad273ad753e8b531e41bc18ffea7e44b976385cdb761",
+      "fingerprint": "478e6096dd01975c4bde299016c90cc37ccc805fb6512c595a514c8651d0f1c7",
       "snapshot": {
-        "packages/core/src/backend/persistence/conformance/execution-cancel-order.ts": "4f585fc4b0e06d54ed27dc4b931967ba32522463012a17bc25f883330e0cb250"
+        "packages/core/src/backend/persistence/conformance/execution-cancel-order.ts": "6aefa148a1c8b2a2eb2bfa7a23f5e668aa50a79650991d3efdd68e025a12cd38"
       },
-      "head": "c128d5b9636f52750bc21166c81b69b168d890f5",
-      "outcome": "out-of-scope",
-      "reason": "Executor, engine and persistence internals behind the Cancel arrival-order rule, the Wait catch-up rule, the settled delivery state and the inbox poll marker. The two adopter-visible rules are in the wfgraph-core skill, and the rest is unobservable to a host.",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        "git log 0570e6c6^..HEAD for the path",
-        "pnpm run test, test:postgres and test:reliability pass at HEAD"
+        "Changed: packages/core/src/backend/persistence/conformance/execution-cancel-order.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:packages/core/src/backend/persistence/conformance/execution-inbox.ts": {
-      "fingerprint": "14476894f5e38c5a688b6388216c33fe46a3e462c8dc5b286873c9abcf4593c0",
+      "fingerprint": "49bd408782ddc668a6e8b45f2a265641a4df9e9d26cd8320f756440d70b840a9",
       "snapshot": {
-        "packages/core/src/backend/persistence/conformance/execution-inbox.ts": "e4e66d6fd6499a4de8413826dac39903e9c6cb74c38d6eff0568b7a0f23ec47a"
+        "packages/core/src/backend/persistence/conformance/execution-inbox.ts": "0fda82122acd6462f9a566740d723aceaa5c7b7e7393ef6dd36dbe8efc45f399"
       },
-      "head": "c128d5b9636f52750bc21166c81b69b168d890f5",
-      "outcome": "out-of-scope",
-      "reason": "Executor, engine and persistence internals behind the Cancel arrival-order rule, the Wait catch-up rule, the settled delivery state and the inbox poll marker. The two adopter-visible rules are in the wfgraph-core skill, and the rest is unobservable to a host.",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        "git log 0570e6c6^..HEAD for the path",
-        "pnpm run test, test:postgres and test:reliability pass at HEAD"
+        "Changed: packages/core/src/backend/persistence/conformance/execution-inbox.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:packages/core/src/backend/persistence/sqlite/executions/cancel-order.ts": {
-      "fingerprint": "e38cfb19032d1fabb73c0a763e70453e7e75fc5ca68bbcaa18026e525fae8eb9",
+      "fingerprint": "b852edbe0a5cfd9d4b535f1d9fba63ed6b9795ed55cf3a8b22c44ec4fa7dab89",
       "snapshot": {
-        "packages/core/src/backend/persistence/sqlite/executions/cancel-order.ts": "99c1ddc28c6790d8811a2a90c000611a131b3564efdd3d80c7b425e1a3e23256"
+        "packages/core/src/backend/persistence/sqlite/executions/cancel-order.ts": "aefa4d25b1ec26bc8fcdac1ee2c48d0ff908de31b3db938a1015097faa973225"
       },
-      "head": "c128d5b9636f52750bc21166c81b69b168d890f5",
-      "outcome": "out-of-scope",
-      "reason": "Executor, engine and persistence internals behind the Cancel arrival-order rule, the Wait catch-up rule, the settled delivery state and the inbox poll marker. The two adopter-visible rules are in the wfgraph-core skill, and the rest is unobservable to a host.",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        "git log 0570e6c6^..HEAD for the path",
-        "pnpm run test, test:postgres and test:reliability pass at HEAD"
+        "Changed: packages/core/src/backend/persistence/sqlite/executions/cancel-order.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:packages/core/src/backend/persistence/sqlite/executions/inbox.ts": {
-      "fingerprint": "88bcef296a7acad3220831f996f969d0848d3b8c8e4f5fd3243a89d98a8d5178",
+      "fingerprint": "12537a68967c95650360d866042a753ad09089d80e1f6a4f3dee095122efb94e",
       "snapshot": {
-        "packages/core/src/backend/persistence/sqlite/executions/inbox.ts": "89c8514557dab48ccca9d59674ef5ab2dfccfc265a6f2576c073684136b994dc"
+        "packages/core/src/backend/persistence/sqlite/executions/inbox.ts": "70379ad584a6a27b3320d438c6f41bebf1f636ef2a9b5708df861382abfb627e"
       },
-      "head": "c128d5b9636f52750bc21166c81b69b168d890f5",
-      "outcome": "out-of-scope",
-      "reason": "Executor, engine and persistence internals behind the Cancel arrival-order rule, the Wait catch-up rule, the settled delivery state and the inbox poll marker. The two adopter-visible rules are in the wfgraph-core skill, and the rest is unobservable to a host.",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        "git log 0570e6c6^..HEAD for the path",
-        "pnpm run test, test:postgres and test:reliability pass at HEAD"
+        "Changed: packages/core/src/backend/persistence/sqlite/executions/inbox.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:packages/core/src/backend/services/executions/repo/cancel-order-policy.ts": {
-      "fingerprint": "47bce99038b8490ec0f2fd800225f6776ef0036e28a080a29b46e8ed9aa248d9",
+      "fingerprint": "4f129b8e6b48c29b4490addadd867a59182dbe95e0415e9dc8f4b5ad9a8a42ce",
       "snapshot": {
-        "packages/core/src/backend/services/executions/repo/cancel-order-policy.ts": "78c2e6bf6ce68be500c02963d0630010d311bdfe32b846a239e1b1854e5670b6"
+        "packages/core/src/backend/services/executions/repo/cancel-order-policy.ts": "4da80e7c6cedf1a65dfb1d72915503be324d3595369a85d958f5a6224203d3a8"
       },
-      "head": "c128d5b9636f52750bc21166c81b69b168d890f5",
-      "outcome": "out-of-scope",
-      "reason": "Executor, engine and persistence internals behind the Cancel arrival-order rule, the Wait catch-up rule, the settled delivery state and the inbox poll marker. The two adopter-visible rules are in the wfgraph-core skill, and the rest is unobservable to a host.",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        "git log 0570e6c6^..HEAD for the path",
-        "pnpm run test, test:postgres and test:reliability pass at HEAD"
+        "Changed: packages/core/src/backend/services/executions/repo/cancel-order-policy.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:packages/core/src/backend/services/executions/repo/cancel-order.ts": {
-      "fingerprint": "b18fe259f06464e0f58c2fb48218b4bba4210af16220b72ccf32bac1bbf15ef1",
+      "fingerprint": "e07304f11ee3fb6c2acbac84675122f2adadee2b331c96b7b45466e815352f55",
       "snapshot": {
-        "packages/core/src/backend/services/executions/repo/cancel-order.ts": "6f46403d0234821c6789a51622d5f7adb8435e5e10ebb903957a15cd1749c910"
+        "packages/core/src/backend/services/executions/repo/cancel-order.ts": "862e563fea1f64164d7c6334daada2d1d900acfd6847da4104c65866ed0dec5b"
       },
-      "head": "878e9d88c0b8eb29851b405ba047a7bf19383831",
-      "outcome": "out-of-scope",
-      "reason": "Repository internals of the Cancel claim fix. The adopter-visible rule, a Cancel follows arrival order, is unchanged and already in the wfgraph-core skill.",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        "git log 3fa8dc9e..HEAD for the path",
-        "pnpm run test passes at HEAD"
+        "Changed: packages/core/src/backend/services/executions/repo/cancel-order.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:packages/core/src/backend/services/executions/repo/executor-activity.ts": {
@@ -6619,16 +6603,15 @@
       ]
     },
     "source:packages/core/src/backend/services/executions/repo/inbox.ts": {
-      "fingerprint": "c47b06a31cdcbd755e13bf203a4282613d0759e53e5bb38c7ba92f21c29b79d9",
+      "fingerprint": "aa997c1cd85ecaa67230f2e7393412e56d99fffa78f3175636f8b57e621da235",
       "snapshot": {
-        "packages/core/src/backend/services/executions/repo/inbox.ts": "4ed42fc656044f26bfd998b1f71ca94dc2e01a3ca091a0bf8e870dd80f7d351f"
+        "packages/core/src/backend/services/executions/repo/inbox.ts": "b24ca61554f31c04c4c2464b88ec4a5812d548ef8ccf842a5e1d58a89294425d"
       },
-      "head": "c128d5b9636f52750bc21166c81b69b168d890f5",
-      "outcome": "out-of-scope",
-      "reason": "Executor, engine and persistence internals behind the Cancel arrival-order rule, the Wait catch-up rule, the settled delivery state and the inbox poll marker. The two adopter-visible rules are in the wfgraph-core skill, and the rest is unobservable to a host.",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        "git log 0570e6c6^..HEAD for the path",
-        "pnpm run test, test:postgres and test:reliability pass at HEAD"
+        "Changed: packages/core/src/backend/services/executions/repo/inbox.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:packages/core/src/backend/services/executions/repo/lease-clock.ts": {
@@ -6645,16 +6628,15 @@
       ]
     },
     "source:packages/core/src/backend/services/workflows/lifecycle/resume-waits.ts": {
-      "fingerprint": "58847041bc0d3462addfe16ac3b07a392617ad90190380013a92e338d5255d2d",
+      "fingerprint": "57a1cf166941607a01d44b343c0a168f98251072596dd0f11389900398120d18",
       "snapshot": {
-        "packages/core/src/backend/services/workflows/lifecycle/resume-waits.ts": "0017ba2931ed9abc35df26dd011dcd2fe3d651d22180bd7a8c73e265ebc8429c"
+        "packages/core/src/backend/services/workflows/lifecycle/resume-waits.ts": "6f7922c750020e417995ae1b5a9e8e9dff27cfdb2e6eef11e8d86dd220e055f1"
       },
-      "head": "c128d5b9636f52750bc21166c81b69b168d890f5",
-      "outcome": "out-of-scope",
-      "reason": "Executor, engine and persistence internals behind the Cancel arrival-order rule, the Wait catch-up rule, the settled delivery state and the inbox poll marker. The two adopter-visible rules are in the wfgraph-core skill, and the rest is unobservable to a host.",
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
       "evidence": [
-        "git log 0570e6c6^..HEAD for the path",
-        "pnpm run test, test:postgres and test:reliability pass at HEAD"
+        "Changed: packages/core/src/backend/services/workflows/lifecycle/resume-waits.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     },
     "source:packages/core/src/backend/services/workflows/publish.test.ts": {
@@ -15501,6 +15483,66 @@
       "reason": "Test-only port to fast-check 5 (awaited fc.assert, and run details read through a plugin in place of fc.check). Published skills do not cover the property-based test harness.",
       "evidence": [
         "git diff 5aee90eb~1 5aee90eb -- packages/core/src/backend/testing/reliability/group-scenarios.test.ts"
+      ]
+    },
+    "source:packages/core/drizzle-sqlite/20270101231849_inbox_settled_index_id/migration.sql": {
+      "fingerprint": "8a4c90901f6af004e65934922b1747c6c883b07110ccb8981da091000d18ca56",
+      "snapshot": {
+        "packages/core/drizzle-sqlite/20270101231849_inbox_settled_index_id/migration.sql": "4d03abfdeebc040059e00c36d987487df7045c7ae42096a369a6acb47b440f88"
+      },
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
+      "evidence": [
+        "Changed: packages/core/drizzle-sqlite/20270101231849_inbox_settled_index_id/migration.sql at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
+      ]
+    },
+    "source:packages/core/drizzle-sqlite/20270101231849_inbox_settled_index_id/snapshot.json": {
+      "fingerprint": "4cc2e243644a77b63dc2eabe9c754f05471a289add5307ab9882a06464e594ef",
+      "snapshot": {
+        "packages/core/drizzle-sqlite/20270101231849_inbox_settled_index_id/snapshot.json": "c5309d9628a178f6aac2edeba7ca0441ff07595d37b482747b110bedc26c92b5"
+      },
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
+      "evidence": [
+        "Changed: packages/core/drizzle-sqlite/20270101231849_inbox_settled_index_id/snapshot.json at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
+      ]
+    },
+    "source:packages/core/drizzle/20270101231848_inbox_settled_index_id/migration.sql": {
+      "fingerprint": "e0a74ad2252b9db6d8eeb0ce9ae32753388e0d4f40a5f1c621e0904824f6e8de",
+      "snapshot": {
+        "packages/core/drizzle/20270101231848_inbox_settled_index_id/migration.sql": "cc5be9b5d75e5a6f97ed1ee116b6192293f83804de54dce8ee7722c3434bfa34"
+      },
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
+      "evidence": [
+        "Changed: packages/core/drizzle/20270101231848_inbox_settled_index_id/migration.sql at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
+      ]
+    },
+    "source:packages/core/drizzle/20270101231848_inbox_settled_index_id/snapshot.json": {
+      "fingerprint": "5a90c3cbe920717e2fe9726dffadb22906dfea5a0fa9f385eea3a65a33e994c9",
+      "snapshot": {
+        "packages/core/drizzle/20270101231848_inbox_settled_index_id/snapshot.json": "de6e5c59049d16bb23e15edb61097abc5263ed82f56109a95600533fab865f45"
+      },
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
+      "evidence": [
+        "Changed: packages/core/drizzle/20270101231848_inbox_settled_index_id/snapshot.json at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
+      ]
+    },
+    "source:packages/core/src/backend/services/workflows/lifecycle/resume-waits.test.ts": {
+      "fingerprint": "e2ba32a7ee601e155f97fb9cc614e5d01bfcfcd315d464fd3f5b3f117a1b2b07",
+      "snapshot": {
+        "packages/core/src/backend/services/workflows/lifecycle/resume-waits.test.ts": "1a2bc2874541d8d153d158f715521f4f65754e05b41e41e3b528b57601d99665"
+      },
+      "head": "9e2443fc3c64855b6e333f13041ff673b07cb65c",
+      "outcome": "no-change",
+      "reason": "The wfgraph-core skill already states that a Cancel follows arrival order and that a parking Wait is offered the Events its run missed; the fixes make both rules hold, and the inbox index and its migration are internal to the executor.",
+      "evidence": [
+        "Changed: packages/core/src/backend/services/workflows/lifecycle/resume-waits.test.ts at 9e2443fc3c64855b6e333f13041ff673b07cb65c"
       ]
     }
   }
