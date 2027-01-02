@@ -1,5 +1,25 @@
 # @wfgraph/core
 
+## 4.6.0
+
+### Minor Changes
+
+- [`0afbac4`](https://github.com/alandotcom/wfgraph/commit/0afbac4e84870ca5d90492e1c5394b9eb565bbed) Thanks [@alandotcom](https://github.com/alandotcom)! - Require Node.js 26 or newer for @wfgraph/core, @wfgraph/client, and @wfgraph/plugins. Upgrade the Node.js version used to install and run Workflow Graph before updating these packages.
+
+### Patch Changes
+
+- [#375](https://github.com/alandotcom/wfgraph/pull/375) [`67cf3dd`](https://github.com/alandotcom/wfgraph/commit/67cf3dd3d4ed885cb1f0d92ec33d0671e4db7a74) Thanks [@alandotcom](https://github.com/alandotcom)! - On PostgreSQL, a Cancel Event now compares its `received_at` with a start Event's to the microsecond. Two Events received within one millisecond, such as two rows a host inserts into `workflow_event_inbox` in one transaction, could previously leave a run uncanceled or cancel a run whose start was received after the Cancel Event.
+
+- [#373](https://github.com/alandotcom/wfgraph/pull/373) [`12fa3f7`](https://github.com/alandotcom/wfgraph/commit/12fa3f76e6c5931c4d878b508b36b213474f9df3) Thanks [@alandotcom](https://github.com/alandotcom)! - The `hono` peer range is now `^5.0.6`, which includes the security fixes in Hono 5.0.5, and the optional `inngest` peer range is now `^4.28.1`. Runtime dependencies move to `effect` 4.2.2, `postgres` 4.4.0, `@modelcontextprotocol/server` 2.6.0, `quickjs-wasi` 3.11.0, `@hono/node-server` 2.2.0, `@marcbachmann/cel-js` 8.0.1 and `croner` 11.2.1.
+
+  An agent script that recurses or nests values too deeply now gets a `RangeError` it can catch, and an uncaught one names the script line.
+
+- [#375](https://github.com/alandotcom/wfgraph/pull/375) [`90b02fd`](https://github.com/alandotcom/wfgraph/commit/90b02fd644510837bfb2d8e7e6891b2de88f1edf) Thanks [@alandotcom](https://github.com/alandotcom)! - An event-mode Wait could miss a matching Event delivered while its run was still on the way to it, when 100 or more Events of the same name for other Entities had arrived first. The Wait now checks every Event delivered since its run started, in arrival order, until one matches.
+
+  This release adds a database migration. On PostgreSQL it rebuilds one index on `workflow_event_inbox`, and reads and writes of that table wait while the index builds, including your application's own inserts. If the table is large, run the migration at a quiet time. SQLite migrates when the database is opened.
+
+- [#376](https://github.com/alandotcom/wfgraph/pull/376) [`6122244`](https://github.com/alandotcom/wfgraph/commit/612224408f7351324d861fad7cf2b812a6191cba) Thanks [@alandotcom](https://github.com/alandotcom)! - Deleting a workflow on PostgreSQL no longer scans the Wait rows of every workflow. A PostgreSQL migration replaces the partial index on `workflow_wait_states.workflow_id` with one that covers rows in every status. The table is locked while the new index builds, so run the migration at a quiet time if the table is large. SQLite already had this index.
+
 ## 4.5.0
 
 ### Minor Changes
